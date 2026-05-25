@@ -5,6 +5,7 @@ import {
   listSlugs,
   listSlugsByPillar,
   edgesForVersion,
+  graphEdgesForVersion,
   readSchemaFields,
   readSchemaMeta,
   pillarForSlug,
@@ -19,6 +20,7 @@ const { version } = Astro.params;
 const slugs = listSlugs(version!);
 const groups = listSlugsByPillar(version!);
 const edges = edgesForVersion(version!);
+const graphEdges = graphEdgesForVersion(version!);
 
 // Pillar hex map — CSS vars cannot reach inlined SVG strings, so the literal
 // hex is read from the canonical PILLARS metadata (single source of truth).
@@ -107,10 +109,11 @@ function buildFullGraphSvg(): string {
     };
   });
 
-  // Edges: curve through centre. Deduplicate (from, to) pairs.
+  // Edges: curve through centre. `graphEdges` is already deduplicated by
+  // (from, to); the guard below only skips nodes missing a ring position.
   const seen = new Set<string>();
   const edgesSvg: string[] = [];
-  for (const e of edges) {
+  for (const e of graphEdges) {
     const key = `${e.from}->${e.to}`;
     if (seen.has(key)) continue;
     seen.add(key);
@@ -245,7 +248,7 @@ const fullGraphSvg = buildFullGraphSvg();
               <span class="xp-stat__label">pillars</span>
             </div>
             <div class="xp-stat">
-              <span class="xp-stat__value">{edges.length}</span>
+              <span class="xp-stat__value">{graphEdges.length}</span>
               <span class="xp-stat__label">relationships</span>
             </div>
             <div class="xp-stat">
@@ -262,8 +265,9 @@ const fullGraphSvg = buildFullGraphSvg();
             <header class="xp-full__head">
               <h2>Full relationship graph</h2>
               <p class="xp-full__hint">
-                {slugs.length} entities, {edges.length} curated relationships, grouped by pillar
-                around the ring. <strong>Hover a node</strong> to highlight its 1-hop neighborhood,
+                {slugs.length} entities, {graphEdges.length} relationships derived from
+                <code>x-corpospec-ref</code>, grouped by pillar around the ring.
+                <strong>Hover a node</strong> to highlight its 1-hop neighborhood,
                 <strong>click</strong> to open the entity. Edge colour = source pillar.
               </p>
             </header>

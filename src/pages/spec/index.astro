@@ -79,6 +79,26 @@ const NAMED_PILLARS = PILLARS.filter((p) => p.id !== "root");
       Validation tools resolve PathRefs to real files at validation time. Broken references
       fail the build.
     </p>
+    <p>
+      Every PathRef field declares the entity type it points to via the
+      <code>x-corpospec-ref</code> schema keyword. A field is not just "a path" —
+      it is a typed edge to a known kind of entity, so the whole company is a
+      traversable graph. The schema below says <code>owner</code> resolves to a
+      <code>person</code> and <code>account</code> to a <code>coa</code> entry;
+      a field may list several targets when the reference is polymorphic.
+    </p>
+    <pre><code><span class="k">"owner":</span>     &lbrace; <span class="k">"$ref":</span> <span class="s">"#/$defs/PathRef"</span>, <span class="k">"x-corpospec-ref":</span> [<span class="s">"person"</span>] &rbrace;
+<span class="k">"account":</span>   &lbrace; <span class="k">"$ref":</span> <span class="s">"#/$defs/PathRef"</span>, <span class="k">"x-corpospec-ref":</span> [<span class="s">"coa"</span>] &rbrace;
+<span class="k">"counterparty":</span> &lbrace; <span class="k">"$ref":</span> <span class="s">"#/$defs/PathRef"</span>, <span class="k">"x-corpospec-ref":</span> [<span class="s">"vendor"</span>, <span class="s">"customer"</span>] &rbrace;
+</code></pre>
+    <p>
+      Two targets are reserved: <code>self</code> for an entity's own identity
+      field, and <code>artefact</code> for references to opaque files (a signed
+      PDF, a Markdown body) that are not CorpoSpec entities. The
+      <a href={`/schemas/${latest ?? "v0.16.0"}/explore`}>schema explorer</a>
+      derives its full relationship graph from these declarations — no edge list
+      is hand-maintained.
+    </p>
   </div>
 
   <h2>Pillars</h2>

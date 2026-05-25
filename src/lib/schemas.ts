@@ -353,36 +353,83 @@ function describeDescriptionFromRef(schema: SchemaFile, prop: JsonSchema): strin
   return def?.description;
 }
 
-// ─── Graph: cross-entity relationships (PathRef heuristic + curated) ─────
+// ─── Graph: cross-entity relationships (derived from x-corpospec-ref) ────
+//
+// Relationships are NOT hand-maintained. Every PathRef-typed property in the
+// CorpoSpec type model declares its target entity via the `x-corpospec-ref`
+// schema keyword (stamped per field in corpospec-types, enforced complete by
+// the `every_path_ref_property_declares_a_target` test). This site reads that
+// keyword straight from the published schema files and derives the full graph
+// — single source of truth, complete by construction. Two reserved targets are
+// excluded: `self` (an entity's own `id`) and `artefact` (opaque file/blob
+// references that are not CorpoSpec entities).
 
 export interface RelationEdge {
-  from: string; // slug
-  to: string;   // slug
-  label?: string;
+  from: string;   // slug
+  to: string;     // slug
+  label?: string; // source field name(s)
+}
+
+const SCHEMA_REF_KEYWORD = "x-corpospec-ref";
+const REF_SENTINELS = new Set(["self", "artefact"]);
+
+/** Mirror of `corpospec_validate::schemas::property_is_path_ref`. */
+function propertyIsPathRef(prop: JsonSchema | undefined): boolean {
+  if (!prop || typeof prop !== "object") return false;
+  if (typeof prop.$ref === "string" && prop.$ref.split("/").pop() === "PathRef") return true;
+  for (const branches of [prop.anyOf, prop.oneOf, prop.allOf]) {
+    if (Array.isArray(branches) && branches.some(propertyIsPathRef)) return true;
+  }
+  if (prop.items && propertyIsPathRef(prop.items)) return true;
+  const extra = (prop as { additionalProperties?: JsonSchema }).additionalProperties;
+  if (extra && propertyIsPathRef(extra)) return true;
+  return false;
+}
+
+/** Real (non-sentinel) target slugs declared on a PathRef property. */
+function refTargets(prop: JsonSchema): string[] {
+  const raw = (prop as Record<string, unknown>)[SCHEMA_REF_KEYWORD];
+  if (!Array.isArray(raw)) return [];
+  return raw.filter((t): t is string => typeof t === "string" && !REF_SENTINELS.has(t));
+}
+
+/** Every typed reference declared by one schema (root + every `$def`). */
+function edgesFromSchema(slug: string, schema: SchemaFile): RelationEdge[] {
+  const out: RelationEdge[] = [];
+  const bags: Array<{ properties?: Record<string, JsonSchema> }> = [
+    schema,
+    ...Object.values(schema.$defs ?? {}),
+  ];
+  for (const bag of bags) {
+    if (!bag?.properties) continue;
+    for (const [name, prop] of Object.entries(bag.properties)) {
+      if (!propertyIsPathRef(prop)) continue;
+      for (const to of refTargets(prop)) out.push({ from: slug, to, label: name });
+    }
+  }
+  return out;
 }
 
 /**
- * Curated edges between entities. Drawn from common PathRef usage patterns
- * in the CorpoSpec data model. Edges are by no means exhaustive — the goal
- * is orientation, not completeness.
+ * Frozen fallback for schema sets published *before* the `x-corpospec-ref`
+ * keyword existed (≤ v0.16.0). Published schema files are immutable, so older
+ * versions cannot be re-derived — this hand-curated map keeps their graph
+ * non-empty. From v0.17.0 onward every schema carries `x-corpospec-ref` and
+ * the graph is derived in full; this list is never consulted for those.
  */
-export const CURATED_EDGES: RelationEdge[] = [
-  // entity ↔ people
+const LEGACY_CURATED_EDGES: RelationEdge[] = [
   { from: "entity", to: "person", label: "founders" },
   { from: "entity", to: "stakeholder", label: "equity" },
   { from: "entity", to: "jurisdiction-de", label: "jurisdiction" },
   { from: "entity", to: "bank-account", label: "banking" },
   { from: "entity", to: "entity", label: "subsidiaries" },
-  // people
   { from: "org-structure", to: "person", label: "members" },
   { from: "org-structure", to: "role", label: "roles" },
   { from: "org-structure", to: "entity", label: "company" },
   { from: "person", to: "role", label: "role" },
   { from: "role", to: "role", label: "reports_to" },
-  // equity
   { from: "stakeholder", to: "stock-class", label: "class" },
   { from: "stakeholder", to: "person", label: "holder" },
-  // governance
   { from: "bdr", to: "person", label: "decision_makers" },
   { from: "bdr", to: "bdr", label: "supersedes" },
   { from: "resolution", to: "person", label: "signatories" },
@@ -395,14 +442,12 @@ export const CURATED_EDGES: RelationEdge[] = [
   { from: "board", to: "entity", label: "entity" },
   { from: "risk-register", to: "person", label: "owner" },
   { from: "risk-register", to: "control", label: "controls" },
-  // financial
   { from: "financial-model", to: "metric", label: "metrics" },
   { from: "financial-model", to: "bank-account", label: "accounts" },
   { from: "financial-model", to: "entity", label: "entity" },
   { from: "metric", to: "financial-model", label: "driver" },
   { from: "metric", to: "metric", label: "related" },
   { from: "cohort", to: "metric", label: "metric" },
-  // product
   { from: "product", to: "product-feature", label: "features" },
   { from: "feature-matrix", to: "product-feature", label: "features" },
   { from: "feature-matrix", to: "competitor", label: "competitors" },
@@ -410,7 +455,6 @@ export const CURATED_EDGES: RelationEdge[] = [
   { from: "product-aso", to: "product", label: "product" },
   { from: "product-localization", to: "product", label: "product" },
   { from: "product-platform-config", to: "product", label: "product" },
-  // market
   { from: "gtm-strategy", to: "icp", label: "targets" },
   { from: "gtm-strategy", to: "bdr", label: "decisions" },
   { from: "campaign", to: "icp", label: "targets" },
@@ -421,7 +465,6 @@ export const CURATED_EDGES: RelationEdge[] = [
   { from: "services-pricing", to: "bdr", label: "decisions" },
   { from: "competitor", to: "product", label: "vs." },
   { from: "icp", to: "icp", label: "inherits_from" },
-  // brand
   { from: "brand-architecture", to: "product", label: "products" },
   { from: "brand-architecture", to: "bdr", label: "decisions" },
   { from: "brand-foundation", to: "bdr", label: "decisions" },
@@ -429,7 +472,6 @@ export const CURATED_EDGES: RelationEdge[] = [
   { from: "brand-typography", to: "brand-asset-catalog", label: "fonts" },
   { from: "brand-iconography", to: "brand-asset-catalog", label: "icons" },
   { from: "brand-photography", to: "brand-asset-catalog", label: "photos" },
-  // legal
   { from: "contract", to: "person", label: "parties" },
   { from: "contract", to: "entity", label: "entity" },
   { from: "contract", to: "bdr", label: "decisions" },
@@ -437,16 +479,56 @@ export const CURATED_EDGES: RelationEdge[] = [
   { from: "policy", to: "bdr", label: "decisions" },
   { from: "legal-action-item", to: "person", label: "owner" },
   { from: "privacy-classification", to: "product", label: "product" },
-  // integrations
   { from: "integration", to: "person", label: "owner" },
   { from: "integration", to: "metric", label: "outputs" },
-  // root
   { from: "manifest", to: "entity", label: "company" },
 ];
 
+/**
+ * Field-level relationship list for a version: one edge per
+ * (source entity, target slug, field). Edges whose target is not a published
+ * slug in this version are dropped. Used by the per-entity detail panel to
+ * show both sides of every relationship.
+ *
+ * Derived from `x-corpospec-ref` (v0.17.0+). For older schema sets that carry
+ * no such keyword the derivation yields nothing, so we fall back to the frozen
+ * [`LEGACY_CURATED_EDGES`] map.
+ */
 export function edgesForVersion(version: string): RelationEdge[] {
   const slugs = new Set(listSlugs(version));
-  return CURATED_EDGES.filter((e) => slugs.has(e.from) && slugs.has(e.to));
+  const edges: RelationEdge[] = [];
+  for (const slug of slugs) {
+    const schema = readSchema(version, slug);
+    if (!schema) continue;
+    for (const e of edgesFromSchema(slug, schema)) {
+      if (slugs.has(e.to)) edges.push(e);
+    }
+  }
+  if (edges.length > 0) return edges;
+  return LEGACY_CURATED_EDGES.filter((e) => slugs.has(e.from) && slugs.has(e.to));
+}
+
+/**
+ * Deduplicated (from → to) edges for the relationship graph. Multiple fields
+ * connecting the same pair collapse into one edge whose label lists the
+ * contributing fields. Genuine recursive relationships (from === to, e.g. a
+ * BDR superseding a BDR) are preserved; only the `self`-sentinel identity
+ * field is excluded (already dropped in `refTargets`).
+ */
+export function graphEdgesForVersion(version: string): RelationEdge[] {
+  const merged = new Map<string, RelationEdge>();
+  for (const e of edgesForVersion(version)) {
+    const key = `${e.from} ${e.to}`;
+    const existing = merged.get(key);
+    if (existing) {
+      const labels = new Set((existing.label ?? "").split(", ").filter(Boolean));
+      if (e.label) labels.add(e.label);
+      existing.label = [...labels].join(", ");
+    } else {
+      merged.set(key, { ...e });
+    }
+  }
+  return [...merged.values()];
 }
 
 // ─── Version comparison ────────────────────────────────────────────────
