@@ -29,28 +29,37 @@ export type PillarId =
   | "brand"
   | "integrations"
   | "legal"
-  | "creator";
+  | "creator"
+  | "privacy"
+  | "operations"
+  | "knowledge"
+  | "sustainability";
 
 export interface PillarMeta {
   id: PillarId;
   label: string;
   blurb: string;
-  color: string; // CSS var
+  color: string; // CSS var — for CSS contexts (`var(--pillar-*)` lives in global.css)
+  hex: string;   // literal hex — for inlined SVG strings that CSS vars cannot reach
 }
 
 export const PILLARS: PillarMeta[] = [
-  { id: "root",         label: "Root",         blurb: "Repository-level metadata",                       color: "var(--pillar-root)" },
-  { id: "entity",       label: "Entity",       blurb: "Legal entity, jurisdiction, equity",              color: "var(--pillar-entity)" },
-  { id: "people",       label: "People",       blurb: "Team, roles, organisational structure",           color: "var(--pillar-people)" },
-  { id: "governance",   label: "Governance",   blurb: "Decisions, resolutions, OKRs, risk, board",       color: "var(--pillar-governance)" },
-  { id: "financials",   label: "Financials",   blurb: "Model, actuals, forecasts, banking",              color: "var(--pillar-financials)" },
-  { id: "metrics",      label: "Metrics",      blurb: "Metric definitions, snapshots, cohorts",          color: "var(--pillar-metrics)" },
-  { id: "product",      label: "Product",      blurb: "Product, features, lifecycle, ASO, localization", color: "var(--pillar-product)" },
-  { id: "market",       label: "Market",       blurb: "Sizing, GTM, ICP, competitors, monetization",     color: "var(--pillar-market)" },
-  { id: "brand",        label: "Brand",        blurb: "Foundation, voice, logo, colors, typography, assets", color: "var(--pillar-brand)" },
-  { id: "integrations", label: "Integrations", blurb: "External data sources and contracts",             color: "var(--pillar-integrations)" },
-  { id: "legal",        label: "Legal",        blurb: "Contracts, policies, regulatory controls, privacy", color: "var(--pillar-legal)" },
-  { id: "creator",      label: "Creator",      blurb: "Channels, audience, content, sponsorships, digital products", color: "var(--pillar-creator)" },
+  { id: "root",           label: "Root",           blurb: "Repository-level metadata",                                       color: "var(--pillar-root)",           hex: "#5a5f70" },
+  { id: "entity",         label: "Entity",         blurb: "Legal entity, jurisdiction, equity",                              color: "var(--pillar-entity)",         hex: "#4a5ab8" },
+  { id: "people",         label: "People",         blurb: "Team, roles, organisational structure",                           color: "var(--pillar-people)",         hex: "#b57028" },
+  { id: "governance",     label: "Governance",     blurb: "Decisions, resolutions, OKRs, risk, board",                       color: "var(--pillar-governance)",     hex: "#7149b8" },
+  { id: "financials",     label: "Financials",     blurb: "Model, actuals, forecasts, banking",                              color: "var(--pillar-financials)",     hex: "#1f8262" },
+  { id: "metrics",        label: "Metrics",        blurb: "Metric definitions, snapshots, cohorts",                          color: "var(--pillar-metrics)",        hex: "#2774b8" },
+  { id: "product",        label: "Product",        blurb: "Product, features, lifecycle, ASO, localization",                 color: "var(--pillar-product)",        hex: "#1b7aa1" },
+  { id: "market",         label: "Market",         blurb: "Sizing, GTM, ICP, competitors, monetization",                     color: "var(--pillar-market)",         hex: "#b64668" },
+  { id: "brand",          label: "Brand",          blurb: "Foundation, voice, logo, colors, typography, assets",             color: "var(--pillar-brand)",          hex: "#a23aa6" },
+  { id: "integrations",   label: "Integrations",   blurb: "External data sources and contracts",                             color: "var(--pillar-integrations)",   hex: "#b55924" },
+  { id: "legal",          label: "Legal",          blurb: "Contracts, policies, regulatory controls, litigation",            color: "var(--pillar-legal)",          hex: "#636e2d" },
+  { id: "creator",        label: "Creator",        blurb: "Channels, audience, content, sponsorships, digital products",     color: "var(--pillar-creator)",        hex: "#a8851e" },
+  { id: "privacy",        label: "Privacy",        blurb: "GDPR records, DPIAs, subject requests, consent, DPAs, retention", color: "var(--pillar-privacy)",        hex: "#1f8f8f" },
+  { id: "operations",     label: "Operations",     blurb: "SOPs, runbooks, service catalog, SLAs, incidents, releases",      color: "var(--pillar-operations)",     hex: "#4a6a8a" },
+  { id: "knowledge",      label: "Knowledge",      blurb: "Architecture artefacts, meeting records, internal docs",          color: "var(--pillar-knowledge)",      hex: "#6a5a9c" },
+  { id: "sustainability", label: "Sustainability", blurb: "Emissions inventories, ESG disclosures, supply-chain due diligence", color: "var(--pillar-sustainability)", hex: "#3f8f4a" },
 ];
 
 /**
