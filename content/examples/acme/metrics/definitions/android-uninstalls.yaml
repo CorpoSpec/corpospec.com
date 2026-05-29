@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.14.2/metric.schema.json
+id: metrics/definitions/android-uninstalls
+name: "Android App Uninstalls"
+abbreviation: "And Uninst"
+description: "Uninstalls of the Acme Workflow Android app — a churn signal for mobile engagement."
+formula: null
+unit: count
+direction: down
+frequency: daily
+source:
+  system: other
+  query: "sum(uninstalls) per reporting period from Google Play Console"
+  integration: integrations/sources/google-play
+xbrl_mapping: null
+iso_30414_mapping: null
+related_metrics: []
+tags:
+  - integration-derived

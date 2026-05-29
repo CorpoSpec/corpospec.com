@@ -41,7 +41,7 @@ pipeline:
   date_field: start_time
   mappings:
     - source_field: event_id
-      target: metrics/operations/meetings-count
+      target: metrics/definitions/meetings-count
       aggregation: count
 
 outputs: []

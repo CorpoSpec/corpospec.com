@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.14.2/metric.schema.json
+id: metrics/definitions/crm-pipeline-value
+name: "CRM Pipeline Value"
+abbreviation: "CRM Pipe"
+description: "Total open deal value tracked in the Attio CRM, broken down by deal stage."
+formula: null
+unit: currency
+direction: up
+frequency: daily
+source:
+  system: other
+  query: "sum(deal_value) of Attio deals, grouped by deal stage"
+  integration: integrations/sources/crm-attio
+xbrl_mapping: null
+iso_30414_mapping: null
+related_metrics: []
+tags:
+  - integration-derived

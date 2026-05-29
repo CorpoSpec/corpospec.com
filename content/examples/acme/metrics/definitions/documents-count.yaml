@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.14.2/metric.schema.json
+id: metrics/definitions/documents-count
+name: "Legal Documents Tracked"
+abbreviation: "Legal Docs"
+description: "Count of legal documents tracked in Clerky, broken down by document type."
+formula: null
+unit: count
+direction: up
+frequency: daily
+source:
+  system: other
+  query: "count(document_id) of Clerky documents, grouped by document_type"
+  integration: integrations/sources/legal-clerky
+xbrl_mapping: null
+iso_30414_mapping: null
+related_metrics: []
+tags:
+  - integration-derived

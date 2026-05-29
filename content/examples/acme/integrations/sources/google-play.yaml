@@ -41,16 +41,16 @@ pipeline:
   date_field: date
   mappings:
     - source_field: installs
-      target: metrics/growth/android-installs
+      target: metrics/definitions/android-installs
       aggregation: sum
     - source_field: uninstalls
-      target: metrics/growth/android-uninstalls
+      target: metrics/definitions/android-uninstalls
       aggregation: sum
     - source_field: revenue
-      target: metrics/revenue/android-revenue
+      target: metrics/definitions/android-revenue
       aggregation: sum
     - source_field: ratings
-      target: metrics/engagement/android-ratings
+      target: metrics/definitions/android-ratings
       aggregation: avg
       breakdown_by: package_name
 

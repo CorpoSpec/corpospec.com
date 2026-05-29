@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.14.2/metric.schema.json
+id: metrics/definitions/meetings-count
+name: "Meetings Held"
+abbreviation: "Mtgs"
+description: "Count of calendar events held, a coordination-load indicator for the team."
+formula: null
+unit: count
+direction: neutral
+frequency: daily
+source:
+  system: other
+  query: "count(event_id) of Google Calendar events in the reporting period"
+  integration: integrations/sources/calendar
+xbrl_mapping: null
+iso_30414_mapping: null
+related_metrics: []
+tags:
+  - integration-derived

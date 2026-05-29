@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.14.2/metric.schema.json
+id: metrics/definitions/issues-closed
+name: "GitHub Issues Closed"
+abbreviation: "Iss Close"
+description: "Count of GitHub issues moved to a closed state — a throughput indicator."
+formula: null
+unit: count
+direction: up
+frequency: daily
+source:
+  system: other
+  query: "count(state='closed') of GitHub issues in the reporting period"
+  integration: integrations/sources/github-issues
+xbrl_mapping: null
+iso_30414_mapping: null
+related_metrics: []
+tags:
+  - integration-derived

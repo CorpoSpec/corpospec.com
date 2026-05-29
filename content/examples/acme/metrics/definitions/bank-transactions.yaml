@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.14.2/metric.schema.json
+id: metrics/definitions/bank-transactions
+name: "Bank Transaction Volume"
+abbreviation: "Bank Txn"
+description: "Total monetary volume of bank transactions across operating accounts, broken down by category."
+formula: null
+unit: currency
+direction: neutral
+frequency: daily
+source:
+  system: other
+  query: "sum(amount) of bank transactions, grouped by category"
+  integration: integrations/sources/banking
+xbrl_mapping: null
+iso_30414_mapping: null
+related_metrics: []
+tags:
+  - integration-derived

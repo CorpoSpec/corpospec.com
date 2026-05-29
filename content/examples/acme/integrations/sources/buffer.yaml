@@ -41,15 +41,15 @@ pipeline:
   date_field: date
   mappings:
     - source_field: reach
-      target: metrics/marketing/social-reach
+      target: metrics/definitions/social-reach
       aggregation: sum
       breakdown_by: platform
     - source_field: engagement
-      target: metrics/marketing/social-engagement
+      target: metrics/definitions/social-engagement
       aggregation: sum
       breakdown_by: platform
     - source_field: clicks
-      target: metrics/marketing/social-clicks
+      target: metrics/definitions/social-clicks
       aggregation: sum
       breakdown_by: platform
 

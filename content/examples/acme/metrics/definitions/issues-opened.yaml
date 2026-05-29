@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.14.2/metric.schema.json
+id: metrics/definitions/issues-opened
+name: "GitHub Issues Opened"
+abbreviation: "Iss Open"
+description: "Count of GitHub issues opened, a leading indicator of engineering and support load."
+formula: null
+unit: count
+direction: neutral
+frequency: daily
+source:
+  system: other
+  query: "count(issue_number) of GitHub issues opened in the reporting period"
+  integration: integrations/sources/github-issues
+xbrl_mapping: null
+iso_30414_mapping: null
+related_metrics: []
+tags:
+  - integration-derived

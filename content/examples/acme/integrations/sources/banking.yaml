@@ -41,7 +41,7 @@ pipeline:
   date_field: date
   mappings:
     - source_field: amount
-      target: metrics/finance/bank-transactions
+      target: metrics/definitions/bank-transactions
       aggregation: sum
       breakdown_by: category
 

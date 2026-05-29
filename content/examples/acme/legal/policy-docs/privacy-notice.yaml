@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.14.2/policy-doc.schema.json
+id: legal/policy-docs/privacy-notice
+entity: entity/acme-corp
+kind: privacy
+name: Privacy Notice
+version: 1.0.0
+status: published
+audience: public
+artefact_ref: legal/policy-docs/privacy-notice.md
+owner: people/team/david-tanaka
+approver: people/team/alex-chen
+effective_from: '2026-01-01'
+review_cadence: P12M
+next_review_due: '2027-01-01'
+statutory_basis:
+  - GDPR Art. 13
+  - GDPR Art. 14
+  - GDPR Art. 12 (transparent information)
+  - ePrivacy Directive Art. 5(3) (cookies)
+attestation_required: false
+attestations: []
+confidentiality: public
+supersedes: []

@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.14.2/metric.schema.json
+id: metrics/definitions/voice-sessions
+name: "Voice Sessions"
+abbreviation: "Voice Sess"
+description: "Count of real-time voice sessions established via StreamConnect, broken down by room."
+formula: null
+unit: count
+direction: up
+frequency: daily
+source:
+  system: other
+  query: "count(participant_id where event_type='session_start') of StreamConnect events, grouped by room"
+  integration: integrations/sources/streamconnect
+xbrl_mapping: null
+iso_30414_mapping: null
+related_metrics: []
+tags:
+  - integration-derived

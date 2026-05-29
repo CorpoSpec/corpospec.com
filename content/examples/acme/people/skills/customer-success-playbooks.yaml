@@ -1,0 +1,11 @@
+id: people/skills/customer-success-playbooks
+entity: entity/acme-corp
+family: go_to_market
+name: Customer success playbooks
+description: >
+  Driving retention and expansion across the customer book: structured
+  onboarding, quarterly business reviews, health-score monitoring,
+  renewal execution, and at-risk-account recovery. Encompasses
+  expansion motions (upsell/cross-sell) and the playbook discipline
+  that sustains Acme's net revenue retention.
+training_refs: []

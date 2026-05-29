@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.14.2/metric.schema.json
+id: metrics/definitions/ios-ratings
+name: "iOS App Store Rating"
+abbreviation: "iOS ★"
+description: "Average star rating of the Acme Workflow iOS app, broken down by app."
+formula: null
+unit: score
+direction: up
+frequency: daily
+source:
+  system: other
+  query: "avg(ratings) over the App Store Connect ratings feed"
+  integration: integrations/sources/app-store-connect
+xbrl_mapping: null
+iso_30414_mapping: null
+related_metrics: []
+tags:
+  - integration-derived

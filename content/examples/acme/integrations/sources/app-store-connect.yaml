@@ -38,13 +38,13 @@ pipeline:
   date_field: date
   mappings:
     - source_field: downloads
-      target: metrics/growth/ios-downloads
+      target: metrics/definitions/ios-downloads
       aggregation: sum
     - source_field: revenue
-      target: metrics/revenue/ios-revenue
+      target: metrics/definitions/ios-revenue
       aggregation: sum
     - source_field: ratings
-      target: metrics/engagement/ios-ratings
+      target: metrics/definitions/ios-ratings
       aggregation: avg
       breakdown_by: app_id
 

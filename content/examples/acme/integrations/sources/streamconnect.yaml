@@ -32,7 +32,7 @@ pipeline:
   date_field: event_timestamp
   mappings:
   - source_field: participant_id
-    target: metrics/engagement/voice-sessions
+    target: metrics/definitions/voice-sessions
     aggregation: count
     breakdown_by: room_id
 outputs: []

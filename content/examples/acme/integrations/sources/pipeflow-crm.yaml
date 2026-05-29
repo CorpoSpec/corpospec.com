@@ -38,11 +38,11 @@ pipeline:
   date_field: updated_at
   mappings:
     - source_field: deal_value
-      target: metrics/revenue/pipeline-value
+      target: metrics/definitions/sales-pipeline-value
       aggregation: sum
       breakdown_by: deal_stage
     - source_field: contact_id
-      target: metrics/sales/contacts-synced
+      target: metrics/definitions/contacts-synced
       aggregation: count
 
 outputs: []

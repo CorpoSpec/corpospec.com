@@ -47,10 +47,10 @@ pipeline:
   date_field: created_at
   mappings:
     - source_field: issue_number
-      target: metrics/engineering/issues-opened
+      target: metrics/definitions/issues-opened
       aggregation: count
     - source_field: state
-      target: metrics/engineering/issues-closed
+      target: metrics/definitions/issues-closed
       aggregation: count
 
 outputs: []

@@ -13,7 +13,7 @@ gdpr_kids: false
 # absent.
 app_store_content_rating: "Everyone"
 admob_category_filter: null
-policy: legal/policies/privacy-notice
+policy: legal/policy-docs/privacy-notice
 notes: >
   The absence of an age gate is intentional. If Acme ever expands into
   consumer / social use cases (out of scope for the 2026 roadmap), this

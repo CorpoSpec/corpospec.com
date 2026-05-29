@@ -32,7 +32,7 @@ pipeline:
   date_field: updated_at
   mappings:
     - source_field: row_data
-      target: metrics/operations/database-writes
+      target: metrics/definitions/database-writes
       aggregation: count
       breakdown_by: table_name
 

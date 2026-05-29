@@ -1,0 +1,11 @@
+id: people/skills/aws
+entity: entity/acme-corp
+family: engineering
+name: AWS cloud infrastructure
+description: >
+  Operating Acme's production estate on AWS: ECS/Fargate service
+  deployment, RDS Postgres administration, VPC networking, IAM
+  least-privilege policy design, CloudWatch observability, and
+  infrastructure-as-code via Terraform. Includes cost management and
+  incident response for the customer-facing platform.
+training_refs: []

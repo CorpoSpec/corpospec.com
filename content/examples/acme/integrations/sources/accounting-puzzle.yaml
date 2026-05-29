@@ -38,7 +38,7 @@ pipeline:
   date_field: transaction_date
   mappings:
     - source_field: amount
-      target: metrics/finance/accounting-transactions
+      target: metrics/definitions/accounting-transactions
       aggregation: sum
       breakdown_by: category
 

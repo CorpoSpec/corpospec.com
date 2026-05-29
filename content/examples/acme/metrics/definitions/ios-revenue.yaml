@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.14.2/metric.schema.json
+id: metrics/definitions/ios-revenue
+name: "iOS App Revenue"
+abbreviation: "iOS Rev"
+description: "Gross proceeds from in-app purchases and subscriptions on the iOS app, before App Store commission."
+formula: null
+unit: currency
+direction: up
+frequency: daily
+source:
+  system: other
+  query: "sum(revenue) per reporting period from App Store Connect financial reports"
+  integration: integrations/sources/app-store-connect
+xbrl_mapping: null
+iso_30414_mapping: null
+related_metrics: []
+tags:
+  - integration-derived

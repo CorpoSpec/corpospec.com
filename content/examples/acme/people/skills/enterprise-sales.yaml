@@ -1,0 +1,11 @@
+id: people/skills/enterprise-sales
+entity: entity/acme-corp
+family: go_to_market
+name: Enterprise sales execution
+description: >
+  Closing mid-market and enterprise SaaS deals: multi-threaded
+  stakeholder mapping, MEDDPICC qualification, security-review and
+  procurement navigation, ROI-based value selling, and contract
+  negotiation. Includes pipeline forecasting and CRM hygiene in the
+  Attio and PipeFlow systems Acme runs.
+training_refs: []

@@ -41,7 +41,7 @@ pipeline:
   date_field: timestamp
   mappings:
     - source_field: message_id
-      target: metrics/operations/messages-count
+      target: metrics/definitions/messages-count
       aggregation: count
       breakdown_by: channel_id
 

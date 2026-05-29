@@ -1,0 +1,10 @@
+id: people/skills/typescript
+entity: entity/acme-corp
+family: engineering
+name: TypeScript & Node.js
+description: >
+  Type-safe application development across the Acme Workflow stack: strict
+  TypeScript, React frontend, Node.js services, REST API design, and
+  test-driven delivery with Vitest. Encompasses async patterns, generics,
+  and discriminated unions used throughout the product codebase.
+training_refs: []

@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.14.2/metric.schema.json
+id: metrics/definitions/contacts-synced
+name: "CRM Contacts Synced"
+abbreviation: "Cts Sync"
+description: "Count of contacts synchronised from the PipeFlow CRM — a data-coverage indicator."
+formula: null
+unit: count
+direction: up
+frequency: daily
+source:
+  system: other
+  query: "count(contact_id) of PipeFlow contacts synced in the reporting period"
+  integration: integrations/sources/pipeflow-crm
+xbrl_mapping: null
+iso_30414_mapping: null
+related_metrics: []
+tags:
+  - integration-derived

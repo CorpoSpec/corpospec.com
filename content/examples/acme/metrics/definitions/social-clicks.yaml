@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.14.2/metric.schema.json
+id: metrics/definitions/social-clicks
+name: "Social Media Link Clicks"
+abbreviation: "Soc Clk"
+description: "Total link clicks driven from Acme's social posts across platforms."
+formula: null
+unit: count
+direction: up
+frequency: daily
+source:
+  system: other
+  query: "sum(clicks) of Buffer posts, grouped by platform"
+  integration: integrations/sources/buffer
+xbrl_mapping: null
+iso_30414_mapping: null
+related_metrics: []
+tags:
+  - integration-derived

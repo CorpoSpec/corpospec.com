@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.14.2/metric.schema.json
+id: metrics/definitions/accounting-transactions
+name: "Accounting Transaction Volume"
+abbreviation: "Acct Txn"
+description: "Total monetary volume of bookkeeping transactions ingested from the accounting ledger, broken down by category."
+formula: null
+unit: currency
+direction: neutral
+frequency: daily
+source:
+  system: other
+  query: "sum(amount) of Puzzle ledger transactions, grouped by category"
+  integration: integrations/sources/accounting-puzzle
+xbrl_mapping: null
+iso_30414_mapping: null
+related_metrics: []
+tags:
+  - integration-derived

@@ -38,7 +38,7 @@ pipeline:
   date_field: effective_date
   mappings:
     - source_field: document_id
-      target: metrics/legal/documents-count
+      target: metrics/definitions/documents-count
       aggregation: count
       breakdown_by: document_type
 
