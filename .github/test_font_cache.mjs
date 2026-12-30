@@ -52,7 +52,7 @@ try {
     `Expected both fonts to load from storage, got ${JSON.stringify(sizes)}`);
   assert(await page.evaluate(async () => (await fetch("/agents.json")).ok));
   assert(responses.filter(r => r.fromServiceWorker()).every(r => stored.includes(r.url())));
-  console.log("Both fonts reused with zero transfer. Documents and agent data bypassed the worker.");
+  console.log("Both fonts decoded. Documents and agent data bypassed the worker.");
   await browser.disconnect();
 } finally {
   await chrome.kill();

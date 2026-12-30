@@ -81,6 +81,7 @@ def main():
             # The server must see exactly one download of each font in total.
             if len(server.font_requests) != 2 or len(set(server.font_requests)) != 2:
                 raise ValueError(f"Expected two distinct font downloads, got {server.font_requests}")
+            print("Both fonts reused with zero transfer on the second visit.", flush=True)
             for device in ("mobile", "desktop"):
                 for path in pages:
                     scores, issues, tbt, lcp = audit(origin + path, Path(tmp) / "report.json", device)

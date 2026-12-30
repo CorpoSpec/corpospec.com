@@ -88,7 +88,7 @@ exact copies of the published files in `dist/`. `pnpm seo` checks the sitemap, c
 structured data, social cards and inline styles across the build. `pnpm lighthouse`
 starts a temporary loopback server. A disposable Chrome profile checks that both
 fonts load without a network transfer on a return visit after clearing the HTTP
-cache. Lighthouse then audits seven representative pages on mobile and desktop,
+cache. Lighthouse then audits eight representative pages on mobile and desktop,
 each in a fresh browser profile. Set `CHROME_PATH` if Chrome is not detected.
 The GitHub Actions summary shows every score, total blocking time and largest
 contentful paint.
