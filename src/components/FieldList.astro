@@ -1,0 +1,163 @@
+---
+import { columns, constraints, summary } from "../lib/catalog.ts";
+import { listSlugs, type JsonSchema, type SchemaFile } from "../lib/schemas.ts";
+interface Props {
+  parent: JsonSchema;
+  schema: SchemaFile;
+  version: string;
+  prefix?: string;
+}
+const { parent, schema, version, prefix = "" } = Astro.props;
+const slugs = listSlugs(version);
+const fields = columns(parent);
+---
+
+<dl>
+  {
+    fields.map((field) => {
+      const id = "field-" + prefix + field.name;
+      const desc = summary(
+        field.schema.description ??
+          (field.defs.length === 1 ? schema.$defs?.[field.defs[0]]?.description : ""),
+      );
+      const terms = constraints(field.schema);
+      const targets = field.targets.filter((slug) => slugs.includes(slug));
+      return (
+        <div id={id} data-field={field.name} data-required={String(field.required)}>
+          <dt>
+            <a href={"#" + id} class="name mono">
+              {field.name}
+            </a>
+            <small class:list={{ required: field.required }}>
+              {field.required ? "Required" : "Optional"}
+            </small>
+          </dt>
+          <dd>
+            <div class="type mono">
+              {field.type
+                .split(/(\w+)/)
+                .map((token) =>
+                  field.defs.includes(token) && Object.hasOwn(schema.$defs ?? {}, token) ? (
+                    <a href={"#def-" + token}>{token}</a>
+                  ) : (
+                    token
+                  ),
+                )}
+            </div>
+            {desc && <p>{desc}.</p>}
+            {terms.length > 0 && (
+              <div class="terms">
+                {terms.map((term) => (
+                  <code>{term}</code>
+                ))}
+              </div>
+            )}
+            {targets.length > 0 && (
+              <div class="targets">
+                Links to{" "}
+                {targets.map((target) => (
+                  <a href={`/schemas/${version}/${target}/`} class="mono">
+                    {target}
+                  </a>
+                ))}
+              </div>
+            )}
+            {field.targets.includes("self") && <div class="targets">Identifies this record</div>}
+            {field.targets.includes("artefact") && <div class="targets">Points to a file</div>}
+          </dd>
+        </div>
+      );
+    })
+  }
+</dl>
+<style>
+  dl {
+    margin: 0;
+  }
+  dl > div {
+    display: grid;
+    grid-template-columns: 31% minmax(0, 1fr);
+    gap: 22px;
+    border-top: 1px solid var(--rule-soft);
+    padding: 19px 21px;
+    overflow-wrap: anywhere;
+  }
+  dl > div:first-child {
+    border-top: none;
+  }
+  dl > div:target {
+    background: var(--accent-soft);
+    box-shadow: inset 3px 0 var(--accent);
+  }
+  .name {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .name:hover {
+    color: var(--accent);
+  }
+  dt small {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 5px;
+  }
+  dt .required {
+    color: var(--accent-ink);
+    font-weight: 550;
+  }
+  dd {
+    margin: 0;
+  }
+  .type {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.75;
+    color: var(--ink-soft);
+  }
+  .type a {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  dd p {
+    color: var(--ink-soft);
+    font-size: 14px;
+    line-height: 1.6;
+    margin-top: 4px;
+  }
+  .terms,
+  .targets {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 9px;
+  }
+  .terms code {
+    color: var(--ink-soft);
+    padding: 2px 6px;
+  }
+  .targets a {
+    font-size: 12px;
+    text-decoration: underline;
+  }
+  @media (max-width: 620px) {
+    dl > div {
+      grid-template-columns: 1fr;
+      padding: 16px;
+      gap: 7px;
+    }
+    dt {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      justify-content: space-between;
+    }
+    dt small {
+      margin-top: 0;
+    }
+  }
+</style>

@@ -1,0 +1,98 @@
+---
+import { Code } from "astro:components";
+import Icon from "../components/Icon.astro";
+
+interface Props {
+  label: string;
+  code: string;
+  lang: "yaml" | "json" | "markdown" | "bash" | "plaintext";
+  href?: string;
+}
+
+const { label, code, lang, href } = Astro.props;
+---
+
+<figure class="snippet">
+  <figcaption>
+    {lang === "bash" ? (
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round">
+        <path d="m2 3 5 5-5 5M8 13h6" />
+      </svg>
+    ) : <Icon name="file" size={16} />}
+    {href ? <a href={href}>{label}</a> : <span>{label}</span>}
+    <button class="js-only" type="button" aria-label={`Copy ${label}`} data-copy={code}>
+      <Icon name="copy" size={15} />
+      Copy
+    </button>
+  </figcaption>
+  <Code code={code} lang={lang} theme="github-dark-default" aria-label={label} tabindex="0" />
+</figure>
+
+<style>
+  .snippet {
+    margin: 20px 0;
+    background: #141823;
+    color: #e6e9f4;
+    border-radius: var(--radius);
+    border: 1px solid #303747;
+    overflow: hidden;
+  }
+  figcaption {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #ccd1e2;
+    border-bottom: 1px solid #303747;
+    background: #1c2131;
+    padding: 8px 12px 8px 20px;
+    font: 500 12px/1.6 var(--font-mono);
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+  figcaption > :global(svg) { color: #a4adff; flex: none; }
+  figcaption > a { color: inherit; }
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    flex: none;
+    white-space: nowrap;
+    font: 500 12px var(--font-sans);
+    color: #d3d9eb;
+    background: transparent;
+    border: 1px solid #444d63;
+    border-radius: 6px;
+    padding: 7px 10px;
+    cursor: pointer;
+  }
+  button:hover { color: white; background: #31394f; }
+  .snippet :focus-visible { outline: 2px solid #afb7ff; outline-offset: -2px; }
+  .snippet :global(pre) {
+    padding: 18px 22px 22px;
+    margin: 0;
+    background: transparent !important;
+    border: none;
+    border-radius: 0;
+    font: 13.5px/1.75 var(--font-mono);
+    tab-size: 2;
+    overflow-x: auto;
+    scrollbar-color: #55607b transparent;
+  }
+  .snippet :global(pre code) {
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: inherit;
+  }
+  @media (max-width: 600px) {
+    figcaption { padding-left: 14px; gap: 7px; }
+    .snippet :global(pre) { padding: 14px; font-size: 12.5px; }
+  }
+  @media print {
+    button { display: none; }
+  }
+</style>

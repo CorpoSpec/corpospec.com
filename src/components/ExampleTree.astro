@@ -1,0 +1,25 @@
+---
+import type { Folder } from "../lib/example.ts";
+
+interface Props {
+  folder: Folder;
+  selected: string;
+}
+
+const { folder, selected } = Astro.props;
+---
+
+{folder.files.map(file => (
+  <a href={`${file.href}#files`} aria-current={file.name === selected ? "page" : undefined}>{file.name}</a>
+))}
+{folder.folders.map(child => {
+  const active = selected.startsWith(child.name + "/");
+  return (
+    <details open={active}>
+      <summary><span>{child.name}</span></summary>
+      <div>
+        <Astro.self folder={child} selected={active ? selected.slice(child.name.length + 1) : ""} />
+      </div>
+    </details>
+  );
+})}

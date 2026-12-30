@@ -8,7 +8,11 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "test": "python3 -B .github/test_schemas.py && node --experimental-strip-types src/lib/catalog.test.mjs",
+    "verify": "python3 -B .github/schemas.py verify",
+    "schemas:latest": "python3 -B .github/schemas.py latest",
+    "schemas:stage": "python3 -B .github/schemas.py stage"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",
