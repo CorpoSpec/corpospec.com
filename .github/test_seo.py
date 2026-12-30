@@ -63,14 +63,14 @@ class Page(HTMLParser):
         self.close()
 
     def handle_starttag(self, tag, attrs):
-        if tag not in ("html", "main", "title", "h1", "meta", "link", "script", "a"):
+        if tag not in ("html", "main", "title", "h1", "meta", "link", "script", "style", "a"):
             return
         attr = dict(attrs)
         if tag == "html":
             self.fields["lang"].append(attr.get("lang", ""))
         elif tag == "main":
             self.fields["main"].append(True)
-        elif tag in ("title", "h1") or (tag == "script" and attr.get("type") == "application/ld+json"):
+        elif tag in ("title", "h1", "style") or (tag == "script" and attr.get("type") == "application/ld+json"):
             self.capture = tag
             self.fields[tag].append("")
         elif tag == "meta":
@@ -78,6 +78,7 @@ class Page(HTMLParser):
             self.fields[key.lower()].append(attr.get("content") or "")
         elif tag == "link":
             for rel in (attr.get("rel") or "").lower().split():
+                require(rel != "stylesheet", f"External stylesheet {attr.get('href')}")
                 if rel == "alternate":
                     self.alternates.add((attr.get("type"), attr.get("href")))
                 elif rel in ("canonical", "sitemap", "ai-catalog", "describedby"):
@@ -148,6 +149,9 @@ def check_page(page, route, latest, redirects, unique):
                 f"Expected immediate redirect and fallback link to {destination}")
         return False
     require(not page.fields["refresh"], "Unrecognized refresh redirect")
+    styles = "".join(page.fields["style"])
+    require(styles and "@import" not in styles, "Expected inline CSS without blocking imports")
+    require("data:font/" not in styles, "Keep fonts separate from page CSS for cache reuse")
     require(page.one("lang") == "en" and len(page.fields["main"]) == 1, "Missing language or main")
     heading = " ".join(page.one("h1").split())
     page.one("viewport")
@@ -186,6 +190,12 @@ def check_page(page, route, latest, redirects, unique):
 
 def verify(dist):
     check_robots(dist)
+    worker = (dist / "font-cache.js").read_text()
+    home = (dist / "index.html").read_text()
+    for family in ("inter", "jetbrains-mono"):
+        font, = (dist / "_astro").glob(f"{family}-latin-wght-normal.*.woff2")
+        url = "/_astro/" + font.name
+        require(url in worker and url in home, f"Missing fingerprinted font {url}")
     sitemap = sitemap_urls(dist)
     versions = [p.name for p in (dist / "schemas").iterdir() if VERSION.fullmatch(p.name) and p.is_dir()]
     require(versions, "Missing stable releases")

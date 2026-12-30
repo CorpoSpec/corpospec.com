@@ -21,11 +21,14 @@ const share = ui.querySelector<HTMLButtonElement>("#share")!;
 const warning = ui.querySelector<HTMLElement>("#selection-warning")!;
 const center = ui.querySelector<HTMLAnchorElement>(".center")!;
 const loop = ui.querySelector<HTMLElement>(".recursive")!;
+const connections = ui.querySelector<HTMLElement>("#connections")!;
 const diagram = ui.querySelector<HTMLElement>(".diagram")!;
 const wires = diagram.querySelector("svg")!;
 const layer = wires.querySelector("g")!;
 const tabs = ui.querySelectorAll<HTMLButtonElement>(".tabs [aria-controls]");
 const mobile = matchMedia("(max-width: 880px)");
+// The diagram stacks and hides #wires below the sidebar breakpoint.
+const stacked = matchMedia("(max-width: 675px)");
 const initial = new URLSearchParams(location.search).get("pillar");
 if (initial && groups.has(initial)) group.value = initial;
 
@@ -48,26 +51,28 @@ function selected() {
   return new URLSearchParams(location.hash.slice(1)).get("entity");
 }
 
-let current: RecordRow;
-function activeLink(scroll = false) {
-  for (const item of choices.querySelectorAll("a")) {
-    if (item.hash === "#entity=" + current.slug) {
-      item.setAttribute("aria-current", "true");
-      if (scroll) choices.scrollTop = item.offsetTop - (choices.clientHeight - item.offsetHeight) / 2;
-    } else item.removeAttribute("aria-current");
+// Filtering reorders the same records. Reuse their links and keep the current
+// selection even when it temporarily falls outside the filtered list.
+const choiceLinks = new Map<RecordRow, HTMLAnchorElement>();
+let activeChoice: HTMLAnchorElement | undefined;
+function choiceLink(row: RecordRow) {
+  let link = choiceLinks.get(row);
+  if (!link) {
+    link = node(row);
+    choiceLinks.set(row, link);
   }
+  return link;
 }
 
 function renderChoices() {
   const rows = searchCatalog(records, query.value).filter(
     (row) => !group.value || row.pillar === group.value,
   );
-  choices.replaceChildren(...rows.map((row) => node(row)));
-  choices.scrollTop = 0;
+  choices.replaceChildren(...rows.map(choiceLink));
   ui.querySelector(".count")!.textContent = rows.length + (rows.length === 1 ? " schema" : " schemas");
   empty.hidden = rows.length !== 0;
   choices.hidden = !rows.length;
-  activeLink();
+  if (activeChoice) choices.scrollTop = 0;
 }
 
 query.oninput = renderChoices;
@@ -96,16 +101,23 @@ choices.onkeydown = (event) => {
   if (next instanceof HTMLElement) next.focus();
 };
 
-// Measure only visible buttons. Lines stay attached when long field names wrap,
-// fonts load or the viewport changes. The HTML links work without the SVG.
+// Both sides can change together. Read their geometry in one frame, then
+// replace the paths in one write. The stacked layout uses just the HTML links.
+let drawPending = false;
+function scheduleDraw() {
+  if (drawPending || stacked.matches || connections.hidden) return;
+  drawPending = true;
+  requestAnimationFrame(draw);
+}
 function draw() {
-  layer.replaceChildren();
-  if (!wires.clientWidth) return;
+  drawPending = false;
+  if (stacked.matches || connections.hidden) return;
   const offset = wires.getBoundingClientRect();
+  if (!offset.width) return;
   const mid = center.getBoundingClientRect();
   const y = mid.top + mid.height / 2 - offset.top;
-  for (const link of diagram.querySelectorAll(".links a")) {
-    const rect = link.getBoundingClientRect();
+  const bounds = Array.from(diagram.querySelectorAll(".links a"), (link) => link.getBoundingClientRect());
+  const paths = bounds.map((rect) => {
     const incoming = rect.left < mid.left;
     const x1 = (incoming ? rect.right : mid.right) - offset.left;
     const x2 = (incoming ? mid.left : rect.left) - offset.left - 3;
@@ -115,10 +127,12 @@ function draw() {
     const curve = document.createElementNS("http://www.w3.org/2000/svg", "path");
     curve.setAttribute("d", `M${x1} ${y1} C${m} ${y1},${m} ${y2},${x2} ${y2}`);
     curve.setAttribute("marker-end", "url(#head)");
-    layer.append(curve);
-  }
+    return curve;
+  });
+  layer.replaceChildren(...paths);
 }
-const resize = new ResizeObserver(draw);
+stacked.addEventListener("change", scheduleDraw);
+const resize = new ResizeObserver(scheduleDraw);
 resize.observe(diagram);
 resize.observe(center);
 for (const section of diagram.querySelectorAll(".side")) resize.observe(section);
@@ -140,7 +154,7 @@ function showSide(direction: "incoming" | "outgoing", links: RelationEdge[]) {
     prev.disabled = start === 0;
     next.disabled = start + size >= links.length;
     pager.querySelector("span")!.textContent = `${start + 1}–${start + items.length} of ${links.length}`;
-    draw();
+    scheduleDraw();
   }
   prev.onclick = () => {
     start -= size;
@@ -159,7 +173,7 @@ function showRecord() {
   const fallback = records.find((item) =>
     group.value ? item.pillar === group.value : item.slug === "person",
   );
-  current = row || fallback || records[0];
+  const current = row || fallback || records[0];
   warning.hidden = !slug || !!row;
   warning.textContent = warning.hidden
     ? ""
@@ -201,7 +215,12 @@ function showRecord() {
       return link;
     }),
   );
-  activeLink(true);
+  activeChoice?.removeAttribute("aria-current");
+  activeChoice = choiceLink(current);
+  activeChoice.setAttribute("aria-current", "true");
+  if (activeChoice.isConnected) {
+    choices.scrollTop = activeChoice.offsetTop - (choices.clientHeight - activeChoice.offsetHeight) / 2;
+  }
 }
 
 tabs.forEach(
@@ -211,7 +230,7 @@ tabs.forEach(
         button.setAttribute("aria-pressed", String(button === tab));
         document.getElementById(button.getAttribute("aria-controls")!)!.hidden = button !== tab;
       }
-      draw();
+      scheduleDraw();
     }),
 );
 ui.addEventListener("click", (event) => {
@@ -223,7 +242,6 @@ ui.addEventListener("click", (event) => {
   if (!choices.contains(anchor) || mobile.matches) title.focus({ preventScroll: true });
 });
 window.addEventListener("hashchange", showRecord);
-showRecord();
 renderChoices();
-activeLink(true);
-document.fonts.ready.then(draw);
+showRecord();
+document.fonts.ready.then(scheduleDraw);

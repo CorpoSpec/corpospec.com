@@ -65,7 +65,7 @@ jobs:
           pnpm verify --base "$BASE"
           pnpm seo
 
-      - name: Audit mobile performance, accessibility, SEO and agent discovery
+      - name: Audit mobile and desktop performance, accessibility, SEO and agent discovery
         run: pnpm lighthouse
 
       - name: Upload Pages artifact
