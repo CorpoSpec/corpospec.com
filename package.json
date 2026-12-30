@@ -9,7 +9,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "python3 -B .github/test_schemas.py && node --experimental-strip-types src/lib/catalog.test.mjs && node --experimental-strip-types src/lib/agent.test.mjs && node src/lib/font-cache.test.mjs",
+    "test": "python3 -B .github/test_schemas.py && python3 -B .github/test_lighthouse.py && node --experimental-strip-types src/lib/catalog.test.mjs && node --experimental-strip-types src/lib/agent.test.mjs && node src/lib/font-cache.test.mjs",
     "lighthouse": "python3 -B .github/lighthouse.py",
     "seo": "python3 -B .github/test_seo.py",
     "verify": "python3 -B .github/schemas.py verify",
@@ -28,7 +28,9 @@
     "@astrojs/check": "^0.9.12",
     "@astrojs/sitemap": "^3.7.8",
     "@types/js-yaml": "^4.0.9",
+    "chrome-launcher": "1.2.3",
     "lighthouse": "13.9.1",
+    "puppeteer-core": "26.3.0",
     "typescript": "^6.0.3"
   },
   "packageManager": "pnpm@10.30.3",

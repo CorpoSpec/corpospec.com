@@ -35,9 +35,15 @@ importers:
       '@types/js-yaml':
         specifier: ^4.0.9
         version: 4.0.9
+      chrome-launcher:
+        specifier: 1.2.3
+        version: 1.2.3
       lighthouse:
         specifier: 13.9.1
         version: 13.9.1
+      puppeteer-core:
+        specifier: 26.3.0
+        version: 26.3.0
       typescript:
         specifier: ^6.0.3
         version: 6.0.3

@@ -85,9 +85,19 @@ pnpm lighthouse
 
 The build checks the guide against the latest required fields. `pnpm verify` checks internal links, anchors, generated pages, search indexes and
 exact copies of the published files in `dist/`. `pnpm seo` checks the sitemap, canonical URLs, crawl paths,
-structured data, social cards and inline styles across the build. `pnpm lighthouse` uses Chrome
-and a temporary loopback server to audit seven representative pages on mobile and desktop. Set `CHROME_PATH`
-if Chrome is not detected. The lab scores appear in the GitHub Actions summary.
+structured data, social cards and inline styles across the build. `pnpm lighthouse`
+starts a temporary loopback server. A disposable Chrome profile checks that both
+fonts load without a network transfer on a return visit after clearing the HTTP
+cache. Lighthouse then audits eight representative pages on mobile and desktop,
+each in a fresh browser profile. Set `CHROME_PATH` if Chrome is not detected.
+The GitHub Actions summary shows every score, total blocking time and largest
+contentful paint.
+
+The mobile homepage showed substantial [timing variation](https://github.com/GoogleChrome/lighthouse/blob/main/docs/variability.md)
+on hosted runners. CI takes three independent cold measurements on every run and
+requires a median performance score of at least 90. Other pages and desktop use
+a single performance measurement with the same minimum. All accessibility, SEO,
+best practices and agent discovery checks must pass on every measurement.
 
 Astro inlines the styles each page needs for first paint. Font files stay separate
 so the browser can reuse them. After load, a service worker saves only the two
