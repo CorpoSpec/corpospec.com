@@ -1,0 +1,136 @@
+---
+// Period balances from the pinned subscription comparison in the lifecycle
+// guide. Keep cash in integer cents until formatting for display.
+const scenarios = [
+  {
+    label: "Normal",
+    cash: [0, 3000, 6000, 15000, 21000, 34500, 51000, 70500, 91500, 112500],
+    active: [2, 3, 5, 6, 8, 11, 13, 14, 14, 14],
+  },
+  {
+    label: "Constrained",
+    cash: [0, 1500, 1500, 6000, 6000, 13500, 24000, 37500, 54000, 73500],
+    active: [1, 1, 2, 2, 4, 7, 9, 11, 13, 14],
+  },
+  {
+    label: "Sunset",
+    cash: [0, 3000, 6000, 15000, 21000, 22500, 22500, 22500, 22500, 22500],
+    active: [2, 3, 5, 6, 0, 0, 0, 0, 0, 0],
+  },
+];
+const exiting = [0, 0, 1, 0, 7, 5, 3, 1, 0, 0];
+const months = scenarios[0].cash.map((_, i) => i);
+const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+function note(i: number) {
+  if (i < 4) return "The normal and sunset scenarios follow the same schedule through month four.";
+  if (!exiting[i]) return "The service has closed. All eight departing accounts have completed erasure.";
+  const waiting = exiting[i] === 1 ? "One account awaits" : `${exiting[i]} accounts await`;
+  return `Service has stopped. ${waiting} final erasure after export.`;
+}
+---
+
+<figure aria-labelledby="cash-caption">
+  <figcaption id="cash-caption">Cash collected to date · USD</figcaption>
+  <div class="hint">Select a month to compare collections and active accounts.</div>
+  <div class="chart" role="radiogroup" aria-label="Subscription month">
+    {months.map(i => (
+      <div class="month">
+        <label style={`grid-column:${i+1}`}>
+          <input type="radio" name="subscription-month" checked={i === 9}
+            aria-label={`Month ${i+1}`} aria-describedby={`snapshot-${i}`} />
+          {i === 0 && <span class="scale" aria-hidden="true">
+            <span>900</span><span>600</span><span>300</span><span>0</span>
+          </span>}
+          <span class="bars" aria-hidden="true">
+            {scenarios.map(row => (
+              <span style={`height:${row.cash[i] / 1200}%`}></span>
+            ))}
+          </span>
+          <span class="tick">{i+1}</span>
+        </label>
+        <div class="detail" id={`snapshot-${i}`}>
+          {scenarios.map(row => (
+            <div class="reading">
+              <span class="key">{row.label}</span>
+              <strong>{money.format(row.cash[i] / 100)}</strong>
+              <span>{row.active[i]} active</span>
+            </div>
+          ))}
+          <div class="note"><b>Sunset · Month {i+1}</b> {note(i)}</div>
+        </div>
+      </div>
+    ))}
+  </div>
+</figure>
+
+<style>
+  figure {
+    margin: 24px 0;
+    padding: clamp(10px, 2.5vw, 24px);
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--rule);
+  }
+  figcaption { font-size: 17px; font-weight: 650; }
+  .hint, .reading, .note { font-size: 14px; color: var(--ink-soft); }
+  .hint { margin: 5px 0 15px; }
+  .chart { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .month { display: contents; }
+  label {
+    position: relative;
+    grid-row: 1;
+    cursor: pointer;
+    text-align: center;
+    font: 12px var(--font-mono);
+    color: var(--ink-soft);
+    border-radius: 5px;
+  }
+  label:has(input:checked), label:hover { background: var(--accent-soft); }
+  label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+  input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
+  .bars, .scale { height: clamp(132px, 23vw, 188px); }
+  .scale {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: repeat(4, 1fr);
+    justify-items: center;
+    align-items: end;
+    pointer-events: none;
+    font-size: 11px;
+  }
+  .scale span { padding-bottom: 3px; }
+  .bars {
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    gap: 3%;
+    background: repeating-linear-gradient(to top, var(--rule) 0 1px, transparent 1px 25%);
+  }
+  .bars span { width: 20%; border-radius: 2px 2px 0 0; }
+  .bars span:first-child, .reading:first-child .key::before { background: var(--accent); }
+  .bars span:nth-child(2), .reading:nth-child(2) .key::before {
+    background: repeating-linear-gradient(135deg, var(--ink-soft) 0 2px, var(--surface) 2px 3px);
+  }
+  .bars span:last-child, .reading:nth-child(3) .key::before { background: #d58334; }
+  .tick { display: block; padding: 8px 0; }
+  input:checked ~ .tick { color: var(--accent-ink); font-weight: 700; }
+  .detail {
+    display: none;
+    grid-row: 2;
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr 1.2fr 1fr;
+    column-gap: 4px;
+    padding-top: 20px;
+  }
+  .month:has(input:checked) .detail { display: grid; }
+  .key { font-weight: 550; }
+  .key::before { content: ""; display: inline-block; width: .65em; height: .65em; margin-right: .4em; border-radius: 2px; }
+  .reading strong { display: block; color: var(--ink); font-size: clamp(20px, 4vw, 27px); font-variant-numeric: tabular-nums; }
+  .note { grid-column: 1 / -1; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--rule); }
+  .note b { display: block; color: var(--ink); }
+  @media (max-width: 430px) {
+    .reading { font-size: 12px; }
+    .key::before { display: block; margin-bottom: 5px; }
+  }
+</style>
