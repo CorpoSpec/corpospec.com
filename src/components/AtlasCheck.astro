@@ -1,0 +1,97 @@
+---
+import Icon from "./Icon.astro";
+
+// Cost magnitudes in EUR cents from the Atlas journal and the two CLI runs.
+const costs = [
+  { label: "Processing", journal: 25000, revised: 14000 },
+  { label: "Operating costs", journal: 275000, revised: 286000 },
+];
+const total = (column: "journal" | "revised") => costs.reduce((sum, row) => sum + row[column], 0);
+const amount = (cents: number) => "€" + (cents / 100).toLocaleString("en-US");
+---
+
+<figure aria-labelledby="cost-caption">
+  <figcaption>
+    <span id="cost-caption"><Icon name="financials" size={18} /> Atlas EU · Q1 2026</span>
+    <label>
+      <input type="checkbox" checked aria-describedby="cost-result" />
+      Use revised plan
+    </label>
+  </figcaption>
+  <div class="ledger">
+    <table aria-labelledby="cost-caption">
+      <thead>
+        <tr><th scope="col">Cash out</th><th scope="col">Plan</th><th scope="col">Journal</th></tr>
+      </thead>
+      <tbody>
+        {costs.map(({ label, journal, revised }) => (
+          <tr>
+            <th scope="row">{label}</th>
+            <td><span class="revised">{amount(revised)}</span><span class="original">{amount(journal)}</span></td>
+            <td>{amount(journal)}</td>
+          </tr>
+        ))}
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">Subtotal</th>
+          <td><span class="revised">{amount(total("revised"))}</span><span class="original">{amount(total("journal"))}</span></td>
+          <td>{amount(total("journal"))}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <div id="cost-result" role="status">
+    <div class="original"><strong><Icon name="check" size={17} /> Pass</strong> Both payments match.</div>
+    <div class="revised"><strong><Icon name="x" size={17} /> Hold</strong> Both payments differ by €110.</div>
+    <span>17 of 17 events confirmed</span>
+  </div>
+</figure>
+
+<style>
+  figure {
+    --pad: clamp(14px, 3vw, 26px);
+    margin: 22px 0;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  figcaption, #cost-result {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding: 14px var(--pad);
+    gap: 8px 20px;
+  }
+  figcaption { border-bottom: 1px solid var(--rule); font-weight: 600; }
+  figcaption span, label, strong { display: inline-flex; align-items: center; gap: 8px; }
+  figcaption :global(svg), label { color: var(--accent-ink); }
+  label { font-size: 14px; cursor: pointer; min-height: 32px; }
+  input { margin: 0; width: 18px; height: 18px; cursor: pointer; accent-color: var(--accent); }
+  .ledger { padding: 8px var(--pad); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--ink-soft);
+    font-size: clamp(13px, 2.4vw, 15px);
+    text-align: right;
+  }
+  th, td { padding: 10px 0 10px 8px; }
+  th { font-weight: 500; }
+  th:first-child { padding-left: 0; text-align: left; }
+  td { font: 500 1em var(--font-mono); }
+  tbody, tfoot { border-top: 1px solid var(--rule); }
+  tfoot th, tfoot td { color: var(--ink); font-weight: 650; }
+  #cost-result {
+    color: var(--ink-soft);
+    font-size: 14px;
+    background: var(--paper-alt);
+    border-top: 1px solid var(--rule);
+  }
+  #cost-result span { font: 500 12px var(--font-mono); }
+  strong { gap: 4px; margin-right: 6px; vertical-align: middle; color: var(--positive); }
+  tbody .revised, .revised strong { color: var(--negative); font-weight: 650; }
+  figure:has(input:checked) .original, figure:has(input:not(:checked)) .revised { display: none; }
+</style>

@@ -43,11 +43,27 @@ test("the decisions on the homepage and why page agree with the public records",
   assert.equal(estimateRunway(actuals.balance_sheet.assets.cash_and_equivalents, monthly_net_burn), runway_months);
   assert.equal(estimateRunway(cash_split.operating, monthly_net_burn), unrestricted_runway_months);
   assert.equal(estimateRunway(cash_split.operating, monthly_net_burn + 50000), 15.31);
+  assert.equal(cash_split.operating - 3 * (monthly_net_burn + 50000), 4_985_000);
   assert.match(actuals.custom.assumptions.find(a => a.id === "asm-collections").description, /through June/);
   const roastery = examples.find(company => company.id === "roastery");
   const allocation = roastery.byPath.get("governance/decisions/0002-holiday-reserve").source;
   assert.match(allocation, /60 kg a week/);
   assert.match(allocation, /two consecutive weekly counts leave more than 40 eligible bags/);
+});
+
+test("the campaign in the close guide matches Creator ACME’s sponsorship record", () => {
+  const creator = examples.find(company => company.id === "creator-acme");
+  const subject = "creator/sponsorships/2026-q3-pipeline-deal";
+  const deal = load(creator.byPath.get(subject).source);
+  assert.equal(deal.id, subject);
+  assert.equal(deal.period.end, "2026-09-30");
+  assert.equal(deal.associated_videos.length, 3);
+  assert.match(deal.deliverables, /Three pre-roll integrations/);
+  const payment = load(creator.byPath.get("financials/subledger/bank-transactions/pipelineco-q3").source);
+  assert.equal(payment.booking_date, "2026-10-12");
+  assert.equal(payment.amount * 100, 1_850_000);
+  assert.equal(payment.currency, "USD");
+  assert.deepEqual(deal.deal_value, { amount: payment.amount, currency: payment.currency });
 });
 
 test("runway calculations require available cash and a positive monthly outflow", () => {
