@@ -5,8 +5,22 @@ publishes the static site to GitHub Pages.
 
 - The [specification](https://corpospec.com/spec/) describes the file layout, pillars and PathRefs.
 - The [guide](https://corpospec.com/guide/) walks through creating and validating a `.corpospec/` directory.
-- The [example](https://corpospec.com/example/) shows selected files from [ACME](content/examples/acme/). [Creator ACME](content/examples/creator-acme/) models a creator business.
+- The [value flow guide](https://corpospec.com/guide/flows/) shows how to compare delivery schedules and cash flow with the Rust CLI.
+- The [example browser](https://corpospec.com/example/) links files in two fictional repositories, [ACME](content/examples/acme/) and [Creator ACME](content/examples/creator-acme/). Each file links to its declared schema when available.
 - The [schema browser](https://corpospec.com/schemas/) lists published versions. Each file in [public/schemas/](public/schemas/) has a stable URL such as [the v0.18.2 entity schema](https://corpospec.com/schemas/v0.18.2/entity.schema.json).
+
+## How the reference stays current
+
+Each build reads the version directories in [public/schemas/](public/schemas/).
+The newest stable directory supplies the homepage, guide and specification.
+The directory, field search, relationship explorer and version comparisons
+come from those same files. No schema API runs in the browser.
+
+For current releases, the publisher sets `x-corpospec-pillar` and
+`x-corpospec-ref`. New groups get a label and icon automatically. To customize
+their appearance, update [pillar metadata](src/lib/schemas.ts),
+[icons](src/components/Icon.astro) and [colors](src/styles/global.css).
+Early releases use a fixed mapping and identify illustrative relationships.
 
 ## Validate the examples
 
@@ -26,14 +40,27 @@ version warnings and completeness suggestions. In a repository with its own
 ## Run the site
 
 Use Node.js 24 and the pnpm version pinned in [package.json](package.json).
+The release tests and deployment checks also use Python 3.11 or later.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [localhost:4321](http://localhost:4321). Run `pnpm check` for diagnostics
-and `pnpm build` to generate the site in `dist/`.
+Open [localhost:4321](http://localhost:4321). To run the same checks as a pull request, use the following commands.
+
+```sh
+pnpm check
+pnpm test
+pnpm build
+pnpm verify
+```
+
+The build checks the guide against the latest required fields. The last
+command checks internal links, anchors, generated pages, search indexes and
+exact copies of the published files in `dist/`. To add a release, run
+`pnpm schemas:stage "$TAG"` with an approved tag.
+See [Publishing schemas](CONTRIBUTING.md#publishing-schemas) for the offline option and review steps.
 
 ## Logo
 

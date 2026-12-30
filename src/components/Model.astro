@@ -1,0 +1,224 @@
+---
+import fs from "node:fs";
+// Reuse the published mark as paths so the same artwork sits on the plate in both themes.
+const svg = fs.readFileSync("public/brand/corpospec-mark.svg", "utf8");
+const mark = svg.match(/\sd="([^"]+)"/)?.[1];
+if (!mark) throw new Error("Missing symbol path");
+const plane =
+  "M-184 -8 -16 -92 Q0 -100 16 -92 L184 -8 Q200 0 184 8 L16 92 Q0 100 -16 92 L-184 8 Q-200 0 -184 -8Z";
+const side =
+  "M-192 0 Q-192 4 -184 8 L-16 92 Q0 100 16 92 L184 8 Q192 4 192 0 V23 Q192 27 184 31 L16 115 Q0 123 -16 115 L-184 31 Q-192 27 -192 23Z";
+---
+
+<div class="art" aria-hidden="true">
+  <svg viewBox="0 0 660 510" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="dots" width="17" height="17" patternUnits="userSpaceOnUse"
+        ><circle cx="8.5" cy="8.5" r=".95" fill="var(--dots)"></circle></pattern
+      >
+      <radialGradient id="fade"
+        ><stop stop-color="white"></stop><stop stop-color="white" offset=".55"></stop><stop
+          stop-color="white"
+          stop-opacity="0"
+          offset="1"></stop></radialGradient
+      >
+      <mask id="veil"><ellipse cx="330" cy="255" rx="340" ry="260" fill="url(#fade)"></ellipse></mask>
+      <pattern id="chips" width="20" height="10" patternUnits="userSpaceOnUse"
+        ><path d="M0 5 10 0 20 5 10 10Z" stroke="#777ee6" stroke-width=".5"></path></pattern
+      >
+      <linearGradient id="face" x1="0" y1="0" x2=".95" y2=".83">
+        <stop stop-color="#8998ff"></stop><stop offset=".46" stop-color="#5262f0"></stop><stop
+          offset="1"
+          stop-color="#3341cf"></stop>
+      </linearGradient>
+      <linearGradient id="rim">
+        <stop stop-color="#4455e9"></stop><stop offset=".45" stop-color="#3644cd"></stop><stop
+          offset=".5"
+          stop-color="#4452d8"></stop><stop offset=".55" stop-color="#2330a7"></stop><stop
+          offset="1"
+          stop-color="#182580"></stop>
+      </linearGradient>
+      <linearGradient id="glass" x1="0" y1="0" x2=".35" y2="1">
+        <stop stop-color="#e0e6ff"></stop><stop offset=".55" stop-color="#f9fbff"></stop><stop
+          offset="1"
+          stop-color="#c1ccff"></stop>
+      </linearGradient>
+      <linearGradient id="edge">
+        <stop stop-color="#c1caff"></stop><stop offset=".44" stop-color="#f0f3ff"></stop><stop
+          offset=".5"
+          stop-color="#e0e5ff"></stop><stop offset=".54" stop-color="#abb7ff"></stop><stop
+          offset="1"
+          stop-color="#dfe4ff"></stop>
+      </linearGradient>
+      <linearGradient id="silk" x1="0" y1="1" x2=".9" y2=".14">
+        <stop stop-color="#fff"></stop><stop offset=".6" stop-color="#f3f5ff"></stop><stop
+          offset="1"
+          stop-color="#b2c1ff"></stop>
+      </linearGradient>
+      <filter id="soft" x="-60%" y="-70%" width="220%" height="260%"
+        ><feGaussianBlur stdDeviation="13"></feGaussianBlur></filter
+      >
+      <path id="plate" d={plane}></path>
+      <path id="thickness" d={side}></path>
+      <path id="emblem" d={mark}></path>
+      <g id="terminal"
+        ><circle r="5" fill="var(--paper)" stroke="#747eec"></circle><circle r="2" fill="#5461dd"></circle></g
+      >
+      <g id="pin"><rect x="-2.5" y="-2.5" width="5" height="5" fill="var(--paper)" stroke="#8792e6"></rect></g
+      >
+      <g id="cross"><path d="M-5 0H5M0-5V5" stroke="var(--axis)"></path></g>
+    </defs>
+    <rect width="660" height="510" fill="url(#dots)" mask="url(#veil)"></rect>
+    <g stroke="var(--axis)" stroke-width=".8" opacity=".8">
+      <path d="m45 200 510 255M601 200 91 455M66 304 568 53M594 304 118 38" stroke-dasharray="4 5"></path>
+      <path d="M330 22V484M51 249H609" stroke-dasharray="2 6"></path>
+    </g>
+    {
+      [
+        [118, 38],
+        [568, 53],
+        [91, 455],
+        [555, 455],
+        [330, 22],
+        [330, 484],
+        [51, 249],
+        [609, 249],
+      ].map(([x, y]) => <use href="#cross" x={x} y={y} />)
+    }
+    <g transform="translate(330 0)">
+      <use href="#plate" y="376" fill="#3649b6" opacity=".18" filter="url(#soft)"></use>
+      <g transform="translate(0 336)">
+        <use href="#thickness" fill="url(#edge)" stroke="#7788dc"></use>
+        <use href="#plate" fill="url(#silk)" stroke="#7d8ee7"></use>
+        <use href="#plate" fill="url(#chips)" opacity=".55"></use>
+        <use href="#plate" transform="scale(.9)" stroke="#99a6ed" stroke-dasharray="4 4"></use>
+        <g stroke="#727fd6" stroke-width="1">
+          {Array.from({ length: 19 }, (_, i) => <path d={`M${30 + i * 3} ${94 - i * 1.5}v10`} />)}
+          {
+            [-1, 1].map((s) => (
+              <path d={`M${s * 171} 24l${s * 11} -5`} stroke-width="3" stroke-linecap="round" />
+            ))
+          }
+          <path d="m-158 32 31 16m6 3 6 3" stroke-width="3" stroke-linecap="round"></path>
+        </g>
+        <path d="M-144 58-12 124Q0 130 12 124L144 58" stroke="#8c9bef" stroke-dasharray="3 4"></path>
+      </g>
+      <g stroke="#6978de" stroke-dasharray="4 4" opacity=".9">
+        {[-1, 1].map((s) => <path d={`M${s * 175} 151V336M${s * 96} 188v182`} />)}
+        <path d="M0 232V417"></path>
+      </g>
+      <g transform="translate(0 241)">
+        <use href="#plate" y="57" fill="#283cc7" opacity=".22" filter="url(#soft)"></use>
+        <use href="#thickness" fill="url(#edge)" stroke="#6b7bdc"></use>
+        <use href="#plate" fill="url(#glass)" stroke="#6677df"></use>
+        <g stroke="#8491ed" stroke-width="1.2">
+          {
+            [-1, 1].map((s) => (
+              <g transform={`scale(${s} 1)`}>
+                <path d="M18 77 94 39H118L174 11M39 54l70-35h21l33-17M85 22l35-17h11l17-9M23 51l43-22" />
+                {[
+                  [18, 77],
+                  [39, 54],
+                  [174, 11],
+                  [148, -4],
+                  [23, 51],
+                  [163, 2],
+                ].map(([x, y]) => (
+                  <circle cx={x} cy={y} r="2.5" fill="#e1e9ff" />
+                ))}
+              </g>
+            ))
+          }
+        </g>
+        <g stroke="#6776d2" stroke-width="1.3">
+          {Array.from({ length: 28 }, (_, i) => <path d={`M${-151 + i * 3} ${35 + i * 1.5}v10`} />)}
+        </g>
+        {
+          [0, 1, 2].map((n) => (
+            <ellipse
+              transform={`translate(${147 + 9 * n} ${39 - n * 4.5}) skewY(-26)`}
+              rx="2.2"
+              ry="2.7"
+              fill="#4d60dd"
+            />
+          ))
+        }
+      </g>
+      <g transform="translate(0 147)">
+        <use href="#plate" y="64" transform="scale(.9)" fill="#2234b0" opacity=".32" filter="url(#soft)"
+        ></use>
+        <use href="#thickness" fill="url(#rim)" stroke="#2534ab"></use>
+        <use href="#plate" fill="url(#face)" stroke="#4553d3" stroke-width="1.4"></use>
+        <use href="#plate" stroke="#b8c5ff" opacity=".75" transform="scale(.988)"></use>
+        <use href="#plate" stroke="#b2bcff" stroke-dasharray="2 5" opacity=".6" transform="scale(.867)"></use>
+        <path d="M-173 27-16 105Q0 113 16 105L173 27" stroke="#8292fa" opacity=".65"></path>
+        <g transform="matrix(1.038 .519 -1.038 .519 0 -51)">
+          <use href="#emblem" fill="#0c1a8b" transform="translate(4 4)" opacity=".55"></use>
+          {
+            Array.from({ length: 4 }, (_, i) => (
+              <use href="#emblem" transform={`translate(${3 - i} ${3 - i})`} fill="#bccaff" />
+            ))
+          }
+          <use href="#emblem" fill="#fff"></use>
+        </g>
+      </g>
+    </g>
+    <g stroke="#828de0" stroke-linejoin="round">
+      <path d="M250 117 197 80H74M504 242 551 195H627M180 349 132 397H34"></path>
+    </g>
+    {
+      [
+        [250, 117],
+        [504, 242],
+        [180, 349],
+      ].map(([x, y]) => <use href="#terminal" x={x} y={y} />)
+    }
+    {
+      [
+        [74, 80],
+        [627, 195],
+        [34, 397],
+      ].map(([x, y]) => <use href="#pin" x={x} y={y} />)
+    }
+    <g class="label" fill="var(--ink-soft)">
+      <text x="74" y="68">manifest.yaml</text>
+      <text x="627" y="182" text-anchor="end">people/</text>
+      <text x="34" y="384">*.schema.json</text>
+    </g>
+  </svg>
+</div>
+<style>
+  .art {
+    --dots: #acb6dc;
+    --axis: #a5afce;
+    position: relative;
+  }
+  .art::before {
+    content: "";
+    position: absolute;
+    inset: 5% 0;
+    z-index: -1;
+    background: radial-gradient(ellipse, #dfe4ff91, transparent 71%);
+  }
+  .art svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+  .label {
+    font: 500 14px var(--font-mono);
+  }
+  @media (max-width: 980px) {
+    .label {
+      font-size: 17px;
+    }
+  }
+  :global([data-theme="dark"]) .art {
+    --dots: #555f86;
+    --axis: #606889;
+  }
+  :global([data-theme="dark"]) .art::before {
+    opacity: 0.22;
+  }
+</style>

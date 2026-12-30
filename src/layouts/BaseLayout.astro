@@ -2,26 +2,36 @@
 import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
 import "../styles/global.css";
+import Icon from "../components/Icon.astro";
+import Search from "../components/Search.astro";
+import { latestVersion } from "../lib/schemas.ts";
 
 interface Props {
   title?: string;
   description?: string;
-  /** Override the canonical URL. Defaults to Astro.url resolved against site. */
   canonical?: string;
-  /** Highlight a nav item. */
-  active?: "spec" | "schemas" | "guide" | "example" | null;
+  active?: "spec" | "schemas" | "guide" | "example" | "explore" | null;
+  version?: string;
 }
 
 const {
   title = "CorpoSpec — The open standard for Company as Code",
-  description = "CorpoSpec defines a machine-readable schema for company structure, governance, strategy, and metrics. AI agents read and act on the state of a business as reliably as they read code.",
+  description = "Describe your company in versioned YAML files. Explore the CorpoSpec schemas, follow links between records and validate a repository.",
   canonical,
   active = null,
+  version = latestVersion(),
 } = Astro.props;
-
-const pageUrl = canonical ?? new URL(Astro.url.pathname, Astro.site ?? "https://corpospec.com").toString();
+const latest = latestVersion();
+const pageUrl = canonical ?? new URL(Astro.url.pathname, Astro.site).href;
 const specRepo = "https://github.com/CorpoSpec/corpospec";
 const siteRepo = "https://github.com/CorpoSpec/corpospec.com";
+const nav = [
+  ["spec", "Specification", "/spec/"],
+  ["schemas", "Schemas", `/schemas/${version}/`],
+  ["explore", "Explorer", `/schemas/${version}/explore/`],
+  ["example", "Examples", "/example/"],
+  ["guide", "Guide", "/guide/"],
+];
 ---
 
 <!doctype html>
@@ -30,16 +40,16 @@ const siteRepo = "https://github.com/CorpoSpec/corpospec.com";
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#fbfaf6" />
+    <meta name="theme-color" content="#fcfcfd" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/brand/corpospec-mark.svg" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <link rel="canonical" href={pageUrl} />
+    {Astro.url.pathname.startsWith("/404") && <meta name="robots" content="noindex" />}
     <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content="CorpoSpec" />
-    <meta name="robots" content="index, follow" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="CorpoSpec" />
     <meta property="og:title" content={title} />
@@ -50,39 +60,141 @@ const siteRepo = "https://github.com/CorpoSpec/corpospec.com";
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      const prefersDark = matchMedia("(prefers-color-scheme: dark)");
+      function setTheme(theme) {
+        const dark = theme === "dark";
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.querySelector('meta[name="theme-color"]').content = dark ? "#10121b" : "#fcfcfd";
+      }
+      function followSystem() {
+        let saved;
+        try {
+          saved = localStorage.getItem("corpospec-theme");
+        } catch {}
+        setTheme(saved || (prefersDark.matches ? "dark" : "light"));
+      }
+      followSystem();
+      prefersDark.addEventListener("change", followSystem);
+      document.documentElement.classList.add("js");
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
-      <div class="site-header__inner">
+      <div class="shell topbar">
         <a href="/" class="wordmark" aria-label="CorpoSpec home">
-          <img src="/brand/corpospec-logo.svg" width="144" height="32" alt="" />
+          <img src="/brand/corpospec-logo.svg" width="153" height="34" alt="" />
         </a>
-        <nav class="site-nav" aria-label="Primary">
-          <a href="/spec/"     aria-current={active === "spec"     ? "page" : undefined}>Spec</a>
-          <a href="/schemas/"  aria-current={active === "schemas"  ? "page" : undefined}>Schemas</a>
-          <a href="/guide/"    aria-current={active === "guide"    ? "page" : undefined}>Guide</a>
-          <a href="/example/"  aria-current={active === "example"  ? "page" : undefined}>Example</a>
-          <a href={specRepo}   rel="noopener">GitHub →</a>
+        <nav id="primary" aria-label="Primary">
+          {
+            nav.map(([key, label, href]) => (
+              <a href={href} aria-current={active === key ? "page" : undefined}>
+                {label}
+              </a>
+            ))
+          }
+          <a class="mobile-only" href="/schemas/">All releases</a>
         </nav>
+        <div class="tools">
+          <button
+            type="button"
+            class="open-search js-only"
+            aria-label="Search documentation"
+            aria-keyshortcuts="Control+k Meta+k"
+            aria-haspopup="dialog"
+          >
+            <Icon name="search" size={16} />
+            <span>Search</span><kbd>⌘ K</kbd>
+          </button>
+          <a class="icon-btn" href={specRepo} aria-label="CorpoSpec on GitHub" title="GitHub"
+            ><Icon name="github" size={21} /></a
+          >
+          <button
+            type="button"
+            class="icon-btn js-only"
+            id="theme"
+            aria-label="Dark mode"
+            title="Toggle color theme"
+          >
+            <Icon name="sun" size={20} /><Icon name="moon" size={20} />
+          </button>
+          <button
+            type="button"
+            class="icon-btn mobile-only js-only"
+            id="menu"
+            aria-label="Navigation"
+            aria-expanded="false"
+            aria-controls="primary"
+          >
+            <Icon name="menu" size={22} /><Icon name="x" size={22} />
+          </button>
+        </div>
       </div>
     </header>
-
-    <main id="main" class="page">
-      <slot />
-    </main>
-
+    <main id="main" class="shell page"><slot /></main>
     <footer class="site-footer">
-      <span>
-        <strong>CorpoSpec</strong> — open standard for Company&nbsp;as&nbsp;Code.
-      </span>
-      <span>
-        <a href={siteRepo} rel="noopener">Site source</a>
-        &nbsp;·&nbsp;
-        <a href={`${siteRepo}/blob/main/CONTRIBUTING.md`} rel="noopener">Contribute</a>
-        &nbsp;·&nbsp;
-        <a href="/spec/">Spec</a>
-      </span>
+      <div class="shell">
+        <a href="/" class="wordmark" aria-label="CorpoSpec"
+          ><img loading="lazy" src="/brand/corpospec-logo.svg" width="126" height="28" alt="" /></a
+        >
+        <a href="/schemas/" class="mono">{latest}</a>
+        <nav aria-label="Project resources">
+          <a href="/schemas/">Releases</a>
+          <a href={specRepo}>Toolchain <Icon name="arrow-up-right" size={13} /></a>
+          <a href={siteRepo}>Site source <Icon name="arrow-up-right" size={13} /></a>
+          <a href={siteRepo + "/blob/main/CONTRIBUTING.md"}
+            >Contribute <Icon name="arrow-up-right" size={13} /></a
+          >
+        </nav>
+      </div>
     </footer>
+    <Search version={version} />
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script>
+      const html = document.documentElement;
+      const theme = document.querySelector<HTMLButtonElement>("#theme")!;
+      theme.setAttribute("aria-pressed", String(html.dataset.theme === "dark"));
+      theme.onclick = () => {
+        const next = html.dataset.theme === "dark" ? "light" : "dark";
+        html.dataset.theme = next;
+        document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content =
+          next === "dark" ? "#10121b" : "#fcfcfd";
+        theme.setAttribute("aria-pressed", String(next === "dark"));
+        try {
+          localStorage.setItem("corpospec-theme", next);
+        } catch {}
+      };
+      const menu = document.getElementById("menu")!;
+      const showMenu = (open: boolean) => {
+        menu.setAttribute("aria-expanded", String(open));
+        document.querySelector("#primary")!.classList.toggle("open", open);
+      };
+      menu.onclick = () => showMenu(menu.getAttribute("aria-expanded") !== "true");
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
+          showMenu(false);
+          menu.focus();
+        }
+      });
+      const toast = document.getElementById("toast")!;
+      let timeout: number;
+      document.addEventListener("click", async (event) => {
+        if (!(event.target instanceof Element)) return;
+        if (!menu.contains(event.target)) showMenu(false);
+        const button = event.target.closest<HTMLElement>("[data-copy], [data-copy-target]");
+        if (!button) return;
+        const value = button.dataset.copy ?? document.getElementById(button.dataset.copyTarget!)?.textContent;
+        if (!value) return;
+        try {
+          await navigator.clipboard.writeText(value);
+          toast.textContent = "Copied to clipboard";
+        } catch {
+          toast.textContent = "Copy unavailable. Select the text to copy it.";
+        }
+        clearTimeout(timeout);
+        timeout = window.setTimeout(() => (toast.textContent = ""), 2400);
+      });
+    </script>
   </body>
 </html>

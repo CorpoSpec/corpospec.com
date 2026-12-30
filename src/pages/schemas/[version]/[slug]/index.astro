@@ -1,13 +1,19 @@
 ---
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import VersionPicker from "../../../../components/VersionPicker.astro";
+import FieldList from "../../../../components/FieldList.astro";
+import Icon from "../../../../components/Icon.astro";
+import { constraints, displayName, summary } from "../../../../lib/catalog.ts";
+import { sampleForSchema } from "../../../../lib/example.ts";
 import {
-  listVersions,
   listSlugs,
+  listVersions,
   readSchema,
-  readSchemaFields,
-  readSchemaDefs,
   pillarForSlug,
   pillarMeta,
+  graphEdgesForVersion,
+  hasPublishedEdges,
+  describeType,
 } from "../../../../lib/schemas.ts";
 
 export function getStaticPaths() {
@@ -15,92 +21,635 @@ export function getStaticPaths() {
     listSlugs(version).map((slug) => ({ params: { version, slug } })),
   );
 }
-
-const { version, slug } = Astro.params;
-const schema = readSchema(version!, slug!);
-if (!schema) {
-  return Astro.rewrite("/404");
+const { version, slug } = Astro.params as { version: string; slug: string };
+const schema = readSchema(version, slug)!;
+const pillar = pillarMeta(pillarForSlug(version, slug));
+const title = displayName(schema.title ?? slug);
+const description = summary(schema.description);
+const defs = Object.entries(schema.$defs ?? {});
+// Keep company-specific extension layouts in the original published document.
+const customLayout = new Set(["EntityCustom", "IpBoundaries"]);
+const fieldCount = Object.keys(schema.properties ?? {}).length;
+const required = schema.required?.length ?? 0;
+const base = `/schemas/${version}/`;
+const raw = base + slug + ".schema.json";
+const url = schema.$id ?? new URL(raw, Astro.site).href;
+const pin = "# yaml-language-server: $schema=" + url;
+const sample = sampleForSchema(slug, version);
+const related = graphEdgesForVersion(version).filter((edge) => edge.from === slug || edge.to === slug);
+const explorer = base + "explore/#entity=" + slug;
+const publishedEdges = hasPublishedEdges(version);
+function fieldLink(from: string, field: string) {
+  const definition=field.split(".")[0];
+  const anchor=customLayout.has(definition) ? "def-"+definition : "field-"+field;
+  return base + from + "/#" + anchor;
 }
-
-const fields = readSchemaFields(version!, slug!);
-const defs = readSchemaDefs(version!, slug!);
-const pillar = pillarMeta(pillarForSlug(version!, slug!));
-const rawUrl = `/schemas/${version}/${slug}.schema.json`;
-const canonicalId = schema.$id ?? `https://corpospec.com${rawUrl}`;
 ---
 
 <BaseLayout
-  title={`${schema.title ?? slug} — CorpoSpec ${version}`}
-  description={schema.description ?? `JSON Schema definition for ${slug}.`}
+  title={`${title} schema · CorpoSpec ${version}`}
+  description={description || undefined}
   active="schemas"
+  version={version}
 >
-  <section class="hero">
-    <div class="hero__eyebrow" style={`color: ${pillar.color};`}>
-      <span class="pill-dot"></span>
-      <span>{pillar.label} pillar</span>
-      <span>·</span>
-      <span class="badge badge--version">{version}</span>
+  <header>
+    <div class="trail">
+      <nav aria-label="Breadcrumb">
+        <a href={base}>Schemas</a>
+        <Icon name="chevron-right" size={14} />
+        <a href={base + "#" + pillar.id}>{pillar.label}</a>
+        <Icon name="chevron-right" size={14} />
+        <span class="mono">{slug}</span>
+      </nav>
+      <VersionPicker version={version} slug={slug} />
     </div>
-    <h1 style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;">
-      <span class="mono" style="font-size: 0.75em; color: var(--muted); font-weight: 500;">{slug}</span>
-      <span>{schema.title ?? slug}</span>
-    </h1>
-    {schema.description ? <p class="lead prose">{schema.description}</p> : null}
-    <p class="prose" style="color: var(--muted); font-size: 14px;">
-      <strong>$id</strong> · <code>{canonicalId}</code>
-    </p>
-    <div class="cta-row">
-      <a class="btn btn--primary" href={rawUrl}>View raw JSON →</a>
-      <a class="btn btn--ghost" href={`/schemas/${version}/`}>← all schemas</a>
+    <h1>{title}</h1>
+    {description && <p class="lead">{description}.</p>}
+    <div class="actions">
+      <a class="btn btn--primary" href={explorer}><Icon name="node" /> Explore relationships</a>
+      <a class="btn btn--ghost" href={raw}
+        ><Icon name="code" /> Raw JSON <Icon name="arrow-up-right" size={15} /></a
+      >
+      <button class="btn btn--ghost js-only" data-copy={url}
+        ><Icon name="link" size={16} /> Copy schema URL</button
+      >
     </div>
-  </section>
-
-  <h2>Fields</h2>
-  {fields.length === 0 ? (
-    <p>This schema defines no top-level fields directly (see definitions below).</p>
-  ) : (
-    <div class="fields">
-      <table>
-        <thead>
-          <tr>
-            <th style="width: 22%;">Field</th>
-            <th style="width: 22%;">Type</th>
-            <th style="width: 10%;">Required</th>
-            <th>Description</th>
-          </tr>
-        </thead>
-        <tbody>
-          {fields.map((f) => (
-            <tr>
-              <td><span class="name">{f.name}</span></td>
-              <td><span class="type">{f.type}</span></td>
-              <td><span class={`req req--${f.required ? "yes" : "no"}`}>{f.required ? "yes" : "—"}</span></td>
-              <td><span class="desc">{f.description ?? ""}</span></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+  </header>
+  <div class="body">
+    <aside>
+      <nav aria-label="On this page">
+        <h2>On this page</h2>
+        <a href="#fields">Fields <span>{fieldCount}</span></a>
+        {
+          !!defs.length && (
+            <a href="#definitions">
+              Definitions <span>{defs.length}</span>
+            </a>
+          )
+        }
+        {
+          !!related.length && (
+            <a href="#relationships">
+              Relationships <span>{related.length}</span>
+            </a>
+          )
+        }
+        <a href="#yaml">Use in YAML</a>
+      </nav>
+      {
+        sample && (
+          <a class="sample" href={sample.href}>
+            <strong>
+              <Icon name="file" size={17} />
+              {sample.company} example <Icon name="arrow-up-right" size={15} />
+            </strong>
+            <span class="mono">{sample.path}</span>
+            <small>Example version {sample.version}</small>
+          </a>
+        )
+      }
+      <a class="text-link" href="/schemas/">Version history <Icon name="arrow-right" size={16} /></a>
+    </aside>
+    <div class="reference">
+      <section id="fields">
+        <h2>Fields</h2>
+        {
+          fieldCount > 0 ? (
+            <>
+              <p>
+                {required === 0
+                  ? "All top-level fields are optional."
+                  : required === 1
+                    ? "Include the required field. You can omit optional fields."
+                    : "Include all " + required + " required fields. You can omit optional fields."}{" "}
+                Use <code>null</code> only where the type allows it.
+              </p>
+              <div class="panel">
+                <div class="filter js-only" role="search" aria-label="Filter this schema">
+                  <label>
+                    <>
+                      <Icon name="search" size={17} />
+                      <input aria-label="Filter fields" type="search" placeholder="Filter by field or type" />
+                    </>
+                  </label>
+                  <label>
+                    <input type="checkbox" /> Required only
+                  </label>
+                  <small role="status">{fieldCount} fields</small>
+                </div>
+                <FieldList parent={schema} schema={schema} version={version} />
+                <div id="no-fields" hidden>
+                  No matching fields. <button class="text-link">Clear filters</button>
+                </div>
+              </div>
+            </>
+          ) : (
+            <p>
+              This schema defines its structure in the <a href={raw}>JSON document</a>.
+            </p>
+          )
+        }
+      </section>
+      {
+        !!defs.length && (
+          <section id="definitions">
+            <h2>Definitions</h2>
+            <p>Open a type to see its structure, constraints or allowed values.</p>
+            <div class="panel">
+              {defs.map(([key, def]) => {
+                const desc = summary(def.description);
+                const variants = def.oneOf ?? def.anyOf;
+                const kind = variants || def.enum ? "Choices" : describeType(def);
+                return (
+                  <details id={"def-" + key}>
+                    <summary>
+                      <Icon name="chevron-right" size={16} />
+                      <span class="mono">{key}</span>
+                      <small>{kind}</small>
+                    </summary>
+                    <div class="def">
+                      {desc && <p>{desc}.</p>}
+                      {constraints(def).map((rule) => (
+                        <code>{rule}</code>
+                      ))}
+                      {def.enum?.map((value) => (
+                        <code>{JSON.stringify(value)}</code>
+                      ))}
+                      {variants && (
+                        <ul>
+                          {variants.map((item, index) => (
+                            <li>
+                              {item.properties ? (
+                                <FieldList
+                                  parent={item}
+                                  schema={schema}
+                                  version={version}
+                                  prefix={key + "." + index + "."}
+                                />
+                              ) : (
+                                <>
+                                  <code>{describeType(item)}</code> {summary(item.description).replace(/\s+\([A-Z][a-z]+(?: [a-z]+)*\)$/, "")}
+                                </>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                    {customLayout.has(key) && (
+                      <p>
+                        This extension contains organization-specific fields. See the{" "}
+                        <a href={raw}>published JSON</a> for the full definition.
+                      </p>
+                    )}
+                    {def.properties && !customLayout.has(key) && (
+                      <FieldList parent={def} schema={schema} version={version} prefix={key + "."} />
+                    )}
+                  </details>
+                );
+              })}
+            </div>
+          </section>
+        )
+      }
+      {
+        !!related.length && (
+          <section id="relationships">
+            <h2>Relationships</h2>
+            <p>
+              {publishedEdges
+                ? "Each link shows the source field and the schema it points to."
+                : "This early release uses an illustrative map of links."}{" "}
+              <a href={explorer}>Open explorer</a>
+            </p>
+            <div class="panel">
+              {related.length > 8 && (
+                <div class="filter js-only" role="search" aria-label="Filter relationships">
+                  <label>
+                    <Icon name="search" size={17} />
+                    <input
+                      aria-label="Filter relationships"
+                      type="search"
+                      placeholder="Find a schema or field"
+                    />
+                  </label>
+                  <small role="status">{related.length} relationships</small>
+                </div>
+              )}
+              <div class="relationships">
+                {related.map(({ from, to, label }) => (
+                  <div class="edge">
+                    <div>
+                      <a href={base + from + "/"}>{from}</a>
+                      <span class="mono">
+                        {publishedEdges ? label?.split(", ").map((field,index) =>
+                          <Fragment>{index>0?", ":""}<a href={fieldLink(from,field)}>{field}</a></Fragment>
+                        ) : label}
+                      </span>
+                    </div>
+                    <Icon name="arrow-right" size={16} />
+                    <a href={base + to + "/"}>{to}</a>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )
+      }
+      <section id="yaml">
+        <h2>Use in YAML</h2>
+        <p>
+          Add this line to the top of a YAML file to enable validation and completion in editors that use YAML
+          Language Server.
+        </p>
+        <div class="panel pin">
+          <code>{pin}</code><button class="icon-btn js-only" aria-label="Copy YAML header" data-copy={pin}
+            ><Icon name="copy" /></button>
+        </div>
+        <a class="text-link" href="/guide/#validate"
+          >Validate your repository <Icon name="arrow-right" size={16} /></a
+        >
+      </section>
     </div>
-  )}
-
-  {defs.length > 0 ? (
-    <>
-      <h2>Definitions</h2>
-      <p class="prose">Shared types referenced within this schema.</p>
-      <div class="defs">
-        {defs.map((d) => (
-          <div class="def">
-            <div class="name">{d.name}</div>
-            {d.description ? <div class="desc">{d.description}</div> : null}
-            {d.type && !d.pattern && !d.enum ? <div class="pattern">type: {d.type}</div> : null}
-            {d.pattern ? <div class="pattern">pattern: {d.pattern}</div> : null}
-            {d.enum ? <div class="pattern">enum: {d.enum.map((e) => JSON.stringify(e)).join(", ")}</div> : null}
-          </div>
-        ))}
-      </div>
-    </>
-  ) : null}
-
-  <h2>Reference in your YAML</h2>
-  <pre><code><span class="c"># yaml-language-server: $schema=</span><span class="s">{canonicalId}</span></code></pre>
+  </div>
 </BaseLayout>
+<script>
+  import { normalize } from "../../../../lib/search.ts";
+  const filter = document.querySelector<HTMLElement>("#fields .filter");
+  const input = filter?.querySelector<HTMLInputElement>('[type="search"]');
+  const required = filter?.querySelector<HTMLInputElement>('[type="checkbox"]');
+  const fields = document.querySelectorAll<HTMLElement>("#fields [data-field]");
+  function update() {
+    if (!input || !required) return;
+    const query = normalize(input.value);
+    let count = 0;
+    for (const field of fields) {
+      const label = field.dataset.field + " " + field.querySelector(".type")?.textContent;
+      field.hidden =
+        (required.checked && field.dataset.required !== "true") || !normalize(label).includes(query);
+      if (!field.hidden) count++;
+    }
+    filter!.querySelector("small")!.textContent = count + (count === 1 ? " field" : " fields");
+    document.getElementById("no-fields")!.hidden = count !== 0;
+  }
+  function reset() {
+    if (!input || !required) return;
+    input.value = "";
+    required.checked = false;
+    update();
+  }
+  function reveal() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (!target) return;
+    if (target.id === "fields" || target.hidden) reset();
+    const details = target.closest("details");
+    if (details) details.open = true;
+    target.scrollIntoView();
+  }
+  filter?.addEventListener("input", update);
+  document.querySelector("#no-fields button")?.addEventListener("click", reset);
+  window.addEventListener("hashchange", reveal);
+  document.addEventListener("click", (event) => {
+    if (event.target instanceof Element && event.target.closest("a")?.hash === location.hash && location.hash)
+      reveal();
+  });
+  reveal();
+  const relations = document.querySelector<HTMLInputElement>("#relationships input");
+  const edges = document.querySelectorAll<HTMLElement>(".edge");
+  relations?.addEventListener("input", () => {
+    let count = 0;
+    for (const edge of edges) {
+      edge.hidden = !normalize(edge.textContent ?? "").includes(normalize(relations.value));
+      if (!edge.hidden) count++;
+    }
+    document.querySelector("#relationships [role=status]")!.textContent = count
+      ? count + " of " + edges.length
+      : "No matches";
+  });
+</script>
+<style>
+  header {
+    padding: 36px 0 42px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .trail,
+  .trail nav,
+  .actions,
+  summary,
+  .filter,
+  .filter label,
+  .edge,
+  .pin,
+  .sample strong {
+    display: flex;
+    align-items: center;
+  }
+  .trail,
+  .actions {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .trail {
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .trail nav {
+    gap: 9px;
+    font-size: 14px;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+  .trail a {
+    color: var(--ink-soft);
+  }
+  .trail span {
+    font-size: 13px;
+  }
+  h1,
+  .reference,
+  aside {
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  .lead {
+    max-width: 76ch;
+    margin-top: 12px;
+  }
+  .actions {
+    margin-top: 24px;
+  }
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 248px;
+    gap: clamp(34px, 6vw, 88px);
+    padding-top: 40px;
+  }
+  aside {
+    position: sticky;
+    top: calc(var(--header-height) + 32px);
+    align-self: start;
+    grid-area: 1/2;
+    font-size: 14px;
+  }
+  aside h2 {
+    font-size: 16px;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+  }
+  aside nav a {
+    display: flex;
+    justify-content: space-between;
+    color: var(--ink-soft);
+    padding: 7px 0;
+  }
+  aside nav a span {
+    font: 12px var(--font-mono);
+    color: var(--muted);
+  }
+  .sample {
+    display: block;
+    border: 1px solid var(--rule);
+    padding: 17px;
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  .sample:hover {
+    border-color: var(--accent);
+    text-decoration: none;
+  }
+  .sample strong {
+    font-weight: 550;
+    gap: 7px;
+  }
+  .sample span,
+  .sample small {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 7px;
+  }
+  .sample small,
+  summary small {
+    color: var(--muted);
+  }
+  aside > * + * {
+    margin-top: 22px;
+  }
+  section + section {
+    margin-top: 48px;
+  }
+  section > p {
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--ink-soft);
+    margin: 10px 0 20px;
+    max-width: 76ch;
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    overflow: clip;
+  }
+  .filter {
+    gap: 20px;
+    flex-wrap: wrap;
+    font-size: 14px;
+    padding: 13px 20px;
+    background: var(--paper-alt);
+    border-bottom: 1px solid var(--rule);
+  }
+  .filter label {
+    gap: 8px;
+    color: var(--ink-soft);
+  }
+  .filter label:first-child {
+    margin-right: auto;
+    min-width: 0;
+    flex: 1;
+    max-width: 350px;
+  }
+  input[type="search"] {
+    background: none;
+    border: none;
+    width: 100%;
+    min-width: 0;
+    padding: 5px 0;
+  }
+  input::placeholder {
+    color: var(--muted);
+  }
+  input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+  .filter small {
+    font: 12px var(--font-mono);
+    color: var(--muted);
+  }
+  #no-fields {
+    padding: 24px;
+  }
+  details + details,
+  .edge + .edge {
+    border-top: 1px solid var(--rule-soft);
+  }
+  summary {
+    list-style: none;
+    padding: 17px 20px;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 550;
+  }
+  summary:hover,
+  details:target summary,
+  details[open] summary {
+    background: var(--paper-alt);
+    color: var(--accent);
+  }
+  details[open] summary :global(svg) {
+    transform: rotate(90deg);
+  }
+  summary small {
+    margin-left: auto;
+    font-size: 12px;
+    max-width: 45%;
+    text-transform: capitalize;
+  }
+  details > p {
+    font-size: 14px;
+    color: var(--ink-soft);
+    padding: 0 21px 16px;
+  }
+  .def {
+    padding: 16px 21px;
+    color: var(--ink-soft);
+    font-size: 14px;
+  }
+  .def:empty {
+    display: none;
+  }
+  .def code {
+    display: inline-block;
+    padding: 3px 7px;
+    margin: 3px 4px 3px 0;
+    max-width: 100%;
+  }
+  .def p + * {
+    margin-top: 10px;
+  }
+  .def ul {
+    list-style: none;
+    padding: 0;
+  }
+  .def li + li {
+    margin-top: 4px;
+  }
+  .relationships {
+    max-height: 30rem;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  .edge {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 32%;
+    gap: 16px;
+    font-size: 14px;
+    padding: 13px 20px;
+  }
+  .edge a {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  }
+  .edge span a:not(:hover) { color: inherit; }
+  .edge span {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-left: 7px;
+  }
+  .pin {
+    padding: 17px;
+    gap: 12px;
+    justify-content: space-between;
+    margin-bottom: 17px;
+  }
+  .pin code {
+    background: none;
+    font-size: 13px;
+  }
+  @media (max-width: 900px) {
+    .body {
+      grid-template-columns: 1fr;
+      padding-top: 26px;
+      gap: 32px;
+    }
+    aside {
+      grid-area: 1/1;
+      position: static;
+    }
+    aside h2,
+    aside > .text-link {
+      display: none;
+    }
+    aside nav {
+      display: flex;
+      gap: 5px 20px;
+      flex-wrap: wrap;
+    }
+    aside nav a {
+      gap: 6px;
+      color: var(--accent);
+    }
+    aside > * + * {
+      margin-top: 14px;
+    }
+    .sample {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      align-items: center;
+      padding: 12px;
+    }
+    .sample span,
+    .sample small {
+      margin: 0;
+    }
+  }
+  @media (max-width: 620px) {
+    header {
+      padding: 25px 0;
+    }
+    .trail {
+      gap: 16px;
+    }
+    .actions {
+      gap: 8px;
+    }
+    .actions .btn {
+      padding: 9px 11px;
+      font-size: 13px;
+    }
+    .filter {
+      padding: 12px 15px;
+      gap: 14px;
+      justify-content: space-between;
+    }
+    .filter label:first-child {
+      min-width: 100%;
+    }
+    summary {
+      padding: 15px;
+    }
+    .edge {
+      padding: 12px;
+      gap: 9px;
+    }
+    .edge span {
+      display: block;
+      margin: 3px 0 0;
+    }
+  }
+</style>

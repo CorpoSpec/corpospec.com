@@ -1,0 +1,75 @@
+---
+import { listSlugs, listVersions, latestVersion } from "../lib/schemas.ts";
+import Icon from "./Icon.astro";
+interface Props {
+  version: string;
+  slug?: string;
+  explorer?: boolean;
+}
+const { version, slug, explorer } = Astro.props;
+const latest = latestVersion();
+const versions = listVersions().filter((v) => !slug || listSlugs(v).includes(slug));
+---
+
+<label class="versions js-only">
+  <Icon name="layers" size={16} />
+  <select aria-label="Schema version" data-picker data-explorer={explorer}>
+    {
+      versions.map((v) => (
+        <option
+          value={`/schemas/${v}/${slug ? slug + "/" : explorer ? "explore/" : ""}`}
+          selected={v === version}
+        >
+          {v}
+          {v === latest ? " · Latest" : ""}
+        </option>
+      ))
+    }
+  </select>
+  <Icon name="chevron-down" size={15} />
+</label>
+<noscript><a href="/schemas/">{version}</a></noscript>
+<script>
+  document.querySelectorAll<HTMLSelectElement>("[data-picker]").forEach((select) => {
+    select.addEventListener("change", () => {
+      const next = new URL(select.value, location.href);
+      next.hash = location.hash;
+      if (select.dataset.explorer) next.search = location.search;
+      location.assign(next);
+    });
+    window.addEventListener("pageshow", () => {
+      select.value = location.pathname;
+    });
+  });
+</script>
+<style>
+  .versions {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    color: var(--ink-soft);
+    flex: none;
+  }
+  .versions :global(svg) {
+    position: absolute;
+    pointer-events: none;
+    left: 12px;
+  }
+  .versions :global(svg:last-child) {
+    right: 10px;
+    left: auto;
+  }
+  select {
+    appearance: none;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 9px 31px 9px 36px;
+    background: var(--surface);
+    font: 500 13px var(--font-mono);
+    color: var(--ink);
+    min-height: 40px;
+  }
+  select:hover {
+    border-color: var(--muted);
+  }
+</style>

@@ -1,0 +1,429 @@
+---
+import { Code } from "astro:components";
+import type { InferGetStaticPropsType } from "astro";
+import type { ComponentProps } from "astro/types";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Icon from "../../components/Icon.astro";
+import ExampleTree from "../../components/ExampleTree.astro";
+import { examples, relatedFiles } from "../../lib/example.ts";
+import { latestVersion, readSchema } from "../../lib/schemas.ts";
+
+export function getStaticPaths() {
+  return examples.flatMap(company => company.files.map(file => ({
+    params: { entry: file.href.slice("/example/".length, -1) || undefined },
+    props: { company, file },
+  })));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { company, file } = Astro.props;
+
+const latest = latestVersion();
+const source = `https://github.com/CorpoSpec/corpospec.com/blob/main/content/examples/${company.id}/${file.path}`;
+const isManifest = file.path === "manifest.yaml";
+const isCreator = company.id === "creator-acme";
+const language = file.path.endsWith(".md") ? "markdown" : "yaml";
+const related = relatedFiles(company, file);
+
+// Turn an exact record ID or path into a link without changing the source text.
+const linkReferences: ComponentProps<typeof Code>["transformers"] = [{
+  span(node) {
+    const text = node.children[0];
+    if (text?.type !== "text") return;
+    const ref = text.value.trim().replace(/^["']|["']$/g, "");
+    const target = company.byPath.get(ref);
+    if (!target || target === file) return;
+    node.tagName = "a";
+    node.properties = { href: `${target.href}#files`, title: `Open ${target.path}` };
+  },
+}];
+
+// Some historic examples point to a schema that was first published later.
+// Distinguish the version in the file from the version visitors can inspect.
+const { schema } = file;
+const pinned = schema && readSchema(schema.version, schema.slug);
+const available = pinned || (schema && readSchema(latest, schema.slug));
+const version = pinned ? schema.version : latest;
+
+const shortcuts = [
+  ["Company", "entity/company"],
+  isCreator ? ["Channel", "creator/channels/main-channel"] : ["Founder", "people/team/alex-chen"],
+  isCreator ? ["Sponsorship", "creator/sponsorships/2026-q2-techbrand"] : ["Revenue", "metrics/definitions/mrr"],
+  ["Decision", "governance/decisions/0001-entity-formation"],
+].flatMap(([label, key]) => {
+  const sample = company.byPath.get(key);
+  return sample ? [{ label, sample }] : [];
+});
+---
+
+<BaseLayout
+  title={isManifest ? `${company.label} · Example companies · CorpoSpec` : `${file.path} · ${company.label} · CorpoSpec`}
+  description={`Explore ${file.path} in ${company.label}, a fictional ${isCreator ? "creator business" : "software company"} recorded in CorpoSpec.`}
+  active="example"
+>
+  <header class="example-header">
+    <div class="eyebrow">Reference repositories</div>
+    <h1>Example companies</h1>
+    <p class="lead">
+      Explore the <code>.corpospec/</code> files of a fictional software company and a creator business. Follow the links between their records and schemas.
+    </p>
+  </header>
+
+  <section id="files" aria-label="Example file browser">
+    <div class="company-bar">
+      <nav aria-label="Example companies">
+        {examples.map(example => (
+          <a href={`${example.href}#files`} aria-current={company.id === example.id ? "page" : undefined}>
+            <Icon name={example.id === "acme" ? "building" : "video"} size={17} />
+            {example.label}
+          </a>
+        ))}
+      </nav>
+      <span class="snapshot">Manifest {company.version} <span>·</span> {company.files.length} files</span>
+    </div>
+
+    <div class="workspace">
+      <a class="skip-link" href="#viewer">Skip to file contents</a>
+      <details class="sidebar" id="file-sidebar" open>
+        <summary>
+          <Icon name="folder" size={17} />
+          Browse files
+          <Icon name="chevron-down" size={16} />
+        </summary>
+        <div class="search" hidden>
+          <label>
+            <Icon name="search" size={16} />
+            <input id="file-search" type="search" placeholder="Find a file…" aria-label={`Find a file in ${company.label}`} aria-controls="file-tree" autocomplete="off" spellcheck="false" />
+          </label>
+        </div>
+        <p id="file-count" role="status"></p>
+        <nav id="file-tree" aria-label={`${company.label} files`}>
+          <ExampleTree folder={company.tree} selected={file.path} />
+        </nav>
+      </details>
+
+      <article class="viewer" id="viewer" tabindex="-1">
+        <header class="toolbar">
+          <h2><Icon name="file" size={17} /><span>{file.path}</span></h2>
+          <div class="actions">
+            <a href={source} title="Open file on GitHub" aria-label="Open file on GitHub">
+              <Icon name="github" size={17} />
+            </a>
+            <button type="button" class="js-only" data-copy-target="example-source" aria-label="Copy file contents">
+              <Icon name="copy" size={15} /> Copy
+            </button>
+          </div>
+        </header>
+        <div class="context">
+          <span>
+            {isManifest
+              ? "The manifest identifies the company, pins a version and lists its pillars."
+              : !schema
+                ? "This file has no schema declaration."
+                : !pinned
+                  ? `The ${schema.slug} schema was unavailable in ${schema.version}.`
+                  : schema.slug === "bdr" ? "The decision metadata lives in the YAML front matter."
+                  : `This file uses the ${schema.slug} schema.`}
+          </span>
+          {schema && available && (
+            <a href={`/schemas/${version}/${schema.slug}/`}>
+              {pinned ? "View schema" : "Current schema"} {version}
+              <Icon name="arrow-right" size={14} />
+            </a>
+          )}
+        </div>
+        <div class="source">
+          {/* Astro strips one trailing newline. Preserve it for copying. */}
+          <Code
+            id="example-source"
+            code={file.source + "\n"}
+            lang={language}
+            themes={{ light: "github-light", dark: "github-dark-default" }}
+            transformers={linkReferences}
+            aria-label={file.path}
+            tabindex="0"
+            wrap
+          />
+        </div>
+        {related.length > 0 && (
+          <nav class="related" aria-label="Related files">
+            <h3>Related files</h3>
+            {related.map(target => (
+              <a href={`${target.href}#files`}><Icon name="file" size={14} />{target.path}</a>
+            ))}
+          </nav>
+        )}
+      </article>
+    </div>
+
+    <nav class="shortcuts" aria-label="Suggested files">
+      <span>Key files</span>
+      {shortcuts.map(({ label, sample }) => (
+        <a href={`${sample.href}#files`}>
+          {label} <Icon name="arrow-right" size={14} />
+        </a>
+      ))}
+    </nav>
+  </section>
+</BaseLayout>
+
+<script>
+  const sidebar = document.querySelector<HTMLDetailsElement>("#file-sidebar")!;
+  const tree = document.querySelector<HTMLElement>("#file-tree")!;
+  const input = document.querySelector<HTMLInputElement>("#file-search")!;
+  const count = document.querySelector<HTMLElement>("#file-count")!;
+  const folders = [...tree.querySelectorAll("details")];
+  const files = [...tree.querySelectorAll("a")].map(link => ({
+    link,
+    key: [".corpospec", ...link.pathname.split("/").slice(3, -2), link.textContent].join("/").toLowerCase(),
+  }));
+  const mobile = window.matchMedia("(max-width: 760px)");
+  sidebar.open = !mobile.matches;
+  mobile.addEventListener("change", () => { sidebar.open = !mobile.matches; });
+  sidebar.querySelector<HTMLElement>(".search")!.hidden = false;
+
+  function revealSelection() {
+    const current = tree.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!current || !sidebar.open) return;
+    const top = current.getBoundingClientRect().top - tree.getBoundingClientRect().top;
+    tree.scrollTop += top - tree.clientHeight / 2;
+  }
+  sidebar.addEventListener("toggle", revealSelection);
+  revealSelection();
+
+  let expanded: Set<HTMLDetailsElement> | undefined;
+  input.addEventListener("input", () => {
+    const query = input.value.toLowerCase().trim();
+    if (query && !expanded) expanded = new Set(folders.filter(folder => folder.open));
+    const words = query.split(/\s+/);
+    let matches = 0;
+    for (const { link, key } of files) {
+      link.hidden = !words.every(word => key.includes(word));
+      if (!link.hidden) matches++;
+    }
+    for (const folder of folders) {
+      folder.hidden = !folder.querySelector("a:not([hidden])");
+      folder.open = query ? !folder.hidden : expanded?.has(folder) ?? folder.open;
+    }
+    count.textContent = query ? matches ? `${matches} matching ${matches === 1 ? "file" : "files"}` : "No files match your search." : "";
+    tree.scrollTop = 0;
+    if (!query) {
+      expanded = undefined;
+      revealSelection();
+    }
+  });
+  input.addEventListener("keydown", event => {
+    if (event.key === "Enter") tree.querySelector<HTMLAnchorElement>("a:not([hidden])")?.click();
+  });
+</script>
+
+<style>
+  .example-header { padding: clamp(36px, 5vw, 64px) 0 32px; }
+  .example-header h1 { margin: 12px 0; }
+  .example-header .lead { max-width: 66ch; margin: 0; }
+  #files :global(svg) { flex-shrink: 0; }
+  #files a { text-decoration: none; }
+  .company-bar, .toolbar, .context, .shortcuts {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .company-bar { padding-bottom: 16px; }
+  .company-bar nav {
+    display: flex;
+    padding: 4px;
+    background: var(--paper-alt);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+  }
+  .company-bar a, .actions button, .actions a, .context a, .shortcuts a, .related a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 550;
+  }
+  .company-bar a {
+    color: var(--muted);
+    padding: 8px 14px;
+    font-size: 14px;
+    border-radius: 6px;
+  }
+  .company-bar a:hover { color: var(--ink); }
+  .company-bar a[aria-current] {
+    color: var(--accent-ink);
+    background: var(--surface);
+    box-shadow: 0 1px 4px #12131a12, 0 0 0 1px var(--rule);
+  }
+  .snapshot { font: 12px var(--font-mono); color: var(--muted); }
+  .snapshot span { margin-inline: 5px; }
+  .workspace {
+    display: grid;
+    grid-template-columns: clamp(254px, 24vw, 310px) minmax(0, 1fr);
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .sidebar {
+    background: var(--paper-alt);
+    border-right: 1px solid var(--rule);
+    min-width: 0;
+  }
+  .sidebar > summary { display: none; }
+  .search { padding: 14px 14px 8px; }
+  .search label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+    border-radius: 7px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    color: var(--muted);
+  }
+  .search label:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .search input {
+    width: 100%;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: 14px var(--font-sans);
+    padding: 10px 0;
+    outline: none;
+  }
+  #file-count { margin: 0; font-size: 13px; color: var(--muted); }
+  #file-count:not(:empty) { padding: 5px 16px; }
+  #file-tree {
+    height: clamp(380px, 52vh, 550px);
+    padding: 6px 12px 12px;
+    overflow: auto;
+    font: 13px/1.5 var(--font-mono);
+    color: var(--ink-soft);
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule) transparent;
+  }
+  @media (min-width: 761px) {
+    .sidebar::details-content { display: flex; flex-direction: column; height: 100%; }
+    #file-tree { flex: 1 1 auto; max-height: max(380px, 72vh); }
+  }
+  #file-tree :global(details > div) {
+    padding-left: 6px;
+    margin-left: 12px;
+    border-left: 1px solid var(--rule);
+  }
+  #file-tree :global(summary), #file-tree :global(a) {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    border-radius: 6px;
+    padding: 7px 10px;
+    cursor: pointer;
+    list-style: none;
+    overflow-wrap: anywhere;
+    color: inherit;
+    text-decoration: none;
+  }
+  #file-tree :global([hidden]) { display: none; }
+  #file-tree :global(summary::-webkit-details-marker), .sidebar > summary::-webkit-details-marker { display: none; }
+  #file-tree :global(summary)::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border: solid var(--muted);
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(-45deg);
+    flex-shrink: 0;
+  }
+  #file-tree :global(details[open] > summary)::before { transform: rotate(45deg); }
+  #file-tree :global(summary span) { display: flex; align-items: center; gap: 8px; }
+  #file-tree :global(summary span)::before, #file-tree :global(a)::before {
+    content: "";
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    background: var(--muted);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M2 7V5a1 1 0 0 1 1-1h6l2 3h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 9h20'/%3E%3C/svg%3E") center/contain;
+  }
+  #file-tree :global(a)::before {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM13 2v6h6M8 12h7m-7 4h5'/%3E%3C/svg%3E");
+  }
+  #file-tree :global(summary:hover), #file-tree :global(a:hover) { background: var(--surface); }
+  #file-tree :global(a[aria-current]) {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+  #file-tree :global(a[aria-current])::before { background: currentColor; }
+  .viewer { display: flex; flex-direction: column; min-width: 0; }
+  .toolbar { padding: 14px 20px; border-bottom: 1px solid var(--rule); }
+  .toolbar h2 { display: flex; align-items: center; gap: 9px; font: 600 14px/1.5 var(--font-mono); margin: 0; }
+  .toolbar h2 span { overflow-wrap: anywhere; }
+  .toolbar h2 :global(svg) { color: var(--accent); }
+  .actions { display: flex; align-items: center; gap: 6px; }
+  .actions a, .actions button {
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    padding: 8px;
+    font: 550 13px var(--font-sans);
+  }
+  .actions button { border-color: var(--rule); padding-inline: 11px; }
+  .actions a:hover, .actions button:hover { color: var(--accent); background: var(--paper-alt); }
+  .context { padding: 13px 20px; font-size: 13px; color: var(--ink-soft); border-bottom: 1px solid var(--rule-soft); }
+  .context a { flex-shrink: 0; }
+  .context a:hover, .related a:hover, .shortcuts a:hover { text-decoration: underline; }
+  .source { flex: 1; min-height: 0; }
+  .workspace :global(#example-source) {
+    padding: 20px 24px 20px 62px;
+    max-height: min(65vh, 660px);
+    overflow: auto;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    font: 13px/1.85 var(--font-mono);
+    background-color: var(--surface) !important;
+    counter-reset: line;
+  }
+  .source :global(.line) { position: relative; }
+  .source :global(.line a) { text-decoration: underline dotted; }
+  .source :global(.line a:hover) { text-decoration: underline; background: var(--accent-soft); }
+  .source :global(.line:last-child:empty)::before { display: none; }
+  .source :global(.line)::before {
+    position: absolute;
+    left: -48px;
+    width: 28px;
+    counter-increment: line;
+    content: counter(line);
+    color: var(--muted);
+    user-select: none;
+    text-align: right;
+  }
+  :global(html[data-theme="dark"]) .source :global(.astro-code span) { color: var(--shiki-dark) !important; }
+  .related { display: grid; gap: 7px; padding: 16px 20px; border-top: 1px solid var(--rule); }
+  .related h3 { margin: 0; font-size: 14px; }
+  .related a { font: 12px/1.5 var(--font-mono); overflow-wrap: anywhere; justify-self: start; }
+  .shortcuts { justify-content: start; gap: 10px 22px; padding: 22px 0; font-size: 14px; }
+  .shortcuts span { color: var(--muted); }
+
+  @media (max-width: 760px) {
+    .company-bar nav { width: 100%; }
+    .company-bar a { flex: auto; justify-content: center; padding-inline: 5px; font-size: 13px; }
+    .workspace { grid-template-columns: minmax(0, 1fr); }
+    .sidebar { border-right: none; border-bottom: 1px solid var(--rule); }
+    .sidebar > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; font-weight: 550; padding: 14px; }
+    .sidebar > summary :global(svg:last-child) { margin-left: auto; }
+    .sidebar[open] > summary :global(svg:last-child) { transform: rotate(180deg); }
+    .search { padding-top: 0; }
+    .search input { font-size: 16px; }
+    #file-tree { height: min(350px, 45vh); }
+    .toolbar, .context, .related { padding: 12px 14px; gap: 6px; }
+    .toolbar h2 { font-size: 13px; }
+    .workspace :global(#example-source) { padding: 16px; font-size: 12px; }
+    .source :global(.line)::before { display: none; }
+    .shortcuts span { width: 100%; }
+  }
+</style>

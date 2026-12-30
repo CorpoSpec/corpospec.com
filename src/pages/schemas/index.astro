@@ -1,34 +1,333 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { listVersions, listSlugs } from "../../lib/schemas.ts";
+import Icon from "../../components/Icon.astro";
+import { diffReleases } from "../../lib/catalog.ts";
+import { hasContext, latestVersion, listSlugs, listVersions } from "../../lib/schemas.ts";
 
+const latest = latestVersion();
 const versions = listVersions();
+const releases = versions.map((version, index) => {
+  const previous = versions[index + 1];
+  const diff = previous ? diffReleases(version, previous) : null;
+  const changes = diff ? [
+    { label: "Added", slugs: diff.added },
+    { label: "Changed", slugs: diff.changed },
+    { label: "Removed", slugs: diff.removed },
+  ].filter(group => group.slugs.length) : [];
+  return {
+    version, previous, changes,
+    count: listSlugs(version).length,
+    unchanged: diff?.unchanged,
+    context: hasContext(version),
+  };
+});
+const withChanges = releases.filter(release => release.changes.length);
+const editorLine = `# yaml-language-server: $schema=https://corpospec.com/schemas/${latest}/manifest.schema.json`;
 ---
 
-<BaseLayout title="CorpoSpec Schemas — versioned releases" active="schemas">
-  <section class="hero">
-    <div class="hero__eyebrow"><span>Schemas</span></div>
-    <h1>Versioned schema releases</h1>
-    <p class="lead">
-      Every version below serves an immutable set of JSON Schemas at
-      <code>/schemas/v&lt;version&gt;/&lt;slug&gt;.schema.json</code>. Pin a specific
-      version in your <code>yaml-language-server</code> header and it will never change.
-    </p>
-  </section>
-
-  {versions.length === 0 ? (
-    <p class="mono">No schema versions are published yet.</p>
-  ) : (
-    <div class="rows">
-      {versions.map((v) => (
-        <a href={`/schemas/${v}/`}>
-          <span class="left">
-            <span class="badge badge--version">{v}</span>
-            <span class="title">JSON Schema Draft 2020-12</span>
-          </span>
-          <span class="right">{listSlugs(v).length} schemas</span>
-        </a>
-      ))}
+<BaseLayout
+  title="Version history · CorpoSpec"
+  description="Browse published CorpoSpec releases. Compare added, changed and removed JSON Schemas and open the JSON-LD context for each version."
+  active="schemas"
+>
+  <header class="intro">
+    <div>
+      <p class="eyebrow">Schema reference</p>
+      <h1>Version history</h1>
+      <p class="lead">
+        Compare releases or open the version your repository uses.
+        Each published schema keeps its original URL and contents.
+      </p>
     </div>
-  )}
+    <a class="btn btn--primary" href={`/schemas/${latest}/`}>
+      Browse {latest} <Icon name="arrow-right" size={17} />
+    </a>
+  </header>
+
+  <div class="history">
+    <section aria-labelledby="releases">
+      <div class="toolbar">
+        <h2 id="releases">
+          Releases
+          <span class="total">{versions.length}</span>
+          <span class="filtered">{withChanges.length}</span>
+        </h2>
+        {withChanges.length > 0 && (
+          <label>
+            <input id="changes-only" type="checkbox" aria-controls="releases-list" />
+            Only with changes
+          </label>
+        )}
+      </div>
+      <ol id="releases-list">
+        {releases.map(({ version, previous, count, changes, unchanged, context }) => (
+          <li id={version} class:list={{ latest: version === latest, quiet: !changes.length }}>
+            <div class="release">
+              <h3>
+                <a href={`/schemas/${version}/`}>
+                  {version}
+                  <Icon name="arrow-up-right" size={16} />
+                </a>
+                {version === latest && <span class="tag">Latest</span>}
+                {version.includes("-") && <span class="tag">Prerelease</span>}
+              </h3>
+              <div class="links">
+                <a href={`/schemas/${version}/`}>{count} {count === 1 ? "schema" : "schemas"}</a>
+                {context && (
+                  <a href={`/schemas/${version}/context.jsonld`} aria-label={`JSON-LD context for ${version}`}>
+                    JSON-LD <Icon name="file" size={14} />
+                  </a>
+                )}
+              </div>
+            </div>
+
+            {!previous ? (
+              <p>First published version</p>
+            ) : !changes.length ? (
+              <p>No schema changes since <a href={`/schemas/${previous}/`}>{previous}</a></p>
+            ) : (
+              <details open={version === withChanges[0]?.version && changes.every(group => group.slugs.length <= 8)}>
+                <summary>
+                  <Icon name="chevron-right" size={16} />
+                  {changes.map(({ label, slugs }) => (
+                    <span class={label.toLowerCase()}>{slugs.length} {label.toLowerCase()}</span>
+                  ))}
+                  <span class="since">since {previous}</span>
+                </summary>
+                <div class="comparison">
+                  {changes.map(({ label, slugs }) => (
+                    <div class="group">
+                      <h4 class={label.toLowerCase()}>{label} <span>{slugs.length}</span></h4>
+                      <ul>
+                        {slugs.map(slug => (
+                          <li>
+                            <a class="slug" href={`/schemas/${label === "Removed" ? previous : version}/${slug}/`}>{slug}</a>
+                            {label === "Changed" ? (
+                              <span class="pair">
+                                <a href={`/schemas/${previous}/${slug}/`} aria-label={`${slug} in ${previous}`}>{previous}</a>
+                                <Icon name="arrow-right" size={14} />
+                                <a href={`/schemas/${version}/${slug}/`} aria-label={`${slug} in ${version}`}>{version}</a>
+                              </span>
+                            ) : <Icon name="arrow-up-right" size={15} />}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                  <p>{unchanged} unchanged since <a href={`/schemas/${previous}/`}>{previous}</a></p>
+                </div>
+              </details>
+            )}
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <aside aria-label="Using schema releases">
+      <details class="help" open>
+        <summary><Icon name="chevron-right" size={18} />Reading the changes</summary>
+        <p>
+          Each comparison uses the preceding published version.
+          It skips the top-level <code>$id</code> in each schema because it includes the version.
+          It also excludes the separate JSON-LD context.
+        </p>
+        <p>
+          A change can be as small as a description edit. Open both versions
+          to assess compatibility with your records.
+        </p>
+        <a class="text-link" href="/spec/#validation">
+          Check version compatibility <Icon name="arrow-right" size={15} />
+        </a>
+
+        <div class="pin">
+          <h2>Pin a schema</h2>
+          <p>Paste this line at the top of <code>manifest.yaml</code> to use {latest} in a compatible YAML editor.</p>
+          <code class="sample">{editorLine}</code>
+          <div class="actions">
+            <button type="button" class="js-only" data-copy={editorLine}>
+              <Icon name="copy" size={15} /> Copy line
+            </button>
+            <a href={`/schemas/${latest}/manifest/`}>Manifest schema</a>
+          </div>
+        </div>
+      </details>
+    </aside>
+  </div>
 </BaseLayout>
+
+<script>
+  const help = document.querySelector<HTMLDetailsElement>(".help");
+  if (help && window.matchMedia("(max-width: 900px)").matches) help.open = false;
+</script>
+
+<style>
+  .intro {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 24px;
+    padding: clamp(42px, 5vw, 72px) 0 42px;
+    border-bottom: 1px solid var(--rule);
+  }
+  h1 { margin: 14px 0 16px; }
+  .lead { max-width: 62ch; }
+  .history {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 30%);
+    align-items: start;
+    gap: clamp(44px, 7vw, 100px);
+    padding-top: 40px;
+  }
+  .toolbar, .release, h3, .links, .links a, h3 a, summary, .pair, .actions, button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .toolbar, .release, .actions { justify-content: space-between; flex-wrap: wrap; }
+  .toolbar { padding-bottom: 8px; }
+  h2 { font-size: 24px; }
+  h2 span {
+    display: inline-block;
+    font: 500 13px var(--font-mono);
+    color: var(--muted);
+    vertical-align: middle;
+    margin-left: 4px;
+  }
+  label {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    color: var(--ink-soft);
+    font-size: 14px;
+    cursor: pointer;
+    padding-block: 6px;
+  }
+  input { margin: 0; width: 16px; height: 16px; accent-color: var(--accent); }
+  section:has(input:checked) .quiet, section:has(input:checked) .total, h2 .filtered { display: none; }
+  section:has(input:checked) .filtered { display: inline-block; }
+  ol, ul { list-style: none; padding: 0; }
+  ol { margin: 14px 0 0 6px; border-left: 1px solid var(--rule); }
+  ol > li { position: relative; margin-left: 27px; padding: 22px 0; border-top: 1px solid var(--rule); }
+  ol > li::before {
+    content: "";
+    position: absolute;
+    top: 29px;
+    left: -33px;
+    box-sizing: border-box;
+    width: 11px;
+    height: 11px;
+    background: var(--paper);
+    border-radius: 50%;
+    border: 2px solid var(--muted);
+    box-shadow: 0 0 0 5px var(--paper);
+  }
+  ol > li.latest::before, ol > li:target::before { border-color: var(--accent); background: var(--accent); }
+  ol > li:target { border-color: var(--accent); }
+  h3 { font: 600 18px var(--font-mono); letter-spacing: -.04em; }
+  h3 a { gap: 5px; color: var(--ink); }
+  h3 :global(svg) { color: var(--muted); }
+  .tag {
+    display: inline-flex;
+    padding: 3px 8px;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font: 600 11px var(--font-sans);
+    letter-spacing: 0;
+    border-radius: 5px;
+  }
+  .links { gap: 16px; }
+  .links a { gap: 5px; color: var(--ink-soft); font-size: 13px; font-weight: 500; }
+  ol p, summary { margin-top: 8px; color: var(--muted); font-size: 14px; }
+  ol p a { color: inherit; }
+  summary {
+    list-style: none;
+    cursor: pointer;
+    font-weight: 550;
+    color: var(--accent-ink);
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding: 4px 0;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+  details[open] summary :global(svg) { transform: rotate(90deg); }
+  .added { color: var(--positive); }
+  .removed { color: var(--negative); }
+  .changed { color: var(--accent-ink); }
+  .since { color: var(--muted); font-weight: 400; }
+  .comparison { margin-top: 12px; }
+  .group {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    margin-bottom: 10px;
+  }
+  h4 {
+    display: flex;
+    gap: 8px;
+    background: var(--paper-alt);
+    padding: 12px 16px;
+    font-size: 13px;
+    letter-spacing: 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+  h4 span { font: 500 12px var(--font-mono); }
+  ul:has(li:nth-child(9)) { max-height: 340px; overflow-y: auto; }
+  ul li {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: 10px 16px;
+    gap: 6px 12px;
+    border-top: 1px solid var(--rule-soft);
+    color: var(--muted);
+    font: 13px/1.5 var(--font-mono);
+  }
+  .slug { color: var(--ink); overflow-wrap: anywhere; }
+  .pair { color: var(--muted); font-size: 12px; }
+  .comparison p { font-size: 13px; }
+  aside {
+    position: sticky;
+    top: calc(var(--header-height) + 32px);
+    color: var(--ink-soft);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  aside h2, .help summary { color: var(--ink); font-size: 19px; margin: 0 0 14px; }
+  .help summary { letter-spacing: -.04em; font-weight: 640; line-height: 1.2; }
+  .help summary :global(svg) { color: var(--muted); order: 2; }
+  .help:not([open]) summary { margin: 0; }
+  aside p { margin-bottom: 14px; }
+  .pin { border-top: 1px solid var(--rule); margin-top: 28px; padding-top: 24px; }
+  .sample {
+    display: block;
+    padding: 14px;
+    border-radius: 8px;
+    color: var(--ink);
+    line-height: 1.6;
+    border: 1px solid var(--rule);
+  }
+  .actions { margin-top: 10px; font-size: 13px; font-weight: 550; }
+  button { color: var(--accent); gap: 6px; padding-block: 4px; }
+  button:hover { text-decoration: underline; }
+  @media (max-width: 900px) {
+    .history { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    aside { position: static; grid-row: 1; }
+    .help summary { font-size: 16px; }
+    .intro { padding: 38px 0 28px; }
+    .history { padding-top: 24px; }
+    .toolbar { border-top: 1px solid var(--rule); padding: 20px 0 0; }
+  }
+  @media (max-width: 580px) {
+    h2 { font-size: 20px; }
+    .toolbar label { font-size: 13px; }
+    .release { display: grid; }
+    ol > li { margin-left: 18px; }
+    ol > li::before { left: -24px; }
+    .pair { flex-basis: 100%; }
+    .group ul li { padding: 10px 12px; }
+  }
+  @media (max-height: 800px) { aside { position: static; } }
+</style>

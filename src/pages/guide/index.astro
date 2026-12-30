@@ -1,156 +1,324 @@
 ---
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import { listVersions } from "../../lib/schemas.ts";
+import DocsLayout from "../../layouts/DocsLayout.astro";
+import DocsCode from "../../layouts/DocsCode.astro";
+import Icon from "../../components/Icon.astro";
+import { load } from "js-yaml";
+import { latestVersion, readSchema } from "../../lib/schemas.ts";
 
-const latest = listVersions()[0];
-const version = latest?.replace(/^v/, "");
+const latest = latestVersion();
+const version = latest.replace(/^v/, "");
+const schema = (slug: string) => `/schemas/${latest}/${slug}/`;
+const editor = (slug: string) => `# yaml-language-server: $schema=https://corpospec.com/schemas/${latest}/${slug}.schema.json`;
+
+const files = [
+  {
+    id: "manifest",
+    label: "Manifest",
+    heading: "Declare the repository",
+    path: ".corpospec/manifest.yaml",
+    slug: "manifest",
+    lang: "yaml",
+    code: `${editor("manifest")}
+corpospec_version: "${version}"
+schema_version: "${version}"
+company_id: acme
+created: "2026-04-01"
+pillars:
+  - entity
+  - people
+  - governance`,
+  },
+  {
+    id: "company",
+    label: "Company",
+    heading: "Describe the company",
+    path: ".corpospec/entity/company.yaml",
+    slug: "entity",
+    lang: "yaml",
+    code: `${editor("entity")}
+id: entity/acme
+type: corporation
+legal_name: "ACME Corporation, Inc."
+jurisdiction: US
+functional_currency: USD
+status: active`,
+  },
+  {
+    id: "person",
+    label: "Team member",
+    heading: "Link a team member",
+    path: ".corpospec/people/team/alex.yaml",
+    slug: "person",
+    lang: "yaml",
+    code: `${editor("person")}
+id: people/team/alex
+type: Person
+name:
+  given: Alex
+  family: Chen
+  full: Alex Chen
+email: alex@acme.example
+employer: entity/acme
+status: active`,
+  },
+  {
+    id: "decision",
+    label: "Decision",
+    heading: "Record a decision",
+    path: ".corpospec/governance/decisions/0001-adopt-corpospec.md",
+    slug: "bdr",
+    lang: "markdown",
+    code: `---
+id: governance/decisions/0001-adopt-corpospec
+status: accepted
+date: "2026-04-21"
+decision_makers:
+  - people/team/alex
+pillars:
+  - governance
+risk_level: low
 ---
 
-<BaseLayout title="Use CorpoSpec in your own repo" active="guide">
-  <section class="hero">
-    <div class="hero__eyebrow">
-      <span class="badge">Hands-on</span>
-      <span>Quickstart</span>
+# Adopt CorpoSpec
+
+## Problem Statement
+Our meeting notes make it hard to find who made a decision.
+
+## Considered Options
+We could index the notes or write one file per decision.
+
+## Decision
+We will keep one file per decision in Git.
+Each file will identify the decision makers by ID.`,
+  },
+] as const;
+
+// Fail the build when a release changes the root fields used in the walkthrough.
+// Full validation, including PathRefs, belongs to the public validator.
+for (const file of files) {
+  const definition=readSchema(latest,file.slug);
+  if (!definition?.properties) throw new Error("Missing guide schema for "+file.path);
+  const record=load(file.lang==="markdown"?file.code.split("---")[1]:file.code);
+  if (!record || typeof record!=="object") throw new Error("Invalid guide file "+file.path);
+  const missing=definition.required?.filter(key=>!Object.hasOwn(record,key))??[];
+  const unknown=Object.keys(record).filter(key=>!Object.hasOwn(definition.properties!,key));
+  if (missing.length || unknown.length) {
+    throw new Error("Update "+file.path+" for "+latest+" ("+[...missing,...unknown].join(", ")+")");
+  }
+}
+
+const sections = [
+  { id: "setup", label: "Setup" },
+  ...files,
+  { id: "validate", label: "Validation" },
+  { id: "next", label: "Next steps" },
+];
+
+// Start with an exclusive mkdir so a second run cannot replace existing records.
+const directories = `mkdir .corpospec &&
+mkdir -p .corpospec/entity .corpospec/people/team .corpospec/governance/decisions`;
+const script = `(
+set -e
+${directories} || exit 1
+${files.map(file => `cat > "${file.path}" <<'EOF_FILE'
+${file.code}
+EOF_FILE`).join("\n")}
+)`;
+---
+
+<DocsLayout
+  title="Your first repository"
+  description="Describe a fictional company in four files. Link Alex Chen to ACME, record a decision and check how the files fit together."
+  active="guide"
+  sections={sections}
+>
+  <section id="setup">
+    <h2>Set up the directory</h2>
+    <p>
+      Start in an empty Git repository. This walkthrough uses fictional data,
+      a POSIX shell and a text editor. You’ll need Rust and Cargo for
+      <a href="#validate">validation</a>.
+    </p>
+    <details class="shortcut">
+      <summary>
+        <Icon name="chevron-right" size={16} />
+        Create all four files with one script
+      </summary>
+      <p>
+        Run this script <strong>instead of the manual steps below</strong>. It creates the directories
+        and writes all four files. If <code>.corpospec/</code> exists, it stops.
+        Next, <a href="#validate">validate the repository</a>.
+      </p>
+      <DocsCode label="Setup script" code={script} lang="bash" />
+    </details>
+    <p>
+      Create the directories below, then save each example at the path above its code.
+      Each top-level directory groups records about one business area, called a <a href="/spec/#pillars">pillar</a>.
+    </p>
+    <DocsCode label="Terminal" code={directories} lang="bash" />
+  </section>
+
+  {files.map(file => (
+    <section id={file.id}>
+      <h2>{file.heading}</h2>
+      {file.id === "manifest" && (
+        <p>
+          The manifest names the company and lists its pillars. Use the same
+          release number for both version fields. The first line tells a compatible
+          YAML editor which JSON Schema to use for field checks.
+        </p>
+      )}
+      {file.id === "company" && (
+        <p>
+          Give the company a stable ID. Here <code>entity/acme</code> uses
+          the company ID from the manifest. Use a two-letter country code
+          for the jurisdiction and a three-letter currency code.
+        </p>
+      )}
+      {file.id === "person" && (
+        <p>
+          Alex Chen works for ACME. The <code>employer</code> field points to
+          the company ID with a <a href="/spec/#pathref">PathRef</a>. If ACME
+          changes its legal name, you only update the company file.
+        </p>
+      )}
+      {file.id === "decision" && (
+        <p>
+          Alex decides how to document future decisions. Save this Business
+          Decision Record (BDR) as Markdown, starting with <code>---</code>.
+          The YAML at the top identifies Alex. The body explains the choice.
+        </p>
+      )}
+      <DocsCode label={file.path} code={file.code} lang={file.lang} />
+      <a class="inspect" href={schema(file.slug)}>
+        View {file.slug === "bdr" ? "BDR" : file.slug} schema
+        <Icon name="arrow-right" size={15} />
+      </a>
+    </section>
+  ))}
+
+  <section id="validate">
+    <h2>Validate the repository</h2>
+    <p>
+      Install the <a href="https://github.com/CorpoSpec/corpospec">reference validator</a>
+      with a current stable Rust toolchain. You only need to install it once.
+    </p>
+    <DocsCode
+      label="Installation"
+      code="cargo install --locked --git https://github.com/CorpoSpec/corpospec.git corpospec-validate"
+      lang="bash"
+    />
+    <p>Run the check from the directory that contains <code>.corpospec/</code>.</p>
+    <DocsCode label="Validation" code="corpospec-validate validate ." lang="bash" />
+    <div class="result">
+      <Icon name="check" size={18} />
+      <div>
+        <strong>Look for “All validations passed.”</strong>
+        <p>
+          The validator counts YAML files separately from Markdown decisions.
+          It may suggest additional pillars. These suggestions are optional.
+        </p>
+      </div>
     </div>
-    <h1>Use CorpoSpec in your own repo</h1>
-    <p class="lead">
-      Create a <code>.corpospec/</code> directory, describe a company and its first
-      team member, then link that person to a decision. This guide uses fictional
-      records so you can run the validator before adding real data.
+    <p>
+      Try changing Alex’s employer to <code>entity/missing</code> and run the check again.
+      The reference check will flag the missing company. Restore <code>entity/acme</code> and rerun it.
+    </p>
+    <p>
+      A version warning means the validator and manifest differ.
+      Check <a href="/spec/#validation">version compatibility</a> before changing the manifest.
+      Keep real records and validation output private.
     </p>
   </section>
 
-  {latest ? (
-    <>
-      <h2>1. Create the directory</h2>
-      <p class="prose">Start in the root of a repository without an existing <code>.corpospec/</code> directory.</p>
-      <pre><code>mkdir -p .corpospec/entity .corpospec/people/team .corpospec/governance/decisions</code></pre>
+  <section id="next">
+    <h2>Extend the repository</h2>
+    <p>
+      Choose a pillar in the <a href={`/schemas/${latest}/`}>schema reference</a>.
+      Add it to the manifest, create a record and validate again.
+      The example repositories show two ways to extend this structure.
+    </p>
+    <div class="examples">
+      <a href="/example/">
+        <Icon name="building" size={22} />
+        <strong>ACME</strong>
+        <span>Follow a software company’s team, decisions and financial model.</span>
+        <Icon name="arrow-right" size={17} />
+      </a>
+      <a href="/example/creator-acme/">
+        <Icon name="video" size={22} />
+        <strong>Creator ACME</strong>
+        <span>Trace channels, sponsorships and revenue streams.</span>
+        <Icon name="arrow-right" size={17} />
+      </a>
+    </div>
+    <p>
+      To test how a change in capacity affects deliveries,
+      <a href="/guide/flows/">run a value flow</a> with the Rust CLI.
+    </p>
+  </section>
+</DocsLayout>
 
-      <h2>2. Write a manifest</h2>
-      <p class="prose">
-        The manifest declares a company ID, the target version and the pillars used in this repository.
-      </p>
-      <pre><code><span class="c"># .corpospec/manifest.yaml</span>
-<span class="c"># yaml-language-server: $schema=https://corpospec.com/schemas/{latest}/manifest.schema.json</span>
-<span class="k">corpospec_version:</span> <span class="s">"{version}"</span>
-<span class="k">schema_version:</span>    <span class="s">"{version}"</span>
-<span class="k">company_id:</span>        <span class="s">"acme"</span>
-<span class="k">created:</span>           <span class="s">"2026-04-01"</span>
-<span class="k">pillars:</span>
-  - <span class="s">entity</span>
-  - <span class="s">people</span>
-  - <span class="s">governance</span>
-</code></pre>
-
-      <h2>3. Add a company</h2>
-      <pre><code><span class="c"># .corpospec/entity/company.yaml</span>
-<span class="c"># yaml-language-server: $schema=https://corpospec.com/schemas/{latest}/entity.schema.json</span>
-<span class="k">id:</span>                  <span class="s">entity/acme</span>
-<span class="k">type:</span>                <span class="s">corporation</span>
-<span class="k">legal_name:</span>          <span class="s">"ACME Corporation, Inc."</span>
-<span class="k">jurisdiction:</span>        <span class="s">"US"</span>          <span class="c"># ISO 3166-1 alpha-2</span>
-<span class="k">functional_currency:</span> <span class="s">"USD"</span>         <span class="c"># ISO 4217</span>
-<span class="k">status:</span>              <span class="s">active</span>
-</code></pre>
-
-      <h2>4. Link a team member to the company</h2>
-      <p class="prose">
-        A PathRef identifies another record by its ID. Set <code>employer</code>
-        to the company's ID so the link survives a change of legal name.
-      </p>
-      <pre><code><span class="c"># .corpospec/people/team/alex.yaml</span>
-<span class="c"># yaml-language-server: $schema=https://corpospec.com/schemas/{latest}/person.schema.json</span>
-<span class="k">id:</span>       <span class="s">people/team/alex</span>
-<span class="k">type:</span>     <span class="s">Person</span>
-<span class="k">name:</span>
-  <span class="k">given:</span>  <span class="s">Alex</span>
-  <span class="k">family:</span> <span class="s">Chen</span>
-  <span class="k">full:</span>   <span class="s">Alex Chen</span>
-<span class="k">email:</span>    <span class="s">alex@acme.example</span>
-<span class="k">employer:</span> <span class="s">entity/acme</span>
-<span class="k">status:</span>   <span class="s">active</span>
-</code></pre>
-
-      <h2>5. Record a decision</h2>
-      <p class="prose">
-        Save the following Markdown as <code>.corpospec/governance/decisions/0001-adopt-corpospec.md</code>.
-        Start the file with the opening <code>---</code>. The YAML frontmatter
-        references Alex as the person who made the decision.
-      </p>
-      <pre><code><span class="k">---</span>
-<span class="k">id:</span> <span class="s">governance/decisions/0001-adopt-corpospec</span>
-<span class="k">status:</span> <span class="s">accepted</span>
-<span class="k">date:</span> <span class="s">"2026-04-21"</span>
-<span class="k">decision_makers:</span>
-  - <span class="s">people/team/alex</span>
-<span class="k">pillars:</span>
-  - <span class="s">governance</span>
-<span class="k">risk_level:</span> <span class="s">low</span>
-<span class="k">---</span>
-
-<span class="c"># Adopt CorpoSpec</span>
-
-<span class="c">## Problem Statement</span>
-Meeting notes give us no reliable way to find who made a decision.
-
-<span class="c">## Considered Options</span>
-We could keep a shared index of meeting notes or record decisions in Git.
-
-<span class="c">## Decision Outcome</span>
-We will store one Markdown file per decision and link each decision maker by ID.
-</code></pre>
-
-      <h2>6. Check files in your editor</h2>
-      <p class="prose">
-        With a compatible YAML language server, the <code>$schema</code> comments
-        above select a versioned JSON Schema for each YAML file. For a new document,
-        copy the matching schema URL from the <a href={`/schemas/${latest}/`}>{latest} schema browser</a>.
-      </p>
-
-      <h2>7. Validate the repository</h2>
-      <p class="prose">
-        Install the <a href="https://github.com/CorpoSpec/corpospec">reference validator</a>
-        with a current stable Rust toolchain. Run the second command from the repository root.
-      </p>
-      <pre><code>cargo install --locked --git https://github.com/CorpoSpec/corpospec.git corpospec-validate
-corpospec-validate validate .
-</code></pre>
-      <p class="prose">
-        The validator uses its built-in schemas and checks local references and
-        decision records across files. The manifest declares your target version.
-        It does not change the installed validator. A version mismatch produces a
-        warning. Suggestions for missing pillars are optional.
-      </p>
-      <p class="prose">
-        To add another pillar, list it in <code>manifest.yaml</code>, add its
-        documents and run validation again. Keep real company records and validation
-        output private.
-      </p>
-
-      <h2>What to do next</h2>
-      <p class="prose">
-        To test how a change in capacity affects deliveries,
-        <a href="/guide/flows/">run a value flow</a> with the Rust CLI.
-      </p>
-      <div class="cards">
-        <a class="card" href="/example/">
-          <div class="card__eyebrow">Example</div>
-          <div class="card__title">Read the ACME walkthrough</div>
-          <p class="card__desc">See how the company links its team, decisions, financial model and metrics.</p>
-        </a>
-        <a class="card" href={`/schemas/${latest}/`}>
-          <div class="card__eyebrow">Schemas</div>
-          <div class="card__title">Browse all {latest} schemas</div>
-          <p class="card__desc">Find fields, types and required values by pillar.</p>
-        </a>
-        <a class="card" href={`/schemas/${latest}/explore/`}>
-          <div class="card__eyebrow">Explorer</div>
-          <div class="card__title">Open the schema explorer</div>
-          <p class="card__desc">Search for a field and follow its references to other records.</p>
-        </a>
-      </div>
-    </>
-  ) : (
-    <p class="prose">This walkthrough requires a <a href="/schemas/">published schema version</a>.</p>
-  )}
-</BaseLayout>
+<style>
+  .shortcut {
+    background: var(--paper-alt);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 0 18px;
+    margin-bottom: 20px;
+    font-size: 15px;
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 15px 0;
+    color: var(--accent-ink);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  details[open] summary :global(svg) { transform: rotate(90deg); }
+  .inspect {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .result {
+    display: flex;
+    gap: 14px;
+    padding: 18px 20px;
+    border-radius: var(--radius);
+    background: var(--accent-soft);
+    color: var(--ink);
+    font-size: 15px;
+    margin-bottom: 20px;
+  }
+  .result :global(svg) { flex: none; margin-top: 3px; color: var(--accent-ink); }
+  .result p { margin: 4px 0 0; color: var(--ink-soft); }
+  .examples {
+    margin-bottom: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    gap: 14px;
+    margin-top: 24px;
+  }
+  .examples a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    border-radius: var(--radius);
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    padding: 22px;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .examples a:hover { border-color: var(--accent); }
+  .examples strong { grid-column: 1; margin-top: 8px; color: var(--ink); }
+  .examples span { grid-column: 1 / -1; color: var(--ink-soft); font-size: 14px; }
+  .examples a :global(svg:last-child) { grid-row: 1; grid-column: 2; }
+</style>
