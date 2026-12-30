@@ -2,7 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
 // Link the inputs and interpreter used for these results together.
-const revision = "dc38919a1abe2185744d01e66bdd0234426efd06";
+const revision = "658f27b84c88abdc34a584532069c7adf97262d3";
 const source = `https://github.com/CorpoSpec/corpospec/blob/${revision}`;
 const outcomes = [
   { label: "Regular hours", shipped: 6, inspection: 2, waiting: 4 },
@@ -80,6 +80,43 @@ cargo run --locked -p corpospec-cli -- flow compare examples/flows/factory.json`
   <p class="prose">
     By day twelve the workshop delivers seven kits. Doubling opening cash allows eight. Doubling the crate pool allows eleven.
     Only the combined change delivers all twelve. The model tracks both resources across repeated cycles.
+  </p>
+
+  <h2>Follow a sale across two companies</h2>
+  <p class="prose">
+    A <a href={`${source}/examples/flows/group-distribution.json`}>factory and store</a> keep separate stocks of kits and cash.
+    The store pays the factory USD 3 per kit and charges customers USD 8.
+    A transfer settles only when both sides can deliver.
+  </p>
+  <pre><code>{`cargo run --locked -p corpospec-cli -- group run examples/flows/group-distribution.json
+cargo run --locked -p corpospec-cli -- group reconcile examples/flows/group-distribution.json \\
+  examples/flows/group-store-ledger.json`}</code></pre>
+  <p class="prose">
+    In the current scenario the store collects USD 8 and pays the factory USD 6 on day two.
+    The store gains USD 2. The group gains USD 8 because the payment stays inside the group.
+    Reconciliation checks both movements against the <a href={`${source}/examples/flows/group-store-ledger.json`}>store ledger</a>.
+  </p>
+
+  <h2>Check the shipment before dispatch</h2>
+  <p class="prose">
+    A packer weighs the shipment, an inspector checks its seal and a dispatcher prepares the manifest.
+    Replay the <a href={`${source}/examples/flows/parallel-release.json`}>recorded steps</a> and require the specific outcome <code>released</code>.
+    A shipment sent for rework also ends the process, but fails this check.
+  </p>
+  <pre><code>{`cargo run --locked -p corpospec-cli -- process examples/flows/parallel-release.yaml \\
+  examples/flows/parallel-release.json --require-end released`}</code></pre>
+  <p class="prose">
+    The <a href={`${source}/examples/flows/pick-ticket.json`}>pick ticket request</a> names one kit for order 42.
+    It requires the release evidence and the day-two receipt <code>sales-2</code>.
+    On Unix, run the preview test with an isolated operator directory.
+  </p>
+  <pre><code>{`cargo test --locked -p corpospec-cli --test dispatch \\
+  preview_has_no_effect_and_rejects_mismatches_before_journaling`}</code></pre>
+  <p class="prose">
+    The default <code>dispatch</code> preview checks a separate, current operator approval for the exact request.
+    A <code>verified</code> result leaves the journal untouched and creates no ticket.
+    If a live request loses its acknowledgement, use <code>--recover</code> to look up that action ID without resending the request.
+    See the <a href={`${source}/crates/corpospec-ontology/DISPATCH.md`}>operator and adapter contract</a>.
   </p>
 
   <h2>Read a company record</h2>
