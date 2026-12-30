@@ -1,0 +1,123 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+// Link the inputs and interpreter used for these results together.
+const revision = "dc38919a1abe2185744d01e66bdd0234426efd06";
+const source = `https://github.com/CorpoSpec/corpospec/blob/${revision}`;
+const outcomes = [
+  { label: "Regular hours", shipped: 6, inspection: 2, waiting: 4 },
+  { label: "Three extra hours", shipped: 9, inspection: 2, waiting: 1 },
+];
+---
+
+<BaseLayout title="Run a value flow" active="guide"
+  description="Compare factory schedules, inspect the delivery queue and use a Rust component with the CorpoSpec CLI.">
+  <section class="hero">
+    <div class="hero__eyebrow"><a href="/guide/">Guide</a> / Value flows v1</div>
+    <h1>How many orders can ship by <em>day four?</em></h1>
+    <p class="lead">
+      A workshop has twelve orders. Each kit takes an hour to assemble and a day to inspect.
+      Use the CorpoSpec CLI to compare two schedules and find the next constraint.
+    </p>
+  </section>
+
+  <figure>
+    <figcaption>Where the twelve orders stand at the close of day four</figcaption>
+    {outcomes.map(({ label, shipped, inspection, waiting }) => (
+      <div class="scenario">
+        <strong>{label}</strong>
+        <div class="strip" aria-hidden="true">
+          {Array.from({ length: shipped }, () => <span class="shipped" />)}
+          {Array.from({ length: inspection }, () => <span class="inspection" />)}
+          {Array.from({ length: waiting }, () => <span class="waiting" />)}
+        </div>
+        <div class="counts">
+          <span>{shipped} shipped</span>
+          <span>{inspection} in inspection</span>
+          <span>{waiting} waiting</span>
+        </div>
+      </div>
+    ))}
+  </figure>
+
+  <h2>Run the comparison</h2>
+  <p class="prose">
+    Start in a new directory with Git and Rust installed. Check out the revision used here.
+    The <a href={`${source}/examples/flows/factory.json`}>factory program</a> includes both scenarios and their expected results.
+  </p>
+  <pre><code>{`git clone https://github.com/CorpoSpec/corpospec.git
+cd corpospec
+git checkout --detach ${revision}
+cargo run --locked -p corpospec-cli -- flow compare examples/flows/factory.json`}</code></pre>
+  <p class="prose">
+    A <strong>stock</strong> counts a resource in one unit. The workshop starts each day with 120 minutes of work.
+    The overtime scenario adds 60 minutes on each of the first three days.
+    An assembly <strong>rule</strong> consumes one order, three parts and 60 minutes per kit.
+  </p>
+  <p class="prose">
+    Look for <code>shipped</code> in the comparison. The increase of three kits brings in another 9,600 US cents.
+    To estimate profit, include material and labour costs in the model.
+  </p>
+
+  <h2>Test the deadline</h2>
+  <p class="prose">
+    Move the third overtime event from period 3 to period 4 in your local copy.
+    Run the comparison again. The shipment check now fails because the extra kit stays in inspection until day five.
+    Add <code>--format json</code> to inspect <code>pending</code> and the failed <code>checks</code>.
+  </p>
+  <p class="prose">
+    Even with more assembly time, shipping can handle only three kits a day. No kits finish inspection on day one.
+    This leaves three shipping days and a ceiling of nine deliveries.
+  </p>
+
+  <h2>Follow the cash and the empty crates</h2>
+  <p class="prose">
+    In a second <a href={`${source}/examples/flows/order-to-cash.json`}>workshop model</a>,
+    the team pays for parts before assembly. Customers pay two days after delivery and return the shipping crate a day later.
+    Which resource would you add to complete more orders?
+  </p>
+  <pre><code>cargo run --locked -p corpospec-cli -- flow compare examples/flows/order-to-cash.json</code></pre>
+  <p class="prose">
+    By day twelve the workshop delivers seven kits. Doubling opening cash allows eight. Doubling the crate pool allows eleven.
+    Only the combined change delivers all twelve. The model tracks both resources across repeated cycles.
+  </p>
+
+  <h2>Read a company record</h2>
+  <p class="prose">
+    The <a href={`${source}/examples/flows/sponsorship.json`}>sponsorship program</a> reads an integer contract amount
+    from a local document using a PathRef and a JSON Pointer.
+    It models a 50% advance and a second payment after delivery and review.
+  </p>
+  <pre><code>{`cargo run --locked -p corpospec-cli -- flow run examples/flows/sponsorship.json \\
+  --corpospec-dir examples/creator-acme --format json`}</code></pre>
+  <p class="prose">
+    Compare the closing cash balances. With review pending, half the contract value remains outstanding.
+    These are projected amounts. The command never initiates a payment.
+  </p>
+
+  <h2>Write the rules in Rust</h2>
+  <p class="prose">
+    Review the <a href={`${source}/crates/corpospec-ontology/examples/dispatch.rs`}>courier component</a> before running it.
+    It reserves a third of a fleet for rural routes and generates a program for the CLI to read from standard input.
+  </p>
+  <pre><code>{`cargo run --locked -p corpospec-ontology --example dispatch |
+  cargo run --locked -p corpospec-cli -- flow compare -`}</code></pre>
+  <p class="prose">
+    Keep programs outside the company document tree. Reports can include private quantities, so control access to their output.
+    See the <a href={`${source}/crates/corpospec-ontology/FLOW.md`}>execution rules and limits</a>
+    or <a href={`${source}/crates/corpospec-bridge/PROCESS.md`}>replay a recorded inspection</a> against a process map.
+  </p>
+</BaseLayout>
+
+<style>
+  figure { margin: 0; padding: clamp(16px, 3vw, 32px); border: 1px solid var(--rule); border-radius: var(--radius); }
+  figcaption { color: var(--ink-soft); font-size: 15px; }
+  .scenario { margin-top: 24px; }
+  .strip { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; margin-block: 8px; }
+  .strip span { height: 24px; border-radius: 3px; }
+  .shipped { background: var(--accent); }
+  .inspection { background: repeating-linear-gradient(135deg, var(--accent-soft) 0 4px, var(--accent) 4px 6px); }
+  .waiting { border: 1px solid var(--muted); }
+  .counts { display: flex; flex-wrap: wrap; gap: 2px 18px; color: var(--ink-soft); font: 13px var(--font-mono); }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
