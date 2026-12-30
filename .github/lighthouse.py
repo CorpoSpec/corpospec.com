@@ -50,7 +50,7 @@ def audit(url, report, device):
 
 def main():
     release = json.loads((DIST / "agents.json").read_bytes())["latest_version"]
-    pages = ["/", "/agents/", "/guide/", f"/schemas/{release}/entity/",
+    pages = ["/", "/agents/", "/guide/", "/guide/lifecycle/", f"/schemas/{release}/entity/",
              f"/schemas/{release}/explore/", "/example/", "/example/acme/entity/company/"]
     handler = partial(StaticSite, directory=str(DIST))
     rows = ["| Device | Page | " + " | ".join(MINIMUM) + " |", "| --- " * (2 + len(MINIMUM)) + "|"]

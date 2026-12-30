@@ -28,7 +28,7 @@ const sections = [
   title="How many orders can ship by day four?"
   description="A workshop has twelve orders. Each kit takes an hour to assemble and a day to inspect. Use the CorpoSpec CLI to compare two schedules and find the next constraint."
   active="guide"
-  flowGuide
+  guidePage="flows"
   sections={sections}
 >
   <section id="schedules">
@@ -299,7 +299,7 @@ cargo run --locked -p corpospec-cli -- group reconcile examples/flows/group-dist
         >execution rules and limits</a
       >
       or <a href={`${source}/crates/corpospec-bridge/PROCESS.md`}>replay a recorded inspection</a> against a process
-      map.
+      map. The <a href="/guide/lifecycle/">lifecycle guide</a> shows how an overdue risk review can block renewal.
     </p>
   </section>
 </DocsLayout>
