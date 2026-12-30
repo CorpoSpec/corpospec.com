@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/sop.schema.json
+id: operations/sops/close-field-shift
+name: Close a volunteer field shift
+entity: entity/fieldwork
+version: 1.0.0
+owner: people/team/finn
+category: quality
+objective: Count each hour and accepted plot once.
+control_basis: Bell Reach access agreement and volunteer orientation.
+status: approved
+effective_from: "2026-01-01"
+review_cadence: Semiannual
+next_review_due: "2026-06-30"
+triggers:
+  - A field crew returns its shift sheet.
+preconditions:
+  - The coordinator has a plot map and shift roster.
+steps:
+  - ordinal: 1
+    action: Count checked-in participants and deduct breaks.
+    acceptance_criterion: Participant hours exclude travel and orientation.
+    assignments:
+      - role: people/roles/coordinator
+        raci: responsible
+      - role: people/roles/director
+        raci: accountable
+  - ordinal: 2
+    action: Walk the boundary with the land steward and mark the accepted plots.
+    acceptance_criterion: Both parties initial the plot map or record the work still due.
+    assignments:
+      - role: people/roles/director
+        raci: responsible
+      - role: people/roles/chair
+        raci: accountable
+postconditions:
+  - The coordinator files aggregate hours and adds accepted acres to the quarterly map.

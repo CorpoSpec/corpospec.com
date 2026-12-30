@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/customer.schema.json
+id: commercial/customers/drift-press
+display_name: Drift Press
+legal_name: Drift Press Editions LLC
+kind: b2b
+tier: business
+status: trial
+jurisdiction: US
+billing_address:
+  country: US
+onboarded_at: "2026-03-19"
+account_owner: people/team/ellen
+success_owner: people/team/kai
+mrr_amount: 0
+mrr_currency: USD
+pii_class: none

@@ -1,0 +1,122 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/process-map.schema.json
+id: operations/processes/payroll
+entity: entity/acme-corp
+name: Approve and settle one payroll cycle
+description: >-
+  Reconcile the pay register to approved headcount and deductions. If both payroll providers
+  are unavailable, switch to the backup calculation within 24 hours and preserve independent
+  authorization.
+version: 1.0.0
+owner: people/team/lisa-park
+status: approved
+control_basis: Payroll continuity plan and February fallback exercise
+last_modeled_on: "2026-02-16"
+next_review_due: "2027-02-16"
+lanes:
+  - id: people
+    label: People operations
+    role: people/roles/vp-people
+  - id: finance
+    label: Payroll preparation
+    role: people/roles/cfo
+  - id: approval
+    label: Payment authorization
+    role: people/roles/ceo
+nodes:
+  - id: cutoff
+    label: Payroll cutoff reached
+    lane: people
+    kind: start_event
+  - id: changes
+    label: Confirm starters, departures, pay changes and benefit deductions
+    lane: people
+    kind: user_task
+  - id: provider
+    label: Is an approved payroll provider available?
+    lane: finance
+    kind: exclusive_gateway
+  - id: register
+    label: Import the provider register and block duplicate submissions
+    lane: finance
+    kind: service_task
+  - id: backup
+    label: Rebuild one register from the latest export, approved changes and benefits worksheet
+    lane: finance
+    kind: manual_task
+  - id: merge
+    label: Select one payment batch
+    lane: finance
+    kind: exclusive_gateway
+  - id: check
+    label: Balance gross pay, deductions and net pay against the roster
+    lane: finance
+    kind: user_task
+  - id: approve
+    label: Do headcount and control totals agree?
+    lane: approval
+    kind: exclusive_gateway
+  - id: correct
+    label: Return exceptions for correction before payment
+    lane: people
+    kind: user_task
+  - id: authorize
+    label: Authorize one batch through the provider or the backup bank channel
+    lane: approval
+    kind: user_task
+  - id: settle
+    label: Match confirmation totals to the approved register and close the cycle
+    lane: finance
+    kind: end_event
+flows:
+  - id: flow-1
+    from: cutoff
+    to: changes
+    is_message_flow: false
+  - id: flow-2
+    from: changes
+    to: provider
+    is_message_flow: false
+  - id: flow-3
+    from: provider
+    to: register
+    is_message_flow: false
+    condition: Primary or alternate provider is available
+  - id: flow-4
+    from: provider
+    to: backup
+    is_message_flow: false
+    condition: Both providers unavailable
+  - id: flow-5
+    from: register
+    to: merge
+    is_message_flow: false
+  - id: flow-6
+    from: backup
+    to: merge
+    is_message_flow: false
+  - id: flow-7
+    from: merge
+    to: check
+    is_message_flow: false
+  - id: flow-8
+    from: check
+    to: approve
+    is_message_flow: false
+  - id: flow-9
+    from: approve
+    to: correct
+    is_message_flow: false
+    condition: A count or amount differs
+  - id: flow-10
+    from: correct
+    to: changes
+    is_message_flow: false
+  - id: flow-11
+    from: approve
+    to: authorize
+    is_message_flow: false
+    condition: Headcount and amounts agree
+  - id: flow-12
+    from: authorize
+    to: settle
+    is_message_flow: false

@@ -1,11 +1,12 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0010-brand-identity
 status: accepted
 date: "2025-09-15"
 decision_makers:
-  - Alex Chen
+  - people/team/alex-chen
 consulted:
-  - Sarah Kim
+  - people/team/sarah-kim
 informed:
   - All Hands
 pillars:
@@ -27,7 +28,7 @@ Acme needs a consistent brand identity across all touchpoints: website, product,
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+Keeping the prototype palette would save a redesign. A single blue scale and shared typefaces let the docs, console and customer reports use the same visual language.
 
 ## Decision
 

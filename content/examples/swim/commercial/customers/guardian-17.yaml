@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/customer.schema.json
+id: commercial/customers/guardian-17
+display_name: Family account 17
+kind: b2c
+tier: starter
+status: active
+jurisdiction: IE
+billing_address:
+  city: Harbourfen
+  country: IE
+account_owner: people/team/ella-reed
+onboarded_at: "2026-02-23"
+pii_class: personal
+mrr_currency: EUR
+mrr_amount: 0
+pricing_plan_ref: commercial/plans/six-lessons

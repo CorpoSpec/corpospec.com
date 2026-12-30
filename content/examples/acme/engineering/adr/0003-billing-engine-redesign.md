@@ -7,8 +7,7 @@
 
 ## Problem
 
-The synchronous Stripe webhook handler (see engineering/tech-debt/legacy-
-webhook-handler) causes duplicate subscription mutations and revenue
+The synchronous Stripe webhook handler (see engineering/tech-debt/legacy-webhook-handler) causes duplicate subscription mutations and revenue
 reconciliation errors. A redesign is required before scaling beyond
 500 paying accounts.
 
@@ -33,7 +32,7 @@ Option 2: async Inngest handler with Stripe event ID idempotency.
   approach; eliminates duplicate mutations at the source.
 - Dead-letter queue with PagerDuty alert gives runbook-driven manual
   resolution path for the rare event of webhook delivery failures.
-- Migration via feature flag (engineering/flags/new-billing-engine) allows
+- Migration via feature flag (operations/feature-flags/new-billing-engine) allows
   parallel run and instant rollback.
 
 ## Trade-offs
@@ -45,6 +44,6 @@ Option 2: async Inngest handler with Stripe event ID idempotency.
 ## References
 
 - engineering/tech-debt/legacy-webhook-handler
-- engineering/flags/new-billing-engine
+- operations/feature-flags/new-billing-engine
 - engineering/adr/0002-event-driven-workflow-execution
-- vendors/stripe
+- legal/contracts/dpa-stripe

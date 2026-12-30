@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/role.schema.json
+id: people/roles/shop-lead
+title: Shop lead
+unit: retail
+level: supervisor
+reports_to: people/roles/owner
+headcount: 1
+responsibilities:
+  - Reconcile counter sales against closed till reports.
+  - Record channel stockouts and assign reserve bags.

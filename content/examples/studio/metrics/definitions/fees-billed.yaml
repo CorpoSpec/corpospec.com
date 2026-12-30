@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/metric.schema.json
+id: metrics/definitions/fees-billed
+name: Accepted fees billed
+description: >-
+  The studio invoiced USD 62,400 of USD 96,000 through March. The final installment requires
+  client acceptance of the tender set.
+unit: currency
+direction: up
+frequency: monthly
+formula: sum(net_amount_for_issued_or_paid_invoices)
+source:
+  system: manual
+  query: >-
+    Sum distinct issued and paid Mill House invoices, excluding drafts, for the current
+    commission.
+related_metrics:
+  - metrics/definitions/utilization

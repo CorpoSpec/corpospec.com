@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/invoice-issued.schema.json
+id: financials/subledger/invoices-issued/pipelineco-q3
+entity: entity/creator-acme
+customer: commercial/customers/pipelineco
+invoice_number: CA-2026-091
+currency: USD
+issued_at: "2026-09-09"
+due_at: "2026-10-24"
+payment_terms: Net 45 from the last episode.
+status: paid
+lines:
+  - description: Three sponsored introductions on July 8, August 12 and September 9.
+    product: product/overview
+    quantity: 1
+    unit_price: 18500
+    total_net: 18500
+    vat_rate: 0
+    vat_amount: 0
+total_net: 18500
+total_vat: 0
+total_gross: 18500
+payments:
+  - bank_transaction: financials/subledger/bank-transactions/pipelineco-q3
+    amount: 18500

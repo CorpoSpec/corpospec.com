@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/change-request.schema.json
+id: operations/changes/cr-2026-04-001
+entity: entity/acme-corp
+class: emergency
+category: schema_migration
+status: verified
+risk: medium
+title: Add composite index on workflow_runs(tenant_id, created_at DESC)
+description: >
+  Restore the workflow run history query for large workspaces. On April 15
+  the API team traced an 8.2-second p99 latency to a sort across each
+  tenant's full run history.
+justification: >
+  The composite index lets the query read the most recent runs first.
+  The incident commander set a recovery target of 350 ms at p99.
+requestor: people/team/raj-patel
+implementer: people/team/raj-patel
+affected_systems:
+  - legal/security/assets/postgres-prod
+impact_assessment: >
+  The concurrent index build took four minutes and used 180 MB. CPU usage
+  rose during the build. Writes continued and p99 latency fell to 320 ms.
+  The team can remove the new index if write latency deteriorates.
+approvals:
+  - approver: people/team/sarah-kim
+    role: cto
+    decision_at: '2026-04-15'
+    approved: true
+    note: Emergency approval — active incident; verbally confirmed by CTO.
+scheduled_for: '2026-04-15T09:40:00Z'
+implemented_at: '2026-04-15T09:45:00Z'
+verified_at: '2026-04-15T09:55:00Z'
+pir_ref: null
+triggering_incident: operations/incidents/2026-04-015-api-degradation
+bdr_ref: null
+created_at: '2026-04-15'

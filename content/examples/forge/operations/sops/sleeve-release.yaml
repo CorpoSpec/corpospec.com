@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/sop.schema.json
+id: operations/sops/sleeve-release
+entity: entity/company
+name: Release the M42 machining lot
+category: quality
+version: 1.0.0
+status: approved
+owner: people/team/leena-alderwick
+objective: Keep any part outside the approved drawing limits out of the dispatch bin.
+triggers:
+  - The first sleeve reaches the inspection bench or a setup changes.
+preconditions:
+  - The traveler includes the approved customer drawing revision.
+  - The gauge and reference plug are within their calibration dates.
+steps:
+  - ordinal: 1
+    action: Record the first sleeve’s bore and outside diameter, with the instrument number.
+    assignments:
+      - role: people/roles/cell-lead
+        raci: responsible
+      - role: people/roles/quality-lead
+        raci: accountable
+    acceptance_criterion: The setup sheet contains a reading for both features.
+  - ordinal: 2
+    action: Measure the first sleeve independently and compare both readings to the drawing.
+    assignments:
+      - role: people/roles/quality-lead
+        raci: responsible
+      - role: people/roles/general-manager
+        raci: accountable
+    acceptance_criterion: Quality signs the first-piece report before batch release.
+  - ordinal: 3
+    action: >-
+      Separate acceptable sleeves, rework and scrap. Record a disposition against every
+      traveler.
+    assignments:
+      - role: people/roles/cell-lead
+        raci: responsible
+      - role: people/roles/quality-lead
+        raci: accountable
+    acceptance_criterion: The three counts equal the quantity started.
+  - ordinal: 4
+    action: Recheck every reworked sleeve and release only the accepted count.
+    assignments:
+      - role: people/roles/quality-lead
+        raci: responsible
+      - role: people/roles/general-manager
+        raci: accountable
+    acceptance_criterion: >-
+      The operator cannot sign the quality release. Rejected parts stay in the marked scrap
+      bin.
+postconditions:
+  - The signed report reconciles started, accepted, recovered and scrapped pieces.
+control_basis: Independent release decision, section on rework
+effective_from: "2026-04-01"
+review_cadence: P12M
+next_review_due: "2027-04-01"

@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/change-request.schema.json
+id: operations/changes/cr-2026-04-003
+entity: entity/acme-corp
+class: normal
+category: access
+status: verified
+risk: low
+title: Restrict embedding-worker IAM role to read-only RDS replica
+description: >
+  Retire the worker's old database login for the primary cluster.
+  The service has read from a replica since March. Its task role
+  still allowed it to connect with the old login.
+justification: >
+  While preparing the quarterly database access review, the platform
+  team compared the service grants with the connections used by each job.
+  The worker only needs to read the replica.
+requestor: people/team/maria-rodriguez
+implementer: people/team/raj-patel
+affected_systems:
+  - legal/security/assets/aws-root-account
+  - legal/security/assets/postgres-prod
+impact_assessment: >
+  The team ran a sample job with the replica account and compared the
+  number of processed rows with the previous run. The totals matched.
+  The worker now alerts the on-call engineer if authentication fails.
+approvals:
+  - approver: people/team/sarah-kim
+    role: cto
+    decision_at: '2026-07-06'
+    approved: true
+    note: null
+  - approver: people/team/maria-rodriguez
+    role: ciso
+    decision_at: '2026-07-06'
+    approved: true
+    note: Security-required change per access review finding.
+scheduled_for: '2026-07-08T10:00:00Z'
+implemented_at: '2026-07-08T10:12:00Z'
+verified_at: '2026-07-08T10:30:00Z'
+pir_ref: null
+triggering_incident: null
+bdr_ref: null
+created_at: '2026-07-05'

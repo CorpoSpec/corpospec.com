@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.13.1/financial-model.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/financial-model.schema.json
 id: financials/forecasts/2026-q2
 period:
   type: duration
@@ -6,65 +6,118 @@ period:
   end: "2026-06-30"
 entity: entity/acme-corp
 currency: USD
-
 income_statement:
-  revenue: 62400
-  cost_of_revenue: 15600
-  gross_profit: 46800
+  revenue: 1580000
+  cost_of_revenue: 316000
+  gross_profit: 1264000
   operating_expenses:
-    research_and_development: 112500
-    sales_and_marketing: 48000
-    general_and_administrative: 25500
-  operating_income: -139200
-  net_income: -139200
-
+    research_and_development: 1500000
+    sales_and_marketing: 930000
+    general_and_administrative: 525000
+  operating_income: -1691000
+  net_income: -1691000
 balance_sheet:
   assets:
-    cash_and_equivalents: 1050800
-    accounts_receivable: 48000
-    total_assets: 1098800
+    cash_and_equivalents: 6209000
+    accounts_receivable: 400000
+    total_assets: 6609000
   liabilities:
-    accounts_payable: 22000
-    total_liabilities: 22000
+    accounts_payable: 125000
+    deferred_revenue: 1500000
+    total_liabilities: 1625000
   equity:
-    total_equity: 1076800
-
+    total_equity: 4984000
 cash_flow:
-  operating: -139200
-  investing: -5000
+  operating: -1091000
+  investing: 0
   financing: 0
-  net_change: -144200
-
+  net_change: -1091000
 custom:
-  description: >
-    Q2 2026 forecast (April-June). MRR growth from $18,200 to $22,000.
-    Continued investment in engineering and go-to-market. No additional
-    fundraising in Q2. Series A preparation begins.
+  description: >-
+    Q2 operating forecast. Exit MRR reaches $570,000 on $6.84 million of contracted
+    ARR. Three hires bring the team to 50. The forecast carries the restricted $1.1
+    million separately and assumes no Series B proceeds.
+  stage: series-a
+  opening_cash: 7300000
+  closing_arr: 6840000
+  closing_mrr: 570000
+  headcount: 50
+  customer_collections: 2180000
   forecast_type: projection
   confidence: medium
+  cash_split:
+    operating: 5109000
+    restricted: 1100000
   monthly_breakdown:
-    - month: "2026-04"
-      mrr: 18900
-      revenue: 18900
-      expenses: 46400
-      ending_cash: 1162500
-    - month: "2026-05"
-      mrr: 20200
-      revenue: 20200
-      expenses: 47600
-      ending_cash: 1135100
-    - month: "2026-06"
-      mrr: 22000
-      revenue: 22000
-      expenses: 48800
-      ending_cash: 1050800
+    - month: 2026-04
+      arr: 6120000
+      mrr: 510000
+      headcount: 48
+      revenue: 500000
+      cost_of_revenue:
+        hosting_and_support: 100000
+      expenses:
+        research_and_development: 490000
+        sales_and_marketing: 300000
+        general_and_administrative: 170000
+        total: 960000
+      net_income: -560000
+      starting_cash: 7300000
+      cash_inflow:
+        customer_collections: 700000
+      operating: -360000
+      ending_cash: 6940000
+      deferred_revenue: 1100000
+    - month: 2026-05
+      arr: 6480000
+      mrr: 540000
+      headcount: 49
+      revenue: 525000
+      cost_of_revenue:
+        hosting_and_support: 105000
+      expenses:
+        research_and_development: 500000
+        sales_and_marketing: 310000
+        general_and_administrative: 175000
+        total: 985000
+      net_income: -565000
+      starting_cash: 6940000
+      cash_inflow:
+        customer_collections: 725000
+      operating: -365000
+      ending_cash: 6575000
+      deferred_revenue: 1300000
+    - month: 2026-06
+      arr: 6840000
+      mrr: 570000
+      headcount: 50
+      revenue: 555000
+      cost_of_revenue:
+        hosting_and_support: 111000
+      expenses:
+        research_and_development: 510000
+        sales_and_marketing: 320000
+        general_and_administrative: 180000
+        total: 1010000
+      net_income: -566000
+      starting_cash: 6575000
+      cash_inflow:
+        customer_collections: 755000
+      operating: -366000
+      ending_cash: 6209000
+      deferred_revenue: 1500000
   assumptions:
-    - id: asm-fcst-001
-      description: "MRR grows from $18,200 to $22,000 across Q2 at ~15% MoM compounding."
-      evidence: "Historical MRR trend and pipeline analysis."
-    - id: asm-fcst-002
-      description: "No additional fundraising in Q2. Series A preparation only."
-      evidence: "Board decision to target Series A in Q4 2026."
-    - id: asm-fcst-003
-      description: "Headcount remains at 12 through Q2. No new hires until Series A."
-      evidence: "Hiring freeze approved by board to extend runway."
+    - id: asm-collections
+      description: >-
+        Advance annual billings increase deferred revenue by $200,000 per month
+        through June. Receivables and payables remain at $400,000 and $125,000.
+      evidence: >-
+        Opening deferred revenue is $300,000. Cash collections equal recognised
+        revenue plus the change in deferred revenue.
+    - id: asm-growth
+      description: >-
+        Monthly recurring revenue rises to $510,000 in April, $540,000 in May and
+        $570,000 in June. Recognised sales lag the closing subscription run rate.
+      evidence: >-
+        The German subsidiary formed in September 2025, hired its pilot team in
+        October and recorded its first sales in March 2026.

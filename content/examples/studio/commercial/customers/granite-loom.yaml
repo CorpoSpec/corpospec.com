@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/customer.schema.json
+id: commercial/customers/granite-loom
+display_name: Granite Loom
+legal_name: Granite Loom Textiles LLC
+kind: b2b
+tier: business
+status: active
+jurisdiction: US
+billing_address:
+  country: US
+onboarded_at: "2025-12-18"
+account_owner: people/team/ellen
+success_owner: people/team/kai
+mrr_amount: 0
+mrr_currency: USD
+pii_class: none
+pricing_plan_ref: commercial/plans/conversion
+master_subscription_agreement: legal/contracts/mill-house

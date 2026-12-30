@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/runbook.schema.json
+id: operations/runbooks/duplicate-receipts
+name: Reconcile repeated return events
+entity: entity/company
+owner: people/team/joa-tarn
+parent_sop: operations/sops/settle-returns
+system: operations/services/settlement-queue
+trigger: incident_response
+trigger_summary: Two settlement candidates refer to a single booking.
+status: approved
+version: 1.0.0
+last_drilled: "2026-04-08"
+next_drill_due: "2026-12-17"
+steps:
+  - ordinal: 1
+    kind: diagnose
+    action: Compare the booking ID and provider confirmation across both candidates.
+    expected_observable: The desk can distinguish a second rental from a replay.
+  - ordinal: 2
+    kind: mitigate
+    action: Pause the affected booking and query the provider for an existing split.
+    expected_observable: No automatic retry remains active for the booking.
+  - ordinal: 3
+    kind: fix
+    action: >-
+      Link the repeated scan to the original receipt and discard the duplicate
+      candidate.
+    expected_observable: Exactly one release candidate remains.
+  - ordinal: 4
+    kind: verify
+    action: Obtain an independent sign-off from settlements before clearing the pause.
+    expected_observable: The final provider report contains one host transfer and one fee.
+recent_executions:
+  - executed_at: "2026-05-14"
+    executed_by: people/team/joa-tarn
+    incident_ref: operations/incidents/2026-05-14-repeated-return
+    successful: true
+    notes: >-
+      One rental paused before submission. The original receipt was restored with no
+      duplicate payment.

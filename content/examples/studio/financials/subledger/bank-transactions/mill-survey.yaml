@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bank-transaction.schema.json
+id: financials/subledger/bank-transactions/mill-survey
+bank_account: financials/bank-accounts
+booking_date: "2026-02-20"
+value_date: "2026-02-20"
+amount: 24000
+currency: USD
+description: Mill House measured survey and accepted base plan
+counterparty: commercial/customers/granite-loom
+reference: LS-2601
+import_source: csv
+reconciliation_status: reconciled
+reconciled_to:
+  - financials/subledger/invoices-issued/mill-survey

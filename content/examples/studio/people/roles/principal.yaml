@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/role.schema.json
+id: people/roles/principal
+title: Studio principal
+unit: practice
+level: principal
+headcount: 1
+responsibilities:
+  - Approve fees and sign scope changes with clients.
+  - Set design capacity and decide which proposals can enter production.

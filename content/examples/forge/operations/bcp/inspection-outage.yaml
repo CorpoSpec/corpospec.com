@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/business-continuity-plan.schema.json
+id: operations/bcp/inspection-outage
+entity: entity/company
+business_process: operations/processes/sleeve-lot
+owner: people/team/maren-rowick
+status: approved
+criticality: critical
+mbco: Release at least 60 sleeves per shift with independent inspection and complete heat records.
+rto_hours: 8
+mtpd_hours: 24
+control_basis: Customer shutdown delivery window
+crisis_team:
+  - people/team/maren-rowick
+  - people/team/ivo-ternell
+  - people/team/leena-alderwick
+  - people/team/cal-mossby
+dependencies:
+  - kind: Outside inspection lab
+    ref_path: vendors/red-fern
+    backup_available: true
+    backup_arrangement: Reserve the second inspection bench in the adjoining county.
+  - kind: Inspector
+    ref_path: people/team/leena-alderwick
+    backup_available: true
+    backup_arrangement: The independent laboratory reviewer signs the release if the quality lead is absent.
+effective_from: "2026-04-01"
+next_review_due: "2027-04-01"
+tests:
+  - conducted_by: people/team/leena-alderwick
+    conducted_on: "2026-04-21"
+    kind: simulation
+    objectives_met: true
+    findings:
+      - The backup bench returned a signed report for 60 sleeves in six hours.
+      - >-
+        The first test omitted the traveler revision. A second check now precedes dispatch to
+        the lab.

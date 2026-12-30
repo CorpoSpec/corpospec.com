@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/role.schema.json
+id: people/roles/registrar
+title: Enrolment and privacy coordinator
+unit: pool
+level: manager
+headcount: 1
+reports_to: people/roles/school-lead
+responsibilities:
+  - Allocate paid places and reconcile receipts to the class register.
+  - >-
+    Record guardian permissions separately from admission and complete deletion
+    reviews.

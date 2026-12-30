@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/change-request.schema.json
+id: operations/changes/cr-2026-04-002
+entity: entity/acme-corp
+class: normal
+category: infrastructure
+status: approved
+risk: medium
+title: RDS PostgreSQL engine upgrade 15.6 → 16.2
+description: >
+  Rehearse a major version upgrade on a copy of the production cluster.
+  Reserve May 5 from 02:00 to 04:00 UTC for the switch after the team
+  checks representative workspace sizes.
+justification: >
+  The April incident exposed how strongly the query plan depends on run
+  history size. Compare both engines using the same data and record the
+  results before moving customer traffic.
+requestor: people/team/raj-patel
+implementer: people/team/raj-patel
+affected_systems:
+  - legal/security/assets/postgres-prod
+impact_assessment: >
+  Pause writes for the final synchronization. Keep the existing cluster
+  available until the team verifies record counts and a p99 under 350 ms.
+  If either check fails, resume writes on the original cluster.
+rollback_plan: operations/runbooks/postgres-failover
+approvals:
+  - approver: people/team/sarah-kim
+    role: cto
+    decision_at: '2026-04-28'
+    approved: true
+    note: Approved; CAB reviewed 2026-04-25.
+scheduled_for: '2026-05-05T02:00:00Z'
+implemented_at: null
+verified_at: null
+pir_ref: null
+triggering_incident: null
+bdr_ref: governance/decisions/0032-run-latency-check
+created_at: '2026-04-25'

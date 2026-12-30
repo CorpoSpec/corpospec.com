@@ -1,10 +1,11 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0030-documentation-strategy
 status: accepted
 date: "2026-02-15"
 decision_makers:
-  - Sarah Kim
-  - Alex Chen
+  - people/team/sarah-kim
+  - people/team/alex-chen
 consulted:
   - Engineering Team
 informed:
@@ -28,7 +29,7 @@ Product documentation must stay synchronized with product changes. Traditional w
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+A hosted wiki would let support staff edit guides directly. Keeping documentation beside the API lets reviewers check a changed endpoint and its example in the same release.
 
 ## Decision
 

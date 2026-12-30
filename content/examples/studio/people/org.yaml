@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/org-structure.schema.json
+id: people/org
+entity: entity/studio
+type: FormalOrganization
+name: Lantern Studio
+units:
+  - id: practice
+    name: Practice management
+    type: OrganizationalUnit
+    head: people/roles/principal
+    members:
+      - people/team/ellen
+      - people/team/sol
+  - id: design
+    name: Design and technical review
+    type: OrganizationalUnit
+    head: people/roles/architect
+    members:
+      - people/team/kai
+      - people/team/nia

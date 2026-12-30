@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/role.schema.json
+id: people/roles/dispatch-lead
+title: Dispatch lead
+unit: distribution
+level: lead
+reports_to: people/roles/owner
+headcount: 1
+responsibilities:
+  - Confirm orders against available roast dates and lot balances.
+  - Prepare trade account reconciliations for owner review.

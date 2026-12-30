@@ -1,8 +1,8 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.15.4/manifest.schema.json
-corpospec_version: "0.15.4"
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/manifest.schema.json
+corpospec_version: "0.18.2"
 company_id: "acme-corp"
 created: "2025-06-15"
-schema_version: "0.15.4"
+schema_version: "0.18.2"
 pillars:
   - entity
   - financials
@@ -14,3 +14,5 @@ pillars:
   - governance
   - integrations
   - brand
+  - operations
+  - knowledge

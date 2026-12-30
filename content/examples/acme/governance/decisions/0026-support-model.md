@@ -1,11 +1,12 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0026-support-model
 status: accepted
 date: "2026-02-01"
 decision_makers:
-  - Alex Chen
+  - people/team/alex-chen
 consulted:
-  - Sarah Kim
+  - people/team/sarah-kim
 informed:
   - All Hands
 pillars:
@@ -28,7 +29,7 @@ As customer count grows, support volume increases. Acme must define support tier
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+A single shared inbox would simplify routing. A separate on-call path for enterprise incidents protects response times when routine questions spike.
 
 ## Decision
 

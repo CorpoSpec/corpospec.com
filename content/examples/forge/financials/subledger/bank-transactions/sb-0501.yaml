@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bank-transaction.schema.json
+id: financials/subledger/bank-transactions/sb-0501
+bank_account: financials/bank-accounts
+bank_statement_id: TRADE-2026-05
+booking_date: "2026-05-14"
+value_date: "2026-05-14"
+counterparty: vendors/sable-billet
+amount: -6600
+currency: USD
+description: Heat SB-5A, stainless blanks for the M42 job
+reference: SB-0501
+import_source: csv
+reconciliation_status: reconciled
+reconciled_to:
+  - financials/subledger/invoices-received/sb-0501

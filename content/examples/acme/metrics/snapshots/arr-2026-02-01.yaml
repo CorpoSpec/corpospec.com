@@ -1,4 +1,6 @@
+# Company-specific record. No published CorpoSpec schema applies to this file.
 metric: metrics/definitions/arr
 date: "2026-02-01"
-value: 182400
+as_of: "2026-02-28"
+value: 5460000
 source: manual

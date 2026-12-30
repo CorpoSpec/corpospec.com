@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/kpi-definition.schema.json
+id: metrics/kpis/run-creation-p99
+entity: entity/acme-corp
+key: run_creation_p99_ms
+name: Workflow run creation latency at the 99th percentile
+domain: engineering
+status: active
+description: >-
+  Measure the five-minute p99 for POST /v1/runs across API instances. Check the same route on
+  a large synthetic workspace before releasing a database change. The monthly availability
+  calculation determines customer credits.
+formula: >-
+  histogram_quantile(0.99, sum by (le)
+  (rate(http_request_duration_ms_bucket{route="/v1/runs",method="POST"}[5m])))
+unit: ms
+polarity: lower_is_better
+cadence: realtime
+target_value: 350
+thresholds:
+  green_threshold: 350
+  red_threshold: 500
+data_source: dashboards/workflow-api/run-creation-p99
+owner: people/team/raj-patel
+linked_slas:
+  - operations/slas/enterprise-2026
+  - operations/slas/pro-2026
+effective_from: "2026-04-29"

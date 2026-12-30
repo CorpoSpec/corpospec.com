@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/risk-register.schema.json
+id: governance/risk/register
+as_of: "2026-03-31"
+risks:
+  - id: R01
+    name: Early draw on the survey allocation
+    description: A grading change could consume money reserved for survival surveys.
+    likelihood: medium
+    impact: high
+    owner: people/team/tomas
+    status: mitigated
+    mitigation: >-
+      Tag each invoice as works or monitoring before payment. Refuse transfers without written
+      approval.
+    review_date: "2026-06-30"
+  - id: R02
+    name: Crossing remains closed
+    description: An extended grazing season could delay work on the northern six acres.
+    likelihood: medium
+    impact: high
+    owner: people/team/iris
+    status: open
+    mitigation: Hold a landholder walk in August before booking the second nursery delivery.
+    review_date: "2026-08-24"
+  - id: R03
+    name: Biased survival estimate
+    description: Counting only accessible plants would overstate establishment.
+    likelihood: low
+    impact: medium
+    owner: people/team/finn
+    status: open
+    mitigation: Revisit the fixed transects and record inaccessible quadrats separately.
+    review_date: "2026-06-18"

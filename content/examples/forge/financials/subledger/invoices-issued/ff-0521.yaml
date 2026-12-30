@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/invoice-issued.schema.json
+id: financials/subledger/invoices-issued/ff-0521
+entity: entity/company
+customer: commercial/customers/cedar-bend
+invoice_number: FF-0521
+issued_at: "2026-05-21"
+due_at: "2026-06-04"
+currency: USD
+lines:
+  - description: M42 sleeve, traveler FF-0507, heat SB-5A
+    product: product/m42-sleeve
+    quantity: 360
+    unit_price: 68
+    vat_rate: 0
+    vat_amount: 0
+    total_net: 24480
+  - description: WR80 bronze wear ring, lot WR-0418
+    product: product/wr80-ring
+    quantity: 120
+    unit_price: 42
+    vat_rate: 0
+    vat_amount: 0
+    total_net: 5040
+status: paid
+payment_terms: 14 days net
+total_net: 29520
+total_vat: 0
+total_gross: 29520
+payments:
+  - bank_transaction: financials/subledger/bank-transactions/ff-0521
+    amount: 29520

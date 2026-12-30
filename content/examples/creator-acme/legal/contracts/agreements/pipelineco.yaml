@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/contract.schema.json
+id: legal/contracts/agreements/pipelineco
+type: customer-agreement
+title: PipelineCo Analytics summer sponsorship
+counterparty: commercial/customers/pipelineco
+status: expired
+effective_date: "2026-07-01"
+expiration_date: "2026-09-30"
+governing_law: US
+key_terms:
+  - Three 30-second pre-rolls in the weekly series for a fixed total of USD 18,500.
+  - PipelineCo reviews the ad copy. Jamie retains editorial control of each episode.
+  - Disclose the placement on camera and in the episode description.
+  - Payment is due 45 days after publication of the final placement.
+related_decisions:
+  - governance/decisions/0003-sponsor-fit-veto

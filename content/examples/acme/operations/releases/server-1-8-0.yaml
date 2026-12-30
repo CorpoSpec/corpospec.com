@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/release-record.schema.json
+id: operations/releases/server-1-8-0
+product: product/overview
+version: 1.8.0
+channel: stable
+status: released
+released_at: "2026-04-30"
+release_manager: people/team/raj-patel
+git_ref: server-v1.8.0
+artefact_ref: registry/workflow/server-1-8-0
+sbom_ref: legal/security/sbom/server-1-8-0
+security_review_status: passed_with_caveats
+migration_required: false
+bdr_refs:
+  - governance/decisions/0032-run-latency-check
+  - governance/decisions/0013-api-strategy
+changelog:
+  - kind: performance
+    summary: >-
+      Limit the recent-run lookup to the latest 20 entries for the requesting workspace. The
+      query uses the tenant and creation time index installed on April 15.
+    breaking: false
+    source_ref: governance/decisions/0032-run-latency-check
+  - kind: internal
+    summary: >-
+      Run the large-workspace test before promoting a server build. Save the two five-minute
+      latency samples with the release results.
+    breaking: false
+    source_ref: governance/decisions/0032-run-latency-check
+  - kind: security
+    summary: >-
+      Keep exports disabled for CVE-2026-12345 until the team verifies the updated adapter
+      in two isolated workspaces.
+    breaking: false

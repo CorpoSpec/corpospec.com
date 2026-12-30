@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/pricing-plan.schema.json
+id: commercial/plans/day-hire
+entity: entity/company
+display_name: One-day host commission
+description: >-
+  One unit is one settled hire at the pilot price of USD 100. A fully reversed hire
+  contributes zero units.
+version: 1.0.0
+tier: business
+currency: USD
+billing_period: one_off
+pricing_dimension: usage
+base_price_per_period: 0
+brackets:
+  - from_units: 1
+    unit_price: 15
+features:
+  - Local search and day reservations
+  - Condition comparison at return
+  - Split settlement and monthly statement
+usage_limits:
+  - dimension: rental_days_per_booking
+    hard_limit: 1
+status: active
+effective_from: "2026-03-01"
+publicly_listed: true
+cancellation_notice: Cancel before the depot acknowledges handover for a full refund.

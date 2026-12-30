@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/policy.schema.json
+id: legal/policies/appeals
+name: Renter and host appeals
+status: active
+owner: people/team/nora-kest
+scope: Decisions on damage, missing parts and failed handovers
+description: >-
+  Each party may request a second review within five business days of the first
+  decision.
+effective_date: "2026-03-01"
+review_date: "2027-01-12"
+provisions:
+  - >-
+    Provide the original checklist and both accounts of the return with unrelated
+    personal details removed.
+  - >-
+    The director reviews the case independently of the first reviewer and documents
+    which evidence changed the outcome.
+  - Reconcile any reversal to the original booking ID before closing the appeal.
+related_decisions:
+  - governance/decisions/0001-return-window

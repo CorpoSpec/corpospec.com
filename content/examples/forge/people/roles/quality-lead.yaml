@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/role.schema.json
+id: people/roles/quality-lead
+title: Quality lead
+unit: inspection
+level: lead
+reports_to: people/roles/general-manager
+headcount: 1
+responsibilities:
+  - Review heat certificates and approve inspection records.
+  - Investigate nonconforming lots and qualify backup inspection capacity.

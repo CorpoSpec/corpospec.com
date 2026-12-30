@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/sustainability-disclosure.schema.json
+id: sustainability/disclosures/2026-09
+reporting_period_start: "2026-09-01"
+reporting_period_end: "2026-09-30"
+entity: entity/company
+created_at: "2026-10-05"
+framework: gri
+status: draft
+assurance_level: none
+emission_inventory_refs:
+  - sustainability/emissions/2026-09
+material_topics:
+  - topic: esrs_e1_climate
+    materiality: impact
+    rationale: >-
+      The three measured activities total 3.6835 tCO2e. Purchased coffee contributes 2.88 t,
+      including beans still in inventory.
+  - topic: esrs_s2_value_chain_workers
+    materiality: double
+    rationale: >-
+      Missing seasonal pay records could mask unpaid hours and delay the next purchase. The
+      buyer has requested a redacted sample.

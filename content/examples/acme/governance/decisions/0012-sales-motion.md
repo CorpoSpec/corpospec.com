@@ -1,9 +1,10 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0012-sales-motion
 status: accepted
 date: "2025-10-01"
 decision_makers:
-  - Alex Chen
+  - people/team/alex-chen
 consulted:
   - Advisor Network
 informed:
@@ -27,7 +28,7 @@ Choose between product-led growth (PLG), sales-led growth (SLG), or a hybrid app
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+A sales demo for every account would expose onboarding problems quickly. Self-service leaves the founders available for trials that require security review.
 
 ## Decision
 

@@ -1,10 +1,11 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0007-remote-work
 status: accepted
 date: "2025-08-15"
 decision_makers:
-  - Alex Chen
-  - Sarah Kim
+  - people/team/alex-chen
+  - people/team/sarah-kim
 consulted:
   - Engineering Team
 informed:
@@ -28,7 +29,7 @@ Decide whether Acme operates as remote-first, hybrid, or office-based. This affe
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+A shared office would make pairing easier but exclude two early hires. A fully asynchronous team would save travel costs at the expense of time together for planning.
 
 ## Decision
 

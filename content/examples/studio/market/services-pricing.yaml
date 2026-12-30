@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/services-pricing.schema.json
+id: market/services-pricing
+name: Commercial conversion design fees
+description: >-
+  A studio day covers eight hours, including review. Estimate each phase in studio days, then
+  agree a fixed fee and a list of deliverables.
+services:
+  - name: Measured base and feasibility
+    description: >-
+      Coordinate the survey and issue one measured base plan. Mill House requires 20 days at
+      USD 1,200, or USD 24,000.
+    day_rate:
+      min: 1200
+      max: 1200
+      currency: USD
+    engagement_model: Fixed fee on acceptance
+    typical_duration: 20 studio days
+  - name: Coordinated design and tender set
+    description: >-
+      Resolve the preferred layout, coordinate the drawing package and prepare tender sheets.
+      Allow 32 days for design and 28 for tender.
+    day_rate:
+      min: 1200
+      max: 1200
+      currency: USD
+    engagement_model: Two fixed installments
+    typical_duration: 60 studio days
+capacity_constraints:
+  max_concurrent_engagements: 2
+  staffing_reference: people/roles/architect
+  description: >-
+    Reserve review time before accepting a second job. A single project architect coordinates
+    the drawing register for both commissions.
+related_decisions:
+  - governance/decisions/0001-fixed-fee

@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/pricing-plan.schema.json
+id: commercial/plans/m42-contract
+entity: entity/company
+display_name: M42 call-off price
+version: 1.0.0
+description: >-
+  USD 68 per sleeve for releases of at least 120 units against a signed drawing. Wear rings
+  are quoted separately at USD 42 each.
+status: active
+tier: business
+billing_period: one_off
+pricing_dimension: flat
+base_price_per_period: 68
+currency: USD
+effective_from: "2026-01-01"
+features:
+  - Dimensional report for each lot
+  - Heat certificate with each delivery
+  - Reusable packing trays
+usage_limits: []
+publicly_listed: false

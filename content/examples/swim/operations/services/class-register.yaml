@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/service-catalog-entry.schema.json
+id: operations/services/class-register
+name: Class register
+description: >-
+  Publish a dated place list to the duty desk. The deck copy shows assigned place
+  numbers, attendance and authorised handback status without exposing billing
+  details.
+entity: entity/company
+owner: people/team/ella-reed
+tier: internal
+status: ga
+criticality: tier2
+deployment_posture: third_party_hosted
+pii_class: personal
+provisioned_on: "2025-03-01"

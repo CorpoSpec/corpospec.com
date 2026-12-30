@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.13.1/okr.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/okr.schema.json
 id: governance/strategy/okrs/2026-q2
 period:
   type: duration
@@ -9,15 +9,15 @@ owner: people/team/alex-chen
 
 objectives:
   - id: obj-1
-    title: "Reach $25K MRR"
-    description: "Continue MRR growth trajectory to reach $25K by end of Q2, putting the company on track for $3M ARR by year-end."
+    title: "Reach $570,000 MRR"
+    description: "Grow recurring revenue from $5.9 million ARR at the March close to $6.84 million by June."
     priority: high
     key_results:
       - id: kr-1-1
-        title: "MRR reaches $25,000"
-        start_value: 18200
-        target_value: 25000
-        current_value: 18200
+        title: "Close June with $570,000 of monthly recurring revenue"
+        start_value: 491667
+        target_value: 570000
+        current_value: 491667
         unit: currency
         metric: metrics/definitions/mrr
         confidence: 0.45
@@ -29,17 +29,17 @@ objectives:
         unit: count
         confidence: 0.35
       - id: kr-1-3
-        title: "Net revenue retention above 110%"
-        start_value: 100
-        target_value: 110
-        current_value: 108
+        title: "Raise trailing net revenue retention to 118%"
+        start_value: 116
+        target_value: 118
+        current_value: 116
         unit: percentage
         confidence: 0.65
       - id: kr-1-4
-        title: "Average contract value increased to $400/month"
-        start_value: 280
-        target_value: 400
-        current_value: 310
+        title: "Maintain monthly recurring revenue per customer above $2,400"
+        start_value: 2458
+        target_value: 2400
+        current_value: 2458
         unit: currency
         confidence: 0.50
     related_decisions:
@@ -47,12 +47,12 @@ objectives:
       - governance/decisions/0011-market-positioning
 
   - id: obj-2
-    title: "Launch enterprise tier"
-    description: "Ship the enterprise product tier with SSO, audit logs, and dedicated support to move upmarket."
+    title: "Expand the enterprise service"
+    description: "Extend single sign-on, audit logs and dedicated support to the next group of enterprise customers."
     priority: high
     key_results:
       - id: kr-2-1
-        title: "Enterprise tier shipped with SSO and audit logs"
+        title: "Complete the expanded single sign-on and audit log rollout"
         start_value: 0
         target_value: 1
         current_value: 0
@@ -66,7 +66,7 @@ objectives:
         unit: count
         confidence: 0.55
       - id: kr-2-3
-        title: "SOC 2 Type II audit initiated"
+        title: "Complete the SOC 2 Type I audit started in March"
         start_value: 0
         target_value: 1
         current_value: 0
@@ -84,8 +84,8 @@ objectives:
       - governance/decisions/0019-customer-success
 
   - id: obj-3
-    title: "Achieve product-led growth flywheel"
-    description: "Establish self-serve onboarding with conversion rate targets that enable scalable growth without proportional sales headcount."
+    title: "Improve self-service onboarding"
+    description: "Help first-time customers launch a workflow without needing a sales call."
     priority: high
     key_results:
       - id: kr-3-1
@@ -103,10 +103,10 @@ objectives:
         unit: count
         confidence: 0.50
       - id: kr-3-3
-        title: "Monthly active users exceeding 500"
-        start_value: 280
-        target_value: 500
-        current_value: 340
+        title: "Reach 600 monthly active users"
+        start_value: 485
+        target_value: 600
+        current_value: 485
         unit: count
         metric: metrics/definitions/active-users
         confidence: 0.55
@@ -122,8 +122,8 @@ objectives:
       - governance/decisions/0025-onboarding-flow
 
   - id: obj-4
-    title: "Prepare Series A fundraise"
-    description: "Build the data room, refine the pitch, and begin warm introductions to target Series A investors."
+    title: "Prepare for Series B"
+    description: "Reconcile Q1 accounts, publish the operating scenarios and prepare for investor meetings in Q3. The operating forecast assumes no new funding."
     priority: medium
     key_results:
       - id: kr-4-1
@@ -141,12 +141,11 @@ objectives:
         unit: count
         confidence: 0.50
       - id: kr-4-3
-        title: "Financial model updated with 3-year projections"
+        title: "Publish base, upside and downside operating scenarios for 2026"
         start_value: 0
         target_value: 1
         current_value: 0
         unit: count
-        metric: metrics/definitions/arr
         confidence: 0.45
       - id: kr-4-4
         title: "Board deck template finalized"
@@ -166,9 +165,9 @@ objectives:
     key_results:
       - id: kr-5-1
         title: "API uptime maintained above 99.95%"
-        start_value: 99.9
+        start_value: 99.95
         target_value: 99.95
-        current_value: 99.92
+        current_value: 99.95
         unit: percentage
         confidence: 0.60
       - id: kr-5-2

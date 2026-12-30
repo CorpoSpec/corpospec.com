@@ -1,4 +1,6 @@
+# Company-specific record. No published CorpoSpec schema applies to this file.
 metric: metrics/definitions/active-users
 date: "2026-02-01"
+as_of: "2026-02-28"
 value: 398
 source: manual

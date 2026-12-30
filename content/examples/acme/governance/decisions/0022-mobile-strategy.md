@@ -1,10 +1,11 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0022-mobile-strategy
 status: accepted
 date: "2026-01-01"
 decision_makers:
-  - Sarah Kim
-  - Alex Chen
+  - people/team/sarah-kim
+  - people/team/alex-chen
 consulted:
   - Engineering Team
 informed:
@@ -28,7 +29,7 @@ Customers want to monitor and approve workflows from mobile devices. Acme must d
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+Native clients would support background notifications but require two new release pipelines. A responsive approval screen lets the team first measure demand on phones.
 
 ## Decision
 

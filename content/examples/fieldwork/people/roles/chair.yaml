@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/role.schema.json
+id: people/roles/chair
+title: Trustee chair
+unit: trustees
+level: director
+headcount: 1
+responsibilities:
+  - Convene the trustees and record decisions on restricted gifts.
+  - Confirm land access and agree reporting dates with grant partners.

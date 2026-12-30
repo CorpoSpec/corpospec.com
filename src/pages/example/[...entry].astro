@@ -6,7 +6,6 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import Icon from "../../components/Icon.astro";
 import ExampleTree from "../../components/ExampleTree.astro";
 import { examples, relatedFiles } from "../../lib/example.ts";
-import { latestVersion, readSchema } from "../../lib/schemas.ts";
 
 export function getStaticPaths() {
   return examples.flatMap(company => company.files.map(file => ({
@@ -18,10 +17,8 @@ export function getStaticPaths() {
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { company, file } = Astro.props;
 
-const latest = latestVersion();
 const source = `https://github.com/CorpoSpec/corpospec.com/blob/main/content/examples/${company.id}/${file.path}`;
 const isManifest = file.path === "manifest.yaml";
-const isCreator = company.id === "creator-acme";
 const language = file.path.endsWith(".md") ? "markdown" : "yaml";
 const related = relatedFiles(company, file);
 
@@ -38,49 +35,51 @@ const linkReferences: ComponentProps<typeof Code>["transformers"] = [{
   },
 }];
 
-// Some historic examples point to a schema that was first published later.
-// Distinguish the version in the file from the version visitors can inspect.
 const { schema } = file;
-const pinned = schema && readSchema(schema.version, schema.slug);
-const available = pinned || (schema && readSchema(latest, schema.slug));
-const version = pinned ? schema.version : latest;
-
-const shortcuts = [
-  ["Company", "entity/company"],
-  isCreator ? ["Channel", "creator/channels/main-channel"] : ["Founder", "people/team/alex-chen"],
-  isCreator ? ["Sponsorship", "creator/sponsorships/2026-q2-techbrand"] : ["Revenue", "metrics/definitions/mrr"],
-  ["Decision", "governance/decisions/0001-entity-formation"],
-].flatMap(([label, key]) => {
-  const sample = company.byPath.get(key);
-  return sample ? [{ label, sample }] : [];
-});
+const total = examples.reduce((sum, example) => sum + example.files.length, 0);
 ---
 
 <BaseLayout
   title={isManifest ? `${company.label} · Example companies · CorpoSpec` : `${file.path} · ${company.label} · CorpoSpec`}
-  description={`Explore ${file.path} in ${company.label}, a fictional ${isCreator ? "creator business" : "software company"} recorded in CorpoSpec.`}
+  description={`Explore ${file.path} in ${company.label}. ${company.story}`}
   active="example"
 >
-  <header class="example-header">
+  <header class="example-header" id="companies">
     <div class="eyebrow">Reference repositories</div>
     <h1>Example companies</h1>
     <p class="lead">
-      Explore the <code>.corpospec/</code> files of a fictional software company and a creator business. Follow the links between their records and schemas.
+      Explore {total} files across {examples.length} fictional companies. Choose a company to follow a case
+      from one record to the next, or browse its <code>.corpospec/</code> folder.
     </p>
   </header>
 
+  <nav class="companies" aria-label="Example companies">
+    {examples.map(example => (
+      <a href={`${example.href}#files`} aria-current={company.id === example.id ? "true" : undefined}
+        style={`--tone: var(--pillar-${example.color})`}>
+        <span class="emblem"><Icon name={example.icon} size={21} /></span>
+        <span><strong>{example.label}</strong><small>{example.industry}</small></span>
+        {example.id === company.id && <Icon name="check" size={16} />}
+      </a>
+    ))}
+  </nav>
+
   <section id="files" aria-label="Example file browser">
     <div class="company-bar">
-      <nav aria-label="Example companies">
-        {examples.map(example => (
-          <a href={`${example.href}#files`} aria-current={company.id === example.id ? "page" : undefined}>
-            <Icon name={example.id === "acme" ? "building" : "video"} size={17} />
-            {example.label}
-          </a>
-        ))}
-      </nav>
-      <span class="snapshot">Manifest {company.version} <span>·</span> {company.files.length} files</span>
+      <div class="identity">
+        <h2>{company.label}</h2>
+        <span class="snapshot">{company.version} <span>·</span> {company.files.length} files</span>
+      </div>
+      <a href="#companies"><Icon name="grid" size={15} /> All companies</a>
     </div>
+    <p class="story">{company.story}</p>
+    <nav class="shortcuts" aria-label={`Follow the ${company.label} example`}>
+      {company.tour.map(({ label, sample }, index) => (
+        <a href={`${sample.href}#files`} aria-current={sample === file ? "page" : undefined}>
+          <span>{index + 1}</span> {label}
+        </a>
+      ))}
+    </nav>
 
     <div class="workspace">
       <a class="skip-link" href="#viewer">Skip to file contents</a>
@@ -104,7 +103,7 @@ const shortcuts = [
 
       <article class="viewer" id="viewer" tabindex="-1">
         <header class="toolbar">
-          <h2><Icon name="file" size={17} /><span>{file.path}</span></h2>
+          <h3><Icon name="file" size={17} /><span>{file.path}</span></h3>
           <div class="actions">
             <a href={source} title="Open file on GitHub" aria-label="Open file on GitHub">
               <Icon name="github" size={17} />
@@ -119,15 +118,13 @@ const shortcuts = [
             {isManifest
               ? "The manifest identifies the company, pins a version and lists its pillars."
               : !schema
-                ? "This file has no schema declaration."
-                : !pinned
-                  ? `The ${schema.slug} schema was unavailable in ${schema.version}.`
-                  : schema.slug === "bdr" ? "The decision metadata lives in the YAML front matter."
-                  : `This file uses the ${schema.slug} schema.`}
+                ? "This company-specific file has no published schema."
+                : schema.slug === "bdr" ? "The decision metadata lives in the YAML front matter."
+                : `This file uses the ${schema.slug} schema.`}
           </span>
-          {schema && available && (
-            <a href={`/schemas/${version}/${schema.slug}/`}>
-              {pinned ? "View schema" : "Current schema"} {version}
+          {schema && (
+            <a href={`/schemas/${schema.version}/${schema.slug}/`}>
+              View schema {schema.version}
               <Icon name="arrow-right" size={14} />
             </a>
           )}
@@ -156,14 +153,6 @@ const shortcuts = [
       </article>
     </div>
 
-    <nav class="shortcuts" aria-label="Suggested files">
-      <span>Key files</span>
-      {shortcuts.map(({ label, sample }) => (
-        <a href={`${sample.href}#files`}>
-          {label} <Icon name="arrow-right" size={14} />
-        </a>
-      ))}
-    </nav>
   </section>
 </BaseLayout>
 
@@ -218,9 +207,9 @@ const shortcuts = [
 </script>
 
 <style>
-  .example-header { padding: clamp(36px, 5vw, 64px) 0 32px; }
+  .example-header { padding: clamp(26px, 4vw, 50px) 0 24px; }
   .example-header h1 { margin: 12px 0; }
-  .example-header .lead { max-width: 66ch; margin: 0; }
+  .example-header .lead { max-width: 76ch; margin: 0; }
   #files :global(svg) { flex-shrink: 0; }
   #files a { text-decoration: none; }
   .company-bar, .toolbar, .context, .shortcuts {
@@ -230,32 +219,54 @@ const shortcuts = [
     flex-wrap: wrap;
     gap: 12px;
   }
-  .company-bar { padding-bottom: 16px; }
-  .company-bar nav {
-    display: flex;
-    padding: 4px;
-    background: var(--paper-alt);
-    border: 1px solid var(--rule);
-    border-radius: 10px;
+  .companies {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
   }
+  .companies a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--ink);
+    text-decoration: none;
+    border-radius: 11px;
+    padding: 14px;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+  }
+  .companies a:hover { border-color: var(--accent); }
+  .companies a[aria-current] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 0.5px var(--accent);
+  }
+  .companies strong { display: block; font-size: 15px; font-weight: 600; letter-spacing: -0.02em; }
+  .companies small { display: block; line-height: 1.4; font-size: 13px; color: var(--ink-soft); }
+  .emblem {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    height: 38px;
+    width: 38px;
+    color: var(--tone);
+    background: color-mix(in srgb, currentColor 10%, var(--surface));
+    border-radius: 9px;
+  }
+  :global(html[data-theme="dark"]) .emblem { color: color-mix(in srgb, var(--tone), white 35%); }
+  .companies a > :global(svg) { margin-left: auto; color: var(--accent); flex-shrink: 0; }
+  #files { padding: 30px 0 10px; scroll-margin-top: -22px; }
+  .identity { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+  .identity h2 { font-size: 24px; margin: 0; }
+  .story { color: var(--ink-soft); font-size: 15px; margin: 8px 0 0; }
   .company-bar a, .actions button, .actions a, .context a, .shortcuts a, .related a {
     display: inline-flex;
     align-items: center;
     gap: 7px;
     font-weight: 550;
   }
-  .company-bar a {
-    color: var(--muted);
-    padding: 8px 14px;
-    font-size: 14px;
-    border-radius: 6px;
-  }
-  .company-bar a:hover { color: var(--ink); }
-  .company-bar a[aria-current] {
-    color: var(--accent-ink);
-    background: var(--surface);
-    box-shadow: 0 1px 4px #12131a12, 0 0 0 1px var(--rule);
-  }
+  .company-bar a { font-size: 14px; }
+  .company-bar a:hover { text-decoration: underline; }
   .snapshot { font: 12px var(--font-mono); color: var(--muted); }
   .snapshot span { margin-inline: 5px; }
   .workspace {
@@ -358,9 +369,9 @@ const shortcuts = [
   #file-tree :global(a[aria-current])::before { background: currentColor; }
   .viewer { display: flex; flex-direction: column; min-width: 0; }
   .toolbar { padding: 14px 20px; border-bottom: 1px solid var(--rule); }
-  .toolbar h2 { display: flex; align-items: center; gap: 9px; font: 600 14px/1.5 var(--font-mono); margin: 0; }
-  .toolbar h2 span { overflow-wrap: anywhere; }
-  .toolbar h2 :global(svg) { color: var(--accent); }
+  .toolbar h3 { display: flex; align-items: center; gap: 9px; font: 600 14px/1.5 var(--font-mono); margin: 0; }
+  .toolbar h3 span { overflow-wrap: anywhere; }
+  .toolbar h3 :global(svg) { color: var(--accent); }
   .actions { display: flex; align-items: center; gap: 6px; }
   .actions a, .actions button {
     background: none;
@@ -406,12 +417,34 @@ const shortcuts = [
   .related { display: grid; gap: 7px; padding: 16px 20px; border-top: 1px solid var(--rule); }
   .related h3 { margin: 0; font-size: 14px; }
   .related a { font: 12px/1.5 var(--font-mono); overflow-wrap: anywhere; justify-self: start; }
-  .shortcuts { justify-content: start; gap: 10px 22px; padding: 22px 0; font-size: 14px; }
-  .shortcuts span { color: var(--muted); }
+  .shortcuts { justify-content: start; gap: 10px 22px; padding: 13px 0 20px; font-size: 14px; }
+  .shortcuts span {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    font: 550 12px var(--font-mono);
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    border-radius: 50%;
+  }
+  .shortcuts a[aria-current] span { background: var(--accent-ink); color: var(--surface); }
+  .shortcuts a[aria-current] { color: var(--ink); }
+  @media (max-width: 1000px) {
+    .companies { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
 
   @media (max-width: 760px) {
-    .company-bar nav { width: 100%; }
-    .company-bar a { flex: auto; justify-content: center; padding-inline: 5px; font-size: 13px; }
+    .companies { gap: 8px; }
+    .companies a { padding: 11px; gap: 8px; }
+    .companies strong { font-size: 14px; }
+    .companies small { font-size: 12px; }
+    .companies a > :global(svg) { display: none; }
+    .identity { display: grid; }
+    .identity h2 { font-size: 21px; }
+    .company-bar a { font-size: 13px; }
+    .shortcuts { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; font-size: 13px; }
     .workspace { grid-template-columns: minmax(0, 1fr); }
     .sidebar { border-right: none; border-bottom: 1px solid var(--rule); }
     .sidebar > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; font-weight: 550; padding: 14px; }
@@ -421,9 +454,18 @@ const shortcuts = [
     .search input { font-size: 16px; }
     #file-tree { height: min(350px, 45vh); }
     .toolbar, .context, .related { padding: 12px 14px; gap: 6px; }
-    .toolbar h2 { font-size: 13px; }
+    .toolbar h3 { font-size: 13px; }
     .workspace :global(#example-source) { padding: 16px; font-size: 12px; }
     .source :global(.line)::before { display: none; }
-    .shortcuts span { width: 100%; }
+  }
+  @media (max-width: 530px) {
+    .emblem { width: 26px; height: 26px; border-radius: 6px; }
+    .emblem :global(svg) { width: 17px; }
+    .companies a { padding: 10px 8px; gap: 6px; }
+  }
+  @media (max-width: 405px) {
+    .emblem { display: none; }
+    .companies a { padding: 10px; }
+    .company-bar { gap: 6px; }
   }
 </style>

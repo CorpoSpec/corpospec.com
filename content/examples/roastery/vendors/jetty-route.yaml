@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/vendor.schema.json
+id: vendors/jetty-route
+legal_name: Jetty Route Delivery LLC
+display_name: Jetty Route Delivery
+jurisdiction: US
+registered_address:
+  city: Astoria
+  state: OR
+  country: US
+onboarded_at: "2023-08-21"
+status: active
+category: logistics
+relationship: vendor_only
+internal_owner: people/team/remy-quillan
+spend_currency: USD
+spend_per_year: 7200
+last_risk_assessment: vendors/risk-assessments/jetty-route-2026

@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/sop.schema.json
+id: operations/sops/verify-grant-bills
+name: Review a restricted grant bill
+entity: entity/fieldwork
+version: 1.0.0
+owner: people/team/tomas
+category: financial
+objective: Keep supplier payments within the approved works and monitoring limits.
+control_basis: Springwater award schedule and December trustee resolution.
+status: approved
+effective_from: "2026-01-01"
+review_cadence: Semiannual
+next_review_due: "2026-06-30"
+triggers:
+  - A supplier submits a marsh project invoice.
+preconditions:
+  - The director has accepted the quantity delivered.
+steps:
+  - ordinal: 1
+    action: Match the supplier, date and quantity to the signed delivery record.
+    acceptance_criterion: The claimed work belongs to one project allocation.
+    assignments:
+      - role: people/roles/director
+        raci: responsible
+      - role: people/roles/treasurer
+        raci: accountable
+  - ordinal: 2
+    action: Check the remaining allocation and confirm the payment against the bank export.
+    acceptance_criterion: The paid amount matches the bill. The allocation remains within its limit.
+    assignments:
+      - role: people/roles/treasurer
+        raci: responsible
+      - role: people/roles/chair
+        raci: accountable
+postconditions:
+  - The quarterly schedule includes the payment reference and remaining balance.

@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/org-structure.schema.json
+id: people/org
+entity: entity/company
+name: Fallow Forge
+type: FormalOrganization
+units:
+  - id: management
+    name: Management
+    type: OrganizationalUnit
+    head: people/roles/general-manager
+    members:
+      - people/team/maren-rowick
+  - id: machining
+    name: Machining
+    type: OrganizationalUnit
+    head: people/roles/cell-lead
+    members:
+      - people/team/ivo-ternell
+  - id: inspection
+    name: Inspection
+    type: OrganizationalUnit
+    head: people/roles/quality-lead
+    members:
+      - people/team/leena-alderwick
+  - id: supply
+    name: Supply
+    type: OrganizationalUnit
+    head: people/roles/materials-planner
+    members:
+      - people/team/cal-mossby

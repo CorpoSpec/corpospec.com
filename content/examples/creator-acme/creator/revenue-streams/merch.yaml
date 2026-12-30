@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.13.1/revenue-stream.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/revenue-stream.schema.json
 id: creator/revenue-streams/merch
 name: "Merch store revenue"
 kind: merch
@@ -14,5 +14,29 @@ monthly_amounts:
       currency: USD
   - month: "2026-04-01"
     amount:
-      amount: 968.75
+      amount: 1017.25
+      currency: USD
+  - month: "2026-05-01"
+    amount:
+      amount: 1145.00
+      currency: USD
+  - month: "2026-06-01"
+    amount:
+      amount: 1250.00
+      currency: USD
+  - month: "2026-07-01"
+    amount:
+      amount: 948.50
+      currency: USD
+  - month: "2026-08-01"
+    amount:
+      amount: 1212.00
+      currency: USD
+  - month: "2026-09-01"
+    amount:
+      amount: 1359.75
+      currency: USD
+  - month: "2026-10-01"
+    amount:
+      amount: 1490.70
       currency: USD

@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/metric.schema.json
+id: metrics/definitions/award-used
+name: Restricted award spent
+description: By 31 March the trust spent USD 54,000 of USD 120,000, or 45%. Exclude unrestricted payroll.
+unit: percentage
+direction: up
+frequency: monthly
+formula: 100 * eligible_paid_invoices / award_received
+source:
+  system: manual
+  query: >-
+    Sum SL-2620, SH-604 and RS-118 after matching payment dates. Divide by the Springwater
+    deposit.
+related_metrics:
+  - metrics/definitions/planted-area
+  - metrics/definitions/cost-per-acre

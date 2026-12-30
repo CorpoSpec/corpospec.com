@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/person.schema.json
+id: people/team/sol
+type: Person
+name:
+  given: Sol
+  family: Moss
+  full: Sol Moss
+email: sol@lantern-studio.example
+employer: entity/studio
+unit: practice
+role: people/roles/manager
+status: active
+start_date: "2025-02-10"
+bio: Part-time operations lead. Sol matches each fee installment to a signed deliverable.

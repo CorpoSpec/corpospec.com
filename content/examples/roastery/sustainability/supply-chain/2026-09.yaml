@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/supply-chain-due-diligence.schema.json
+id: sustainability/supply-chain/2026-09
+reporting_period_start: "2026-09-01"
+reporting_period_end: "2026-09-30"
+entity: entity/company
+created_at: "2026-10-05"
+regimes:
+  - voluntary
+status: approved
+responsible_person: people/team/remy-quillan
+next_review_due: "2026-11-06"
+policy_statement_ref: legal/policy-docs/supplier-code
+complaints_mechanism:
+  policy_ref: legal/policy-docs/supplier-code
+  allows_anonymous: true
+  description: >-
+    A sealed collection box accepts unsigned letters. The buyer and worker representative post
+    responses by case number after the monthly review.
+  languages:
+    - English
+    - Spanish
+annual_report_filed: false
+risks:
+  - vendor: vendors/cloud-ladder
+    domain: wages_working_hours
+    tier: 1
+    inherent_risk: high
+    residual_risk: medium
+    preventive_measures:
+      - Request redacted pay records for the harvest crew with each seasonal purchase.
+    remedial_actions:
+      - Keep approval conditional until the importer documents the sampled pay and hours.
+  - vendor: vendors/cloud-ladder
+    domain: water
+    tier: 1
+    inherent_risk: medium
+    residual_risk: low
+    preventive_measures:
+      - Ask for the wet mill’s water treatment log when a cooperative changes.
+    remedial_actions:
+      - Suspend new orders from the mill until missing treatment records are supplied.
+  - vendor: vendors/jetty-route
+    domain: emissions
+    tier: 1
+    inherent_risk: medium
+    residual_risk: low
+    preventive_measures:
+      - Combine café stops and collect the return crates on the same journey.
+    remedial_actions:
+      - Review any extra trip with the dispatcher before renewing the route.

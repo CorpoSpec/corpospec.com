@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/supply-chain-due-diligence.schema.json
+id: sustainability/supply-chain/2026-05
+reporting_period_start: "2026-05-01"
+reporting_period_end: "2026-05-31"
+entity: entity/company
+created_at: "2026-06-04"
+regimes:
+  - voluntary
+status: approved
+responsible_person: people/team/cal-mossby
+next_review_due: "2026-09-01"
+policy_statement_ref: legal/policy-docs/supplier-code
+complaints_mechanism:
+  policy_ref: legal/policy-docs/supplier-code
+  allows_anonymous: true
+  description: >-
+    Leave an unsigned envelope at receiving. The manager posts outcomes by case number and can
+    pause purchasing while a concern is investigated.
+  languages:
+    - English
+annual_report_filed: false
+risks:
+  - vendor: vendors/sable-billet
+    domain: conflict_minerals
+    tier: 1
+    inherent_risk: high
+    residual_risk: medium
+    preventive_measures:
+      - Match the stated mill to the heat on every certificate.
+    remedial_actions:
+      - >-
+        Hold any heat whose source cannot be established and request a replacement
+        declaration.
+  - vendor: vendors/sable-billet
+    domain: waste
+    tier: 1
+    inherent_risk: medium
+    residual_risk: low
+    preventive_measures:
+      - Ask for the scrap recovery ticket with each quarterly return.
+    remedial_actions:
+      - Weigh rejected blanks independently if the ticket differs from the traveler.
+  - vendor: vendors/red-fern
+    domain: wages_working_hours
+    tier: 1
+    inherent_risk: medium
+    residual_risk: low
+    preventive_measures:
+      - Book external checks during staffed shifts.
+    remedial_actions:
+      - Reschedule a rush job if the laboratory cannot confirm reviewer cover.

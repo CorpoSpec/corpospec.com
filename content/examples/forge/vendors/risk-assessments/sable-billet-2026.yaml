@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/vendor-risk-assessment.schema.json
+id: vendors/risk-assessments/sable-billet-2026
+vendor: vendors/sable-billet
+assessed_at: "2026-03-16"
+assessed_by: people/team/leena-alderwick
+tier: critical
+dimensions_assessed:
+  - business_continuity
+  - environmental
+  - trade_compliance
+findings:
+  - dimension: trade_compliance
+    description: >-
+      The February shipment listed a distributor stock code but omitted the source heat on the
+      packing list.
+    severity: low
+    remediation_required: Add a heat number to every outer label and attach the mill declaration before dispatch.
+    due_date: "2026-03-30"
+    closed: true
+outcome: approved
+status: closed
+due_for_next_assessment: "2027-03-16"
+confidentiality: internal

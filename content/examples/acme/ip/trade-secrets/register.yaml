@@ -1,3 +1,4 @@
+# Company-specific record. No published CorpoSpec schema applies to this file.
 id: ip/trade-secrets/register
 kind: trade_secret_register
 as_of: "2026-03-31"

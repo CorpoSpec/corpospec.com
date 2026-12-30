@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/person.schema.json
+id: people/team/kai
+type: Person
+name:
+  given: Kai
+  family: Reed
+  full: Kai Reed
+email: kai@lantern-studio.example
+employer: entity/studio
+unit: design
+role: people/roles/architect
+status: active
+start_date: "2023-02-13"
+bio: Project lead for industrial conversions. Kai coordinates surveys with the drafting schedule.

@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/audit-evidence.schema.json
+id: legal/security/audit-evidence/2026-phishing-review
+entity: entity/acme-corp
+audit_id: legal/security/audits/spring-2026
+audit_kind: internal_audit
+control: legal/security/controls/incident-response
+kind: walkthrough
+artefact_ref: evidence/2026/phishing-review.pdf
+collected_on: "2026-04-30"
+collected_by: people/team/maria-rodriguez
+valid_from: "2026-04-30"
+valid_to: "2026-12-31"
+review_status: internally_reviewed
+reviewed_by: people/team/david-tanaka
+reviewed_on: "2026-05-05"
+reviewer_notes: The on-call team replayed the billing incident. The reviewer timed session revocation and checked the record count against the notification log.
+confidentiality: restricted

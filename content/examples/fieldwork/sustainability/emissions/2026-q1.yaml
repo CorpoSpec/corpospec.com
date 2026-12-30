@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/emissions-inventory.schema.json
+id: sustainability/emissions/2026-q1
+entity: entity/fieldwork
+reporting_period_start: "2026-01-01"
+reporting_period_end: "2026-03-31"
+created_at: "2026-04-02"
+base_year: 2026
+organisational_boundary: operational_control
+methodology: >-
+  Illustrative field operations inventory. Multiply activity by the stated fictional planning
+  factors and divide kilograms by 1,000. Report planting outcomes separately from emissions.
+assurance_level: none
+lines:
+  - scope: scope1
+    activity: Fuel for the trust field van
+    activity_quantity: 300
+    activity_unit: litre
+    emission_factor_kg_co2e: 2.4
+    factor_source: Fieldwork training scenario, vehicle assumption
+    tco2e: 0.72
+  - scope: scope2
+    scope2_method: location_based
+    activity: Electricity for the field office
+    activity_quantity: 800
+    activity_unit: kWh
+    emission_factor_kg_co2e: 0.3
+    factor_source: Fieldwork training scenario, grid assumption
+    tco2e: 0.24
+  - scope: scope3
+    scope3_category: upstream_transport
+    activity: Nursery delivery distance
+    activity_quantity: 400
+    activity_unit: km
+    emission_factor_kg_co2e: 0.6
+    factor_source: Fieldwork training scenario, freight assumption
+    tco2e: 0.24

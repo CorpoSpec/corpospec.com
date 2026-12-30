@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/resolution.schema.json
+id: governance/resolutions/2025-12-marsh
+entity: entity/fieldwork
+date: "2025-12-18"
+procedure: meeting
+decision_makers:
+  - people/team/miri
+  - people/team/tomas
+related_contracts:
+  - legal/contracts/springwater-award
+  - legal/contracts/bell-reach-access
+related_decisions:
+  - governance/decisions/0001-marsh-award
+  - governance/decisions/0002-access-window
+items:
+  - number: 1
+    subject: Accept the Springwater award and approve the two spending limits.
+    outcome: approved
+    related_contract: legal/contracts/springwater-award
+    notes: Treasurer to reconcile each category before quarterly reports.
+  - number: 2
+    subject: Authorize the chair to sign the two-season land access agreement.
+    outcome: approved
+    related_contract: legal/contracts/bell-reach-access
+    notes: The landowner retains use of the north crossing through August.

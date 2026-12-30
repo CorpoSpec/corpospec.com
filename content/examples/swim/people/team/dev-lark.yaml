@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/person.schema.json
+id: people/team/dev-lark
+type: Person
+name:
+  given: Dev
+  family: Lark
+  full: Dev Lark
+email: dev@tidepool.example
+role: people/roles/adult-coach
+unit: pool
+employer: entity/company
+start_date: "2025-01-13"
+status: active
+bio: Dev runs the adult beginner course and prepares the lane plan for the next term.

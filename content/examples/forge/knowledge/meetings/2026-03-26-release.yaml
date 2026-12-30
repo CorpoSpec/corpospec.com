@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/meeting-record.schema.json
+id: knowledge/meetings/2026-03-26-release
+title: Shutdown order readiness
+entity: entity/company
+held_on: "2026-03-26"
+kind: leadership
+format: inperson
+duration_minutes: 35
+chair: people/team/maren-rowick
+secretary: people/team/cal-mossby
+attendees:
+  - person: people/team/maren-rowick
+    role: chair
+    attended: true
+    voting_units: 1
+  - person: people/team/ivo-ternell
+    role: voting_member
+    attended: true
+    voting_units: 1
+  - person: people/team/leena-alderwick
+    role: voting_member
+    attended: true
+    voting_units: 1
+  - person: people/team/cal-mossby
+    role: secretary
+    attended: true
+    voting_units: 0
+agenda:
+  - Review the worn reference plug and reinspection time.
+  - Compare a second sign-off with outside inspection costs.
+resolutions:
+  - id: motion-1
+    motion: Adopt independent quality release for all M42 lots.
+    bdr_ref: governance/decisions/0002-independent-release
+    outcome: passed
+    votes_for: 3
+    votes_against: 0
+    abstentions: 0
+action_items:
+  - id: action-1
+    description: Compare the June trial with the May scrap and rework totals.
+    owner: people/team/leena-alderwick
+    due_date: "2026-07-03"
+    completed: false
+confidentiality: internal
+retention_until: "2033-12-31"

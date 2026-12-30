@@ -1,80 +1,135 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.13.1/financial-model.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/financial-model.schema.json
 id: financials/model
 period:
-  type: instant
-  start: "2026-03-01"
+  type: duration
+  start: "2026-01-01"
+  end: "2026-03-31"
 entity: entity/acme-corp
 currency: USD
-
 income_statement:
-  revenue: 218400
-  cost_of_revenue: 54600
-  gross_profit: 163800
+  revenue: 1310000
+  cost_of_revenue: 262000
+  gross_profit: 1048000
   operating_expenses:
-    research_and_development: 420000
-    sales_and_marketing: 180000
-    general_and_administrative: 96000
-  operating_income: -532200
-  net_income: -532200
-
+    research_and_development: 1360000
+    sales_and_marketing: 820000
+    general_and_administrative: 473000
+  operating_income: -1605000
+  net_income: -1605000
 balance_sheet:
   assets:
-    cash_and_equivalents: 1190000
-    accounts_receivable: 42000
-    total_assets: 1232000
+    cash_and_equivalents: 7300000
+    accounts_receivable: 400000
+    total_assets: 7700000
   liabilities:
-    accounts_payable: 18000
-    total_liabilities: 18000
+    accounts_payable: 125000
+    deferred_revenue: 900000
+    total_liabilities: 1025000
   equity:
-    total_equity: 1214000
-
+    total_equity: 6675000
 cash_flow:
-  operating: -44350
-  investing: -5000
-  financing: 0
-  net_change: -49350
-
+  operating: -1005000
+  investing: 0
+  financing: 8000000
+  net_change: 6995000
 custom:
-  description: >
-    Instant snapshot as of 2026-03-01. Acme Corp is a post-seed SaaS company
-    building workflow automation for growing teams. Revenue is MRR $18,200
-    annualized to $218,400. Growing 15% month-over-month.
-  stage: post-seed
-  monthly_recurring_expenses:
-    - name: AWS
-      amount: 4200
-    - name: Google Workspace
-      amount: 180
-    - name: GitHub Enterprise
-      amount: 252
-    - name: NovaMind AI API
-      amount: 3800
-    - name: Datadog
-      amount: 450
-    - name: Slack
-      amount: 156
-    - name: Linear
-      amount: 120
-    - name: Figma
-      amount: 90
-    - name: Notion
-      amount: 144
-    - name: Office lease
-      amount: 2500
+  description: >-
+    Q1 actuals. The company recognised $1.31 million of revenue and finished March
+    with 200 customers and 47 employees. ARR rose from $4.8 million to $5.9 million.
+    The displayed monthly rate of $491,667 rounds the annual figure divided by
+    twelve. The German subsidiary formed in September 2025, hired its pilot team in
+    October and recorded its first sales in March 2026.
+  stage: series-a
+  opening_cash: 305000
+  closing_arr: 5900000
+  closing_mrr: 491667
+  headcount: 47
+  customer_collections: 1910000
+  cash_split:
+    operating: 6200000
+    restricted: 1100000
+  monthly_net_burn: 355000
+  runway_months: 20.56
+  unrestricted_runway_months: 17.46
+  monthly_breakdown:
+    - month: 2026-01
+      arr: 5040000
+      mrr: 420000
+      headcount: 38
+      revenue: 400000
+      cost_of_revenue:
+        hosting_and_support: 80000
+      expenses:
+        research_and_development: 430000
+        sales_and_marketing: 255000
+        general_and_administrative: 145000
+        total: 830000
+      net_income: -510000
+      starting_cash: 305000
+      cash_inflow:
+        customer_collections: 600000
+        net_series_a_proceeds: 8000000
+      operating: -310000
+      ending_cash: 7995000
+      deferred_revenue: 500000
+    - month: 2026-02
+      arr: 5460000
+      mrr: 455000
+      headcount: 41
+      revenue: 435000
+      cost_of_revenue:
+        hosting_and_support: 87000
+      expenses:
+        research_and_development: 455000
+        sales_and_marketing: 275000
+        general_and_administrative: 158000
+        total: 888000
+      net_income: -540000
+      starting_cash: 7995000
+      cash_inflow:
+        customer_collections: 635000
+      operating: -340000
+      ending_cash: 7655000
+      deferred_revenue: 700000
+    - month: 2026-03
+      arr: 5900000
+      mrr: 491667
+      headcount: 47
+      revenue: 475000
+      cost_of_revenue:
+        hosting_and_support: 95000
+      expenses:
+        research_and_development: 475000
+        sales_and_marketing: 290000
+        general_and_administrative: 170000
+        total: 935000
+      net_income: -555000
+      starting_cash: 7655000
+      cash_inflow:
+        customer_collections: 675000
+      operating: -355000
+      ending_cash: 7300000
+      deferred_revenue: 900000
   assumptions:
-    - id: asm-fin-001
-      description: "Pre-Series A, $2.5M seed closed Oct 2025."
-      evidence: "Signed SAFE agreements and bank deposit confirmation."
-      invalidation_condition: "Failure to deploy capital within projected timeline."
-    - id: asm-fin-002
-      description: "MRR growing 15% month-over-month."
-      evidence: "Stripe dashboard shows consistent 14-16% MoM growth since Dec 2025."
-      invalidation_condition: "MRR growth drops below 10% for two consecutive months."
-    - id: asm-fin-003
-      description: "14.2 months runway at current burn."
-      evidence: "$1,190,000 cash / $49,350 monthly net burn = 24.1 months remaining."
-      invalidation_condition: "Unexpected large expense or revenue decline."
-    - id: asm-fin-004
-      description: "Target Series A at $3M ARR."
-      evidence: "Benchmark data from comparable B2B SaaS companies at Series A."
-      invalidation_condition: "Market conditions shift requiring earlier or later fundraise."
+    - id: asm-series-a
+      description: >-
+        The January round totals $9 million. Converting the $500,000 note leaves
+        $8.5 million of new cash. The model allows $500,000 of issuance costs,
+        giving $8 million of net financing.
+      evidence: >-
+        The January 15 cap table event records the gross amount and note conversion.
+        Issuance costs are an illustrative planning assumption.
+    - id: asm-collections
+      description: >-
+        Advance annual billings increase deferred revenue by $200,000 per month
+        through June. Receivables and payables remain at $400,000 and $125,000.
+      evidence: >-
+        Opening deferred revenue is $300,000. Cash collections equal recognised
+        revenue plus the change in deferred revenue.
+    - id: asm-runway
+      description: >-
+        The board reports 20 full months using total cash and March operating burn
+        of $355,000. Available operating cash alone covers 17.46 months.
+      evidence: >-
+        The March bank totals separate $6.2 million of operating cash and $1.1
+        million of restricted cash.

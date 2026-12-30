@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/invoice-received.schema.json
+id: financials/subledger/invoices-received/sb-0501
+entity: entity/company
+vendor: vendors/sable-billet
+supplier_invoice_number: SB-0501
+received_at: "2026-05-01"
+due_at: "2026-05-15"
+currency: USD
+lines:
+  - description: Heat SB-5A, stainless blanks for the M42 job
+    quantity: 400
+    unit_price: 16.5
+    vat_rate: 0
+    vat_amount: 0
+    total_net: 6600
+status: paid
+payment_terms: 14 days net
+total_net: 6600
+total_vat: 0
+total_gross: 6600
+payments:
+  - bank_transaction: financials/subledger/bank-transactions/sb-0501
+    amount: 6600

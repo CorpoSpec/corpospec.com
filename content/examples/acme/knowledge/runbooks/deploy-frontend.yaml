@@ -1,3 +1,4 @@
+# Company-specific record. No published CorpoSpec schema applies to this file.
 id: knowledge/runbooks/deploy-frontend
 kind: runbook
 title: "Deploy Frontend (Acme Web App)"

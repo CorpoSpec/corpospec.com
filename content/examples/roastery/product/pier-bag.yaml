@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/product.schema.json
+id: product/pier-bag
+name: Pier Blend, 300 g
+stage: mature
+description: >-
+  Whole-bean coffee in a resealable paper laminate bag. The shop and online store draw from
+  the same shelf count. A ten-bag case holds 3 kg.
+target_customers:
+  - priority: primary
+    segment: Home brewers
+    description: Buy enough coffee for a week and see the roast date before purchase.
+    icp_reference: market/icp/local-household
+design_principles:
+  - name: Freshness
+    description: Print the actual roast date on each bag and ship the oldest eligible batch first.
+  - name: Traceability
+    description: Link each shelf label to the packing log by roast batch.

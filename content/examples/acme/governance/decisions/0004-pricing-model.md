@@ -1,11 +1,12 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0004-pricing-model
 status: accepted
 date: "2025-07-15"
 decision_makers:
-  - Alex Chen
+  - people/team/alex-chen
 consulted:
-  - Sarah Kim
+  - people/team/sarah-kim
   - Engineering Team
 informed:
   - All Hands
@@ -29,7 +30,7 @@ Acme must choose a pricing model that aligns value delivery with revenue capture
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+A per-seat price would penalize teams that invite reviewers. A flat subscription would leave heavy users paying the same as accounts running a handful of jobs.
 
 ## Decision
 

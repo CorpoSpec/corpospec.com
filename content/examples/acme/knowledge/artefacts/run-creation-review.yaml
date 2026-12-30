@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/knowledge-artefact.schema.json
+id: knowledge/artefacts/run-creation-review
+entity: entity/acme-corp
+title: Why run creation slowed down for large workspaces
+kind: postmortem
+status: published
+audience: internal
+confidentiality: internal
+owner: people/team/raj-patel
+contributors:
+  - people/team/sarah-kim
+  - people/team/erin-foster
+summary: >-
+  The April 15 incident affected 12 customers. A small test workspace concealed a full history
+  sort. The new index brought p99 from 8.2 seconds to 320 ms. The review records how to test
+  the route and when to notify customers during the next database change.
+body_ref: governance/decisions/0032-run-latency-check.md
+created_at: "2026-04-29"
+last_reviewed: "2026-04-30"
+next_review_due: "2026-07-30"
+review_cadence: quarterly
+tags:
+  - postgresql
+  - workflow-runs
+  - incident-review
+references:
+  - governance/decisions/0032-run-latency-check
+  - governance/decisions/0029-incident-response
+  - governance/decisions/0031-performance-targets
+  - operations/runbooks/postgres-failover
+  - product/overview

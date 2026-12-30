@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/services-pricing.schema.json
+id: market/services-pricing
+name: Spring 2026 lesson fees
+description: >-
+  One place covers six 40-minute lessons at EUR 20 each. Both courses use the same
+  one-off price of EUR 120. Six junior places and five adult places produce EUR
+  1,320 in fees.
+services:
+  - name: Junior beginners
+    description: >-
+      Saturdays 09:00 to 09:40 with Mara Bay. One family books directly and
+      Harbourfen Learning Club funds the other five places.
+    engagement_model: Six places at EUR 120 per place
+    typical_duration: Six lessons with a reserve date
+  - name: Adult beginners
+    description: >-
+      Saturdays 10:00 to 10:40 with Dev Lark. Quay Community Trust funds five
+      places. The sixth place stays open until enrolment closes.
+    engagement_model: Five places at EUR 120 per place
+    typical_duration: Six lessons
+capacity_constraints:
+  max_concurrent_engagements: 1
+  staffing_reference: people/roles/school-lead
+  description: >-
+    One booked lane, one group at a time. The desk confirms a named instructor and
+    venue supervision independently before opening each slot.
+related_decisions:
+  - governance/decisions/0001-cohort-cap
+nrr_classification: Single term fees with no automatic renewal

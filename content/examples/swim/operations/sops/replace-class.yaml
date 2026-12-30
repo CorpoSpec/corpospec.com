@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/sop.schema.json
+id: operations/sops/replace-class
+name: Reschedule a postponed lesson
+entity: entity/company
+owner: people/team/lina-vale
+category: customer_ops
+version: 1.0.0
+status: approved
+control_basis: School cancellation credit policy
+objective: Preserve the paid lesson count without double billing.
+effective_from: "2026-02-16"
+next_review_due: "2027-01-12"
+review_cadence: Annual and after a material incident
+triggers:
+  - A scheduled class has a recorded postponement.
+preconditions:
+  - The affected place numbers and payer accounts are known.
+steps:
+  - ordinal: 1
+    action: Confirm the reserve time with the pool and instructor.
+    assignments:
+      - role: people/roles/school-lead
+        raci: responsible
+    acceptance_criterion: Both confirmations refer to the same date and lane.
+  - ordinal: 2
+    action: >-
+      Move the original place numbers to the reserve slot and contact participating
+      households.
+    assignments:
+      - role: people/roles/registrar
+        raci: responsible
+    acceptance_criterion: >-
+      Every household has a notice and the original session remains marked
+      postponed.
+  - ordinal: 3
+    action: >-
+      Reconcile the delivered register to the original invoices. If the class cannot
+      run, calculate a EUR 20 credit per place.
+    assignments:
+      - role: people/roles/registrar
+        raci: responsible
+    acceptance_criterion: Each booked place has one replacement opportunity or one credit.
+postconditions:
+  - No replacement generates a second charge.

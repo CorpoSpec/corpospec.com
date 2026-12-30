@@ -1,11 +1,12 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0003-sponsor-fit-veto
 status: accepted
 date: "2025-09-01"
 decision_makers:
-  - Jamie Lee
+  - people/team/jamie-lee
 consulted:
-  - Sam Rivera
+  - people/team/sam-rivera
 informed:
   - All Hands
 pillars:

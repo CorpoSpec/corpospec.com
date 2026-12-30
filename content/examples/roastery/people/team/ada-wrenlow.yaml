@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/person.schema.json
+id: people/team/ada-wrenlow
+type: Person
+name:
+  given: Ada
+  family: Wrenlow
+  full: Ada Wrenlow
+email: ada@harbor-roast.example
+role: people/roles/shop-lead
+unit: retail
+employer: entity/company
+start_date: "2022-10-10"
+status: active
+bio: Ada runs the counter, checks shelf rotation and handles exchanges.

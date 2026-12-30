@@ -1,3 +1,4 @@
+# Company-specific record. No published CorpoSpec schema applies to this file.
 id: engineering/tech-debt/n-plus-one-workflow-queries
 title: "N+1 Queries in Workflow List API"
 category: performance
@@ -19,6 +20,6 @@ resolution_approach: >
   Refactor to single JOIN query with aggregated trigger/action counts.
   Add composite index on (account_id, created_at DESC). Validate with
   Datadog APM before and after. Expected p95 improvement to <200ms.
-related_vendor: vendors/datadog
+vendor_agreement: legal/contracts/msa-datadog
 estimated_effort_days: 3
 adr_ref: null

@@ -1,13 +1,14 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0028-vendor-management
 status: accepted
 date: "2026-02-01"
 decision_makers:
-  - Sarah Kim
+  - people/team/sarah-kim
 consulted:
   - Engineering Team
 informed:
-  - Alex Chen
+  - people/team/alex-chen
 pillars:
   - legal
   - governance
@@ -28,7 +29,7 @@ Acme relies on 10+ third-party vendors (AWS, DataVault, NovaMind AI, Datadog, et
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+An identical annual review for every supplier would spend as much time on office supplies as on hosting. The team can review high-access vendors first.
 
 ## Decision
 

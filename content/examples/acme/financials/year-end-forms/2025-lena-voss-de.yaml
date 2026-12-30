@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/year-end-form.schema.json
+id: financials/year-end-forms/2025-lena-voss-de
+person: people/team/lena-voss
+entity: entity/acme-eu-gmbh
+kind: de_lohnsteuerbescheinigung
+tax_year: 2025
+jurisdiction: DE
+currency: EUR
+# Illustrative totals for October through December 2025.
+gross_taxable: 27000.0
+income_tax_withheld: 6270.0
+social_contributions_withheld: 4290.0
+other_withholdings: 0.0
+document_ref: null
+payroll_runs: []
+status: issued
+issued_on: "2026-02-12"
+statutory_due_date: "2026-02-28"
+retention_until: "2036-02-28"
+pii_class: special_category

@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/metric.schema.json
+id: metrics/definitions/seat-fill
+name: Paid places filled
+description: >-
+  Spring enrolled six juniors and five adults. Eleven of twelve available places
+  gives a fill rate of 91.7% rounded to one decimal.
+unit: percentage
+direction: up
+frequency: quarterly
+formula: 100 * paid_places / available_places

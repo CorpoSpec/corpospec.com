@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.13.1/okr.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/okr.schema.json
 id: governance/strategy/okrs/2026-q1
 period:
   type: duration
@@ -9,30 +9,30 @@ owner: people/team/alex-chen
 
 objectives:
   - id: obj-1
-    title: "Achieve $15K MRR"
-    description: "Grow monthly recurring revenue from $10K to $15K through customer acquisition and expansion."
+    title: "Reach $480,000 MRR"
+    description: "Grow monthly recurring revenue from $400,000 through new customer contracts and expansion."
     priority: high
     key_results:
       - id: kr-1-1
-        title: "MRR reaches $15,000"
-        start_value: 10000
-        target_value: 15000
-        current_value: 18200
+        title: "Close March with at least $480,000 of recurring monthly revenue"
+        start_value: 400000
+        target_value: 480000
+        current_value: 491667
         unit: currency
         metric: metrics/definitions/mrr
         confidence: 1.0
       - id: kr-1-2
-        title: "Net new customers acquired"
+        title: "Add at least 25 net customers to the opening 168 accounts"
         start_value: 0
         target_value: 25
-        current_value: 28
+        current_value: 32
         unit: count
         confidence: 1.0
       - id: kr-1-3
-        title: "Customer churn rate below 3%"
+        title: "Keep quarterly customer churn below 3%"
         start_value: 5
         target_value: 3
-        current_value: 2.1
+        current_value: 1.19
         unit: percentage
         confidence: 1.0
     related_decisions:
@@ -70,15 +70,15 @@ objectives:
       - governance/decisions/0021-ai-integration
 
   - id: obj-3
-    title: "Build engineering team to 8 engineers"
-    description: "Hire 4 additional engineers to support product velocity and technical debt reduction."
+    title: "Fill eight engineering positions"
+    description: "Add engineers for enterprise implementation and reliability work."
     priority: high
     key_results:
       - id: kr-3-1
-        title: "Engineers hired"
-        start_value: 4
+        title: "Engineering hires during the quarter"
+        start_value: 0
         target_value: 8
-        current_value: 7
+        current_value: 5
         unit: count
         confidence: 0.88
       - id: kr-3-2

@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/risk-register.schema.json
+id: governance/risk/register
+as_of: "2026-03-31"
+risks:
+  - id: R01
+    name: Unpriced expansion
+    description: >-
+      The sample room could enter the showroom package before the client signs an additional
+      fee.
+    likelihood: medium
+    impact: high
+    owner: people/team/ellen
+    status: open
+    mitigation: Hold a separate proposal and exclude those hours from the Mill House phase budget.
+    review_date: "2026-05-15"
+  - id: R02
+    name: Survey layer reused off site
+    description: >-
+      A drawing export could inadvertently include measurements and notes from another
+      location.
+    likelihood: low
+    impact: high
+    owner: people/team/nia
+    status: mitigated
+    mitigation: Check the export layer list against the site license before every issue.
+    review_date: "2026-05-28"
+  - id: R03
+    name: Collections delay
+    description: >-
+      Cash would fall below the next payroll requirement if the design invoice slipped beyond
+      April.
+    likelihood: medium
+    impact: high
+    owner: people/team/sol
+    status: open
+    mitigation: >-
+      Confirm receipt with the client and review the cash calendar before booking additional
+      suppliers.
+    review_date: "2026-04-17"

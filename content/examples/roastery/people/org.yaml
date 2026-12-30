@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/org-structure.schema.json
+id: people/org
+entity: entity/company
+name: Harbor Roast
+type: FormalOrganization
+units:
+  - id: management
+    name: Management
+    type: OrganizationalUnit
+    head: people/roles/owner
+    members:
+      - people/team/nia-coveley
+  - id: roasting
+    name: Roasting
+    type: OrganizationalUnit
+    head: people/roles/head-roaster
+    members:
+      - people/team/theo-fennick
+  - id: retail
+    name: Retail
+    type: OrganizationalUnit
+    head: people/roles/shop-lead
+    members:
+      - people/team/ada-wrenlow
+  - id: distribution
+    name: Distribution
+    type: OrganizationalUnit
+    head: people/roles/dispatch-lead
+    members:
+      - people/team/remy-quillan

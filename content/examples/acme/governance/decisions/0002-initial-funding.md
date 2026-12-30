@@ -1,10 +1,11 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0002-initial-funding
 status: accepted
 date: "2025-06-15"
 decision_makers:
-  - Alex Chen
-  - Sarah Kim
+  - people/team/alex-chen
+  - people/team/sarah-kim
 consulted:
   - Legal Counsel
   - Advisor Network
@@ -30,7 +31,7 @@ Acme needs capital to fund product development, hiring, and initial go-to-market
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+Bootstrapping would keep the founders’ ownership intact but delay hiring. A priced seed round would settle valuation now and add legal work before the first pilots.
 
 ## Decision
 

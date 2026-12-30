@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/metric.schema.json
+id: metrics/definitions/utilization
+name: Design team utilization
+description: >-
+  The design team logged 416 client hours out of 640 available in the quarter, or 65%. The
+  remaining 224 hours covered proposals, training and internal work.
+unit: percentage
+direction: up
+frequency: quarterly
+formula: 100 * billable_hours / available_design_hours
+source:
+  system: manual
+  query: >-
+    Count 160 survey hours and 256 design hours. Use available time after leave for the
+    principal, architect and reviewer. Exclude administration and subcontractors.
+related_metrics:
+  - metrics/definitions/fees-billed
+  - metrics/definitions/first-pass

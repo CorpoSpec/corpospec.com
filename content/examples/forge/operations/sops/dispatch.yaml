@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/sop.schema.json
+id: operations/sops/dispatch
+entity: entity/company
+name: Pack the shutdown order
+category: customer_ops
+version: 1.0.0
+status: approved
+owner: people/team/cal-mossby
+objective: Prevent the repair depot from receiving an incomplete job kit.
+triggers:
+  - A signed release reaches the materials desk.
+preconditions:
+  - The purchase order lists the part numbers and quantities due.
+steps:
+  - ordinal: 1
+    action: Pick sleeves by heat and rings by job number. Reserve the unshipped balance.
+    assignments:
+      - role: people/roles/materials-planner
+        raci: responsible
+      - role: people/roles/general-manager
+        raci: accountable
+    acceptance_criterion: The count equals the customer release, with no quarantined units.
+  - ordinal: 2
+    action: Compare the certificate and final report to the carton labels.
+    assignments:
+      - role: people/roles/quality-lead
+        raci: responsible
+      - role: people/roles/materials-planner
+        raci: accountable
+    acceptance_criterion: The package references one heat per sleeve carton.
+  - ordinal: 3
+    action: Record collection and send the packing list to the repair depot.
+    assignments:
+      - role: people/roles/materials-planner
+        raci: responsible
+      - role: people/roles/general-manager
+        raci: accountable
+    acceptance_criterion: The carrier receipt and issued invoice agree on both lines.
+postconditions:
+  - The depot has the inspection packet and the planner has a signed handoff.
+control_basis: Customer order and drawing revision
+effective_from: "2026-04-01"
+review_cadence: P12M
+next_review_due: "2027-04-01"

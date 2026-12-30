@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/metric.schema.json
+id: metrics/definitions/attendance
+name: Learner attendance
+description: >-
+  Count the replacement class once. Juniors attended 35 of 36 booked lessons and
+  adults attended 29 of 30. Combined attendance was 64 of 66, or 97.0% rounded.
+unit: percentage
+direction: up
+frequency: weekly
+formula: 100 * attended_places / booked_places_at_delivered_sessions
+related_metrics:
+  - metrics/definitions/seat-fill

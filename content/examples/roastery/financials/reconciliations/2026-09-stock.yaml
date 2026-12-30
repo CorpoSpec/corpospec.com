@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/reconciliation.schema.json
+id: financials/reconciliations/2026-09-stock
+kind: inventory
+entity: entity/company
+period: financials/accounting-periods/2026-09
+as_of: "2026-09-30"
+prepared_at: "2026-10-02"
+prepared_by: people/team/remy-quillan
+reviewed_at: "2026-10-05"
+reviewed_by: people/team/nia-coveley
+status: cleared
+expected_balance:
+  currency: USD
+  amount: 1914
+actual_balance:
+  currency: USD
+  amount: 1914
+variance:
+  currency: USD
+  amount: 0
+reconciling_items: []
+note: >-
+  Opening stock was zero. Of 900 kg purchased, 180 kg remains green at USD 9.50 per kg, worth
+  USD 1710. Roasting 720 kg yielded 612 kg. Green cost of USD 6840 plus conversion of USD 3564
+  gives USD 17 per finished kg. The team packed 240 one-kilo bags and 1240 retail bags of 300
+  g. After all café orders and 1200 retail sales, 40 retail bags remain. Their 12 kg carry USD
+  204 of cost.

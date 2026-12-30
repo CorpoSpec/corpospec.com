@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/product.schema.json
+id: product/overview
+name: Relay Market
+stage: growth
+url: https://relay.example
+tagline: Reserve a tool for one day in Rivermark.
+description: >-
+  A depot lists a machine, its accessories and available dates. The renter reserves
+  a slot and checks the item at the counter. Both parties sign off on the return
+  before the settlement clock starts.
+target_customers:
+  - segment: Local renters
+    priority: Demand
+    description: >-
+      Households and repair crews who need a mixer, compactor or floor sander for
+      one job.
+  - segment: Independent depots
+    priority: Supply
+    description: Equipment owners with inspected stock available between contractor bookings.
+value_proposition:
+  primary_pain: >-
+    An available date on a price list does not guarantee that the depot has the
+    right attachment.
+  solution: >-
+    Tie the booking to a specific asset and checklist. Release the slot on
+    cancellation and retain both return receipts until the dispute window closes.

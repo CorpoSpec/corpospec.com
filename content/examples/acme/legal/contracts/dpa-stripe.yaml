@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.14.1/contract.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/contract.schema.json
 id: legal/contracts/dpa-stripe
 type: vendor
 title: "Data Processing Agreement — Stripe, Inc."

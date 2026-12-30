@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/invoice-issued.schema.json
+id: financials/subledger/invoices-issued/hr-0923
+entity: entity/company
+customer: commercial/customers/alder-steps
+invoice_number: HR-0923
+issued_at: "2026-09-23"
+due_at: "2026-10-07"
+currency: USD
+lines:
+  - description: Pier Blend, 20 crates of twelve 1 kg bags across four drops
+    product: product/pier-kilo
+    quantity: 240
+    unit_price: 32
+    vat_rate: 0
+    vat_amount: 0
+    total_net: 7680
+status: paid
+payment_terms: 14 days net
+total_net: 7680
+total_vat: 0
+total_gross: 7680
+payments:
+  - bank_transaction: financials/subledger/bank-transactions/hr-0923
+    amount: 7680

@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/metric.schema.json
+id: metrics/definitions/weighted-pipeline
+name: Weighted open pipeline
+description: >-
+  Open proposals total USD 72,000. The sample room contributes USD 28,800 at 60% and the print
+  hall contributes USD 6,000 at 25%, for USD 34,800 weighted.
+unit: currency
+direction: up
+frequency: monthly
+formula: sum(amount * probability)
+source:
+  system: manual
+  query: >-
+    Use open opportunities as of 31 March. Omit the signed Mill House commission from the
+    forecast.
+related_metrics:
+  - metrics/definitions/fees-billed

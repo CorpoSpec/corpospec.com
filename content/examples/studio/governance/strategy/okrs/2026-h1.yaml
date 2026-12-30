@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/okr.schema.json
+id: governance/strategy/okrs/2026-h1
+label: First half delivery and capacity
+owner: people/team/ellen
+status: active
+period:
+  type: duration
+  start: "2026-01-01"
+  end: "2026-06-30"
+objectives:
+  - id: delivery
+    title: Hand over Mill House within the agreed fee
+    priority: high
+    description: Use the first-quarter close as a checkpoint before issuing the tender set.
+    related_decisions:
+      - governance/decisions/0001-fixed-fee
+      - governance/decisions/0002-drawing-rights
+    key_results:
+      - id: fees
+        title: Invoice the accepted phases
+        unit: currency
+        start_value: 0
+        current_value: 62400
+        target_value: 96000
+        metric: metrics/definitions/fees-billed
+      - id: review
+        title: Clear at least 95% of sheets on the first review
+        unit: percentage
+        current_value: 90
+        target_value: 95
+        metric: metrics/definitions/first-pass
+  - id: workload
+    title: Protect time for proposals and independent review
+    priority: medium
+    related_decisions:
+      - governance/decisions/0001-fixed-fee
+    key_results:
+      - id: utilization
+        title: Keep billable design time near 70% of available hours
+        unit: percentage
+        current_value: 65
+        target_value: 70
+        metric: metrics/definitions/utilization
+      - id: future-work
+        title: Reach USD 48,000 of weighted open proposals
+        unit: currency
+        current_value: 34800
+        target_value: 48000
+        metric: metrics/definitions/weighted-pipeline

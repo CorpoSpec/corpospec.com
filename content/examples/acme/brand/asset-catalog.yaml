@@ -1,39 +1,29 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.13.1/brand-asset-catalog.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/brand-asset-catalog.schema.json
 id: brand/asset-catalog
 assets:
-  - slug: wordmark-primary-dark
-    kind:
-      kind: wordmark
-    file_ref: brand/logos/acme-wordmark-dark.svg
-    role: "Primary wordmark on dark surfaces (≥ 48px tall)."
+  - slug: primary
+    kind: {kind: logo}
+    file_ref: brand/logos/acme-primary.svg
+    role: Horizontal logo for the website header and product brief.
     used_in:
       - product/overview
-    notes: "Ink on white; vector source at brand/logos/acme-wordmark.ai."
-  - slug: wordmark-primary-light
-    kind:
-      kind: wordmark
-    file_ref: brand/logos/acme-wordmark-light.svg
-    role: "Primary wordmark on light surfaces (≥ 48px tall)."
-    used_in:
-      - product/overview
-  - slug: app-icon-ios
-    kind:
-      kind: adaptive-icon
-    file_ref: brand/logos/acme-icon-ios.png
-    role: "iOS home-screen adaptive icon (1024×1024)."
-  - slug: app-icon-android
-    kind:
-      kind: adaptive-icon
-    file_ref: brand/logos/acme-icon-android.png
-    role: "Android adaptive icon (432×432 safe area, 512×512 canvas)."
-  - slug: splash-hero
-    kind:
-      kind: splash-image
-    file_ref: brand/logos/acme-splash-hero.png
-    role: "Onboarding splash; centred wordmark on ink background."
-  - slug: inter-font-family
-    kind:
-      kind: font
-    file_ref: brand/fonts/Inter-variable.woff2
-    role: "Primary brand typeface (UI, body, marketing)."
-    notes: "Licensed under the Open Font License; redistributable."
+  - slug: wordmark
+    kind: {kind: wordmark}
+    file_ref: brand/logos/acme-wordmark.svg
+    role: Wordmark for document headers and email signatures.
+  - slug: symbol
+    kind: {kind: logo}
+    file_ref: brand/logos/acme-symbol.svg
+    role: Square symbol for the browser tab and channel avatars.
+  - slug: inter-regular
+    kind: {kind: font}
+    file_ref: brand/fonts/Inter/Inter-Regular.ttf
+    role: Body copy in the dashboard and printed reports.
+  - slug: plus-jakarta-sans-bold
+    kind: {kind: font}
+    file_ref: brand/fonts/PlusJakartaSans/PlusJakartaSans-Bold.ttf
+    role: Display headings in reports.
+  - slug: jetbrains-mono-regular
+    kind: {kind: font}
+    file_ref: brand/fonts/JetBrainsMono/JetBrainsMono-Regular.ttf
+    role: Workflow expressions and API examples.

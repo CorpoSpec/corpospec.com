@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/vendor-risk-assessment.schema.json
+id: vendors/risk-assessments/sightline
+vendor: vendors/sightline
+assessed_at: "2025-12-22"
+assessed_by: people/team/sol
+tier: material
+status: closed
+dimensions_assessed:
+  - information_security
+  - business_continuity
+findings:
+  - dimension: information_security
+    severity: low
+    description: >-
+      The original survey terms allowed retention of source scans after handover. Sightline
+      confirmed deletion on 13 February.
+    remediation_required: >-
+      Add a deletion condition to the appointment and collect written confirmation before
+      payment.
+    due_date: "2026-02-20"
+    closed: true
+outcome: approved
+due_for_next_assessment: "2026-12-22"
+confidentiality: internal

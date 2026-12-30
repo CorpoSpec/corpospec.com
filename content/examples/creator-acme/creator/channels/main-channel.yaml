@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.13.1/channel.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/channel.schema.json
 id: creator/channels/main-channel
 entity_id: entity/creator-acme
 platform: youtube
@@ -21,13 +21,13 @@ thumbnail_default_url: "https://yt3.ggpht.com/ytc/creator-acme-default.jpg"
 thumbnail_medium_url: "https://yt3.ggpht.com/ytc/creator-acme-medium.jpg"
 thumbnail_high_url: "https://yt3.ggpht.com/ytc/creator-acme-high.jpg"
 statistics:
-  view_count_lifetime: 1284600
-  subscriber_count: 48200
+  view_count_lifetime: 2405219
+  subscriber_count: 73524
   subscriber_count_hidden: false
-  video_count_public: 87
+  video_count_public: 112
 first_synced_at: "2025-05-04"
 provenance:
-  synced_at: "2026-04-30T03:14:00Z"
+  synced_at: "2026-10-31T03:14:00Z"
   data_class: metadata
   retention_tier: thirty_day_strict
   source_attribution: platform_data_api

@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/financial-model.schema.json
+id: financials/model
+entity: entity/company
+period:
+  type: duration
+  start: "2026-05-01"
+  end: "2026-05-31"
+currency: USD
+income_statement:
+  revenue: 29520
+  cost_of_revenue: 16500
+  gross_profit: 13020
+  operating_expenses:
+    research_and_development: 800
+    sales_and_marketing: 1200
+    general_and_administrative: 7600
+  operating_income: 3420
+  net_income: 3420
+cash_flow:
+  operating: 5174
+  investing: 0
+  financing: 0
+  net_change: 5174
+balance_sheet:
+  assets:
+    cash_and_equivalents: 38000
+    accounts_receivable: 0
+    total_assets: 75386
+  liabilities:
+    accounts_payable: 0
+    total_liabilities: 0
+  equity:
+    total_equity: 75386
+custom:
+  description: >-
+    The depot received 360 sleeves at USD 68 and 120 rings at USD 42. The sleeves cost USD
+    38.50 each after normal rework and scrap. The rings used all USD 2640 of opening stock.
+    Net cash includes USD 500 depreciation and a USD 1254 release of inventory. Opening cash
+    was USD 32826. Shop operating account closed at USD 6680 and trade clearing at USD 31320.
+    There were no unpaid bills or customer balances at month-end.

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.13.1/revenue-stream.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/revenue-stream.schema.json
 id: creator/revenue-streams/ads
 name: "YouTube Ad Revenue"
 kind: ad
@@ -16,4 +16,28 @@ monthly_amounts:
   - month: "2026-04-01"
     amount:
       amount: 5862.75
+      currency: USD
+  - month: "2026-05-01"
+    amount:
+      amount: 6295.00
+      currency: USD
+  - month: "2026-06-01"
+    amount:
+      amount: 6810.00
+      currency: USD
+  - month: "2026-07-01"
+    amount:
+      amount: 6957.20
+      currency: USD
+  - month: "2026-08-01"
+    amount:
+      amount: 7374.45
+      currency: USD
+  - month: "2026-09-01"
+    amount:
+      amount: 7112.00
+      currency: USD
+  - month: "2026-10-01"
+    amount:
+      amount: 7389.30
       currency: USD

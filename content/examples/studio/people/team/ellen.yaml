@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/person.schema.json
+id: people/team/ellen
+type: Person
+name:
+  given: Ellen
+  family: Cove
+  full: Ellen Cove
+email: ellen@lantern-studio.example
+employer: entity/studio
+unit: practice
+role: people/roles/principal
+status: active
+start_date: "2022-05-04"
+bio: >-
+  Founding architect and account lead. Ellen schedules client workshops and presents options at
+  each design review.

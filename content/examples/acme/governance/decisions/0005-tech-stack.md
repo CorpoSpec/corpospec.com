@@ -1,13 +1,14 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0005-tech-stack
 status: accepted
 date: "2025-07-01"
 decision_makers:
-  - Sarah Kim
+  - people/team/sarah-kim
 consulted:
   - Engineering Team
 informed:
-  - Alex Chen
+  - people/team/alex-chen
 pillars:
   - product
 financial_impact:
@@ -27,7 +28,7 @@ Choose the primary technology stack for the Acme Platform. The decision affects 
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+A Python API would simplify model experiments. TypeScript lets the web editor and API share workflow definitions and use the same test fixtures.
 
 ## Decision
 

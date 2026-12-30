@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/person.schema.json
+id: people/team/lena-voss
+type: Person
+name:
+  given: "Lena"
+  family: "Voss"
+  full: "Lena Voss"
+email: "lena.voss@acme-corp.example.com"
+role: people/roles/solutions-engineer
+unit: engineering
+employer: entity/acme-eu-gmbh
+start_date: "2025-10-01"
+status: active
+bio: >
+  Based in Berlin, Lena prepares German-language onboarding guides and tests
+  workflow integrations with the European pilot customers. She brings their
+  deployment questions to the engineering team each week.

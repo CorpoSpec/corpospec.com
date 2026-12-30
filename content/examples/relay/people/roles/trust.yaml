@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/role.schema.json
+id: people/roles/trust
+title: Trust and disputes specialist
+unit: market
+level: ic
+headcount: 1
+reports_to: people/roles/market-lead
+responsibilities:
+  - Check disputed handovers against the listing and the two condition reports.
+  - Review suspected account takeovers and route appeals to the director.

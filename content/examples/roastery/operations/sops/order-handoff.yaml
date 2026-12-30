@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/sop.schema.json
+id: operations/sops/order-handoff
+entity: entity/company
+name: Fulfill café and counter orders
+category: customer_ops
+version: 1.0.0
+status: approved
+owner: people/team/remy-quillan
+objective: Allocate one physical bag to one paid or confirmed order.
+triggers:
+  - A café order closes or a retail customer requests pickup.
+preconditions:
+  - Each eligible bag has a readable batch number and roast date.
+steps:
+  - ordinal: 1
+    action: Move confirmed café crates to the route rack and mark the order allocated.
+    assignments:
+      - role: people/roles/dispatch-lead
+        raci: responsible
+      - role: people/roles/owner
+        raci: accountable
+    acceptance_criterion: The delivery list shows twelve 1 kg bags per crate.
+  - ordinal: 2
+    action: Deduct counter and online orders from the same count in roast-date order.
+    assignments:
+      - role: people/roles/shop-lead
+        raci: responsible
+      - role: people/roles/dispatch-lead
+        raci: accountable
+    acceptance_criterion: No bag appears in both a pickup order and the available count.
+  - ordinal: 3
+    action: >-
+      Exchange empty crates and collect delivery acceptance. Mark parcel orders complete after
+      the carrier scan.
+    assignments:
+      - role: people/roles/dispatch-lead
+        raci: responsible
+      - role: people/roles/owner
+        raci: accountable
+    acceptance_criterion: Each dispatched order has a signed handoff or a carrier scan.
+  - ordinal: 4
+    action: Count the physical shelf and hold any unexplained difference for owner review.
+    assignments:
+      - role: people/roles/shop-lead
+        raci: responsible
+      - role: people/roles/dispatch-lead
+        raci: accountable
+    acceptance_criterion: Opening stock plus receipts less fulfilled orders matches the shelf count.
+postconditions:
+  - Closed orders are excluded from the following day’s available stock.
+control_basis: Dispatch ledger and pickup log
+effective_from: "2026-04-01"
+review_cadence: P12M
+next_review_due: "2027-04-01"

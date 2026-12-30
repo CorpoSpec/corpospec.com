@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/invoice-received.schema.json
+id: financials/subledger/invoices-received/south-plants
+entity: entity/fieldwork
+vendor: vendors/sedge-house
+supplier_invoice_number: SH-604
+received_at: "2026-03-02"
+due_at: "2026-04-01"
+currency: USD
+payment_terms: Net 30
+lines:
+  - description: Native sedge plugs for the south block
+    quantity: 6000
+    unit_price: 2
+    total_net: 12000
+    vat_rate: 0
+    vat_amount: 0
+total_net: 12000
+total_vat: 0
+total_gross: 12000
+status: paid
+payments:
+  - bank_transaction: financials/subledger/bank-transactions/south-plants
+    amount: 12000

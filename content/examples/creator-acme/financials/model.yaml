@@ -1,8 +1,9 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.13.1/financial-model.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/financial-model.schema.json
 id: financials/model
 period:
-  type: instant
+  type: duration
   start: "2026-04-01"
+  end: "2026-04-30"
 entity: entity/creator-acme
 currency: USD
 
@@ -36,11 +37,11 @@ cash_flow:
 
 custom:
   description: >
-    Instant snapshot as of 2026-04-01. Creator Acme is a self-funded
-    educational-content business that crossed cash-flow positive in
-    Q1 2026 on the back of the Agentic OS cohort launch. April revenue
-    splits roughly: ad $5.9K, memberships $2.6K, sponsorship $12K,
-    course $36.8K, merch $1K.
+    April management accounts use cash receipts for monthly revenue.
+    Twenty-one June course seats brought in $36,750. The TechBrand balance
+    contributed $12,000, ads $5,862.75, memberships $2,640 and merchandise
+    $1,017.25. Cash rose from $304,530 to $312,000 after a $2,400 studio
+    equipment purchase.
   stage: bootstrapped
   monthly_recurring_expenses:
     - name: Studio rent
@@ -51,7 +52,7 @@ custom:
       amount: 180
     - name: Cohort platform
       amount: 350
-    - name: Founder draw
+    - name: Founder salary
       amount: 9500
     - name: Producer salary
       amount: 8200
@@ -66,9 +67,9 @@ custom:
       invalidation_condition: "Net subscriber growth drops below 1,000/month for two consecutive months."
     - id: asm-fin-002
       description: "Cohort intake fills to capacity within 14 days of opening."
-      evidence: "March 2026 intake (80 seats) sold out in 9 days; April waitlist >120."
+      evidence: "By April 30 the June class had sold 32 of 80 seats. The team will test a two-week enrollment window for returning students."
       invalidation_condition: "Future intake fails to fill within 30 days."
     - id: asm-fin-003
       description: "Sponsorship pipeline sustains at ≥$25K/quarter under the brand-fit veto."
-      evidence: "Q1 2026 closed $24K (TechBrand); Q2 in-flight $18.5K (PipelineCo)."
+      evidence: "TechBrand paid $24,000 in two installments. The next campaign is still under negotiation as of April 30."
       invalidation_condition: "Two consecutive quarters under $15K closed sponsorship revenue."

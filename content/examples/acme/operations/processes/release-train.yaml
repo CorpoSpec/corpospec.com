@@ -1,0 +1,117 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/process-map.schema.json
+id: operations/processes/release-train
+entity: entity/acme-corp
+name: Production release with reduced staffing
+description: >-
+  Before a production change, identify the engineering lead, the executive with spending
+  authority and the customer escalation contact. Defer the release if cover is incomplete.
+version: 1.0.0
+owner: people/team/sarah-kim
+status: approved
+control_basis: Key personnel continuity plan and production change review
+last_modeled_on: "2026-03-16"
+next_review_due: "2027-03-16"
+lanes:
+  - id: engineering
+    label: Release engineering
+    role: people/roles/vp-engineering
+  - id: authority
+    label: Release authorization
+    role: people/roles/ceo
+  - id: customers
+    label: Customer liaison
+    role: people/roles/vp-sales
+nodes:
+  - id: ready
+    label: A reviewed change enters the release window
+    lane: engineering
+    kind: start_event
+  - id: assign
+    label: Confirm production access, change approval and a documented rollback
+    lane: engineering
+    kind: user_task
+  - id: cover
+    label: Are all three functions covered with sufficient authority?
+    lane: authority
+    kind: exclusive_gateway
+  - id: defer
+    label: Hold the change and arrange an authorized replacement
+    lane: authority
+    kind: end_event
+  - id: notice
+    label: Brief the account team on the impact and maintenance window
+    lane: customers
+    kind: send_task
+  - id: deploy
+    label: Deploy the approved change and compare error rate and latency to baseline
+    lane: engineering
+    kind: service_task
+  - id: gate
+    label: Do production checks pass?
+    lane: engineering
+    kind: exclusive_gateway
+  - id: rollback
+    label: Restore the prior version and verify recovery
+    lane: engineering
+    kind: user_task
+  - id: accepted
+    label: Record the verification results and release identifier
+    lane: engineering
+    kind: user_task
+  - id: merge
+    label: Confirm the final release state
+    lane: engineering
+    kind: exclusive_gateway
+  - id: close
+    label: Send the outcome to the customer escalation contact
+    lane: customers
+    kind: end_event
+flows:
+  - id: flow-1
+    from: ready
+    to: assign
+    is_message_flow: false
+  - id: flow-2
+    from: assign
+    to: cover
+    is_message_flow: false
+  - id: flow-3
+    from: cover
+    to: defer
+    is_message_flow: false
+    condition: A role is vacant or approval exceeds delegated authority
+  - id: flow-4
+    from: cover
+    to: notice
+    is_message_flow: false
+    condition: All three functions confirmed
+  - id: flow-5
+    from: notice
+    to: deploy
+    is_message_flow: false
+  - id: flow-6
+    from: deploy
+    to: gate
+    is_message_flow: false
+  - id: flow-7
+    from: gate
+    to: rollback
+    is_message_flow: false
+    condition: Error rate or latency exceeds the approved limit
+  - id: flow-8
+    from: gate
+    to: accepted
+    is_message_flow: false
+    condition: Checks pass
+  - id: flow-9
+    from: accepted
+    to: merge
+    is_message_flow: false
+  - id: flow-10
+    from: rollback
+    to: merge
+    is_message_flow: false
+  - id: flow-11
+    from: merge
+    to: close
+    is_message_flow: false

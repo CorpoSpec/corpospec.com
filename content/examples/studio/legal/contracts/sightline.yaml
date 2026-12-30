@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/contract.schema.json
+id: legal/contracts/sightline
+title: Measured survey and site-use permission
+type: consulting
+counterparty: vendors/sightline
+status: active
+effective_date: "2026-01-01"
+expiration_date: "2026-06-30"
+auto_renewal: false
+value:
+  currency: USD
+  amount: 7200
+  frequency: one-time
+key_terms:
+  - Survey the three floors at USD 2,400 per floor. Deliver the measured base by 23 January.
+  - Lantern may include the survey layer in drawings for Mill House only.
+  - >-
+    Use access notes solely to schedule visits. Delete working copies after handover and
+    confirm deletion to the practice manager.
+related_decisions:
+  - governance/decisions/0002-drawing-rights

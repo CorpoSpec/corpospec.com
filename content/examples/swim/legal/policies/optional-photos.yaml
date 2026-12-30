@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/policy.schema.json
+id: legal/policies/optional-photos
+name: Optional progress photographs
+status: active
+owner: people/team/ella-reed
+scope: Private progress notes requested by a guardian
+description: >-
+  A guardian may opt into a private image in a progress note. The school does not
+  use these images for promotion.
+effective_date: "2026-02-16"
+review_date: "2027-01-12"
+provisions:
+  - >-
+    Keep the choice unchecked at registration. A refusal has no bearing on the class
+    place.
+  - >-
+    Use the verified guardian channel for withdrawal. Disable further capture and
+    delete school-held copies on withdrawal.
+  - >-
+    Keep only a restricted record of the choice and its withdrawal for twelve months
+    after withdrawal, subject to a documented hold.
+related_decisions:
+  - governance/decisions/0001-cohort-cap

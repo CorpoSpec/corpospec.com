@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/risk-register.schema.json
+id: governance/risk/register
+as_of: "2026-06-05"
+risks:
+  - id: admission
+    name: A stale register admits the wrong group
+    impact: high
+    likelihood: low
+    status: mitigated
+    owner: people/team/lina-vale
+    mitigation: >-
+      Compare unique places to the current revision and rehearse a pause with venue
+      staff.
+    review_date: "2026-11-09"
+  - id: permissions
+    name: A withdrawn permission persists on a coach’s copy
+    impact: high
+    likelihood: low
+    status: mitigated
+    owner: people/team/ella-reed
+    mitigation: >-
+      Check the live permission ledger at capture and confirm removal in every
+      instructor workspace.
+    review_date: "2026-11-09"

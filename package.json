@@ -11,6 +11,8 @@
     "check": "astro check",
     "test": "python3 -B .github/test_schemas.py && node --experimental-strip-types src/lib/catalog.test.mjs",
     "verify": "python3 -B .github/schemas.py verify",
+    "examples:check": "python3 -B .github/schemas.py examples",
+    "examples:sync": "node --experimental-strip-types .github/examples.mjs",
     "schemas:latest": "python3 -B .github/schemas.py latest",
     "schemas:stage": "python3 -B .github/schemas.py stage"
   },

@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/service-catalog-entry.schema.json
+id: operations/services/settlement-queue
+name: Host settlement queue
+description: >-
+  Read signed returns, disputed amounts and refund events. Submit one provider split
+  per eligible booking and match provider confirmations to host statements.
+entity: entity/company
+owner: people/team/teo-rill
+tier: internal
+status: ga
+criticality: tier2
+deployment_posture: single_region_multi_az
+pii_class: sensitive
+provisioned_on: "2026-03-01"
+depends_on:
+  - operations/services/booking-desk

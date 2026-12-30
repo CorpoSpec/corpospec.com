@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/service-catalog-entry.schema.json
+id: operations/services/saturday-classes
+name: Saturday class scheduling
+description: >-
+  Reserve the lane and instructor, publish class times and notify guardians of
+  replacements. An unresolved roster discrepancy blocks admission.
+entity: entity/company
+owner: people/team/lina-vale
+tier: customer_facing
+status: ga
+criticality: tier1
+deployment_posture: third_party_hosted
+pii_class: personal
+provisioned_on: "2025-03-17"
+depends_on:
+  - operations/services/class-register

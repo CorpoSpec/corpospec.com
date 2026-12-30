@@ -1,10 +1,11 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0015-equity-pool
 status: accepted
 date: "2025-11-01"
 decision_makers:
-  - Alex Chen
-  - Sarah Kim
+  - people/team/alex-chen
+  - people/team/sarah-kim
 consulted:
   - Legal Counsel
 informed:
@@ -29,7 +30,7 @@ Acme needs an employee stock option pool to attract and retain talent. The pool 
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+A smaller reserve would reduce dilution at close. The hiring plan would then require another shareholder vote before the first engineering team is in place.
 
 ## Decision
 

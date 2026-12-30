@@ -26,6 +26,7 @@ const { version } = Astro.props;
   </div>
 </dialog>
 <script>
+  import { profiles, exampleHref } from "../lib/example-profiles.ts";
   import { searchCatalog, normalize, type SearchRow } from "../lib/search.ts";
   const modal = document.querySelector<HTMLDialogElement>("#search-modal")!;
   const input = modal.querySelector("input")!;
@@ -40,8 +41,7 @@ const { version } = Astro.props;
     ["Schema directory", base],
     ["Relationship explorer", base + "explore/"],
     ["Version history", "/schemas/"],
-    ["ACME example", "/example/"],
-    ["Creator ACME example", "/example/creator-acme/"],
+    ["Example companies", "/example/"],
     ["PathRef syntax", "/spec/#pathref"],
     ["Validate a repository", "/guide/#validate"],
   ];
@@ -75,6 +75,14 @@ const { version } = Astro.props;
       results.append(row);
     }
     for (const [name, path] of pages) if (normalize(name).includes(q)) add(name, path, "Page");
+    if (q) {
+      for (const { id, label, industry, story, steps } of profiles) {
+        const keywords = normalize(
+          [label, industry, "example", story, ...steps.map(([name]) => name)].join(" "),
+        );
+        if (q.split(" ").every((word) => keywords.includes(word))) add(label, exampleHref(id) + "#files", industry);
+      }
+    }
     if (q)
       for (const item of matches.slice(0, 40)) {
         const field =

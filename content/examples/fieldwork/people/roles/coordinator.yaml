@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/role.schema.json
+id: people/roles/coordinator
+title: Volunteer coordinator
+unit: restoration
+level: lead
+reports_to: people/roles/director
+headcount: 1
+responsibilities:
+  - Coordinate work parties and record attendance by shift.
+  - Mark planting plots and return survival counts to the director.

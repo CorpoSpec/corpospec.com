@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/icp.schema.json
+id: market/icp/local-household
+name: Local household ordering by the bag
+as_of: "2026-09-30"
+status: active
+priority: primary
+description: A regular customer who collects one 300 g bag per visit and sometimes orders ahead.
+geography:
+  primary: Astoria and nearby coastal towns
+buying_behavior:
+  decision_maker: Household shopper
+  decision_process: Check the roast date and pickup slot, then pay the posted price.
+pain_point:
+  primary: Uncertain shelf stock
+  description: >-
+    A customer arriving after work may find that the last shelf bags have already been
+    assigned to online orders.
+bdr_reference: governance/decisions/0002-holiday-reserve

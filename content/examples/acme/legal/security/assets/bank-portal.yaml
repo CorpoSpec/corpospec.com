@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/asset-inventory.schema.json
+id: legal/security/assets/bank-portal
+entity: entity/acme-corp
+kind: system
+name: Treasury portal
+description: Holds beneficiary templates and the two-person approval queue for salary transfers.
+owner: people/team/lisa-park
+custodian: people/team/alex-chen
+confidentiality: restricted
+pii_class: sensitive
+criticality: high
+location: US
+retention_policy: Archive transfer approvals with the pay run. Revoke operator access at departure.
+disposal_method: secure_wipe
+lifecycle: active
+provisioned_on: "2025-09-01"
+last_reviewed: "2026-04-10"
+next_review_due: "2026-10-10"

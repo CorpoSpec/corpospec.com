@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/meeting-record.schema.json
+id: knowledge/meetings/2026-05-18-term-close
+entity: entity/company
+title: Reconcile the spring register and lesson fees
+kind: special
+format: inperson
+held_on: "2026-05-18"
+duration_minutes: 25
+chair: people/team/lina-vale
+secretary: people/team/ella-reed
+attendees:
+  - person: people/team/lina-vale
+    role: chair
+    attended: true
+  - person: people/team/ella-reed
+    role: secretary
+    attended: true
+confidentiality: internal
+agenda:
+  - >-
+    Confirm six junior and five adult bookings against three cleared invoices
+    totalling EUR 1,320.
+  - >-
+    Count the junior replacement on 16 May in place of the postponed 18 April
+    lesson. All six adult sessions ran on their original dates.
+  - >-
+    Reconcile 35 junior and 29 adult attendances to 66 booked lesson places. The two
+    personal absences do not generate credits.
+resolutions:
+  - id: motion-1
+    motion: >-
+      Close the term with twelve classes delivered, no unpaid invoices and no
+      remaining school cancellation credits.
+    outcome: passed
+    votes_for: 2
+    votes_against: 0
+    abstentions: 0
+    bdr_ref: governance/decisions/0001-cohort-cap
+action_items:
+  - id: follow-up
+    owner: people/team/ella-reed
+    description: >-
+      Give each sponsor its aggregate attendance total without naming individual
+      learners.
+    due_date: "2026-05-22"
+    completed: true
+    completed_on: "2026-05-20"
+minutes_approved_on: "2026-05-18"
+retention_until: "2028-05-31"

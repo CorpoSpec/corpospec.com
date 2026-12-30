@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/asset-inventory.schema.json
+id: legal/security/assets/payroll
+entity: entity/acme-corp
+kind: system
+name: Payroll workspace
+description: Calculates employee pay, deductions and employer contributions for the monthly US pay run.
+owner: people/team/lisa-park
+custodian: people/team/lisa-park
+confidentiality: restricted
+pii_class: sensitive
+criticality: high
+location: US
+retention_policy: Export the approved register to encrypted storage each month and retain it for ten years.
+disposal_method: secure_wipe
+lifecycle: active
+provisioned_on: "2025-09-01"
+last_reviewed: "2026-04-10"
+next_review_due: "2026-10-10"

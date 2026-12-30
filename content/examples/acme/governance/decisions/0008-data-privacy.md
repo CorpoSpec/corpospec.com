@@ -1,9 +1,10 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0008-data-privacy
 status: accepted
 date: "2025-09-01"
 decision_makers:
-  - Sarah Kim
+  - people/team/sarah-kim
 consulted:
   - Legal Counsel
   - Engineering Team
@@ -29,7 +30,7 @@ Enterprise customers require security certifications before purchasing. Acme mus
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+The team compared an audit of controls at one point in time with an observation period that covers several deployments and access reviews. Pilot customers asked for evidence over time.
 
 ## Decision
 

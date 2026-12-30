@@ -73,6 +73,38 @@ class ReleaseTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "pnpm schemas:stage v1.10.0"):
             schemas.latest(self.root)
 
+    def example_checkout(self, command, **kwargs):
+        if command[:2] == ["git", "clone"]:
+            source = Path(command[-1])
+            (source / "Cargo.toml").write_text(f'[workspace.package]\nversion = "{self.main_version}"\n')
+            shutil.copytree(self.target, source / "schemas")
+            if self.changed_schema:
+                (source / "schemas/entity.schema.json").write_text("{}")
+
+    @patch("schemas.latest", return_value=TAG)
+    @patch("schemas.subprocess.check_output", return_value="commit")
+    def test_examples_follow_same_version_corrections_and_fall_back_to_the_release(self, output, latest):
+        self.target.mkdir()
+        for name, data in FILES.items():
+            (self.target / name).write_bytes(data)
+        self.changed_schema = False
+        for self.main_version in ("1.2.3", "1.3.0"):
+            with self.subTest(version=self.main_version), patch("schemas.subprocess.run",
+                     side_effect=self.example_checkout) as run:
+                schemas.check_examples(self.root)
+                commands = [call.args[0] for call in run.call_args_list]
+                fetches = [cmd[-1] for cmd in commands if cmd[:2] == ["git", "fetch"]]
+                self.assertEqual(fetches, [] if self.main_version == "1.2.3" else ["refs/tags/v1.2.3"])
+                self.assertEqual(commands[-1][:-1], ["node", "--experimental-strip-types", ".github/examples.mjs"])
+                self.assertEqual(run.call_args.kwargs["cwd"], self.root)
+                self.assertTrue(all(call.kwargs["check"] for call in run.call_args_list))
+
+        self.main_version, self.changed_schema = "1.2.3", True
+        with patch("schemas.subprocess.run", side_effect=self.example_checkout) as run:
+            with self.assertRaisesRegex(ValueError, "differs from the upstream schemas"):
+                schemas.check_examples(self.root)
+            self.assertFalse(any(call.args[0][0] == "node" for call in run.call_args_list))
+
     def test_exact_files_and_no_overwrite(self):
         self.bundle()
         schemas.stage(self.root, TAG, self.archive)

@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/role.schema.json
+id: people/roles/cell-lead
+title: Machining cell lead
+unit: machining
+level: foreman
+reports_to: people/roles/general-manager
+headcount: 1
+responsibilities:
+  - Reserve blanks by heat and release work orders.
+  - Segregate rework from approved stock and reconcile scrap.

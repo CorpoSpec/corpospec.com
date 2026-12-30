@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/meeting-record.schema.json
+id: knowledge/meetings/2026-04-29-run-creation
+entity: entity/acme-corp
+title: Run creation incident review and database maintenance readiness
+kind: leadership
+held_on: "2026-04-29"
+duration_minutes: 35
+format: remote
+chair: people/team/sarah-kim
+secretary: people/team/erin-foster
+attendees:
+  - person: people/team/sarah-kim
+    role: chair
+    attended: true
+  - person: people/team/raj-patel
+    role: officer
+    attended: true
+  - person: people/team/erin-foster
+    role: secretary
+    attended: true
+agenda:
+  - Compare the April 15 query plan with the test that missed the slowdown.
+  - Review the status update and direct notices against the customer communications plan.
+  - Set the latency check for the next server release and the May 5 database upgrade.
+resolutions:
+  - id: R1
+    motion: >-
+      Require two consecutive five-minute samples at or below 350 ms p99 on a large workspace
+      before releasing changes to run creation.
+    votes_for: 3
+    votes_against: 0
+    abstentions: 0
+    outcome: passed
+    bdr_ref: governance/decisions/0032-run-latency-check
+action_items:
+  - id: A1
+    owner: people/team/raj-patel
+    description: Attach the first large-workspace results to the server 1.8.0 release review.
+    due_date: "2026-04-30"
+    completed: true
+    completed_on: "2026-04-30"
+  - id: A2
+    owner: people/team/erin-foster
+    description: >-
+      Post the May 5 maintenance window on the independent status page at least 48 hours in
+      advance.
+    due_date: "2026-05-02"
+    completed: true
+    completed_on: "2026-05-01"
+  - id: A3
+    owner: people/team/erin-foster
+    description: >-
+      Check the April availability reports and confirm the 10% enterprise credit. Pro met its
+      target.
+    due_date: "2026-05-05"
+    completed: true
+    completed_on: "2026-05-04"
+minutes_ref: governance/decisions/0032-run-latency-check.md
+minutes_approved_on: "2026-04-30"
+retention_until: "2029-04-30"
+confidentiality: internal

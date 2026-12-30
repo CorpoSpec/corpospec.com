@@ -1,6 +1,7 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/runbook.schema.json
 id: operations/runbooks/postgres-failover
 entity: entity/acme-corp
-system: security/assets/postgres-prod
+system: operations/services/api
 name: Postgres primary failover
 version: 1.2.0
 trigger: alert
