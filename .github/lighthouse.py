@@ -16,6 +16,11 @@ MINIMUM = {"performance": 90, "accessibility": 100, "best-practices": 95,
 class StaticSite(SimpleHTTPRequestHandler):
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".woff2": "font/woff2"}
 
+    def do_GET(self):
+        if self.path.endswith(".woff2"):
+            self.server.font_requests.append(self.path)
+        super().do_GET()
+
     def end_headers(self):
         # Match the public host so the browser can reuse fresh font responses.
         self.send_header("Cache-Control", "max-age=600")
@@ -65,12 +70,17 @@ def main():
     rows = ["| " + " | ".join(columns) + " |", "| --- " * len(columns) + "|"]
     failed = []
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, TemporaryDirectory() as tmp:
+        server.font_requests = []
         Thread(target=server.serve_forever, daemon=True).start()
         try:
             origin = f"http://127.0.0.1:{server.server_port}"
             # Test repeat visits separately before timing cold page loads.
             subprocess.run(["node", str(Path(__file__).with_name("test_font_cache.mjs")), origin],
                            check=True, timeout=60)
+            # A worker can hide an origin fetch from the page's timing API.
+            # The server must see exactly one download of each font in total.
+            if len(server.font_requests) != 2 or len(set(server.font_requests)) != 2:
+                raise ValueError(f"Expected two distinct font downloads, got {server.font_requests}")
             for device in ("mobile", "desktop"):
                 for path in pages:
                     scores, issues, tbt, lcp = audit(origin + path, Path(tmp) / "report.json", device)

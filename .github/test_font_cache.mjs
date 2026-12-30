@@ -17,7 +17,11 @@ try {
     responses.length = 0;
     const response = await page.goto(origin + path);
     assert.equal(response.status(), 200);
-    await page.evaluate(() => document.fonts.ready);
+    const loaded = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return [...document.fonts].filter(font => font.status === "loaded").map(font => font.family);
+    });
+    assert.deepEqual(loaded.sort(), ["Inter Variable", "JetBrains Mono Variable"]);
     const fonts = responses.filter(r => r.request().resourceType() === "font");
     assert.equal(fonts.length, 2, `Expected both Latin fonts on ${path}`);
     return fonts;
