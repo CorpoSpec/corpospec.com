@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/partnership-agreement.schema.json
+id: legal/partnerships/reed-quay
+entity: entity/company
+partner_name: Reed Quay Tools
+partner_contact: bookings@reed.example
+kind: strategic_alliance
+tier: authorised
+status: active
+our_owner: people/team/nora-kest
+contract_ref: legal/contracts/agreements/reed-quay
+effective_from: "2026-03-01"
+currency: USD
+compensation_model: rev_share
+revenue_share_pct: 85
+exclusive: false
+governance_cadence: Monthly statement review and quarterly host terms review
+confidentiality: internal
+annual_target_revenue: 6840
+performance:
+  leads_sourced: 40
+  opportunities_created: 40
+  closed_won: 38
+  sourced_revenue: 570
+  influenced_revenue: 0

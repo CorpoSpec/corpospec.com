@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/customer.schema.json
+id: commercial/customers/cedar-bend
+kind: b2b
+display_name: Cedar Bend Pump Repair
+legal_name: Cedar Bend Pump Repair LLC
+jurisdiction: US
+billing_address:
+  city: Meadville
+  state: PA
+  country: US
+onboarded_at: "2023-02-13"
+status: active
+tier: business
+account_owner: people/team/maren-rowick
+success_owner: people/team/cal-mossby
+pricing_plan_ref: commercial/plans/m42-contract
+mrr_amount: 0
+mrr_currency: USD
+pii_class: none

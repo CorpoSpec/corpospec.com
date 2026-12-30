@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/asset-inventory.schema.json
+id: legal/security/assets/permission-ledger
+entity: entity/company
+kind: data
+name: Guardian permission ledger
+description: >-
+  A restricted ledger of pseudonymous choices, notice versions and withdrawal
+  acknowledgements. The ledger contains no image files.
+owner: people/team/lina-vale
+custodian: people/team/ella-reed
+location: School administration workspace in Harbourfen
+lifecycle: active
+criticality: material
+confidentiality: restricted
+pii_class: personal
+retention_policy: For a withdrawn choice, retain the evidence for twelve months from withdrawal.
+disposal_method: secure_wipe
+provisioned_on: "2026-02-16"
+last_reviewed: "2026-05-18"
+next_review_due: "2027-01-12"

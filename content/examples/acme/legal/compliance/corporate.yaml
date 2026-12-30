@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.13.1/control.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/control.schema.json
 id: legal/compliance/corporate
 control_id: "SOC2-CC-001"
 catalog: soc2

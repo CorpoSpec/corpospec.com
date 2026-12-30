@@ -1,13 +1,14 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0031-performance-targets
 status: accepted
 date: "2026-02-15"
 decision_makers:
-  - Sarah Kim
+  - people/team/sarah-kim
 consulted:
   - Engineering Team
 informed:
-  - Alex Chen
+  - people/team/alex-chen
   - All Hands
 pillars:
   - product
@@ -28,7 +29,7 @@ Enterprise customers require formal SLA commitments. Internal engineering needs 
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+A single availability commitment would simplify contracts. Different targets let customers that rely on overnight processing pay for additional coverage.
 
 ## Decision
 

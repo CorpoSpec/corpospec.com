@@ -9,12 +9,22 @@ Propose changes to the Rust types, validator or schema generator in
 1. Branch from `main`. Keep each pull request focused on one change.
 2. Follow the [local setup](README.md#run-the-site) and preview the affected pages.
 3. Run the [site checks](README.md#run-the-site). Check the rendered links and
-   run any commands you changed. For example changes, [validate both snapshots](README.md#validate-the-examples).
+   run any commands you changed. For example changes, [validate all example companies](README.md#validate-the-examples).
 4. Use [Conventional Commits](https://www.conventionalcommits.org/) and include
    the affected URLs and validation results in the pull request.
 
 Use fictional company records. Remove local paths, credentials and identifying
 details from examples, logs and screenshots.
+
+## Updating examples
+
+Make sample data changes in the [public standard](https://github.com/CorpoSpec/corpospec/tree/main/examples)
+and run its checks first. From this site, compare the two trees with `pnpm examples:sync ../corpospec`.
+Use `pnpm examples:sync ../corpospec --write` to copy reviewed YAML and Markdown from
+that checkout. The command leaves binary assets, licenses and CLI flow scenarios alone.
+Review moved files manually and preserve any previous website URLs in
+[example-redirects.json](src/lib/example-redirects.json). Update [the company profiles](src/lib/example-profiles.ts)
+to change the guided cases or introduce a new company. Confirm the comparison reports no differences.
 
 ## Publishing schemas
 
@@ -22,9 +32,16 @@ Published directories in `public/schemas/` are immutable. Use a new version for 
 Follow the [upstream release procedure](https://github.com/CorpoSpec/corpospec/blob/main/CONTRIBUTING.md#publishing-schemas)
 and wait for the tag workflow to pass.
 
-Run `pnpm schemas:latest` to check for a newer stable tag. A separate scheduled
-workflow runs the same read-only check each weekday. It reports a newer version
-with a failing status and a staging command. This check runs independently of pull requests.
+Run `pnpm schemas:latest` to check for a newer stable tag. The read-only
+`pnpm examples:check` also compares the schema directory and all public example
+records against the standard. Pages runs this on every pull request and before
+deployment. A daily check at 06:17 UTC catches upstream changes between builds.
+
+The check uses the standard's `main` branch to include corrections between
+releases. If that branch has moved to another version, it fetches the published
+tag instead. A missing tag, a newer stable release, or differences in the
+examples or schemas fail the check. Follow the staging instructions for a new
+release or [sync just the examples](#updating-examples) for a data correction.
 
 On a new branch from `main`, set `TAG` to the approved `vX.Y.Z` tag.
 With Git and an authenticated GitHub CLI, run the following command.
@@ -45,8 +62,9 @@ Both commands verify the archive digest, complete `SHA256SUMS` manifest, schema
 IDs and JSON-LD context before writing `public/schemas/$TAG/`. They leave Git
 staging, review and publication to the maintainer.
 
+[Sync the examples](#updating-examples) from a checkout of the same stable tag.
 Run the [site checks](README.md#run-the-site). Submit a pull request containing
-only the new directory. Include the tag, upstream commit, schema count and
+the new directory and matching examples. Include the tag, upstream commit, schema count and
 archive digest. CI compares newly committed versions with the official tag and
 rejects changes to previous versions. To repeat that comparison locally after
 committing, run `pnpm verify --base origin/main` with an up-to-date base.

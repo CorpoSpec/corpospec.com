@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/sustainability-disclosure.schema.json
+id: sustainability/disclosures/2026-05
+reporting_period_start: "2026-05-01"
+reporting_period_end: "2026-05-31"
+entity: entity/company
+created_at: "2026-06-04"
+framework: gri
+status: draft
+assurance_level: none
+emission_inventory_refs:
+  - sustainability/emissions/2026-05
+material_topics:
+  - topic: esrs_e1_climate
+    materiality: double
+    rationale: >-
+      The selected May activities total 6.71 tCO2e. Purchased blanks contribute 2.88 t, the
+      largest measured source.
+  - topic: esrs_e5_resources
+    materiality: impact
+    rationale: >-
+      Preserving material identity lets the shop separate bronze scrap from the four rejected
+      steel sleeves.

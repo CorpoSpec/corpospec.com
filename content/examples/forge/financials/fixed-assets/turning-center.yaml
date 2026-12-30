@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/fixed-asset.schema.json
+id: financials/fixed-assets/turning-center
+entity: entity/company
+description: TC-2 turning center and collet system
+category: machinery
+acquired_at: "2024-06-01"
+acquisition_cost:
+  currency: USD
+  amount: 48000
+salvage_value:
+  currency: USD
+  amount: 6000
+depreciation_method: straight_line
+useful_life_months: 84
+schedule:
+  - period: financials/accounting-periods/2026-05
+    depreciation:
+      currency: USD
+      amount: 500
+    accumulated:
+      currency: USD
+      amount: 12000
+    net_book_value:
+      currency: USD
+      amount: 36000
+note: >-
+  Month 24 of service. The schedule shows the current close. The expense is included in
+  production cost.

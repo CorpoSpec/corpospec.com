@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bank-transaction.schema.json
+id: financials/subledger/bank-transactions/baseline-survey
+bank_account: financials/bank-accounts
+booking_date: "2026-03-06"
+value_date: "2026-03-06"
+amount: -6000
+currency: USD
+description: Baseline vegetation and water-level survey, per transect
+counterparty: vendors/reach-surveys
+reference: RS-118
+import_source: csv
+reconciliation_status: reconciled
+reconciled_to:
+  - financials/subledger/invoices-received/baseline-survey

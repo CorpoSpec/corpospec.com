@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/business-continuity-plan.schema.json
+id: operations/bcp/route-interruption
+entity: entity/company
+business_process: operations/processes/roast-to-order
+owner: people/team/nia-coveley
+status: approved
+criticality: critical
+mbco: Deliver five café crates and keep prepaid retail pickups open during a carrier outage.
+rto_hours: 6
+mtpd_hours: 18
+control_basis: Standing delivery commitments
+crisis_team:
+  - people/team/nia-coveley
+  - people/team/theo-fennick
+  - people/team/ada-wrenlow
+  - people/team/remy-quillan
+dependencies:
+  - kind: Local carrier
+    ref_path: vendors/jetty-route
+    backup_available: true
+    backup_arrangement: Use the reserve van and split the route between the two café stops.
+  - kind: Dispatch lead
+    ref_path: people/team/remy-quillan
+    backup_available: true
+    backup_arrangement: The shop lead holds a paper copy of the allocation sheet and can run handoff.
+effective_from: "2026-04-01"
+next_review_due: "2027-04-01"
+tests:
+  - conducted_by: people/team/ada-wrenlow
+    conducted_on: "2026-08-18"
+    kind: tabletop
+    objectives_met: true
+    findings:
+      - The backup route covered both café stops within five hours.
+      - >-
+        One pickup order appeared on both lists. The shop lead now initials the paper
+        allocation before a driver departs.

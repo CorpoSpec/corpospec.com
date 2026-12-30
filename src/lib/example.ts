@@ -1,6 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { load } from "js-yaml";
+import { exampleHref, profiles } from "./example-profiles.ts";
+import { latestVersion, readSchema } from "./schemas.ts";
+
+const version = latestVersion();
 
 interface ExampleFile {
   name: string;
@@ -16,9 +20,10 @@ export interface Folder {
   folders: Folder[];
 }
 
-function readExample(id: "acme" | "creator-acme", label: string) {
+function readExample(profile: (typeof profiles)[number]) {
+  const { id } = profile;
   const root = path.resolve("content/examples", id);
-  const href = id === "acme" ? "/example/" : `/example/${id}/`;
+  const href = exampleHref(id);
   const manifestPath = path.join(root, "manifest.yaml");
   if (!fs.lstatSync(root).isDirectory() || !fs.lstatSync(manifestPath).isFile()) {
     throw new Error(`Missing example repository or manifest for ${id}`);
@@ -28,12 +33,12 @@ function readExample(id: "acme" | "creator-acme", label: string) {
     !manifest ||
     typeof manifest !== "object" ||
     !("corpospec_version" in manifest) ||
-    typeof manifest.corpospec_version !== "string" ||
-    !/^\d+\.\d+\.\d+$/.test(manifest.corpospec_version)
+    !("schema_version" in manifest) ||
+    manifest.corpospec_version !== version.slice(1) ||
+    manifest.schema_version !== version.slice(1)
   ) {
-    throw new Error(`Invalid example manifest version for ${id}`);
+    throw new Error(`Refresh both example manifest versions for ${id} to ${version}`);
   }
-  const version = `v${manifest.corpospec_version}`;
   const files: ExampleFile[] = [];
   const byPath = new Map<string, ExampleFile>();
 
@@ -58,20 +63,29 @@ function readExample(id: "acme" | "creator-acme", label: string) {
       const key = file.replace(/\.[^.]+$/, "");
       if (byPath.has(key)) throw new Error(`Duplicate example URL for ${id}/${key}`);
       const source = fs.readFileSync(path.join(dir, entry.name), "utf8");
-      // Individual files may pin an older release than the manifest.
-      const pin = source.match(
-        /^# yaml-language-server: \$schema=https:\/\/corpospec\.com\/schemas\/(v[\d.]+)\/([\w-]+)\.schema\.json\s*$/m,
-      );
+      const decision = relative === "governance/decisions" && file.endsWith(".md");
+      const yaml = decision ? source.match(/^---\r?\n([\s\S]*?)^---\s*$/m)?.[1] : source;
+      if (!yaml) throw new Error(`Missing record or decision metadata in ${id}/${file}`);
+      const header = yaml.split("\n", 1)[0].trimEnd();
+      const slug = header.match(
+        /^# yaml-language-server: \$schema=https:\/\/corpospec\.com\/schemas\/v[\d.]+\/([\w-]+)\.schema\.json$/,
+      )?.[1];
+      if (file.endsWith(".yaml") || decision) {
+        const schema = slug && readSchema(version, slug);
+        const supplemental = !decision && header.startsWith("# Company-specific record.");
+        if (decision && slug !== "bdr") throw new Error(`Expected decision metadata in ${id}/${file}`);
+        if (!supplemental && (!schema || header !== "# yaml-language-server: $schema=" + schema.$id)) {
+          throw new Error(`Expected a published ${version} schema in ${id}/${file}`);
+        }
+        // Reject malformed YAML and duplicate keys, including in company extensions.
+        load(yaml, { filename: file });
+      }
       const record: ExampleFile = {
         name: entry.name,
         path: file,
         href: file === "manifest.yaml" ? href : `/example/${id}/${key}/`,
         source,
-        schema: pin
-          ? { slug: pin[2], version: pin[1] }
-          : relative === "governance/decisions"
-            ? { slug: "bdr", version }
-            : undefined,
+        schema: slug ? { slug, version } : undefined,
       };
       files.push(record);
       folder.files.push(record);
@@ -84,12 +98,19 @@ function readExample(id: "acme" | "creator-acme", label: string) {
   // Some records live at a different path than their declared id.
   for (const file of files) {
     const key = file.source.match(/^id:\s*["']?([\w/-]+)["']?\s*$/m)?.[1];
+    if (key && byPath.has(key) && byPath.get(key) !== file)
+      throw new Error(`Ambiguous record ID ${id}/${key}`);
     if (key) byPath.set(key, file);
   }
-  return { id, label, href, version, files, tree, byPath };
+  const tour = profile.steps.map(([label, key]) => {
+    const sample = byPath.get(key);
+    if (!sample?.schema) throw new Error(`Missing guided example ${id}/${key}`);
+    return { label, sample };
+  });
+  return { ...profile, tour, href, version, files, tree, byPath };
 }
 
-export const examples = [readExample("acme", "ACME"), readExample("creator-acme", "Creator ACME")];
+export const examples = profiles.map(readExample);
 
 export function relatedFiles(company: (typeof examples)[number], file: ExampleFile): ExampleFile[] {
   const related = new Set<ExampleFile>();
@@ -100,31 +121,14 @@ export function relatedFiles(company: (typeof examples)[number], file: ExampleFi
   return [...related];
 }
 
-// Prefer the primary company record over a subsidiary or a historic snapshot.
-const samples = examples
-  .flatMap((company) =>
-    company.files.flatMap((file) =>
-      file.schema
-        ? [
-            {
-              slug: file.schema.slug,
-              version: file.schema.version,
-              company: company.label,
-              href: file.href,
-              path: file.path,
-            },
-          ]
-        : [],
-    ),
-  )
-  .sort(
-    (a, b) =>
-      Number(b.path === "entity/company.yaml") - Number(a.path === "entity/company.yaml") ||
-      a.path.split("/").length - b.path.split("/").length,
-  );
-
-export function sampleForSchema(slug: string, version?: string) {
-  return (
-    samples.find((s) => s.slug === slug && s.version === version) ?? samples.find((s) => s.slug === slug)
-  );
+// Show one record per company. Prefer the primary entity and the guided
+// examples to subsidiaries or whichever file happens to sort first.
+export function samplesForSchema(slug: string) {
+  return examples.flatMap((company) => {
+    const file =
+      (slug === "entity" ? company.byPath.get("entity/company") : undefined) ??
+      company.tour.find(({ sample }) => sample.schema?.slug === slug)?.sample ??
+      company.files.find((record) => record.schema?.slug === slug);
+    return file ? [{ company: company.label, version, path: file.path, href: file.href }] : [];
+  });
 }

@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/role.schema.json
+id: people/roles/settlements
+title: Settlement lead
+unit: market
+level: lead
+headcount: 1
+reports_to: people/roles/market-lead
+responsibilities:
+  - Reconcile each completed hire to a capture, return receipt and fee invoice.
+  - Match the processor split to bank receipts and send each depot its statement.

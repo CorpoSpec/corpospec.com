@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/manifest.schema.json
+corpospec_version: "0.18.2"
+company_id: fallow-forge
+created: "2025-11-03"
+schema_version: "0.18.2"
+pillars:
+  - entity
+  - people
+  - governance
+  - product
+  - market
+  - operations
+  - financials
+  - metrics
+  - legal
+  - knowledge
+  - sustainability

@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/financial-model.schema.json
+id: financials/actuals/2026-q1
+entity: entity/fieldwork
+currency: USD
+period:
+  type: duration
+  start: "2026-01-01"
+  end: "2026-03-31"
+income_statement:
+  revenue: 120000
+  cost_of_revenue: 54000
+  gross_profit: 66000
+  operating_expenses:
+    general_and_administrative: 9000
+  operating_income: 57000
+  net_income: 57000
+balance_sheet:
+  assets:
+    cash_and_equivalents: 77000
+    accounts_receivable: 0
+    total_assets: 77000
+  liabilities:
+    accounts_payable: 0
+    total_liabilities: 0
+  equity:
+    total_equity: 77000
+cash_flow:
+  operating: 57000
+  investing: 0
+  financing: 0
+  net_change: 57000
+custom:
+  description: >-
+    Quarter ended 31 March. The trust tracks the full award as income and records only cash
+    costs. Direct costs cover the marsh project. Administration uses opening reserves.
+  assumptions:
+    - id: works
+      description: >-
+        Grading of USD 36,000 plus USD 12,000 for sedge plugs leaves USD 52,000 of the USD
+        100,000 site allocation.
+      evidence: Siltline invoice SL-2620 and Sedge House invoice SH-604.
+    - id: monitoring
+      description: USD 6,000 for the baseline survey leaves USD 14,000 for repeat visits.
+      evidence: Reach Surveys invoice RS-118.
+    - id: reserves
+      description: >-
+        Closing cash of USD 77,000 consists of USD 66,000 restricted and USD 11,000
+        unrestricted. Volunteer hours carry no dollar value.
+      evidence: Opening unrestricted cash of USD 20,000 less the USD 9,000 payroll payment.

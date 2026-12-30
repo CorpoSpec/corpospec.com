@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bank-transaction.schema.json
+id: financials/subledger/bank-transactions/ff-0521
+bank_account: financials/bank-accounts
+bank_statement_id: TRADE-2026-05
+booking_date: "2026-05-29"
+value_date: "2026-05-29"
+counterparty: commercial/customers/cedar-bend
+amount: 29520
+currency: USD
+description: Cedar Bend shutdown order, sleeves and rings
+reference: FF-0521
+import_source: csv
+reconciliation_status: reconciled
+reconciled_to:
+  - financials/subledger/invoices-issued/ff-0521

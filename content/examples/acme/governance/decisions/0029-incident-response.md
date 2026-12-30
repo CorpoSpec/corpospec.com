@@ -1,13 +1,14 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0029-incident-response
 status: accepted
 date: "2026-02-15"
 decision_makers:
-  - Sarah Kim
+  - people/team/sarah-kim
 consulted:
   - Engineering Team
 informed:
-  - Alex Chen
+  - people/team/alex-chen
   - All Hands
 pillars:
   - product
@@ -29,7 +30,7 @@ As Acme grows, production incidents become inevitable. Without a documented resp
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+Paging everyone would work for a total outage. Severity-based escalation preserves the on-call rotation for smaller incidents and identifies who updates customers.
 
 ## Decision
 

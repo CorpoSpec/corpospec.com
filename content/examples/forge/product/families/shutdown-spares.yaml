@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/product-family.schema.json
+id: product/families/shutdown-spares
+name: Shutdown spares
+governing_entity: entity/company
+family_type: bundle
+members:
+  - product/m42-sleeve
+  - product/wr80-ring
+description: >-
+  The repair depot can request both items in a single shutdown delivery. Each line retains its
+  own quantity, price and lot record.

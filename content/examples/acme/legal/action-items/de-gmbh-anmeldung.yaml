@@ -1,17 +1,16 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.14.1/legal-action-item.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/legal-action-item.schema.json
 id: legal/action-items/de-gmbh-anmeldung
 item: "File Acme Corp GmbH Anmeldung at Amtsgericht Charlottenburg"
-status: in-progress
+status: done
 priority: high
-due_date: "2026-04-15"
+due_date: "2025-09-30"
 note: >
-  Notary deed signed 2026-03-01 (Hengeler Mueller, Notar Dr. Stefan Müller,
-  Berlin). Stammkapital EUR 12,500 paid into escrow account. Handelsregister
-  application submitted 2026-03-05. Amtsgericht Charlottenburg processing time
-  est. 4-6 weeks. HRB number expected by 2026-04-15.
+  Counsel submitted the application on 21 August 2025. The registry entered
+  Acme Corp GmbH on 18 September 2025 under HRB ACME-EXAMPLE. The Berlin
+  team confirmed registration before its first employee started in October.
 custom:
   jurisdiction: "DE"
   entity: entity/acme-eu-gmbh
   dependencies:
-    - "Stammkapital EUR 12,500 paid into notary escrow — done 2026-02-28"
-    - "Gesellschaftsvertrag signed — done 2026-03-01"
+    - "Acme Corp, Inc. signed the articles on 15 August 2025."
+    - "The parent paid in EUR 12,500 of the EUR 25,000 share capital on 18 August 2025."

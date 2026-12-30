@@ -1,0 +1,11 @@
+# Company-specific record. No published CorpoSpec schema applies to this file.
+id: people/policies/flexible-leave
+name: US flexible leave
+owner: people/team/alex-chen
+effective_from: "2025-07-01"
+accrual: none
+balance_days: 0
+provisions:
+  - Record time away in working days. Weekends and holidays do not count.
+  - Confirm project coverage with the team lead before approving vacation.
+  - Track parental leave separately from vacation and sick days.

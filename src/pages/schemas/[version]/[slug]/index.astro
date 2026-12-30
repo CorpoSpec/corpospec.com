@@ -4,7 +4,7 @@ import VersionPicker from "../../../../components/VersionPicker.astro";
 import FieldList from "../../../../components/FieldList.astro";
 import Icon from "../../../../components/Icon.astro";
 import { constraints, displayName, summary } from "../../../../lib/catalog.ts";
-import { sampleForSchema } from "../../../../lib/example.ts";
+import { samplesForSchema } from "../../../../lib/example.ts";
 import {
   listSlugs,
   listVersions,
@@ -35,7 +35,7 @@ const base = `/schemas/${version}/`;
 const raw = base + slug + ".schema.json";
 const url = schema.$id ?? new URL(raw, Astro.site).href;
 const pin = "# yaml-language-server: $schema=" + url;
-const sample = sampleForSchema(slug, version);
+const [sample, ...moreSamples] = samplesForSchema(slug);
 const related = graphEdgesForVersion(version).filter((edge) => edge.from === slug || edge.to === slug);
 const explorer = base + "explore/#entity=" + slug;
 const publishedEdges = hasPublishedEdges(version);
@@ -98,7 +98,7 @@ function fieldLink(from: string, field: string) {
       </nav>
       {
         sample && (
-          <a class="sample" href={sample.href}>
+          <a class="sample" href={sample.href + "#files"}>
             <strong>
               <Icon name="file" size={17} />
               {sample.company} example <Icon name="arrow-up-right" size={15} />
@@ -108,6 +108,19 @@ function fieldLink(from: string, field: string) {
           </a>
         )
       }
+      {moreSamples.length > 0 && (
+        <details class="other-samples">
+          <summary>
+            <Icon name="chevron-right" size={16} />
+            {moreSamples.length} more {moreSamples.length === 1 ? "company" : "companies"}
+          </summary>
+          {moreSamples.map(other => (
+            <a href={other.href + "#files"} title={other.path}>
+              {other.company} <Icon name="arrow-up-right" size={14} />
+            </a>
+          ))}
+        </details>
+      )}
       <a class="text-link" href="/schemas/">Version history <Icon name="arrow-right" size={16} /></a>
     </aside>
     <div class="reference">
@@ -412,6 +425,12 @@ function fieldLink(from: string, field: string) {
     padding: 17px;
     border-radius: 10px;
     background: var(--surface);
+  }
+  aside .other-samples { margin-top: 12px; }
+  .other-samples summary { padding: 9px 0; color: var(--accent-ink); }
+  .other-samples a { display: flex; align-items: center; gap: 6px; padding-top: 8px; }
+  @media (min-width: 901px) {
+    aside { max-height: calc(100vh - var(--header-height) - 48px); overflow-y: auto; scrollbar-width: thin; }
   }
   .sample:hover {
     border-color: var(--accent);

@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/sop.schema.json
+id: operations/sops/blank-receipt
+entity: entity/company
+name: Accept a heat of shaft blanks
+category: procurement
+version: 1.0.0
+status: approved
+owner: people/team/cal-mossby
+objective: Move documented blanks into the rack without losing their mill identity.
+triggers:
+  - A pallet arrives against an open material order.
+preconditions:
+  - Purchase order and packing list available
+  - A segregated receiving bay is empty
+steps:
+  - ordinal: 1
+    action: Count the blanks by bundle before splitting the pallet.
+    assignments:
+      - role: people/roles/materials-planner
+        raci: responsible
+      - role: people/roles/general-manager
+        raci: accountable
+    acceptance_criterion: The receipt shows ordered units, delivered units and any shortage.
+  - ordinal: 2
+    action: Match the mill and heat on every label to the signed certificate.
+    assignments:
+      - role: people/roles/materials-planner
+        raci: responsible
+      - role: people/roles/general-manager
+        raci: accountable
+      - role: people/roles/quality-lead
+        raci: consulted
+    acceptance_criterion: Each bundle has one matching heat or a quarantine tag.
+  - ordinal: 3
+    action: Resolve mismatches against the corrected supplier record before moving a bundle.
+    assignments:
+      - role: people/roles/quality-lead
+        raci: responsible
+      - role: people/roles/materials-planner
+        raci: accountable
+    acceptance_criterion: The traveler lists only the approved quantity and heat.
+postconditions:
+  - The rack card and receipt carry the same heat and count.
+control_basis: Supplier code, receiving controls
+effective_from: "2026-04-01"
+review_cadence: P12M
+next_review_due: "2027-04-01"

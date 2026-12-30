@@ -1,10 +1,11 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0020-international-expansion
 status: proposed
 date: "2026-01-15"
 decision_makers:
-  - Alex Chen
-  - Sarah Kim
+  - people/team/alex-chen
+  - people/team/sarah-kim
 consulted:
   - Legal Counsel
   - Advisor Network
@@ -22,20 +23,20 @@ review_date: "2026-07-15"
 supersedes: []
 ---
 
-# EU Expansion in 2027
+# Expanding beyond the German-language pilot in 2027
 
 ## Problem Statement
 
-Several enterprise prospects and existing customers have EU operations requiring data residency. Acme must decide when and how to expand into the EU market.
+Acme opened its Berlin subsidiary in September 2025. The team is preparing a pilot with German-speaking customers. Several larger prospects require their data to stay in the EU. How soon can the team support a wider launch?
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+Using the US region for European pilots would reduce launch costs for customers who accept that arrangement. An EU deployment would meet residency requests but needs separate operational coverage.
 
 ## Decision
 
-Proposed: Target EU market entry in Q1 2027. Requires full GDPR compliance (BDR 0027), EU data center deployment, and localized support. Establish an EU subsidiary for contractual purposes.
+Run the pilot through Acme Corp GmbH in 2026. Target Q1 2027 for a wider launch, subject to a review of the privacy controls in BDR 0027, a working EU deployment and local support coverage.
 
 ## Reasoning
 
-The EU market represents a significant portion of the SAM ($4.3B). However, premature expansion diverts resources from US market dominance. Targeting Q1 2027 provides time to achieve SOC 2 and GDPR compliance, establish EU infrastructure, and build the support team needed for a multi-timezone operation.
+The pilot will show how many customers require regional hosting and how much support each integration takes. At the July review, compare those results with the cost of operating a second region and staffing the Berlin team.

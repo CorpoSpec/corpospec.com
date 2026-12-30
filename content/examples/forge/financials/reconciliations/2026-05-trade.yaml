@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/reconciliation.schema.json
+id: financials/reconciliations/2026-05-trade
+kind: bank
+entity: entity/company
+period: financials/accounting-periods/2026-05
+as_of: "2026-05-31"
+prepared_at: "2026-06-02"
+prepared_by: people/team/cal-mossby
+reviewed_at: "2026-06-04"
+reviewed_by: people/team/maren-rowick
+status: cleared
+expected_balance:
+  currency: USD
+  amount: 31320
+actual_balance:
+  currency: USD
+  amount: 31320
+variance:
+  currency: USD
+  amount: 0
+reconciling_items: []
+note: >-
+  Trade clearing opened at USD 8400. The only movements were a debit of USD 6600 for SB-0501
+  and a credit of USD 29520 for FF-0521. Both cleared before month-end.

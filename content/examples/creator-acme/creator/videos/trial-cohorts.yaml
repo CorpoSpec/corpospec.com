@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/video.schema.json
+id: creator/videos/trial-cohorts
+channel: creator/channels/main-channel
+content_series: creator/content-series/weekly-deepdive
+platform_video_id: TrialSep09c
+title: How trial length changes a retention chart
+description: Compare two onboarding cohorts at equal ages and test whether a longer trial changes
+  paid conversion. Includes a paid 30-second introduction from PipelineCo Analytics.
+kind: regular_vod
+published_at: '2026-09-09T16:00:00Z'
+duration_seconds: 1260
+broadcast_state: none
+definition: hd
+privacy_status: public
+upload_status: processed
+license: platform_default
+embeddable: true
+made_for_kids: false
+contains_synthetic_media: false
+caption_available: true
+has_paid_product_placement: true
+default_language: en
+default_audio_language: en
+category_id: '28'
+tags:
+- analytics
+- operations
+- trial cohorts
+topic_categories:
+- https://en.wikipedia.org/wiki/Technology
+statistics:
+  view_count: 29814
+  like_count: 1381
+  comment_count: 128
+provenance:
+  synced_at: '2026-10-01T03:14:00Z'
+  data_class: metadata
+  retention_tier: thirty_day_strict
+  source_attribution: platform_data_api

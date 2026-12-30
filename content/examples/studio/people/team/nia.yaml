@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/person.schema.json
+id: people/team/nia
+type: Person
+name:
+  given: Nia
+  family: Holt
+  full: Nia Holt
+email: nia@lantern-studio.example
+employer: entity/studio
+unit: design
+role: people/roles/reviewer
+status: active
+start_date: "2024-06-03"
+bio: Part-time reviewer who checks drawing sets independently from their authors.

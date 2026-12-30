@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/person.schema.json
+id: people/team/mara-bay
+type: Person
+name:
+  given: Mara
+  family: Bay
+  full: Mara Bay
+email: mara@tidepool.example
+role: people/roles/junior-coach
+unit: pool
+employer: entity/company
+start_date: "2024-09-02"
+status: active
+bio: >-
+  Mara teaches the 09:00 junior class. She uses a numbered place list so a coach
+  never needs a family billing record on deck.

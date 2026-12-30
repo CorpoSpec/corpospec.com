@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/vendor-risk-assessment.schema.json
+id: vendors/risk-assessments/cloud-ladder-2026
+vendor: vendors/cloud-ladder
+assessed_at: "2026-03-16"
+assessed_by: people/team/ada-wrenlow
+tier: critical
+dimensions_assessed:
+  - human_rights
+  - environmental
+  - business_continuity
+findings:
+  - dimension: human_rights
+    description: The January lot files omitted the seasonal picking crew’s wage summary.
+    severity: medium
+    remediation_required: Collect a redacted pay sample and a worker interview summary at the next harvest review.
+    due_date: "2026-11-06"
+    closed: false
+outcome: approved_conditional
+status: annual
+due_for_next_assessment: "2027-03-16"
+confidentiality: internal

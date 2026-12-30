@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/partnership-agreement.schema.json
+id: legal/partnerships/bell-reach
+entity: entity/fieldwork
+kind: strategic_alliance
+tier: strategic
+status: active
+partner_name: Bell Reach Growers Cooperative
+partner_ref: entity/company-bell-reach
+partner_contact: stewards@bell-reach.example
+contract_ref: legal/contracts/bell-reach-access
+our_owner: people/team/iris
+effective_from: "2026-01-01"
+effective_to: "2027-12-31"
+exclusive: false
+governance_cadence: Walk the plots with the land steward before each work party and review access each quarter.
+currency: USD
+compensation_model: none
+annual_target_revenue: 0
+performance:
+  leads_sourced: 0
+  opportunities_created: 0
+  closed_won: 0
+  sourced_revenue: 0
+  influenced_revenue: 0
+confidentiality: internal

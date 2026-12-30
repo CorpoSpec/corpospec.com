@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/gdpr-processing-record.schema.json
+id: privacy/processing-records/progress-notes
+entity: entity/company
+activity_name: Optional progress photographs
+role: controller
+purpose: >-
+  Share one private progress image with the verified guardian and record the choice
+  independently from the attendance register.
+data_categories:
+  - Guardian account token
+  - Consent choice and timestamps
+  - Optional progress photograph
+data_subject_categories:
+  - Junior learners
+  - Authorised guardians
+lawful_basis: consent
+special_category_basis: not_applicable
+recipients: []
+security_measures:
+  - measure: Restrict capture to the assigned instructor after checking the current opt-in.
+  - measure: Use a separate permission ledger and expire access when consent is withdrawn.
+retention_policy: >-
+  Delete school-held images on withdrawal or at the end of term, whichever comes
+  first. Remove withdrawal evidence after twelve months unless a documented hold
+  applies.
+confidentiality: restricted
+created_at: "2026-02-16"
+last_reviewed: "2026-05-18"
+next_review_due: "2027-01-12"

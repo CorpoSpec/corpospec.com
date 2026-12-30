@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bank-account.schema.json
+id: financials/bank-accounts
+entity: entity/studio
+accounts:
+  - name: Lantern practice account
+    bank: Clay Street Business Bank
+    currency: USD
+    type: operating
+    status: active
+    opened: "2022-05-10"

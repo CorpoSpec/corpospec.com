@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/financial-model.schema.json
+id: financials/model
+entity: entity/company
+period:
+  type: duration
+  start: "2026-09-01"
+  end: "2026-09-30"
+currency: USD
+income_statement:
+  revenue: 26880
+  cost_of_revenue: 10200
+  gross_profit: 16680
+  operating_expenses:
+    research_and_development: 380
+    sales_and_marketing: 2900
+    general_and_administrative: 6400
+  operating_income: 7000
+  net_income: 7000
+cash_flow:
+  operating: 5486
+  investing: 0
+  financing: 0
+  net_change: 5486
+balance_sheet:
+  assets:
+    cash_and_equivalents: 25000
+    accounts_receivable: 0
+    total_assets: 45314
+  liabilities:
+    accounts_payable: 0
+    total_liabilities: 0
+  equity:
+    total_equity: 45314
+custom:
+  description: >-
+    The shop sold 1200 bags at USD 16. The café route took 240 kg at USD 32 per kilogram.
+    Combined sales consumed 600 kg at a cost of USD 17 per kilogram. Net cash adds back USD
+    400 depreciation and deducts a USD 1914 increase in stock. Opening cash was USD 19514.
+    Retail operating account closed at USD 13870 and trade clearing at USD 11130. There were
+    no unpaid bills or customer balances at month-end.

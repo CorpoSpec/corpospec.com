@@ -1,3 +1,4 @@
+# Company-specific record. No published CorpoSpec schema applies to this file.
 id: ir/board-materials/2026-q1-board-pack
 kind: board_pack
 period: "2026-Q1"
@@ -68,7 +69,7 @@ sections:
     items:
       - "Series B timing and sizing: $25M target, Q3-2026 close"
       - "Build vs. buy: AI model layer — train proprietary vs. fine-tune foundation model"
-      - "EU entity timing: Acme Corp GmbH formation, Berlin; target Q2-2026"
+      - "Berlin subsidiary: review the German-language pilot and decide whether to hire an EMEA account executive in Q2."
       - "Competitive response to Zapier's SMB price cut (February 2026)"
 
   - title: "Resolutions & Approvals"

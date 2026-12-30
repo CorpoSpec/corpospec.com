@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/org-structure.schema.json
+id: people/org
+entity: entity/company
+name: Relay Market
+type: FormalOrganization
+units:
+  - id: market
+    name: Rental operations
+    type: OrganizationalUnit
+    head: people/roles/market-lead
+    members:
+      - people/team/nora-kest
+      - people/team/teo-rill
+      - people/team/ira-fen
+      - people/team/joa-tarn

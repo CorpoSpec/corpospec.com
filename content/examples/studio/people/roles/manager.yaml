@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/role.schema.json
+id: people/roles/manager
+title: Practice manager
+unit: practice
+level: manager
+reports_to: people/roles/principal
+headcount: 1
+responsibilities:
+  - Reconcile time sheets, invoice milestones and track collections.
+  - Review vendor terms and maintain the register of licensed details.

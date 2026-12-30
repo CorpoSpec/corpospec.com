@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/training-module.schema.json
+id: people/training/plot-leaders
+entity: entity/fieldwork
+name: Field crew orientation
+description: >-
+  Practice the site check-in, map the marked boundaries and reconcile a sample shift log before
+  leading a volunteer group.
+category: onboarding
+delivery_mode: live_onsite
+duration_minutes: 60
+effective_from: "2026-01-01"
+mandatory: true
+mandatory_for_roles:
+  - people/roles/coordinator
+  - people/roles/director
+recertification_months: 12
+statutory_basis: Internal requirement in the Bell Reach access plan.

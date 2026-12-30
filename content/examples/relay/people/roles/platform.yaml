@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/role.schema.json
+id: people/roles/platform
+title: Platform engineer
+unit: market
+level: ic
+headcount: 1
+reports_to: people/roles/market-lead
+responsibilities:
+  - Operate inventory reservations and the payment event queue.
+  - Verify replay safety and investigate repeated delivery attempts.

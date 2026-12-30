@@ -1,10 +1,10 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.13.1/video.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/video.schema.json
 id: creator/videos/agentic-ai-cohort-launch
 channel: creator/channels/main-channel
 content_series: creator/content-series/weekly-deepdive
 platform_video_id: "AGcohort01x"
 title: "How we built an agentic onboarding loop in seven days"
-description: "Walking through the architecture, the trade-offs, and the early failure modes of an agent-driven onboarding loop. References the Agentic OS cohort opening for May."
+description: "Walking through the architecture, the trade-offs, and the early failure modes of an agent-driven onboarding loop. References the Agentic OS June cohort."
 kind: regular_vod
 published_at: "2026-04-22T16:00:00Z"
 duration_seconds: 1488

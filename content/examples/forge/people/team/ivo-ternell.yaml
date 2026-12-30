@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/person.schema.json
+id: people/team/ivo-ternell
+type: Person
+name:
+  given: Ivo
+  family: Ternell
+  full: Ivo Ternell
+email: ivo@fallow-forge.example
+role: people/roles/cell-lead
+unit: machining
+employer: entity/company
+start_date: "2019-09-16"
+status: active
+bio: Ivo schedules the two turning centers and records finished quantities against each traveler.

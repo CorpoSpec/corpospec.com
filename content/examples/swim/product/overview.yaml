@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/product.schema.json
+id: product/overview
+name: Harbourfen Saturday beginners
+stage: mature
+url: https://tidepool.example/classes
+description: >-
+  Two six-session courses share one lane. Juniors learn at 09:00 with Mara Bay and
+  adults at 10:00 with Dev Lark. The spring register runs on 4, 11, 18 and 25 April
+  and 2 and 9 May 2026. A reserve date on 16 May protects the lesson count.
+target_customers:
+  - segment: Families
+    priority: Junior group
+    description: >-
+      A guardian reserves a place directly or through a community sponsor and
+      nominates the authorised collector.
+  - segment: Adult beginners
+    priority: Adult group
+    description: >-
+      A community partner reserves a block of places. Each learner checks in
+      directly with the school.
+value_proposition:
+  primary_pain: >-
+    A missed session can interrupt a beginner course, and families need a
+    predictable finish date.
+  solution: >-
+    Keep a fixed teaching team and a published reserve date. Record delivery
+    separately from each learner’s attendance.

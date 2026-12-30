@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/vendor-risk-assessment.schema.json
+id: vendors/risk-assessments/jetty-route-2026
+vendor: vendors/jetty-route
+assessed_at: "2026-03-16"
+assessed_by: people/team/ada-wrenlow
+tier: material
+dimensions_assessed:
+  - business_continuity
+  - environmental
+findings:
+  - dimension: business_continuity
+    description: A single van covered both wholesale stops in winter.
+    severity: low
+    remediation_required: Reserve a second vehicle and trial a split route on a high-volume day.
+    due_date: "2026-03-26"
+    closed: true
+outcome: approved
+status: closed
+due_for_next_assessment: "2027-03-16"
+confidentiality: internal

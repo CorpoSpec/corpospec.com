@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/risk-register.schema.json
+id: governance/risk/register
+as_of: "2026-06-05"
+risks:
+  - id: redirect
+    name: A fraudulent request redirects a host payout
+    impact: critical
+    likelihood: medium
+    status: mitigated
+    owner: people/team/ira-fen
+    mitigation: >-
+      Hold the new destination until a separate reviewer confirms the original
+      contact and obtains a second approval.
+    review_date: "2026-11-09"
+  - id: replay
+    name: A repeated return creates a second payout
+    impact: high
+    likelihood: low
+    status: mitigated
+    owner: people/team/joa-tarn
+    mitigation: >-
+      Key each return to the booking and compare the outgoing batch with existing
+      provider confirmations.
+    review_date: "2026-11-09"

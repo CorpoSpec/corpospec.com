@@ -1,4 +1,5 @@
 ---
+import { profiles, exampleHref } from "../../lib/example-profiles.ts";
 import DocsLayout from "../../layouts/DocsLayout.astro";
 import DocsCode from "../../layouts/DocsCode.astro";
 import Icon from "../../components/Icon.astro";
@@ -236,21 +237,17 @@ EOF_FILE`).join("\n")}
     <p>
       Choose a pillar in the <a href={`/schemas/${latest}/`}>schema reference</a>.
       Add it to the manifest, create a record and validate again.
-      The example repositories show two ways to extend this structure.
+      Choose an <a href="/example/">example company</a> to follow a real-world task across records.
     </p>
     <div class="examples">
-      <a href="/example/">
-        <Icon name="building" size={22} />
-        <strong>ACME</strong>
-        <span>Follow a software company’s team, decisions and financial model.</span>
-        <Icon name="arrow-right" size={17} />
-      </a>
-      <a href="/example/creator-acme/">
-        <Icon name="video" size={22} />
-        <strong>Creator ACME</strong>
-        <span>Trace channels, sponsorships and revenue streams.</span>
-        <Icon name="arrow-right" size={17} />
-      </a>
+      {profiles.map(({id, icon, label, story}) => (
+        <a href={exampleHref(id) + "#files"}>
+          <Icon name={icon} size={22} />
+          <strong>{label}</strong>
+          <span>{story}</span>
+          <Icon name="arrow-right" size={17} />
+        </a>
+      ))}
     </div>
     <p>
       To test how a change in capacity affects deliveries,

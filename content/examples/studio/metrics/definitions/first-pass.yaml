@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/metric.schema.json
+id: metrics/definitions/first-pass
+name: First-pass drawing quality
+description: >-
+  Eighteen of the 20 coordinated sheets passed on first review, or 90%. Two dimension
+  corrections cleared before issue. Count rechecks separately.
+unit: percentage
+direction: up
+frequency: monthly
+formula: 100 * sheets_accepted_first_time / distinct_sheets_reviewed
+source:
+  system: manual
+  query: >-
+    Read the March review register. Group revisions by sheet number and use the first review
+    result.
+related_metrics:
+  - metrics/definitions/utilization

@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/training-module.schema.json
+id: people/training/admission-rehearsal
+entity: entity/company
+name: Admission pause and register reconciliation
+description: >-
+  Rehearse an export with one repeated place. Compare the independent counts, notify
+  the venue duty lead and practise the postponement handoff to the desk.
+category: safety_and_health
+delivery_mode: live_onsite
+duration_minutes: 45
+effective_from: "2026-03-02"
+mandatory: true
+mandatory_for_roles:
+  - people/roles/junior-coach
+  - people/roles/adult-coach
+  - people/roles/registrar
+  - people/roles/school-lead
+recertification_months: 6
+statutory_basis: Internal venue agreement and school admission policy

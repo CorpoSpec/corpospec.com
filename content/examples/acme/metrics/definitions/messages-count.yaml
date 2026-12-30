@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.14.2/metric.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/metric.schema.json
 id: metrics/definitions/messages-count
 name: "Team Messages Sent"
 abbreviation: "Msgs"

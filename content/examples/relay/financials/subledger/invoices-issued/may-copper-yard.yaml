@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/invoice-issued.schema.json
+id: financials/subledger/invoices-issued/may-copper-yard
+entity: entity/company
+customer: commercial/customers/copper-yard
+invoice_number: RM-2026-05-01
+currency: USD
+issued_at: "2026-05-31"
+due_at: "2026-06-03"
+payment_terms: Provider remits accumulated commission by the third day of the next month.
+status: paid
+lines:
+  - description: >-
+      Copper Yard Hire host commission for 80 captures less 4 full refunds. The
+      provider paid USD 6460 directly to the host.
+    product: product/overview
+    quantity: 76
+    unit_price: 15
+    total_net: 1140
+    vat_rate: 0
+    vat_amount: 0
+total_net: 1140
+total_vat: 0
+total_gross: 1140
+payments:
+  - bank_transaction: financials/subledger/bank-transactions/may-copper-yard
+    amount: 1140

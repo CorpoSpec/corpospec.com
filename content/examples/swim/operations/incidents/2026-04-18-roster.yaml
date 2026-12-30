@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/incident.schema.json
+id: operations/incidents/2026-04-18-roster
+entity: entity/company
+title: Junior register discrepancy before admission
+kind: data_correctness
+severity: sev3
+status: closed
+created_at: "2026-04-18"
+detected_at: "2026-04-18"
+mitigated_at: "2026-04-18"
+resolved_at: "2026-05-16"
+incident_commander: people/team/lina-vale
+affected_services:
+  - operations/services/class-register
+  - operations/services/saturday-classes
+affected_customers: 6
+customer_facing: true
+summary: >-
+  A duplicate place replaced another place on the junior printout. The desk held all
+  six learners before entry. The director postponed the lesson and the group
+  received its replacement on 16 May.
+timeline:
+  - actor: people/team/mara-bay
+    at: "2026-04-18"
+    note: Stopped junior admission when six lines resolved to only five distinct places.
+  - actor: people/team/ella-reed
+    at: "2026-04-18"
+    note: >-
+      Notified six households and two payers. The adult list passed an independent
+      check before 10:00.
+  - actor: people/team/lina-vale
+    at: "2026-04-24"
+    note: Confirmed the export fix in a rehearsal with a substituted place.
+  - actor: people/team/mara-bay
+    at: "2026-05-16"
+    note: Delivered the replacement lesson and confirmed handback. No extra fee was due.
+root_cause: >-
+  The export counted rows without checking that each occupied place number appeared
+  once.
+corrective_actions:
+  - description: >-
+      Block the export on repeated place numbers and stamp the current register
+      revision.
+    owner: people/team/ella-reed
+    due_date: "2026-04-24"
+    completed: true
+    completed_on: "2026-04-23"
+  - description: Rehearse the admission pause with both instructors and the venue duty team.
+    owner: people/team/lina-vale
+    due_date: "2026-04-24"
+    completed: true
+    completed_on: "2026-04-24"
+  - description: Confirm the original six places carried over without a second invoice.
+    owner: people/team/ella-reed
+    due_date: "2026-05-16"
+    completed: true
+    completed_on: "2026-05-16"
+runbook_refs:
+  - operations/runbooks/roster-mismatch
+sla_credit_triggered: false
+status_page_updated: false

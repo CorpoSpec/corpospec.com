@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bank-account.schema.json
+id: financials/bank-accounts
+entity: entity/company
+accounts:
+  - name: Lesson receipts
+    bank: Limestone Sound Bank
+    type: operating
+    currency: EUR
+    status: active
+    opened: "2024-06-11"

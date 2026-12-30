@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bank-transaction.schema.json
+id: financials/subledger/bank-transactions/spring-guardian-17
+bank_account: financials/bank-accounts
+currency: EUR
+amount: 120
+booking_date: "2026-03-09"
+value_date: "2026-03-09"
+counterparty: commercial/customers/guardian-17
+description: Family account 17 paid the full spring junior course invoice for one place.
+reference: TS-2026-SP-01
+import_source: csv
+reconciliation_status: reconciled
+reconciled_to:
+  - financials/subledger/invoices-issued/spring-guardian-17

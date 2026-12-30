@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bank-transaction.schema.json
+id: financials/subledger/bank-transactions/spring-learning-club
+bank_account: financials/bank-accounts
+currency: EUR
+amount: 600
+booking_date: "2026-03-11"
+value_date: "2026-03-11"
+counterparty: commercial/customers/learning-club
+description: >-
+  Harbourfen Learning Club paid the full spring junior course invoice for five
+  places.
+reference: TS-2026-SP-02
+import_source: csv
+reconciliation_status: reconciled
+reconciled_to:
+  - financials/subledger/invoices-issued/spring-learning-club

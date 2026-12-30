@@ -1,4 +1,6 @@
+# Company-specific record. No published CorpoSpec schema applies to this file.
 metric: metrics/definitions/mrr
 date: "2026-02-01"
-value: 15200
+as_of: "2026-02-28"
+value: 455000
 source: manual

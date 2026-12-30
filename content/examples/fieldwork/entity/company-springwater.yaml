@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/entity.schema.json
+id: entity/company-springwater
+type: foundation
+legal_name: Springwater Habitat Fund
+jurisdiction: US
+functional_currency: USD
+status: active
+date_of_incorporation: "2014-03-26"
+business_type: nonprofit
+company_purpose: Finance small wetland projects with independent post-planting surveys.
+url: https://springwater-fund.example

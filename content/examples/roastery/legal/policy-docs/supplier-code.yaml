@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/policy-doc.schema.json
+id: legal/policy-docs/supplier-code
+entity: entity/company
+name: Coffee lot declarations and worker reporting
+version: 1.0.0
+kind: supplier_code_of_conduct
+status: published
+audience: external_parties
+artefact_ref: governance/decisions/0001-coffee-origin.md
+owner: people/team/remy-quillan
+approver: people/team/nia-coveley
+effective_from: "2026-04-01"
+review_cadence: P12M
+next_review_due: "2027-04-01"
+statutory_basis: []
+confidentiality: public
+attestation_required: false

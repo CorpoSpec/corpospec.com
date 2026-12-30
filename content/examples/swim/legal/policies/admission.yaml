@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/policy.schema.json
+id: legal/policies/admission
+name: Deck admission and handback
+status: active
+owner: people/team/lina-vale
+scope: Every junior group and its authorised collectors
+description: >-
+  Admission requires the current group register, a separate venue duty team and
+  confirmation from the assigned instructor.
+effective_date: "2026-02-16"
+review_date: "2027-01-12"
+provisions:
+  - >-
+    The desk and instructor independently count the checked-in places. Pause
+    admission on any discrepancy.
+  - >-
+    The venue duty lead controls the lane and may stop a session. The school
+    director arranges the replacement date.
+  - >-
+    The instructor checks handback with the desk against the current collector
+    authorisation.
+related_decisions:
+  - governance/decisions/0001-cohort-cap

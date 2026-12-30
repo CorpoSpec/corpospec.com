@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/person.schema.json
+id: people/team/miri
+type: Person
+name:
+  given: Miri
+  family: Sen
+  full: Miri Sen
+email: miri@fieldwork.example
+employer: entity/fieldwork
+unit: trustees
+role: people/roles/chair
+status: active
+start_date: "2024-07-01"
+bio: Volunteer trustee responsible for agreements with watershed landholders.

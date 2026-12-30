@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/sop.schema.json
+id: operations/sops/settle-returns
+name: Release a completed rental
+entity: entity/company
+owner: people/team/teo-rill
+category: financial
+version: 1.0.0
+status: approved
+control_basis: Host agreement and return-window decision
+objective: Release one host payout and one commission allocation for each eligible booking.
+effective_from: "2026-03-01"
+next_review_due: "2027-01-12"
+review_cadence: Annual and after a material incident
+triggers:
+  - The 48-hour window has closed.
+preconditions:
+  - Both return receipts are present and the provider has confirmed capture.
+steps:
+  - ordinal: 1
+    action: Remove fully refunded hires and pause any open dispute or destination review.
+    assignments:
+      - role: people/roles/settlements
+        raci: responsible
+    acceptance_criterion: Only eligible booking IDs remain in the release batch.
+  - ordinal: 2
+    action: Compare the batch total with the original captures less refunds and holds.
+    assignments:
+      - role: people/roles/market-lead
+        raci: responsible
+    acceptance_criterion: Host shares of 85% and commissions of 15% add to the eligible amount.
+  - ordinal: 3
+    action: >-
+      Submit each booking once. Look up any uncertain response by the original
+      booking ID before retrying.
+    assignments:
+      - role: people/roles/settlements
+        raci: responsible
+    acceptance_criterion: Each released rental has one provider confirmation and one fee line.
+postconditions:
+  - >-
+    The host can trace each payout to its return receipt. Relay records only its own
+    fee as revenue.

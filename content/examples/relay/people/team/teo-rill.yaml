@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/person.schema.json
+id: people/team/teo-rill
+type: Person
+name:
+  given: Teo
+  family: Rill
+  full: Teo Rill
+email: teo@relay.example
+role: people/roles/settlements
+unit: market
+employer: entity/company
+start_date: "2025-03-10"
+status: active
+bio: >-
+  Teo maintains the rental ledger and closes the month only after the two depot
+  statements agree with the split report.

@@ -1,5 +1,11 @@
 import { searchCatalog } from "./search.ts";
-import { examples, sampleForSchema, relatedFiles } from "./example.ts";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { load } from "js-yaml";
+import redirects from "./example-redirects.json" with { type: "json" };
+import { examples, samplesForSchema, relatedFiles } from "./example.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -90,16 +96,135 @@ test("comparison ignores the changed release URL but identifies actual edits", (
   assert.equal(delta.removed.length + delta.changed.length + delta.unchanged, listSlugs("v0.18.1").length);
 });
 
-test("example links keep file-level pins and resolve references through record IDs", () => {
+test("example links resolve through record IDs and preserve previous routes", () => {
   const acme = examples.find((example) => example.id === "acme");
   const company = acme.byPath.get("entity/company");
   const founder = acme.byPath.get("people/team/alex-chen");
   assert.ok(relatedFiles(acme, company).includes(founder));
   assert.ok(relatedFiles(acme, founder).includes(company));
-  assert.equal(sampleForSchema("manifest", "v0.13.1")?.href, "/example/creator-acme/");
-  assert.equal(sampleForSchema("entity")?.version, "v0.14.1");
+  assert.equal(samplesForSchema("entity").length, examples.length);
+  for (const sample of samplesForSchema("entity")) assert.equal(sample.path, "entity/company.yaml");
   const pages = examples.flatMap((example) => example.files.map((file) => file.href));
   assert.equal(new Set(pages).size, pages.length);
+  for (const [from, to] of Object.entries(redirects)) {
+    assert.ok(!pages.includes(from), from);
+    assert.ok(pages.includes(to), to);
+  }
+});
+
+test("every company has a guided case and uses the latest stable schemas", () => {
+  const folders = readdirSync("content/examples", { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
+    .map((entry) => entry.name);
+  assert.deepEqual(examples.map((example) => example.id).sort(), folders.sort());
+  const version = latestVersion();
+  const businessTypes = new Set();
+  for (const company of examples) {
+    const entity = load(company.byPath.get("entity/company").source);
+    businessTypes.add(entity.business_type);
+    const manifest = load(company.byPath.get("manifest").source);
+    assert.equal(company.version, version);
+    assert.equal(manifest.corpospec_version, version.slice(1));
+    assert.equal(manifest.schema_version, version.slice(1));
+    assert.ok(company.tour.length >= 3);
+    const pillars = new Set();
+    for (const file of company.files) {
+      if (!file.schema) {
+        if (file.name.endsWith(".yaml")) assert.match(file.source, /^# Company-specific record\./);
+        assert.doesNotMatch(file.source, /yaml-language-server:/);
+        continue;
+      }
+      const schema = readSchema(version, file.schema.slug);
+      assert.ok(schema, file.path);
+      if (schema["x-corpospec-pillar"] !== "root") pillars.add(schema["x-corpospec-pillar"]);
+      if (file.name.endsWith(".yaml")) {
+        assert.equal(file.source.split("\n")[0], "# yaml-language-server: $schema=" + schema.$id);
+      }
+    }
+    assert.deepEqual(pillars, new Set(manifest.pillars), company.id);
+  }
+  assert.ok(businessTypes.size >= 8);
+});
+
+test("the freshness check detects changes between releases without editing either tree", (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), "corpospec-examples-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const upstream = join(cwd, "standard");
+  const script = resolve(".github/examples.mjs");
+  const sync = (...flags) =>
+    spawnSync(process.execPath, ["--experimental-strip-types", script, upstream, ...flags], {
+      cwd,
+      encoding: "utf8",
+    });
+  const site = join(cwd, "content/examples");
+  mkdirSync(site, { recursive: true });
+  for (const { id, byPath } of examples) {
+    const folder = join(upstream, "examples", id);
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, "manifest.yaml"), byPath.get("manifest").source);
+    writeFileSync(join(folder, "decision.md"), "Initial decision\n");
+  }
+  assert.equal(sync("--write").status, 0);
+  assert.equal(sync().status, 0);
+  for (const name of ["decision.md", "manifest.yaml"]) {
+    const file = join(site, "acme", name);
+    const original = readFileSync(file, "utf8");
+    const changed = name.endsWith(".yaml")
+      ? original.replace("acme-corp", "acme-updated")
+      : "Revised decision\n";
+    writeFileSync(file, changed);
+    const check = sync();
+    assert.equal(check.status, 1);
+    assert.ok(check.stderr.includes(join("acme", name)));
+    assert.equal(readFileSync(file, "utf8"), changed);
+    assert.equal(readFileSync(join(upstream, "examples", "acme", name), "utf8"), original);
+    assert.equal(sync("--write").status, 0);
+    assert.equal(readFileSync(file, "utf8"), original);
+  }
+  writeFileSync(join(site, "acme", "retired.yaml"), "old: true\n");
+  const removal = sync("--write");
+  assert.equal(removal.status, 1);
+  assert.match(removal.stderr, /retired\.yaml/);
+});
+
+test("sample invoices reconcile with the matching receipts and disbursements", () => {
+  const cents = (value) => Math.round(value * 100);
+  for (const company of examples) {
+    for (const file of company.files) {
+      if (!["invoice-issued", "invoice-received"].includes(file.schema?.slug)) continue;
+      const invoice = load(file.source);
+      const total = invoice.lines.reduce(
+        (sum, line) => sum + cents(line.total_net) + cents(line.vat_amount),
+        0,
+      );
+      assert.equal(total, cents(invoice.total_gross), file.path);
+      let paid = 0;
+      for (const payment of invoice.payments ?? []) {
+        const bankFile = company.byPath.get(payment.bank_transaction);
+        assert.equal(bankFile?.schema?.slug, "bank-transaction", file.path);
+        const transaction = load(bankFile.source);
+        assert.ok(transaction.reconciled_to.includes(invoice.id), file.path);
+        assert.equal(transaction.currency, invoice.currency, file.path);
+        const sign = file.schema.slug === "invoice-issued" ? 1 : -1;
+        assert.equal(cents(transaction.amount), sign * cents(payment.amount), file.path);
+        paid += cents(payment.amount);
+      }
+      if (invoice.status === "paid") assert.equal(paid, total, file.path);
+    }
+  }
+});
+
+test("creator monthly accounts match the individual revenue streams", () => {
+  const creator = examples.find((company) => company.id === "creator-acme");
+  const streams = creator.files
+    .filter((file) => file.schema?.slug === "revenue-stream")
+    .flatMap((file) => load(file.source).monthly_amounts);
+  for (const file of creator.files.filter((file) => file.schema?.slug === "financial-model")) {
+    const model = load(file.source);
+    const entries = streams.filter((item) => item.month === model.period.start);
+    const receipts = entries.reduce((sum, item) => sum + Math.round(100 * item.amount.amount), 0);
+    assert.equal(receipts, Math.round(100 * model.income_statement.revenue), file.path);
+  }
 });
 
 test("nested references preserve the type name and sentinels never become schemas", () => {

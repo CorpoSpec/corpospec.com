@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/runbook.schema.json
+id: operations/runbooks/roster-mismatch
+name: Pause admission on mismatched lists
+entity: entity/company
+owner: people/team/lina-vale
+parent_sop: operations/sops/open-lane
+system: operations/services/class-register
+trigger: incident_response
+trigger_summary: The printed list and the live register disagree before entry.
+status: approved
+version: 1.0.0
+last_drilled: "2026-03-28"
+next_drill_due: "2026-12-17"
+steps:
+  - ordinal: 1
+    kind: mitigate
+    action: >-
+      Keep the group with the desk before lane admission and notify the venue duty
+      lead.
+    expected_observable: The class remains unopened.
+  - ordinal: 2
+    kind: diagnose
+    action: >-
+      Compare the roster revision and unique occupied place numbers with the booking
+      register.
+    expected_observable: >-
+      The registrar identifies each mismatch without sharing names with other
+      households.
+  - ordinal: 3
+    kind: escalate
+    action: >-
+      Refer unresolved discrepancies to the director. Postpone the slot if the start
+      window closes.
+    expected_observable: >-
+      The director records a start or postponement decision and confirms it to the
+      venue.
+  - ordinal: 4
+    kind: verify
+    action: Test a fresh export with the instructor before the next slot.
+    expected_observable: The register, print revision and independent counts agree.
+recent_executions:
+  - executed_at: "2026-04-18"
+    executed_by: people/team/lina-vale
+    incident_ref: operations/incidents/2026-04-18-roster
+    successful: true
+    notes: >-
+      The junior slot was postponed before admission. A new export matched the
+      separately managed adult group.

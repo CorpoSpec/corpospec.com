@@ -1,4 +1,8 @@
+# Company-specific record. No published CorpoSpec schema applies to this file.
 metric: metrics/definitions/runway
 date: "2026-01-01"
-value: 18.5
+as_of: "2026-01-31"
+value: 25.79
 source: manual
+reported_full_months: 21
+planning_burn: 380000

@@ -1,14 +1,14 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.13.1/risk-register.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/risk-register.schema.json
 id: governance/risk/register
-as_of: "2026-03-15"
+as_of: "2026-03-31"
 risks:
   - id: "RISK-001"
     name: "Cash runway exhaustion"
-    description: "Seed funding of $2.5M provides approximately 24 months of runway at current burn rate. Failure to raise Series A or reach profitability before runway expires would force emergency cost reductions or wind-down."
+    description: "The March close includes $6.2 million of operating cash and $1.1 million of restricted cash. At $355,000 of monthly operating burn, unrestricted funds cover just over 17 months. Slower annual collections would shorten that period."
     likelihood: medium
     impact: critical
     status: open
-    mitigation: "Monthly burn rate tracking with 90-day rolling forecast. Series A fundraising process initiated at 6 months remaining runway. Revenue targets set to reduce dependency on external funding by Q4 2026."
+    mitigation: "Review a rolling 90-day collections forecast each month. Keep restricted balances out of hiring decisions and test the downside case without Series B proceeds."
     owner: people/team/alex-chen
     review_date: "2026-06-15"
 
@@ -28,17 +28,17 @@ risks:
     likelihood: low
     impact: critical
     status: mitigated
-    mitigation: "SOC 2 Type I audit completed February 2026. Encryption at rest (AES-256) and in transit (TLS 1.3). Role-based access control with principle of least privilege. Quarterly penetration testing by third-party firm. Incident response plan documented and rehearsed."
+    mitigation: "The SOC 2 Type I audit began in March 2026. Review access quarterly, test incident response and track open audit findings to closure."
     owner: people/team/sarah-kim
     review_date: "2026-05-01"
 
   - id: "RISK-004"
     name: "Regulatory compliance gap"
-    description: "Failure to comply with GDPR, CCPA, or emerging data protection regulations in target markets. EU expansion planned for H2 2026 increases regulatory surface area. Non-compliance risks fines up to 4% of global annual revenue under GDPR."
+    description: "The German subsidiary formed in September 2025, hired its pilot team in October and began sales in March 2026. New customer agreements require a consistent process for handling data across the two entities."
     likelihood: medium
     impact: high
     status: open
-    mitigation: "External privacy counsel engaged for GDPR readiness assessment. Data processing agreements template finalized. Privacy policy and cookie consent aligned with ePrivacy requirements. DPA appointed for German subsidiary operations."
+    mitigation: "Review each processing agreement with privacy counsel and assign a contact for requests from European customers."
     owner: people/team/alex-chen
     review_date: "2026-06-01"
 
@@ -68,6 +68,6 @@ risks:
     likelihood: medium
     impact: medium
     status: open
-    mitigation: "Equity compensation packages competitive for seed-stage. Remote-friendly policy expands candidate pool beyond Bay Area. Technical blog and open-source contributions used for employer branding. Referral bonus program active. German subsidiary provides access to EU talent market."
+    mitigation: "Prioritise the three engineering openings remaining at the March close. Compare compensation with the approved Series A hiring plan and use the German team for local recruitment."
     owner: people/team/alex-chen
     review_date: "2026-05-15"

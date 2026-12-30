@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/metric.schema.json
+id: metrics/definitions/route-service
+name: Crates delivered on time
+description: Completed café crates handed over inside the confirmed delivery window.
+formula: 100 × on-time crates / confirmed crates
+unit: percentage
+direction: up
+frequency: monthly
+source:
+  system: manual
+  query: >-
+    Match weekly signed handoffs to route manifests. September had 19 on-time crates out of
+    20.

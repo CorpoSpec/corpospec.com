@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bank-transaction.schema.json
+id: financials/subledger/bank-transactions/south-earthworks
+bank_account: financials/bank-accounts
+booking_date: "2026-02-20"
+value_date: "2026-02-20"
+amount: -36000
+currency: USD
+description: South block grading and ditch plugs, per acre
+counterparty: vendors/siltline
+reference: SL-2620
+import_source: csv
+reconciliation_status: reconciled
+reconciled_to:
+  - financials/subledger/invoices-received/south-earthworks

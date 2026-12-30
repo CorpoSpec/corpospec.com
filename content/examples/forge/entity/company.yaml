@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/entity.schema.json
+id: entity/company
+legal_name: Fallow Forge LLC
+trade_name: Fallow Forge
+type: llc
+entity_class: legal-entity
+business_type: manufacturing
+status: active
+company_purpose: >-
+  Machine replacement shaft sleeves and wear rings for industrial pump rebuilders. Each
+  shipment links the finished parts to a heat certificate and a signed dimensional report.
+jurisdiction: US
+registered_seat: Erie, PA
+address:
+  city: Erie
+  state: PA
+  country: US
+date_of_incorporation: "2019-04-08"
+functional_currency: USD
+url: https://fallow-forge.example
+contact:
+  email: orders@fallow-forge.example
+founders:
+  - people/team/maren-rowick
+number_of_employees:
+  as_of: "2026-05-31"
+  value: 4

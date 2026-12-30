@@ -1,10 +1,11 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0006-hiring-plan
 status: accepted
 date: "2025-08-01"
 decision_makers:
-  - Alex Chen
-  - Sarah Kim
+  - people/team/alex-chen
+  - people/team/sarah-kim
 consulted:
   - Advisor Network
 informed:
@@ -28,7 +29,7 @@ With $2.5M in seed capital, Acme must decide hiring priorities and sequencing. E
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+A sales hire could start building a pipeline now. The founders can cover the first demos, while the platform still needs engineers to maintain integrations.
 
 ## Decision
 

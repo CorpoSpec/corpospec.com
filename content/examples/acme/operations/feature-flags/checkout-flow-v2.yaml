@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/feature-flag.schema.json
+id: operations/feature-flags/checkout-flow-v2
+entity: entity/acme-corp
+key: checkout_flow_v2
+kind: experiment
+state: removed
+description: >
+  Rolled out two-step checkout modal to 100% of traffic after experiment
+  concluded (ship_treatment decision 2026-03-01). Flag archived 2026-04-15
+  after old code path removed.
+product: product/overview
+owner: people/team/raj-patel
+rollout_pct: 100.0
+targeting_rules: []
+created_at: "2026-01-10"
+decision_ref: governance/decisions/0025-onboarding-flow
+platform: growthbook
+max_age_warning_days: 90

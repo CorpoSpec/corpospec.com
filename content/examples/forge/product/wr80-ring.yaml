@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/product.schema.json
+id: product/wr80-ring
+name: WR80 wear ring
+stage: mature
+description: >-
+  A bronze replacement wear ring for the WR80 pump casing. The repair shop orders rings
+  separately from the shaft sleeve.
+target_customers:
+  - priority: primary
+    segment: Maintenance stores
+    description: Replenish bins of approved wear parts before shutdown work.
+    icp_reference: market/icp/shutdown-depot
+design_principles:
+  - name: Revision control
+    description: Mark the job and drawing revision on each sealed carton.

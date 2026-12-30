@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/roadmap-initiative.schema.json
+id: product/roadmap/marsh-surveys
+entity: entity/fieldwork
+name: Baseline and survival surveys
+category: research
+status: in_progress
+description: Twelve marked transects support comparable water and vegetation readings across both blocks.
+objective: >-
+  Revisit every transect in December and report the fraction of surviving plugs in sampled
+  plots.
+owner: people/team/iris
+dri: people/team/finn
+start_date: "2026-01-12"
+target_end_date: "2026-12-18"
+budget_currency: USD
+budget_amount: 20000
+actual_spend: 6000
+ratifying_bdr: governance/decisions/0001-marsh-award
+dependencies:
+  - vendors/reach-surveys
+linked_risks:
+  - governance/risk/register
+milestones:
+  - id: baseline
+    label: Map the twelve transects and install reference stakes
+    owner: people/team/iris
+    target_date: "2026-02-14"
+    status: achieved
+    actual_date: "2026-02-12"
+  - id: summer
+    label: Recheck south block plots after the first growth period
+    owner: people/team/finn
+    target_date: "2026-06-18"
+    status: planned
+  - id: winter
+    label: Deliver matched observations and missing-plot notes
+    owner: people/team/iris
+    target_date: "2026-12-18"
+    status: planned
+confidentiality: internal

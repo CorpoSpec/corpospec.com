@@ -1,3 +1,4 @@
+# Company-specific record. No published CorpoSpec schema applies to this file.
 id: people/stakeholders/dr-wei-zhang
 type: advisor
 name: "Dr. Wei Zhang"
@@ -15,4 +16,4 @@ expertise:
   - "Data pipeline architecture at petabyte scale"
   - "Vector database and embedding system design"
 engagement_cadence: "Monthly 1-hour session with CTO + VP Engineering"
-contract_ref: people/contracts/templates/us-independent-contractor
+agreement: Equity advisory agreement with a one-year cliff

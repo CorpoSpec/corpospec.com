@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/risk-register.schema.json
+id: governance/risk/operating
+as_of: "2026-05-31"
+risks:
+  - id: r1
+    name: Mixed heat
+    description: One missing heat label can block release of the complete lot.
+    likelihood: low
+    impact: high
+    owner: people/team/cal-mossby
+    status: mitigated
+    mitigation: Keep each heat on a separate rack card and quarantine unidentified bundles.
+    review_date: "2026-09-15"
+  - id: r2
+    name: Inspection delay
+    description: A bench outage could consume the repair depot’s shipment window.
+    likelihood: medium
+    impact: high
+    owner: people/team/leena-alderwick
+    status: open
+    mitigation: Reserve the external bench for shutdown weeks and exercise the handoff quarterly.
+    review_date: "2026-07-21"

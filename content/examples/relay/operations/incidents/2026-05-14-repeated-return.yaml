@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/incident.schema.json
+id: operations/incidents/2026-05-14-repeated-return
+entity: entity/company
+title: Repeated scan created a second settlement candidate
+kind: data_correctness
+severity: sev3
+status: closed
+created_at: "2026-05-14"
+detected_at: "2026-05-14"
+mitigated_at: "2026-05-14"
+resolved_at: "2026-05-15"
+incident_commander: people/team/joa-tarn
+affected_services:
+  - operations/services/booking-desk
+  - operations/services/settlement-queue
+affected_customers: 1
+customer_facing: true
+summary: >-
+  A depot saw a hire twice in its pending statement. The payout check blocked both
+  candidates before submission. The correct split cleared inside the normal return
+  window.
+timeline:
+  - actor: people/team/teo-rill
+    at: "2026-05-14"
+    note: Paused the hire and confirmed that neither candidate had reached the provider.
+  - actor: people/team/joa-tarn
+    at: "2026-05-14"
+    note: Reproduced a delayed response on the depot scanner and merged the receipts.
+  - actor: people/team/teo-rill
+    at: "2026-05-15"
+    note: >-
+      Verified the corrected statement with the depot. No extra commission or refund
+      was due.
+root_cause: The scanner assigned a new event ID to a retry. The queue checked that ID alone.
+corrective_actions:
+  - description: >-
+      Require one return receipt per booking and add a replay test for delayed
+      acknowledgements.
+    owner: people/team/joa-tarn
+    due_date: "2026-05-20"
+    completed: true
+    completed_on: "2026-05-15"
+  - description: Check the entire May statement for repeated booking IDs before close.
+    owner: people/team/teo-rill
+    due_date: "2026-06-03"
+    completed: true
+    completed_on: "2026-06-02"
+runbook_refs:
+  - operations/runbooks/duplicate-receipts
+sla_credit_triggered: false
+status_page_updated: false

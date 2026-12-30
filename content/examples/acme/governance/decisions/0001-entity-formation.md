@@ -1,10 +1,11 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0001-entity-formation
 status: accepted
 date: "2025-06-01"
 decision_makers:
-  - Alex Chen
-  - Sarah Kim
+  - people/team/alex-chen
+  - people/team/sarah-kim
 consulted:
   - Legal Counsel
 informed:
@@ -29,7 +30,7 @@ Acme needs a legal entity to accept customers, hire employees, and raise venture
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+An LLC would cost less in the first year. A Delaware corporation lets the founders issue preferred shares at the next financing without a conversion.
 
 ## Decision
 

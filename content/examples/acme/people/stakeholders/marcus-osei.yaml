@@ -1,3 +1,4 @@
+# Company-specific record. No published CorpoSpec schema applies to this file.
 id: people/stakeholders/marcus-osei
 type: advisor
 name: "Marcus Osei"
@@ -15,4 +16,4 @@ expertise:
   - "Partner channel and reseller ecosystem development"
   - "EMEA market entry strategy"
 engagement_cadence: "Bi-weekly 30-minute session with VP Sales"
-contract_ref: people/contracts/templates/us-independent-contractor
+agreement: Equity advisory agreement with a one-year cliff

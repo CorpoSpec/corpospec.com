@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/reconciliation.schema.json
+id: financials/reconciliations/2026-09-trade
+kind: bank
+entity: entity/company
+period: financials/accounting-periods/2026-09
+as_of: "2026-09-30"
+prepared_at: "2026-10-02"
+prepared_by: people/team/remy-quillan
+reviewed_at: "2026-10-05"
+reviewed_by: people/team/nia-coveley
+status: cleared
+expected_balance:
+  currency: USD
+  amount: 11130
+actual_balance:
+  currency: USD
+  amount: 11130
+variance:
+  currency: USD
+  amount: 0
+reconciling_items: []
+note: >-
+  Trade clearing opened at USD 12000. The only movements were a debit of USD 8550 for CL-0901
+  and a credit of USD 7680 for HR-0923. Both cleared before month-end.

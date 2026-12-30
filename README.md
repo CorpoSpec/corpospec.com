@@ -6,7 +6,7 @@ publishes the static site to GitHub Pages.
 - The [specification](https://corpospec.com/spec/) describes the file layout, pillars and PathRefs.
 - The [guide](https://corpospec.com/guide/) walks through creating and validating a `.corpospec/` directory.
 - The [value flow guide](https://corpospec.com/guide/flows/) shows how to compare delivery schedules and cash flow with the Rust CLI.
-- The [example browser](https://corpospec.com/example/) links files in two fictional repositories, [ACME](content/examples/acme/) and [Creator ACME](content/examples/creator-acme/). Each file links to its declared schema when available.
+- The [example browser](https://corpospec.com/example/) follows eight fictional companies across software, digital media, manufacturing, coffee retail, architecture, rental marketplaces, environmental restoration and swimming lessons. Each company has a guided case and a searchable file tree.
 - The [schema browser](https://corpospec.com/schemas/) lists published versions. Each file in [public/schemas/](public/schemas/) has a stable URL such as [the v0.18.2 entity schema](https://corpospec.com/schemas/v0.18.2/entity.schema.json).
 
 ## How the reference stays current
@@ -24,18 +24,24 @@ Early releases use a fixed mapping and identify illustrative relationships.
 
 ## Validate the examples
 
-Install the validator from the [CorpoSpec Rust workspace](https://github.com/CorpoSpec/corpospec)
-with a current stable Rust toolchain. Run the following from the root of this site repository.
+The [public example companies](content/examples/) mirror the YAML and Markdown in
+[CorpoSpec/corpospec](https://github.com/CorpoSpec/corpospec/tree/main/examples).
+Use a reviewed checkout of the standard that matches the latest stable schema directory.
+From the website repository, run the following to compare the files and validate every company.
 
 ```sh
-cargo install --locked --git https://github.com/CorpoSpec/corpospec.git corpospec-validate
-corpospec-validate validate . --corpospec-dir content/examples/acme
-corpospec-validate validate . --corpospec-dir content/examples/creator-acme
+pnpm examples:sync ../corpospec
+cargo install --locked --path ../corpospec/crates/corpospec-validate
+for manifest in content/examples/*/manifest.yaml; do
+  corpospec-validate validate . --corpospec-dir "${manifest%/*}" || exit 1
+done
 ```
 
-The snapshots target earlier schema versions. A newer validator may report
-version warnings and completeness suggestions. In a repository with its own
-`.corpospec/manifest.yaml`, run `corpospec-validate validate .`.
+`pnpm examples:check` compares this site with the public standard online. The
+same check runs daily, on pull requests and before deployment.
+`pnpm test` checks example versions, published schema links, guided cases and
+redirects. ACME's company-specific records are explicitly marked. They have no
+published schema. Completeness suggestions cover optional additional records.
 
 ## Run the site
 

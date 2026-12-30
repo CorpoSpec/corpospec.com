@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/financial-model.schema.json
+id: financials/actuals/2026-10
+period:
+  type: duration
+  start: "2026-10-01"
+  end: "2026-10-31"
+entity: entity/creator-acme
+currency: USD
+income_statement:
+  revenue: 92600
+  cost_of_revenue: 14400
+  gross_profit: 78200
+  operating_expenses:
+    research_and_development: 0
+    sales_and_marketing: 7100
+    general_and_administrative: 35600
+  operating_income: 35500
+  net_income: 35500
+balance_sheet:
+  assets:
+    cash_and_equivalents: 289000
+    accounts_receivable: 0
+    total_assets: 289000
+  liabilities:
+    accounts_payable: 4200
+    total_liabilities: 4200
+  equity:
+    total_equity: 284800
+cash_flow:
+  operating: 35500
+  investing: 0
+  financing: 0
+  net_change: 35500
+custom:
+  description: >-
+    October operating summary on a cash basis. The November course sold 35 more
+    seats at $1,750. PipelineCo paid its $18,500 invoice on October 12. Ads,
+    memberships and merchandise added $12,850. Opening cash was $253,500.
+  cash_bridge_may_to_september:
+    opening_cash: 312000
+    receipts: 168733.90
+    operating_payments: 227233.90
+    closing_cash: 253500
+  campaign_receipt: financials/subledger/bank-transactions/pipelineco-q3
+  receipts:
+    - creator/revenue-streams/course-revenue
+    - creator/revenue-streams/pipeline-campaign
+    - creator/revenue-streams/ads
+    - creator/revenue-streams/memberships
+    - creator/revenue-streams/merch

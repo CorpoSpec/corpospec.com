@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bank-transaction.schema.json
+id: financials/subledger/bank-transactions/coordination
+bank_account: financials/bank-accounts
+booking_date: "2026-03-31"
+value_date: "2026-03-31"
+amount: -9000
+currency: USD
+description: Quarterly program coordination and administrative payroll paid from unrestricted reserves.
+reference: FW-PAY-2026-Q1
+import_source: csv
+reconciliation_status: reconciled

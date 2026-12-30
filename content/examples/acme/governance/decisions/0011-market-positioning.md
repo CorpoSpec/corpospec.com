@@ -1,11 +1,12 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0011-market-positioning
 status: accepted
 date: "2025-10-01"
 decision_makers:
-  - Alex Chen
+  - people/team/alex-chen
 consulted:
-  - Sarah Kim
+  - people/team/sarah-kim
   - Advisor Network
 informed:
   - All Hands
@@ -28,7 +29,7 @@ Acme must decide whether to target SMBs, mid-market, or enterprise customers fir
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+Enterprise pilots would lift contract value but require custom deployment reviews. Smaller teams can trial an integration and run a workflow in a day.
 
 ## Decision
 

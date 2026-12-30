@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/role.schema.json
+id: people/roles/director
+title: Restoration director
+unit: restoration
+level: director
+headcount: 1
+responsibilities:
+  - Approve supplier scope and inspect completed earthworks.
+  - Maintain the field map and agree seasonal access windows with the landholder.

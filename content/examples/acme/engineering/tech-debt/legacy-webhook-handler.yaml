@@ -1,3 +1,4 @@
+# Company-specific record. No published CorpoSpec schema applies to this file.
 id: engineering/tech-debt/legacy-webhook-handler
 title: "Legacy Stripe Webhook Handler — Synchronous, No Idempotency"
 category: reliability
@@ -18,10 +19,10 @@ impact:
   - "On-call alert noise: 2-3 PagerDuty pages per week"
 resolution_approach: >
   Replace with event-driven billing engine behind new-billing-engine
-  feature flag (engineering/flags/new-billing-engine). New handler uses
+  feature flag (operations/feature-flags/new-billing-engine). New handler uses
   idempotency keys keyed on Stripe event ID, async processing via job
   queue, and dead-letter queue with alerting.
-related_flag: engineering/flags/new-billing-engine
-related_vendor: vendors/stripe
+related_flag: operations/feature-flags/new-billing-engine
+vendor_agreement: legal/contracts/dpa-stripe
 estimated_effort_days: 15
 adr_ref: engineering/adr/0003-billing-engine-redesign

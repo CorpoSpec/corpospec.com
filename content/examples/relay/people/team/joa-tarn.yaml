@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/person.schema.json
+id: people/team/joa-tarn
+type: Person
+name:
+  given: Joa
+  family: Tarn
+  full: Joa Tarn
+email: joa@relay.example
+role: people/roles/platform
+unit: market
+employer: entity/company
+start_date: "2025-06-02"
+status: active
+bio: >-
+  Joa maintains the handover scanner and checks that retries produce a single return
+  receipt.

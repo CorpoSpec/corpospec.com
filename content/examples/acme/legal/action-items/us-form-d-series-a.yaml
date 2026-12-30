@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.14.1/legal-action-item.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/legal-action-item.schema.json
 id: legal/action-items/us-form-d-series-a
 item: "File SEC Form D for Series A close"
 status: done

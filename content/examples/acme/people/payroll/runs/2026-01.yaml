@@ -1,3 +1,4 @@
+# Company-specific record. No published CorpoSpec schema applies to this file.
 id: people/payroll/runs/2026-01
 entity: entity/acme-corp
 period_start: "2026-01-01"
@@ -7,17 +8,16 @@ pay_cycle: monthly
 payroll_status: paid
 currency: USD
 employee_count: 38
-total_gross: 628500.0
-total_net: 0.0
-total_employer_cost: 694000.0
-total_employer_contributions: 65500.0
+total_gross: 628500
+employee_withholding: 150840
+employee_benefits: 25140
+total_net: 452520
+total_employer_cost: 694000
+total_employer_contributions: 65500
 employees: []
-journal_ref: financial/journals/2026-01-payroll
+journal_ref: null
 filing_ref: null
-preparer: vendors/gusto
+preparer: Payroll operations
 retention_until: "2036-01-31"
 pii_class: special_category
-notes: >
-  Schema-shape exemplar — employee-level amounts pseudonymised per
-  PII-minimisation policy; canonical data in Gusto with audit trail.
-  Employer contributions include FICA employer share + CA SUI + benefits.
+notes: January covers 38 employees. This run contains aggregate amounts only.

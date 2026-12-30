@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/metric.schema.json
+id: metrics/definitions/sessions-delivered
+name: Sessions delivered
+description: >-
+  A postponed class counts on its replacement date. Both groups received six
+  sessions, so the school delivered 12 classes in total.
+unit: count
+direction: up
+frequency: weekly
+formula: scheduled_group_sessions - postponed_group_sessions + delivered_replacements
+related_metrics:
+  - metrics/definitions/attendance

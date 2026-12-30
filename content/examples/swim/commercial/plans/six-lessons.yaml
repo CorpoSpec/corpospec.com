@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/pricing-plan.schema.json
+id: commercial/plans/six-lessons
+entity: entity/company
+display_name: Spring beginner place
+description: >-
+  A single learner enrols in one six-lesson course. A sponsor may purchase several
+  places on one invoice.
+version: 1.0.0
+tier: education
+currency: EUR
+billing_period: one_off
+pricing_dimension: per_seat
+base_price_per_period: 120
+features:
+  - Six Saturday lessons
+  - One replacement date for a school cancellation
+  - End-of-term progress note
+usage_limits:
+  - dimension: lessons_per_place
+    hard_limit: 6
+  - dimension: places_per_class
+    hard_limit: 6
+status: retired
+effective_from: "2026-02-16"
+effective_to: "2026-05-16"
+publicly_listed: true
+cancellation_notice: >-
+  An undelivered school-cancelled lesson receives EUR 20 credit per place if the
+  reserve date cannot be used.

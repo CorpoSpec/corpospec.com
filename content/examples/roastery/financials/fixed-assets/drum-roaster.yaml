@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/fixed-asset.schema.json
+id: financials/fixed-assets/drum-roaster
+entity: entity/company
+description: Production drum roaster with cooling tray
+category: machinery
+acquired_at: "2024-10-01"
+acquisition_cost:
+  currency: USD
+  amount: 28000
+salvage_value:
+  currency: USD
+  amount: 4000
+depreciation_method: straight_line
+useful_life_months: 60
+schedule:
+  - period: financials/accounting-periods/2026-09
+    depreciation:
+      currency: USD
+      amount: 400
+    accumulated:
+      currency: USD
+      amount: 9600
+    net_book_value:
+      currency: USD
+      amount: 18400
+note: >-
+  Month 24 of service. The schedule shows the current close. The expense is included in
+  production cost.

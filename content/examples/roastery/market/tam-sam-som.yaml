@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/market-sizing.schema.json
+id: market/tam-sam-som
+name: Annual house blend sales in the delivery area
+currency: USD
+as_of: "2026-09-30"
+description: >-
+  Illustrative demand model using USD 16 per retail bag and USD 32 per wholesale kilogram.
+  Retail households and wholesale cafés are counted as separate buyers.
+tam:
+  methodology: Assume 7800 households buy one 300 g bag each month and 40 cafés buy 30 kg each month.
+  value:
+    unit:
+      kind: currency
+      code: USD
+    amount: 1958400
+sam:
+  methodology: >-
+    Pickup and parcel coverage reaches 3000 monthly retail bags. The existing route can reach
+    ten cafés buying 30 kg each month.
+  value:
+    unit:
+      kind: currency
+      code: USD
+    amount: 691200
+som:
+  methodology: >-
+    Annualize the September volume of 1200 retail bags and 240 wholesale kilograms per month.
+    Exclude holiday growth from the base case.
+  value:
+    unit:
+      kind: currency
+      code: USD
+    amount: 322560

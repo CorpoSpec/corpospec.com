@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/icp.schema.json
+id: market/icp/independent-cafe
+name: Café group on a weekly route
+as_of: "2026-09-30"
+status: active
+priority: secondary
+description: A small group of cafés that can accept full crates at one or two scheduled stops.
+geography:
+  primary: Lower Columbia coast
+buying_behavior:
+  decision_maker: Café operations lead
+  decision_process: Approve the espresso sample and delivery window, then confirm a weekly crate count.
+pain_point:
+  primary: Unpredictable deliveries
+  description: >-
+    A missed drop forces the team to change the espresso grinder settings for a substitute
+    blend.
+bdr_reference: governance/decisions/0002-holiday-reserve

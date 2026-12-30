@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/metric.schema.json
+id: metrics/definitions/settled-volume
+name: Settled rental volume
+description: >-
+  Base rental price after full refunds. In May the provider captured USD 12,000 and
+  refunded USD 600, leaving USD 11,400.
+unit: currency
+direction: up
+frequency: monthly
+formula: captured_base_usd - refunded_base_usd

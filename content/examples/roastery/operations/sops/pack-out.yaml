@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/sop.schema.json
+id: operations/sops/pack-out
+entity: entity/company
+name: Reconcile the roast and pack-out
+category: quality
+version: 1.0.0
+status: approved
+owner: people/team/theo-fennick
+objective: Keep one count for every kilogram entering the roaster.
+triggers:
+  - The weekly production sheet is approved.
+preconditions:
+  - The café route has confirmed its standing order.
+  - The green lot has a released receiving record.
+steps:
+  - ordinal: 1
+    action: Record green weight, finished weight and the batch number separately for each run.
+    assignments:
+      - role: people/roles/head-roaster
+        raci: responsible
+      - role: people/roles/owner
+        raci: accountable
+    acceptance_criterion: Input equals finished coffee plus measured roast loss.
+  - ordinal: 2
+    action: >-
+      Compare the batch sample to the house reference and hold any lot needing a second
+      review.
+    assignments:
+      - role: people/roles/head-roaster
+        raci: responsible
+      - role: people/roles/owner
+        raci: accountable
+    acceptance_criterion: Every packed batch has a recorded release.
+  - ordinal: 3
+    action: >-
+      Fill the confirmed café crates first, then allocate the remaining release to 300 g
+      retail bags.
+    assignments:
+      - role: people/roles/dispatch-lead
+        raci: responsible
+      - role: people/roles/head-roaster
+        raci: accountable
+    acceptance_criterion: Packed kilograms plus documented residuals equal released weight.
+  - ordinal: 4
+    action: Check the bag labels and record the shelf count before opening online availability.
+    assignments:
+      - role: people/roles/shop-lead
+        raci: responsible
+      - role: people/roles/head-roaster
+        raci: accountable
+    acceptance_criterion: The counter and online store use the same opening count.
+postconditions:
+  - The production sheet reconciles input, roast loss, saleable kilograms and held coffee.
+control_basis: Pier Blend pack-out record
+effective_from: "2026-04-01"
+review_cadence: P12M
+next_review_due: "2027-04-01"

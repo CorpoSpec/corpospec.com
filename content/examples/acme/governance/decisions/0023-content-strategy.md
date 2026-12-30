@@ -1,11 +1,12 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0023-content-strategy
 status: accepted
 date: "2026-01-15"
 decision_makers:
-  - Alex Chen
+  - people/team/alex-chen
 consulted:
-  - Sarah Kim
+  - people/team/sarah-kim
 informed:
   - All Hands
 pillars:
@@ -27,7 +28,7 @@ Acme needs organic traffic and brand awareness. Content marketing is the primary
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+Paid acquisition would deliver faster feedback on conversion. Tutorials can also serve as support material when an operator gets stuck configuring a connector.
 
 ## Decision
 

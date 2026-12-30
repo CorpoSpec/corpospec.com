@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/api-endpoint.schema.json
+id: operations/api-endpoints/create-run
+service: operations/services/api
+kind: rest
+method: POST
+path: /v1/runs
+operation_id: createRun
+api_version: v1
+audience: public
+status: stable
+auth_required: o_auth2_bearer
+required_scopes:
+  - runs:write
+rate_limit_rpm: 120
+pii_class: personal
+p99_latency_target_ms: 350
+owner: people/team/raj-patel

@@ -1,11 +1,12 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0025-onboarding-flow
 status: accepted
 date: "2026-01-15"
 decision_makers:
-  - Alex Chen
+  - people/team/alex-chen
 consulted:
-  - Sarah Kim
+  - people/team/sarah-kim
   - Engineering Team
 informed:
   - All Hands
@@ -28,7 +29,7 @@ supersedes: []
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+A blank editor would suit experienced users. A sample workflow lets the first-time operator verify a real integration before learning the editor.
 
 ## Decision
 

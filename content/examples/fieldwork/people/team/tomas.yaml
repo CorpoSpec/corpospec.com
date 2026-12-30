@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/person.schema.json
+id: people/team/tomas
+type: Person
+name:
+  given: Tomas
+  family: Wren
+  full: Tomas Wren
+email: tomas@fieldwork.example
+employer: entity/fieldwork
+unit: trustees
+role: people/roles/treasurer
+status: active
+start_date: "2025-01-01"
+bio: Volunteer trustee who reviews bank activity independently of program staff.

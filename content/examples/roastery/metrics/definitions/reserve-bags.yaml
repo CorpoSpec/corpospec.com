@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/metric.schema.json
+id: metrics/definitions/reserve-bags
+name: Retail reserve
+description: Count eligible 300 g bags after deducting accepted pickups and parcel orders.
+formula: Physical retail bags − allocated retail bags
+unit: count
+direction: neutral
+frequency: daily
+source:
+  system: manual
+  query: Use the signed shelf count at close. September ended with 40 unallocated bags.
+related_metrics:
+  - metrics/definitions/roast-yield

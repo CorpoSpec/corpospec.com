@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/vendor.schema.json
+id: vendors/sightline
+display_name: Sightline Surveys
+legal_name: Sightline Survey Works LLC
+category: contractor
+jurisdiction: US
+registered_address:
+  country: US
+relationship: vendor_only
+status: active
+onboarded_at: "2025-12-19"
+internal_owner: people/team/kai
+spend_currency: USD
+spend_per_year: 7200
+master_agreement: legal/contracts/sightline
+last_risk_assessment: vendors/risk-assessments/sightline

@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/meeting-record.schema.json
+id: knowledge/meetings/2026-09-24-reservations
+title: Holiday preorder allocation
+entity: entity/company
+held_on: "2026-09-24"
+kind: leadership
+format: inperson
+duration_minutes: 35
+chair: people/team/nia-coveley
+secretary: people/team/remy-quillan
+attendees:
+  - person: people/team/nia-coveley
+    role: chair
+    attended: true
+    voting_units: 1
+  - person: people/team/theo-fennick
+    role: voting_member
+    attended: true
+    voting_units: 1
+  - person: people/team/ada-wrenlow
+    role: voting_member
+    attended: true
+    voting_units: 1
+  - person: people/team/remy-quillan
+    role: secretary
+    attended: true
+    voting_units: 0
+agenda:
+  - Review four weeks of confirmed café releases.
+  - Compare advance roasting with staged preorders.
+resolutions:
+  - id: motion-1
+    motion: Reserve five crates each week and keep 40 eligible retail bags on hand.
+    bdr_ref: governance/decisions/0002-holiday-reserve
+    outcome: passed
+    votes_for: 3
+    votes_against: 0
+    abstentions: 0
+action_items:
+  - id: action-1
+    description: Publish a four-week pickup calendar with confirmed café stock deducted.
+    owner: people/team/ada-wrenlow
+    due_date: "2026-10-19"
+    completed: false
+confidentiality: internal
+retention_until: "2033-12-31"

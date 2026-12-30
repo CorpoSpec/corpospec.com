@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/meeting-record.schema.json
+id: knowledge/meetings/2026-06-03-settlement
+entity: entity/company
+title: Close the May depot statements
+kind: special
+format: inperson
+held_on: "2026-06-03"
+duration_minutes: 25
+chair: people/team/nora-kest
+secretary: people/team/teo-rill
+attendees:
+  - person: people/team/nora-kest
+    role: chair
+    attended: true
+  - person: people/team/teo-rill
+    role: secretary
+    attended: true
+confidentiality: internal
+agenda:
+  - >-
+    Match 120 captures of USD 100 to the return register through 29 May. No later
+    bookings enter this batch.
+  - >-
+    Reverse four cancellations before handover and two verified condition disputes.
+    Copper Yard had 80 captures and four refunds. Reed Quay had 40 captures and two
+    refunds.
+  - >-
+    Confirm that the provider released USD 6,460 and USD 3,230 to the two hosts and
+    remitted USD 1,140 and USD 570 to Relay.
+resolutions:
+  - id: motion-1
+    motion: >-
+      Accept the close. USD 12,000 captured less USD 600 returned equals USD 11,400
+      settled. Host payouts of USD 9,690 and commission of USD 1,710 account for the
+      full amount.
+    outcome: passed
+    votes_for: 2
+    votes_against: 0
+    abstentions: 0
+    bdr_ref: governance/decisions/0001-return-window
+action_items:
+  - id: follow-up
+    owner: people/team/teo-rill
+    description: >-
+      Deliver the two statements with the six reversals individually marked and
+      record confirmation from each depot.
+    due_date: "2026-06-05"
+    completed: true
+    completed_on: "2026-06-04"
+minutes_approved_on: "2026-06-03"
+retention_until: "2028-06-30"

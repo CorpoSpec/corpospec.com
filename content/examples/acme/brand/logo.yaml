@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.13.1/brand-logo.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/brand-logo.schema.json
 id: brand/logo
 primary:
   composition: horizontal
@@ -60,19 +60,10 @@ sizing_tiers:
     required_variant: symbol
 favicon:
   sizes:
-    - px: 16
-      platform: Browser
-      file_ref: brand/logos/favicon-16.png
     - px: 32
       platform: Browser
-      file_ref: brand/logos/favicon-32.png
-    - px: 180
-      platform: iOS
-      file_ref: brand/logos/apple-touch-icon.png
-    - px: 192
-      platform: Android
-      file_ref: brand/logos/android-chrome-192.png
-  background_color: "#1A365D"
+      file_ref: brand/logos/acme-symbol.svg
+  background_color: "#FFFFFF"
 color_expressions:
   - id: on-white
     background_type: white
@@ -98,10 +89,3 @@ color_expressions:
     foreground_colors:
       - "#1A365D"
       - "#3182CE"
-animation:
-  entry_duration_ms: 600
-  hold_duration_ms: 2000
-  exit_duration_ms: 400
-  loop_animation: false
-  file_refs:
-    - brand/logos/acme-logo-animation.json

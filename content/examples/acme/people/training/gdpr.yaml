@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/training-module.schema.json
 id: people/training/modules/gdpr-awareness
 entity: entity/acme-corp
 category: data_protection

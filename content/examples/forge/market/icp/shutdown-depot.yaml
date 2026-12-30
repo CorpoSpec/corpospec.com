@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/icp.schema.json
+id: market/icp/shutdown-depot
+name: Regional pump rebuild depot
+as_of: "2026-05-31"
+status: active
+priority: primary
+description: >-
+  A repair depot holding replacement parts against scheduled shutdowns at several industrial
+  sites.
+geography:
+  primary: Great Lakes industrial corridor
+buying_behavior:
+  decision_maker: Rebuild supervisor and purchasing manager
+  decision_process: >-
+    The supervisor approves the first article. Purchasing then issues a release against the
+    agreed drawing revision.
+pain_point:
+  primary: Inspection delays
+  description: A missing heat certificate delays the entire kit, even when the parts arrive on time.
+bdr_reference: governance/decisions/0002-independent-release

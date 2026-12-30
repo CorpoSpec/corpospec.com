@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/role.schema.json
+id: people/roles/reviewer
+title: Technical reviewer
+unit: design
+level: ic
+reports_to: people/roles/architect
+headcount: 1
+responsibilities:
+  - Check dimensions against the survey before any client issue.
+  - Record defects by sheet and sign the revision register after rechecking corrections.

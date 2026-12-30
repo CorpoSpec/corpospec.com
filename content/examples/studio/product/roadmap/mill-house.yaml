@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/roadmap-initiative.schema.json
+id: product/roadmap/mill-house
+entity: entity/studio
+name: Mill House showroom conversion
+category: customer_success
+status: in_progress
+description: >-
+  Turn three floors of an old textile warehouse into a showroom. Granite Loom has accepted the
+  measured base and coordinated design. The tender set remains open.
+objective: >-
+  Issue the tender set by 29 May within USD 55,200 of direct costs. The USD 96,000 fee includes
+  the survey subcontract.
+owner: people/team/ellen
+dri: people/team/kai
+start_date: "2026-01-05"
+target_end_date: "2026-05-29"
+budget_currency: USD
+budget_amount: 55200
+actual_spend: 36000
+ratifying_bdr: governance/decisions/0001-fixed-fee
+dependencies:
+  - vendors/sightline
+okr_refs:
+  - governance/strategy/okrs/2026-h1
+linked_risks:
+  - governance/risk/register
+milestones:
+  - id: survey
+    label: Approve the measured base for three floors
+    owner: people/team/kai
+    target_date: "2026-01-30"
+    status: achieved
+    actual_date: "2026-01-30"
+  - id: design
+    label: Obtain sign-off on the coordinated 20-sheet design set
+    owner: people/team/ellen
+    target_date: "2026-03-25"
+    status: achieved
+    actual_date: "2026-03-24"
+  - id: review
+    label: Finish the independent tender set review
+    owner: people/team/nia
+    target_date: "2026-05-22"
+    status: planned
+  - id: tender
+    label: Deliver the accepted tender drawings
+    owner: people/team/kai
+    target_date: "2026-05-29"
+    status: planned
+confidentiality: internal

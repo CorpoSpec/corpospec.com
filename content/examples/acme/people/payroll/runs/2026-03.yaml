@@ -1,3 +1,4 @@
+# Company-specific record. No published CorpoSpec schema applies to this file.
 id: people/payroll/runs/2026-03
 entity: entity/acme-corp
 period_start: "2026-03-01"
@@ -7,17 +8,18 @@ pay_cycle: monthly
 payroll_status: paid
 currency: USD
 employee_count: 47
-total_gross: 773500.0
-total_net: 0.0
-total_employer_cost: 855000.0
-total_employer_contributions: 81500.0
+total_gross: 773500
+employee_withholding: 185640
+employee_benefits: 30940
+total_net: 556920
+total_employer_cost: 855000
+total_employer_contributions: 81500
 employees: []
-journal_ref: financial/journals/2026-03-payroll
+journal_ref: null
 filing_ref: null
-preparer: vendors/gusto
+preparer: Payroll operations
 retention_until: "2036-03-31"
 pii_class: special_category
-notes: >
-  5 additional hires in March (3 Senior Engineers, 1 Sales Engineer,
-  1 Staff Engineer). Employer contributions include FICA employer share
-  + CA SUI + benefits. Pseudonymised per PII-minimisation policy.
+notes: >-
+  Six starters brought closing headcount from 41 to 47. Employee deductions combine
+  withholding and elected benefits.

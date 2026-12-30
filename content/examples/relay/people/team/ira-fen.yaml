@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/person.schema.json
+id: people/team/ira-fen
+type: Person
+name:
+  given: Ira
+  family: Fen
+  full: Ira Fen
+email: ira@relay.example
+role: people/roles/trust
+unit: market
+employer: entity/company
+start_date: "2025-04-14"
+status: active
+bio: >-
+  Ira handles renter appeals and depot evidence. The role can pause a settlement but
+  cannot edit a destination account.

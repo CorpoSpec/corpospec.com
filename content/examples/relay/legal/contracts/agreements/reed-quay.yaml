@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/contract.schema.json
+id: legal/contracts/agreements/reed-quay
+title: Reed Quay Tools rental host agreement
+type: partnership
+counterparty: commercial/customers/reed-quay
+status: active
+effective_date: "2026-03-01"
+governing_law: US
+notice_period_days: 30
+auto_renewal: false
+key_terms:
+  - >-
+    The host inspects sanders and edge tools and marks each available serial number
+    before accepting a reservation.
+  - >-
+    Each one-day hire has a USD 100 base price. The provider sends USD 85 to the
+    host and credits USD 15 to Relay after the 48-hour return window.
+  - >-
+    A fully refunded hire generates no payout or fee. The host can challenge the
+    evidence within five business days of the decision.
+  - >-
+    Destination changes require independent confirmation using the original contact
+    route.
+related_decisions:
+  - governance/decisions/0001-return-window

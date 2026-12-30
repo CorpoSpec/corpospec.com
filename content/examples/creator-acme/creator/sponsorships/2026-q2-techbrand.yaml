@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.13.1/sponsorship.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/sponsorship.schema.json
 id: creator/sponsorships/2026-q2-techbrand
 channel: creator/channels/main-channel
 title: "Q2 2026 TechBrand devtool integration"
@@ -15,7 +15,7 @@ period:
   type: duration
   start: "2026-03-15"
   end: "2026-04-15"
-status: signed
+status: closed
 associated_videos:
   - creator/videos/q1-livestream-ama
 associated_revenue_stream: creator/revenue-streams/sponsorships-q2

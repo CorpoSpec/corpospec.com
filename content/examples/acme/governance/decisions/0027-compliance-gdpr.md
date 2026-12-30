@@ -1,13 +1,14 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0027-compliance-gdpr
 status: accepted
 date: "2026-02-01"
 decision_makers:
-  - Sarah Kim
+  - people/team/sarah-kim
 consulted:
   - Legal Counsel
 informed:
-  - Alex Chen
+  - people/team/alex-chen
   - All Hands
 pillars:
   - legal
@@ -28,7 +29,7 @@ EU customers and enterprise prospects with EU operations require GDPR compliance
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+A single launch would defer testing until every system supported deletion. Staged implementation allows the privacy team to rehearse access requests against one data source at a time.
 
 ## Decision
 

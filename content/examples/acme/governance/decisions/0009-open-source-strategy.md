@@ -1,10 +1,11 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0009-open-source-strategy
 status: accepted
 date: "2025-09-15"
 decision_makers:
-  - Sarah Kim
-  - Alex Chen
+  - people/team/sarah-kim
+  - people/team/alex-chen
 consulted:
   - Engineering Team
 informed:
@@ -29,7 +30,7 @@ Decide whether to open-source any part of the Acme Platform. Open source can dri
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+A closed SDK would keep support in one queue but slow partner integrations. Publishing the entire service would expose the features customers pay for.
 
 ## Decision
 

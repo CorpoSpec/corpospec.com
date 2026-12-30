@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/compensation-history.schema.json
+id: people/compensation/alex-chen
+person: people/team/alex-chen
+entity: entity/acme-corp
+events:
+  - effective_date: "2025-06-15"
+    reason: hire
+    component: base_salary
+    currency: USD
+    prior_value: null
+    new_value: 120000.0
+    approver: people/team/priya-nair
+    decision_ref: null
+    notes: "Founder compensation at founding. Below-market rate; offset by founder equity."
+  - effective_date: "2026-01-15"
+    reason: promotion
+    component: base_salary
+    currency: USD
+    prior_value: 120000.0
+    new_value: 145000.0
+    approver: people/team/priya-nair
+    decision_ref: null
+    notes: "Series A close. Board-approved CEO salary increase to P50 seed-stage CEO benchmark."
+  - effective_date: "2026-01-15"
+    reason: retention
+    component: equity_grant
+    currency: USD
+    prior_value: null
+    new_value: 5000
+    approver: people/team/priya-nair
+    decision_ref: null
+    notes: "Series A refresh grant. Value in USD at the grant date."
+retention_until: "2036-06-15"
+pii_class: special_category

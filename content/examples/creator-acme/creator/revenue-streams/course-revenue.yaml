@@ -1,9 +1,10 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.13.1/revenue-stream.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/revenue-stream.schema.json
 id: creator/revenue-streams/course-revenue
 name: "Agentic OS Cohort revenue"
 kind: course
 digital_product: creator/digital-products/agentic-os-cohort
 currency: USD
+# June intake, 80 seats sold March through June. November intake, 51 sold by October.
 monthly_amounts:
   - month: "2026-02-01"
     amount:
@@ -11,9 +12,33 @@ monthly_amounts:
       currency: USD
   - month: "2026-03-01"
     amount:
-      amount: 18900.00
+      amount: 19250.00
       currency: USD
   - month: "2026-04-01"
     amount:
       amount: 36750.00
+      currency: USD
+  - month: "2026-05-01"
+    amount:
+      amount: 50750.00
+      currency: USD
+  - month: "2026-06-01"
+    amount:
+      amount: 33250.00
+      currency: USD
+  - month: "2026-07-01"
+    amount:
+      amount: 0.00
+      currency: USD
+  - month: "2026-08-01"
+    amount:
+      amount: 0.00
+      currency: USD
+  - month: "2026-09-01"
+    amount:
+      amount: 28000.00
+      currency: USD
+  - month: "2026-10-01"
+    amount:
+      amount: 61250.00
       currency: USD

@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/process-map.schema.json
+id: operations/processes/roast-to-order
+entity: entity/company
+name: From green sacks to customer handoff
+description: >-
+  Reconcile roast loss, protect confirmed wholesale quantities and release the remaining
+  retail bags to a shared counter and online balance.
+version: 1.0.0
+owner: people/team/theo-fennick
+status: approved
+control_basis: Weekly release and stock count
+last_modeled_on: "2026-04-01"
+next_review_due: "2027-04-01"
+lanes:
+  - id: dock
+    label: Receiving and dispatch
+    role: people/roles/dispatch-lead
+  - id: roast
+    label: Roasting
+    role: people/roles/head-roaster
+  - id: counter
+    label: Retail
+    role: people/roles/shop-lead
+nodes:
+  - id: start
+    label: Weekly orders close
+    lane: dock
+    kind: start_event
+  - id: receive
+    label: Count accepted sacks
+    lane: dock
+    kind: receive_task
+    procedure_ref: operations/sops/green-receipt
+  - id: roast
+    label: Weigh and cup a batch
+    lane: roast
+    kind: manual_task
+    procedure_ref: operations/sops/pack-out
+  - id: release
+    label: Batch approved?
+    lane: roast
+    kind: exclusive_gateway
+  - id: hold
+    label: Quarantine and notify buyer
+    lane: dock
+    kind: end_event
+  - id: split
+    label: Allocate by package size
+    lane: roast
+    kind: parallel_gateway
+  - id: delivery
+    label: Pack the café route
+    lane: dock
+    kind: send_task
+    procedure_ref: operations/sops/order-handoff
+  - id: retail
+    label: Release bags to retail stock
+    lane: counter
+    kind: user_task
+    procedure_ref: operations/sops/order-handoff
+  - id: join
+    label: Both counts signed
+    lane: counter
+    kind: parallel_gateway
+  - id: end
+    label: Close the batch sheet
+    lane: counter
+    kind: end_event
+flows:
+  - id: flow-1
+    from: start
+    to: receive
+    is_message_flow: false
+  - id: flow-2
+    from: receive
+    to: roast
+    is_message_flow: false
+  - id: flow-3
+    from: roast
+    to: release
+    is_message_flow: false
+  - id: flow-4
+    from: release
+    to: hold
+    is_message_flow: false
+    condition: Cup review pending
+  - id: flow-5
+    from: release
+    to: split
+    is_message_flow: false
+    condition: Approved batch
+  - id: flow-6
+    from: split
+    to: delivery
+    is_message_flow: false
+  - id: flow-7
+    from: split
+    to: retail
+    is_message_flow: false
+  - id: flow-8
+    from: delivery
+    to: join
+    is_message_flow: false
+  - id: flow-9
+    from: retail
+    to: join
+    is_message_flow: false
+  - id: flow-10
+    from: join
+    to: end
+    is_message_flow: false
+sop_refs:
+  - operations/sops/green-receipt
+  - operations/sops/pack-out
+  - operations/sops/order-handoff

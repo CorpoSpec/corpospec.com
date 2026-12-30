@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/vendor.schema.json
+id: vendors/siltline
+display_name: Siltline Earthworks
+legal_name: Siltline Earthworks LLC
+category: contractor
+jurisdiction: US
+registered_address:
+  country: US
+relationship: vendor_only
+status: active
+onboarded_at: "2025-12-22"
+internal_owner: people/team/iris
+spend_currency: USD
+spend_per_year: 36000

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.13.1/brand-iconography.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/brand-iconography.schema.json
 id: brand/iconography
 name: "Acme System Icons"
 grid:
@@ -36,9 +36,6 @@ variants:
     use_cases:
       - "Active tab indicators"
       - "Selected list rows"
-source_files:
-  - brand/logos/icons-outlined.svg
-  - brand/logos/icons-filled.svg
 color_usage: >
   Outlined variants inherit text colour. Filled variants use the primary
   accent token for active states and `--color-graphite` for passive states.

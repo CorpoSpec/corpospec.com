@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bank-transaction.schema.json
+id: financials/subledger/bank-transactions/may-reed-quay
+bank_account: financials/bank-accounts
+currency: USD
+amount: 570
+booking_date: "2026-06-02"
+value_date: "2026-06-02"
+counterparty: commercial/customers/reed-quay
+description: >-
+  May platform fees for 38 settled Reed Quay Tools hires. The provider withheld the
+  host share before remittance.
+reference: RM-2026-05-02
+import_source: csv
+reconciliation_status: reconciled
+reconciled_to:
+  - financials/subledger/invoices-issued/may-reed-quay

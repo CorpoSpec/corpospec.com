@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/service-catalog-entry.schema.json
+id: operations/services/booking-desk
+name: Booking and return desk
+description: >-
+  Lock a specific machine for the reserved day, record handover and collect the
+  renter and depot return receipts. A repeated scan returns the first receipt.
+entity: entity/company
+owner: people/team/joa-tarn
+tier: customer_facing
+status: ga
+criticality: tier1
+deployment_posture: single_region_multi_az
+pii_class: personal
+provisioned_on: "2025-08-05"

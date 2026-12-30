@@ -19,6 +19,12 @@ env:
   NODE_VERSION: "24"
 
 jobs:
+  examples:
+    name: Example freshness
+    permissions:
+      contents: read
+    uses: ./.github/workflows/schema-releases.yml
+
   build:
     name: Check, build and verify
     permissions:
@@ -66,7 +72,7 @@ jobs:
   deploy:
     name: Deploy to GitHub Pages
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: [build]
+    needs: [build, examples]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

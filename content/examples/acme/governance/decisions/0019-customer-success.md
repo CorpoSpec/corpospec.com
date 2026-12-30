@@ -1,11 +1,12 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0019-customer-success
 status: accepted
 date: "2025-12-15"
 decision_makers:
-  - Alex Chen
+  - people/team/alex-chen
 consulted:
-  - Sarah Kim
+  - people/team/sarah-kim
 informed:
   - All Hands
 pillars:
@@ -28,7 +29,7 @@ Customer churn increases without proactive support. The founders currently handl
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+A founder could continue handling every renewal. A dedicated owner can schedule onboarding and check in with customers whose first workflow has stopped running.
 
 ## Decision
 

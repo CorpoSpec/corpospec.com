@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/sop.schema.json
+id: operations/sops/green-receipt
+entity: entity/company
+name: Receive and count green coffee
+category: procurement
+version: 1.0.0
+status: approved
+owner: people/team/remy-quillan
+objective: Track the purchase from importer lot to usable green weight.
+triggers:
+  - The importer delivers against a confirmed purchase.
+preconditions:
+  - The purchase lists bag count, nominal weight and delivered unit price.
+steps:
+  - ordinal: 1
+    action: Count sealed sacks, copy the import lot and compare total weight with the purchase.
+    assignments:
+      - role: people/roles/dispatch-lead
+        raci: responsible
+      - role: people/roles/owner
+        raci: accountable
+    acceptance_criterion: The receiving sheet records any shortage by sack number.
+  - ordinal: 2
+    action: Separate damaged sacks and sample the accepted lot against the approved cup profile.
+    assignments:
+      - role: people/roles/head-roaster
+        raci: responsible
+      - role: people/roles/dispatch-lead
+        raci: accountable
+    acceptance_criterion: The roaster records an accepted or held disposition for each lot.
+  - ordinal: 3
+    action: Enter only accepted kilograms in the stock ledger and match the invoice to the receipt.
+    assignments:
+      - role: people/roles/dispatch-lead
+        raci: responsible
+      - role: people/roles/owner
+        raci: accountable
+    acceptance_criterion: Received kilograms times the agreed unit price equal the supplier charge.
+postconditions:
+  - The store card shows available green weight by lot.
+control_basis: Purchase lot declaration and receiving policy
+effective_from: "2026-04-01"
+review_cadence: P12M
+next_review_due: "2027-04-01"

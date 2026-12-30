@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/policy.schema.json
+id: legal/policies/payout-fraud
+name: Protect host payout destinations
+status: active
+owner: people/team/teo-rill
+scope: Depot account changes and unsettled bookings
+description: >-
+  A change request cannot authorize its own transfer. The host desk and the
+  settlement approver use separate contact routes.
+effective_date: "2026-03-01"
+review_date: "2027-01-12"
+provisions:
+  - >-
+    Freeze transfers to a new destination until a reviewer reaches the verified
+    contact on file.
+  - >-
+    Record the reviewer, time and disposition in the restricted case log. Keep bank
+    details out of ticket notes.
+  - >-
+    Escalate conflicting ownership claims to the director. Release unrelated depots
+    on schedule.
+related_decisions:
+  - governance/decisions/0001-return-window

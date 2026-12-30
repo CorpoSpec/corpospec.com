@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/vendor.schema.json
+id: vendors/red-fern
+legal_name: Red Fern Metrology LLC
+display_name: Red Fern Metrology
+jurisdiction: US
+registered_address:
+  city: Warren
+  state: OH
+  country: US
+onboarded_at: "2024-01-08"
+status: active
+category: contractor
+relationship: vendor_only
+internal_owner: people/team/cal-mossby
+spend_currency: USD
+spend_per_year: 4800
+last_risk_assessment: vendors/risk-assessments/red-fern-2026
