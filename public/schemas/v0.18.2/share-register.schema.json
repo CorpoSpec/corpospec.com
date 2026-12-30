@@ -1,0 +1,179 @@
+{
+  "$defs": {
+    "IsoDate": {
+      "description": "ISO 8601 date (YYYY-MM-DD).",
+      "format": "date",
+      "type": "string"
+    },
+    "NotarialCert": {
+      "description": "Notarial certification record for the Gesellschafterliste.",
+      "properties": {
+        "certified_date": {
+          "$ref": "#/$defs/IsoDate"
+        },
+        "notary_name": {
+          "type": "string"
+        },
+        "urkundenrolle_no": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "notary_name",
+        "urkundenrolle_no",
+        "certified_date"
+      ],
+      "type": "object"
+    },
+    "PathRef": {
+      "description": "Path-based cross-reference relative to .corpospec/ root.\nPattern: `^[a-z0-9_-]+(/[a-z0-9_.-]+)+$`",
+      "pattern": "^[a-z0-9_-]+(/[a-z0-9_.-]+)+$",
+      "type": "string"
+    },
+    "RegisterEntry": {
+      "description": "One register entry per holder per stock class.",
+      "properties": {
+        "acquired_date": {
+          "$ref": "#/$defs/IsoDate"
+        },
+        "acquired_via": {
+          "$ref": "#/$defs/PathRef",
+          "description": "PathRef into the originating EquityTransaction.",
+          "x-corpospec-ref": [
+            "equity-transaction"
+          ]
+        },
+        "holder": {
+          "$ref": "#/$defs/PathRef",
+          "x-corpospec-ref": [
+            "stakeholder",
+            "shareholder"
+          ]
+        },
+        "quantity": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "serial_numbers": {
+          "description": "Serial-number ranges for AG / C-Corp certificates (where\napplicable; absent for GmbH).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "stock_class": {
+          "$ref": "#/$defs/PathRef",
+          "x-corpospec-ref": [
+            "stock-class"
+          ]
+        }
+      },
+      "required": [
+        "holder",
+        "stock_class",
+        "quantity",
+        "acquired_date",
+        "acquired_via"
+      ],
+      "type": "object"
+    },
+    "RegistryFilingRef": {
+      "description": "Registry-filing reference (Handelsregister for DE; equivalent for\nother jurisdictions).",
+      "properties": {
+        "document": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PathRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-corpospec-ref": [
+            "artefact"
+          ]
+        },
+        "filed_date": {
+          "$ref": "#/$defs/IsoDate"
+        },
+        "reference_number": {
+          "type": "string"
+        },
+        "registry": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "registry",
+        "reference_number",
+        "filed_date"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://corpospec.com/schemas/v0.18.2/share-register.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Share register / Gesellschafterliste record.",
+  "properties": {
+    "as_of": {
+      "$ref": "#/$defs/IsoDate",
+      "description": "Snapshot date."
+    },
+    "entity": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "entity"
+      ]
+    },
+    "entries": {
+      "items": {
+        "$ref": "#/$defs/RegisterEntry"
+      },
+      "type": "array"
+    },
+    "filed_with_registry": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RegistryFilingRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Filing at the commercial register (Handelsregister\nGesellschafterliste for DE GmbH)."
+    },
+    "id": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "self"
+      ]
+    },
+    "notarial_certification": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/NotarialCert"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Notarial attestation per § 40 Abs. 2 GmbHG."
+    },
+    "note": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "entity",
+    "as_of",
+    "entries"
+  ],
+  "title": "ShareRegister",
+  "type": "object",
+  "x-corpospec-pillar": "entity"
+}
