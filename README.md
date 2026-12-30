@@ -1,69 +1,44 @@
 # corpospec.com
 
-The open standard for **Company as Code** — published at [corpospec.com](https://corpospec.com).
+This repository builds [corpospec.com](https://corpospec.com/) with Astro and
+publishes the static site to GitHub Pages.
 
-This repository hosts:
+- The [specification](https://corpospec.com/spec/) describes the file layout, pillars and PathRefs.
+- The [guide](https://corpospec.com/guide/) walks through creating and validating a `.corpospec/` directory.
+- The [example](https://corpospec.com/example/) shows selected files from [ACME](content/examples/acme/). [Creator ACME](content/examples/creator-acme/) models a creator business.
+- The [schema browser](https://corpospec.com/schemas/) lists published versions. Each file in [public/schemas/](public/schemas/) has a stable URL such as [the v0.18.2 entity schema](https://corpospec.com/schemas/v0.18.2/entity.schema.json).
 
-- **The specification** (`/spec/`) — principles, pillars, PathRef grammar.
-- **The schemas** (`/schemas/v<version>/`) — versioned, immutable JSON Schemas. Each slug is served as raw JSON at `https://corpospec.com/schemas/v<version>/<slug>.schema.json`.
-- **The guide** (`/guide/`) — hands-on quickstart for adopting CorpoSpec in any repository.
-- **The example** (`/example/`) — a complete reference company (ACME) populated across every pillar.
+## Validate the examples
 
-The site is an Astro static build deployed to GitHub Pages.
+Install the validator from the [CorpoSpec Rust workspace](https://github.com/CorpoSpec/corpospec)
+with a current stable Rust toolchain. Run the following from the root of this site repository.
 
-## Repo layout
-
-```
-corpospec.com/
-├── .github/workflows/
-│   └── pages.yml            # Astro build + GitHub Pages deploy
-├── content/
-│   └── examples/acme/       # Reference company, rendered at /example/
-├── public/
-│   ├── CNAME                # corpospec.com
-│   └── schemas/             # Versioned schema artefacts (served raw)
-│       └── v0.7.1/
-│           ├── *.schema.json
-│           └── context.jsonld
-├── src/
-│   ├── layouts/BaseLayout.astro
-│   ├── lib/                 # Schema introspection helpers
-│   ├── pages/
-│   │   ├── index.astro
-│   │   ├── spec/
-│   │   ├── guide/
-│   │   ├── example/
-│   │   └── schemas/
-│   └── styles/global.css
-├── astro.config.mjs
-├── package.json
-└── LICENSE
+```sh
+cargo install --locked --git https://github.com/CorpoSpec/corpospec.git corpospec-validate
+corpospec-validate validate . --corpospec-dir content/examples/acme
+corpospec-validate validate . --corpospec-dir content/examples/creator-acme
 ```
 
-## Source of truth
+The snapshots target earlier schema versions. A newer validator may report
+version warnings and completeness suggestions. In a repository with its own
+`.corpospec/manifest.yaml`, run `corpospec-validate validate .`.
 
-JSON Schemas in `public/schemas/v*/` are **not hand-written**. They are generated from the Rust types in [`beevelop/UNSTARTER`](https://github.com/beevelop/UNSTARTER)'s `corpospec-types` crate, pushed here as part of the tagged release pipeline, and immutable once written.
+## Run the site
 
-- **Schema definitions:** `corpospec/crates/corpospec-types/` in UNSTARTER.
-- **Generator CLI:** `corpospec/crates/corpospec-validate/` in UNSTARTER, subcommand `generate-schemas`.
-- **Publish flow:** UNSTARTER's `.github/workflows/release-deploy.yml` regenerates schemas on every `v*.*.*` tag, attaches a tarball + checksums to the GitHub Release, and pushes a new `public/schemas/v{version}/` directory here via an SSH deploy key. The push refuses to proceed if the directory already exists.
+Use Node.js 24 and the pnpm version pinned in [package.json](package.json).
 
-## Local development
-
-```bash
-# Requires Node 22+ and pnpm 10+
-pnpm install
-pnpm dev           # http://localhost:4321
-pnpm build         # writes ./dist
-pnpm astro check   # typecheck
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-## Licence
+Open [localhost:4321](http://localhost:4321). Run `pnpm check` for diagnostics
+and `pnpm build` to generate the site in `dist/`.
 
-[MIT](LICENCE). The specification, schemas, documentation, and site code are all open.
+## Contribute
 
-## Contributing
+See [CONTRIBUTING.md](CONTRIBUTING.md) for site changes and schema publication.
+The [reference implementation](https://github.com/CorpoSpec/corpospec) owns
+the Rust types, schema generator and validator. Published schema files are immutable.
 
-Spec evolution happens upstream in [`beevelop/UNSTARTER`](https://github.com/beevelop/UNSTARTER) (Rust types + generator + validator). Site-level changes — docs wording, layout, new pages — are welcome via PR here. See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-Do **not** hand-edit files under `public/schemas/v*/`. They are released artefacts. To propose a schema change, open a PR against the Rust types in UNSTARTER.
+This site is available under the [MIT license](LICENSE).

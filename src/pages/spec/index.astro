@@ -8,7 +8,7 @@ const byPillar = latest ? listSlugsByPillar(latest) : [];
 // Named pillars exclude the synthetic "root" group used for repository
 // metadata (only the manifest belongs there). The `creator` pillar is
 // conditional — it activates only when an entity declares
-// `business_type: creator_business` (BDR 0053/0054/0055).
+// `business_type: creator_business`.
 const NAMED_PILLARS = PILLARS.filter((p) => p.id !== "root");
 ---
 
@@ -58,15 +58,15 @@ const NAMED_PILLARS = PILLARS.filter((p) => p.id !== "root");
     </div>
     <div class="principle">
       <h4>VERSIONED, IMMUTABLE</h4>
-      <p>Every <code>{latest ?? "v0.13.1"}</code> schema URL serves the same bytes forever. Consumers pin once and never break.</p>
+      <p>Published schema URLs are immutable. Pin the version you use and review changes before upgrading.</p>
     </div>
   </div>
 
   <h2>PathRef</h2>
   <div class="prose">
     <p>
-      A PathRef is a path relative to the <code>.corpospec/</code> root, without the leading
-      slash and without a file extension. It identifies exactly one entity.
+      A local PathRef identifies a record by ID or by its path relative to
+      <code>.corpospec/</code>, without the leading slash or file extension.
     </p>
     <pre><code><span class="c"># In governance/decisions/0042-pricing-model.md</span>
 <span class="k">decision_makers:</span>
@@ -76,38 +76,34 @@ const NAMED_PILLARS = PILLARS.filter((p) => p.id !== "root");
   - <span class="s">governance/decisions/0017-launch-pricing</span>
 </code></pre>
     <p>
-      Validation tools resolve PathRefs to real files at validation time. Broken references
-      fail the build.
+      When checking a YAML record, the reference validator looks for a matching
+      local ID before trying the file path. Cross-repository references receive
+      a syntax check without a remote lookup.
     </p>
     <p>
-      Every PathRef field declares the entity type it points to via the
-      <code>x-corpospec-ref</code> schema keyword. A field is not just "a path" —
-      it is a typed edge to a known kind of entity, so the whole company is a
-      traversable graph. The schema below says <code>owner</code> resolves to a
-      <code>person</code> and <code>account</code> to a <code>coa</code> entry;
-      a field may list several targets when the reference is polymorphic.
+      The <code>x-corpospec-ref</code> keyword lists possible targets.
+      For example, <code>owner</code> can point to a <code>person</code>
+      and <code>account</code> to a <code>coa</code> entry. A field may
+      allow several types of record.
     </p>
     <pre><code><span class="k">"owner":</span>     &lbrace; <span class="k">"$ref":</span> <span class="s">"#/$defs/PathRef"</span>, <span class="k">"x-corpospec-ref":</span> [<span class="s">"person"</span>] &rbrace;
 <span class="k">"account":</span>   &lbrace; <span class="k">"$ref":</span> <span class="s">"#/$defs/PathRef"</span>, <span class="k">"x-corpospec-ref":</span> [<span class="s">"coa"</span>] &rbrace;
 <span class="k">"counterparty":</span> &lbrace; <span class="k">"$ref":</span> <span class="s">"#/$defs/PathRef"</span>, <span class="k">"x-corpospec-ref":</span> [<span class="s">"vendor"</span>, <span class="s">"customer"</span>] &rbrace;
 </code></pre>
     <p>
-      Two targets are reserved: <code>self</code> for an entity's own identity
-      field, and <code>artefact</code> for references to opaque files (a signed
-      PDF, a Markdown body) that are not CorpoSpec entities. The
-      <a href={`/schemas/${latest ?? "v0.16.0"}/explore`}>schema explorer</a>
-      derives its full relationship graph from these declarations — no edge list
-      is hand-maintained.
+      The reserved target <code>self</code> marks an entity's own identity
+      field. The <code>artefact</code> target describes files such as a signed
+      PDF. The <a href={latest ? `/schemas/${latest}/explore/` : "/schemas/"}>schema explorer</a>
+      shows how records relate to each other.
     </p>
   </div>
 
   <h2>Pillars</h2>
   <p class="prose">
-    Fourteen pillars cover every company. A fifteenth — <em>creator</em> — activates
-    when an entity declares <code>business_type: creator_business</code>, adding
-    channels, audience, content, sponsorships, and digital products. Every YAML
-    file in a CorpoSpec repository belongs to exactly one pillar. Pillar
-    directories organise files; schemas define their shape.
+    Use the pillars that describe your company and list them in <code>manifest.yaml</code>.
+    For example, an entity with <code>business_type: creator_business</code>
+    can use the <em>creator</em> pillar to record channels, audiences, content,
+    sponsorships and digital products.
   </p>
 
   <div class="legend">
@@ -135,7 +131,7 @@ const NAMED_PILLARS = PILLARS.filter((p) => p.id !== "root");
   ))}
 
   <h2>Repository layout</h2>
-  <p class="prose">A CorpoSpec repository has a single top-level directory: <code>.corpospec/</code>. Each pillar maps to a subdirectory.</p>
+  <p class="prose">The following example shows selected pillar directories under <code>.corpospec/</code>.</p>
 
   <div class="tree">
 <pre style="background:none;border:0;padding:0;margin:0;color:inherit;">.corpospec/
@@ -213,13 +209,15 @@ const NAMED_PILLARS = PILLARS.filter((p) => p.id !== "root");
   <h2>Validation</h2>
   <div class="prose">
     <p>
-      CorpoSpec ships a reference validator — <code>corpospec-validate</code>, a Rust CLI
-      that generates schemas from canonical types at build time and validates every YAML
-      file against its pillar's schema.
+      The <a href="https://github.com/CorpoSpec/corpospec">CorpoSpec Rust workspace</a>
+      contains the document types, schema generator and <code>corpospec-validate</code>.
+      Follow the <a href="/guide/">quickstart</a> to install the validator and check a repository.
     </p>
     <p>
-      Third-party validators work too, as long as they speak JSON Schema Draft 2020-12
-      and can resolve <code>https://corpospec.com/schemas/&lt;version&gt;/*</code>.
+      A JSON Schema Draft 2020-12 validator can check a parsed YAML document
+      against its <a href="/schemas/">published schema</a>. The reference validator
+      also checks local references, consistency across pillars and the structure
+      of Markdown decision records. It reports suggestions for incomplete records separately.
     </p>
   </div>
 </BaseLayout>

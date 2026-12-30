@@ -6,7 +6,9 @@ import { listVersions } from "../../lib/schemas.ts";
 
 const tree = buildTree();
 const { files, dirs } = countFiles();
-const latest = listVersions()[0] ?? "v0.13.1";
+const latest = listVersions()[0];
+const schemaUrl = latest ? `/schemas/${latest}/` : "/schemas/";
+const examplesUrl = "https://github.com/CorpoSpec/corpospec.com/tree/main/content/examples";
 
 // Highlight files — rendered inline below the tree. Kept short to stay scannable.
 const highlights: Array<{ title: string; path: string; note: string }> = [
@@ -18,7 +20,7 @@ const highlights: Array<{ title: string; path: string; note: string }> = [
   {
     title: "Entity — legal identity",
     path: "entity/company.yaml",
-    note: "Legal name, registered address, officers, jurisdiction PathRef.",
+    note: "Legal name, registered address, jurisdiction and references to the founders.",
   },
   {
     title: "People — team member",
@@ -28,17 +30,17 @@ const highlights: Array<{ title: string; path: string; note: string }> = [
   {
     title: "Governance — decision record",
     path: "governance/decisions/0001-entity-formation.md",
-    note: "Architecture decision as a markdown file with YAML frontmatter.",
+    note: "A business decision recorded in Markdown with YAML frontmatter.",
   },
   {
     title: "Financial — model",
     path: "financials/model.yaml",
-    note: "Plan, actuals, and forecasts via PathRef into sibling directories.",
+    note: "Income statement and balance sheet for the reporting period.",
   },
   {
     title: "Metrics — definition",
     path: "metrics/definitions/mrr.yaml",
-    note: "Formula, unit, owner. Metrics are defined once, referenced many times.",
+    note: "Monthly recurring revenue, its formula, data source and related metrics.",
   },
 ];
 
@@ -76,8 +78,8 @@ const displayTree = prune(tree, 4);
 ---
 
 <BaseLayout
-  title="ACME — a complete CorpoSpec example"
-  description="A reference CorpoSpec repository populated across every pillar. Inspect the file tree and sample files."
+  title="ACME — a CorpoSpec example"
+  description="Inspect a fictional company's file tree, team records, business decisions, financial model and metrics."
   active="example"
 >
   <section class="hero">
@@ -85,22 +87,24 @@ const displayTree = prune(tree, 4);
       <span class="badge">Example</span>
       <span>Reference repository</span>
     </div>
-    <h1>ACME — a complete CorpoSpec example</h1>
+    <h1>ACME — a CorpoSpec example</h1>
     <p class="lead">
-      ACME is a fictional company whose <code>.corpospec/</code> repository populates
-      every pillar. Use it as a template or a sanity check when you shape your own
-      repository. {files} files across {dirs} directories.
+      ACME is a fictional software company. Its <code>.corpospec/</code>
+      directory contains {files} files across {dirs} directories.
+      For a business that earns revenue from content and sponsorships,
+      see <a href={`${examplesUrl}/creator-acme`}>Creator ACME</a>.
     </p>
     <div class="cta-row">
       <a class="btn btn--primary" href="/guide/">Follow the quickstart →</a>
-      <a class="btn btn--ghost" href={`/schemas/${latest}/`}>Cross-reference the schemas</a>
+      <a class="btn btn--ghost" href={schemaUrl}>Browse the latest schemas</a>
     </div>
   </section>
 
   <h2>Repository layout</h2>
   <p class="prose">
-    Trimmed to a few files per directory for readability. The full tree lives under
-    <code>content/examples/acme/</code> in the corpospec.com site repo.
+    This view shows a few files per directory. Browse the
+    <a href={`${examplesUrl}/acme`}>full ACME snapshot</a> on GitHub.
+    Its files may reference earlier schema versions.
   </p>
   <div class="tree">
 <pre style="background:none;border:0;padding:0;margin:0;color:inherit;" set:html={`<span class="dir">.corpospec/</span>\n${renderTree(displayTree, 1)}`}></pre>
@@ -130,14 +134,14 @@ const displayTree = prune(tree, 4);
     <a class="card" href="/guide/">
       <div class="card__eyebrow">Guide</div>
       <div class="card__title">Hands-on quickstart</div>
-      <p class="card__desc">From empty directory to validating CorpoSpec repo in ten minutes.</p>
+      <p class="card__desc">Create a company, link a team member to a decision and validate the repository.</p>
     </a>
     <a class="card" href="/spec/">
       <div class="card__eyebrow">Spec</div>
       <div class="card__title">Read the principles</div>
       <p class="card__desc">DRY, KISS, PathRef by default. A short set of rules.</p>
     </a>
-    <a class="card" href={`/schemas/${latest}/`}>
+    <a class="card" href={schemaUrl}>
       <div class="card__eyebrow">Schemas</div>
       <div class="card__title">Browse every schema</div>
       <p class="card__desc">Pillar-grouped. Fields with types, required markers, descriptions.</p>

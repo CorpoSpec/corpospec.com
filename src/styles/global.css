@@ -1,9 +1,7 @@
 /* ─── CorpoSpec.com — documentation-first design system ────────────────── */
 
 :root {
-  /* Palette — warm neutral ink on ivory, with a cool indigo accent.
-     Deliberately unlike unstarter.com (cold near-black). Establishes the
-     spec as a distinct, reference-document-style surface. */
+  /* Palette — warm neutral ink on ivory, with a cool indigo accent. */
   --ink:        #12131a;
   --ink-soft:   #3d4050;
   --muted:      #6b6f82;
