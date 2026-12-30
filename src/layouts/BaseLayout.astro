@@ -20,7 +20,8 @@ const {
 } = Astro.props;
 
 const pageUrl = canonical ?? new URL(Astro.url.pathname, Astro.site ?? "https://corpospec.com").toString();
-const specRepo = "https://github.com/corpospec/corpospec.com";
+const specRepo = "https://github.com/CorpoSpec/corpospec";
+const siteRepo = "https://github.com/CorpoSpec/corpospec.com";
 ---
 
 <!doctype html>
@@ -68,9 +69,9 @@ const specRepo = "https://github.com/corpospec/corpospec.com";
         <strong>CorpoSpec</strong> — open standard for Company&nbsp;as&nbsp;Code.
       </span>
       <span>
-        <a href={specRepo} rel="noopener">Source on GitHub</a>
+        <a href={siteRepo} rel="noopener">Site source</a>
         &nbsp;·&nbsp;
-        <a href={`${specRepo}/issues`} rel="noopener">Issues</a>
+        <a href={`${siteRepo}/blob/main/CONTRIBUTING.md`} rel="noopener">Contribute</a>
         &nbsp;·&nbsp;
         <a href="/spec/">Spec</a>
       </span>

@@ -10,7 +10,7 @@ const totalSlugs = byPillar.reduce((n, g) => n + g.slugs.length, 0);
 // Pillars excluding the synthetic "root" group used for repository metadata
 // (only the manifest belongs there). The conceptual model is the named
 // pillars. `creator` is conditional — it activates only when an entity
-// declares `business_type: creator_business` (BDR 0053/0054/0055).
+// declares `business_type: creator_business`.
 const NAMED_PILLARS = PILLARS.filter((p) => p.id !== "root");
 ---
 
@@ -47,7 +47,7 @@ const NAMED_PILLARS = PILLARS.filter((p) => p.id !== "root");
     <a class="card" href={latest ? `/schemas/${latest}/` : "/schemas/"}>
       <div class="card__eyebrow"><span class="pill-dot" style="color: var(--pillar-governance);"></span>Schemas</div>
       <div class="card__title">{totalSlugs} versioned JSON Schemas {latest ? `· ${latest}` : ""}</div>
-      <p class="card__desc">Draft 2020-12. Versioned URLs are immutable. Works with every YAML language server.</p>
+      <p class="card__desc">Use a versioned Draft 2020-12 schema URL to check a YAML document in a compatible editor.</p>
     </a>
     <a class="card" href={latest ? `/schemas/${latest}/explore/` : "/schemas/"}>
       <div class="card__eyebrow"><span class="pill-dot" style="color: var(--pillar-market);"></span>Explorer</div>
@@ -57,23 +57,23 @@ const NAMED_PILLARS = PILLARS.filter((p) => p.id !== "root");
     <a class="card" href="/guide/">
       <div class="card__eyebrow"><span class="pill-dot" style="color: var(--pillar-product);"></span>Guide</div>
       <div class="card__title">Hands-on quickstart</div>
-      <p class="card__desc">Add <code>.corpospec/</code> to your repo in ten minutes. Includes editor wiring and validation.</p>
+      <p class="card__desc">Create a <code>.corpospec/</code> directory, link records and validate them locally.</p>
     </a>
     <a class="card" href="/example/">
       <div class="card__eyebrow"><span class="pill-dot" style="color: var(--pillar-financials);"></span>Example</div>
-      <div class="card__title">ACME — a complete sample company</div>
-      <p class="card__desc">All pillars populated. A reference for what a well-structured CorpoSpec repo looks like.</p>
+      <div class="card__title">ACME — a sample company</div>
+      <p class="card__desc">Read a fictional company's records, from its legal identity to its monthly revenue metric.</p>
     </a>
-    <a class="card" href="https://github.com/corpospec/corpospec.com" rel="noopener">
+    <a class="card" href="https://github.com/CorpoSpec/corpospec" rel="noopener">
       <div class="card__eyebrow"><span class="pill-dot" style="color: var(--pillar-legal);"></span>Source</div>
-      <div class="card__title">GitHub — corpospec/corpospec.com</div>
-      <p class="card__desc">This site, every published schema version, and the ingest pipeline. All open source.</p>
+      <div class="card__title">CorpoSpec on GitHub</div>
+      <p class="card__desc">Inspect the Rust types, schema generator and validator, or try the public examples.</p>
     </a>
   </div>
 
   <h2>Pillars, one company</h2>
   <p class="prose">
-    Every pillar maps to a directory under <code>.corpospec/</code>. Each file is a single entity or document validated against its JSON Schema. References between entities are PathRefs — <code>people/team/alex</code> — never copied attributes. The <em>creator</em> pillar activates only when an entity declares <code>business_type: creator_business</code>.
+    A pillar groups related documents under <code>.corpospec/</code>. PathRefs such as <code>people/team/alex</code> link records across pillars. The <em>creator</em> pillar describes channels, videos and sponsorships for companies with <code>business_type: creator_business</code>.
   </p>
   <div class="legend">
     {NAMED_PILLARS.map((p) => (
@@ -83,7 +83,11 @@ const NAMED_PILLARS = PILLARS.filter((p) => p.id !== "root");
     ))}
   </div>
 
-  <h2>Pin a version in your YAML</h2>
-  <p class="prose">Versioned URLs are immutable. Add this header to any CorpoSpec YAML file:</p>
-  <pre><code><span class="c"># yaml-language-server: $schema=</span><span class="s">https://corpospec.com/schemas/{latest ?? "v0.13.1"}/entity.schema.json</span></code></pre>
+  {latest && (
+    <>
+      <h2>Pin a version in your YAML</h2>
+      <p class="prose">Add this comment to <code>.corpospec/entity/company.yaml</code> to select the {latest} entity schema in a compatible editor.</p>
+      <pre><code><span class="c"># yaml-language-server: $schema=</span><span class="s">https://corpospec.com/schemas/{latest}/entity.schema.json</span></code></pre>
+    </>
+  )}
 </BaseLayout>
