@@ -77,6 +77,7 @@ export function agentCatalog() {
       quickstart: absolute("/guide/"),
       specification: absolute("/spec/"),
       flows: absolute("/guide/flows/"),
+      lifecycle: absolute("/guide/lifecycle/"),
       releases: absolute("/schemas/"),
       llms: absolute("/llms.txt"),
       llms_full: absolute("/llms-full.txt"),

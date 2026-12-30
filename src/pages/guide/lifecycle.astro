@@ -1,0 +1,282 @@
+---
+import DocsLayout from "../../layouts/DocsLayout.astro";
+import DocsCode from "../../layouts/DocsCode.astro";
+import SubscriptionChart from "../../components/SubscriptionChart.astro";
+
+const revision = "078b86a969df063f5c1544a43a19c7feaf4c5153";
+const source = `https://github.com/CorpoSpec/corpospec/blob/${revision}`;
+const plans = `${source}/examples/flows/lifecycle`;
+const stages = [
+  ["operate", "Observed", "Missing"],
+  ["settle", "Observed", "Blocked"],
+  ["recover", "Observed", "Blocked"],
+  ["renew", "Observed", "Blocked"],
+  ["retire", "Missing", "Blocked"],
+  ["transfer", "Blocked", "Blocked"],
+];
+const sections = [
+  { id: "review", label: "Renewal review" },
+  { id: "run", label: "Check the records" },
+  { id: "retire", label: "Missing evidence" },
+  { id: "dates", label: "Compare dates" },
+  { id: "fields", label: "Inspect fields" },
+  { id: "plans", label: "Other companies" },
+  { id: "subscription", label: "Simulate shutdown" },
+];
+---
+
+<DocsLayout
+  title="What blocks a marketplace renewal?"
+  description="Relay Market connects equipment depots with renters. Its records satisfy the renewal checks on June 5. Run the same plan on July 6 to see how one overdue risk review affects four stages."
+  active="guide"
+  guidePage="lifecycle"
+  sections={sections}
+>
+  <section id="review">
+    <h2>Read the renewal review</h2>
+    <p>
+      The <a href={`${plans}/marketplace.json`}>marketplace plan</a> asks whether
+      <a href="/example/relay/">Relay Market</a> can trace payments to bank records and show that the team
+      completed its incident follow-up. Both checks depend on a current risk register.
+    </p>
+    <table>
+      <caption>Six of the plan’s ten stages, evaluated against the same 42 records</caption>
+      <thead>
+        <tr><th scope="col">Stage</th><th scope="col">June 5, 2026</th><th scope="col">July 6, 2026</th></tr>
+      </thead>
+      <tbody>
+        {stages.map(([id, june, july]) => (
+          <tr>
+            <th scope="row">{id}</th>
+            <td data-status={june}>{june}</td>
+            <td data-status={july}>{july}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p>
+      <strong>Observed</strong> means the records satisfy the stage’s checks and prerequisites.
+      <strong>Missing</strong> means a check lacks evidence. <strong>Blocked</strong> points to an unmet
+      prerequisite. The CLI evaluates the records you supply. It cannot verify that money moved or authorize renewal.
+    </p>
+  </section>
+
+  <section id="run">
+    <h2>Check the June records</h2>
+    <p>
+      Start in a new directory with Git and Rust. Build the <a href="https://github.com/CorpoSpec/corpospec/tree/main"
+        >CorpoSpec CLI</a> and use the examples from the same revision. These commands use a Unix shell.
+    </p>
+    <DocsCode
+      lang="bash"
+      label="Build the matching CLI"
+      code={`git clone https://github.com/CorpoSpec/corpospec.git
+cd corpospec
+git checkout --detach ${revision}
+cargo build --locked -p corpospec-cli --target-dir target
+export PATH="$PWD/target/debug:$PATH"`}
+    />
+    <DocsCode
+      lang="bash"
+      label="Require renewal evidence"
+      code={`corpospec lifecycle . --corpospec-dir examples/relay \\
+  --plan examples/flows/lifecycle/marketplace.json \\
+  --as-of 2026-06-05 --require renew --html review.html`}
+    />
+    <p>
+      Eight stages pass, including <code>renew</code>. Open <code>review.html</code> locally.
+      Follow the prerequisites from <code>renew</code> through <code>settle</code> and <code>recover</code>
+      to <code>operate</code>. Choose a new HTML filename on each run. The CLI refuses to overwrite an existing file.
+    </p>
+  </section>
+
+  <section id="retire">
+    <h2>Distinguish missing evidence from a blocked stage</h2>
+    <p>
+      June’s renewal check succeeds even though Relay has no wind-down checklist or retention schedule.
+      Require <code>retire</code> to make that gap fail the command.
+    </p>
+    <DocsCode
+      lang="bash"
+      label="Expect exit code 1"
+      code={`corpospec lifecycle . --corpospec-dir examples/relay \\
+  --plan examples/flows/lifecycle/marketplace.json \\
+  --as-of 2026-06-05 --require retire`}
+    />
+    <p>
+      Change <code>retire</code> to <code>transfer</code> and run it again. It also exits with code 1.
+      Transfer must wait for retirement, and Relay still needs a corporate transition record.
+      To see all ten stages pass, try the <a href={`${source}/crates/corpospec-report/TRANSITION.md`}>handover exercise</a>.
+      It adds five linked records to a temporary copy. Withhold the retention schedule to see why an
+      acquisition record alone cannot satisfy the plan.
+    </p>
+  </section>
+
+  <section id="dates">
+    <h2>Catch a change without editing a record</h2>
+    <p>
+      Compare the same snapshot at two dates. The <a href={`${source}/examples/relay/governance/risk/register.yaml`}
+        >risk register</a> has an <code>as_of</code> date of June 5. By July 6 it is 31 days old.
+      The plan allows 30 days, even though the next individual risk reviews are due in November.
+    </p>
+    <DocsCode
+      lang="bash"
+      label="Report lost evidence and exit 1"
+      code={`corpospec lifecycle . --corpospec-dir examples/relay \\
+  --plan examples/flows/lifecycle/marketplace.json \\
+  --baseline examples/relay --baseline-as-of 2026-06-05 \\
+  --as-of 2026-07-06 --deny-regression --html july.html`}
+    />
+    <p>
+      The report flags <code>operate</code> as missing and <code>settle</code>, <code>recover</code> and
+      <code>renew</code> as blocked. All four were previously observed. Use <code>--deny-regression</code>
+      in CI to fail when any observed stage loses that status. To compare actual revisions, supply a saved
+      company directory as the baseline. The dates control freshness checks only.
+    </p>
+  </section>
+
+  <section id="fields">
+    <h2>Inspect the fields behind a result</h2>
+    <p>
+      Search for <code>risks.owner</code> in the HTML field explorer. The <code>risk-register</code>
+      entry opens automatically. You can also inspect it from the terminal.
+    </p>
+    <DocsCode
+      lang="bash"
+      label="Compare usage with the schema"
+      code={`corpospec report fields . --corpospec-dir examples/relay \\
+  --schema risk-register
+corpospec schema show risk-register`}
+    />
+    <p>
+      The count beside <code>risks.owner</code> is one because both risks appear in a single document.
+      A zero for <code>risks.description</code> is valid. The field is optional. Replace
+      <code>--schema risk-register</code> with <code>--sources</code> to locate the file containing
+      <code>/risks/owner</code> in a private index of all source paths.
+    </p>
+    <p>
+      To explore the full catalog, omit the plan and its checks. For the actual field values,
+      open the interactive terminal.
+    </p>
+    <DocsCode
+      lang="bash"
+      label="Browse company data"
+      code={`corpospec lifecycle . --corpospec-dir examples/relay --html catalog.html
+corpospec tui . --corpospec-dir examples/relay`}
+    />
+    <p>
+      Press <code>8</code> for Data, then <code>y</code> for YAML. Type <code>/mitigation</code> and
+      press Enter to reveal a match. Switch to <code>i</code> for the inventory or <code>a</code> for the
+      report data. Press <code>7</code> and Enter to validate the records. Quit with <code>q</code>.
+    </p>
+    <p>
+      To find gaps across the eight examples, open the combined field inventory and select
+      <strong>Unused fields</strong>. The examples use 2,034 of 4,246 field paths across 103 of 165
+      published record types. An unused field may apply to another kind of business.
+    </p>
+    <DocsCode
+      lang="bash"
+      label="Count fields across eight examples"
+      code={`corpospec report fields examples --corpospec-dir acme --also creator-acme \\
+  --also fieldwork --also forge --also relay --also roastery \\
+  --also studio --also swim --html fields.html`}
+    />
+    <p>
+      The inventory adds record counts and keeps the companies separate. A person in another directory
+      cannot supply a missing service owner. See the <a href={`${source}/crates/corpospec-report/LIFECYCLE.md`}
+        >schema test</a> for a way to exercise every canonical path with temporary records.
+    </p>
+    <p>
+      For a separate company briefing, install Typst and run the PDF report. Keep reports and terminal
+      output from real companies private.
+    </p>
+    <DocsCode
+      lang="bash"
+      label="Generate a company briefing"
+      code={`corpospec report generate . --corpospec-dir examples/relay \\
+  --output relay-briefing.pdf`}
+    />
+  </section>
+
+  <section id="plans">
+    <h2>Try a different company and plan</h2>
+    <p>
+      Acme’s <a href={`${source}/examples/acme/operations/releases/server-1-8-0.yaml`}>release record</a>
+      says <code>passed_with_caveats</code>. The <a href={`${plans}/release.json`}>release plan</a>
+      requires an unconditional <code>passed</code>. The <code>accept</code> check fails and blocks
+      <code>expand</code>, even though the release is already marked as released.
+    </p>
+    <DocsCode
+      lang="bash"
+      label="Expect a conditional review to fail"
+      code={`corpospec lifecycle . --corpospec-dir examples/acme \\
+  --plan examples/flows/lifecycle/release.json --require accept`}
+    />
+    <p>
+      The <a href={`${plans}/creator.json`}>creator plan</a> traces sponsorships to videos and revenue
+      streams, then checks monthly observations for both sponsorship and product revenue.
+      <a href="/example/creator-acme/">The creator company</a> passes all four stages.
+    </p>
+    <DocsCode
+      lang="bash"
+      label="Check creator revenue records"
+      code={`corpospec lifecycle . --corpospec-dir examples/creator-acme \\
+  --plan examples/flows/lifecycle/creator.json --require review`}
+    />
+    <p>
+      Run <code>corpospec lifecycle --schema</code> for the plan format. Start with one decision.
+      Use <code>after</code> to name its prerequisites and <code>links_to</code> to require a reference to
+      another record. Keep the plan outside your company data directory.
+    </p>
+  </section>
+
+  <section id="subscription">
+    <h2>Simulate a subscription through shutdown</h2>
+    <p>
+      A lifecycle plan checks a snapshot. To see the cost of a decision over time, run the
+      <a href={`${source}/examples/flows/subscription.json`}>hosted notebook model</a>.
+      It follows onboarding, billing, collections, cancellation, exports and erasure for ten months.
+    </p>
+    <DocsCode
+      lang="bash"
+      label="Compare three service scenarios"
+      code={`corpospec flow compare examples/flows/subscription.json --format json`}
+    />
+    <SubscriptionChart />
+    <p>
+      Both continuing services end with 14 active accounts. The team with less time for onboarding
+      delivered 26 fewer subscriber-months and collected USD 390 less. In the retirement scenario,
+      service stops in month five. Outstanding work keeps the business from closing until month nine.
+    </p>
+    <p>
+      Inspect <a href={`${source}/crates/corpospec-ontology/SUBSCRIPTION.md`}>the assumptions and 49 checks</a>
+      before adapting the program. These are simulated events. The CLI makes no changes to customer accounts.
+    </p>
+  </section>
+</DocsLayout>
+
+<style>
+  table {
+    width: 100%;
+    margin: 22px 0;
+    border-collapse: collapse;
+    text-align: left;
+    color: var(--ink-soft);
+    font-size: clamp(13px, 2.4vw, 15px);
+  }
+  caption {
+    color: var(--ink-soft);
+    text-align: left;
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+  th, td {
+    border-bottom: 1px solid var(--rule);
+    padding: 9px clamp(4px, 1.2vw, 16px);
+  }
+  thead { background: var(--surface); }
+  th { font-weight: 600; }
+  th[scope="row"] { font: 500 .94em var(--font-mono); }
+  td[data-status="Observed"] { color: var(--accent-ink); }
+  td[data-status="Missing"] { font-weight: 650; color: var(--ink); }
+</style>

@@ -7,11 +7,11 @@ interface Props {
   title: string;
   description: string;
   active: "guide" | "spec" | "agents";
-  flowGuide?: boolean;
+  guidePage?: "flows" | "lifecycle";
   sections: { id: string; label: string }[];
 }
 
-const { title, description, active, sections, flowGuide = false } = Astro.props;
+const { title, description, active, sections, guidePage } = Astro.props;
 const latest = latestVersion();
 const guide = active === "guide";
 const agents = active === "agents";
@@ -33,9 +33,14 @@ const agents = active === "agents";
       </ol>
       <div class="related">
         {!agents && <a href="/agents/"><Icon name="node" size={16} />AI agent guide</a>}
-        {guide && <a href={flowGuide ? "/guide/" : "/guide/flows/"}>
-          <Icon name={flowGuide ? "book" : "branch"} size={16} />
-          {flowGuide ? "Quickstart guide" : "Value flow guide"}
+        {guidePage && <a href="/guide/">
+          <Icon name="book" size={16} /> Quickstart guide
+        </a>}
+        {guide && guidePage !== "flows" && <a href="/guide/flows/">
+          <Icon name="branch" size={16} /> Value flow guide
+        </a>}
+        {guide && guidePage !== "lifecycle" && <a href="/guide/lifecycle/">
+          <Icon name="branch" size={16} /> Lifecycle guide
         </a>}
         <a href={guide ? "/spec/" : "/guide/"}>
           <Icon name="book" size={16} />
@@ -51,8 +56,9 @@ const agents = active === "agents";
     <article>
       <header id="overview">
         <div class="intro-line">
-          {flowGuide ? (
-            <><a href="/guide/" class="eyebrow">Guide</a><span class="version">Value flows v1</span></>
+          {guidePage ? (
+            <><a href="/guide/" class="eyebrow">Guide</a>
+            <span class="version">{guidePage === "flows" ? "Value flows v1" : "Lifecycle v1"}</span></>
           ) : (
             <><span class="eyebrow">{agents ? "AI agent guide" : guide ? "Quickstart guide" : "Reference"}</span>
             <a class="version" href={`/schemas/${latest}/`}>{latest}</a></>
