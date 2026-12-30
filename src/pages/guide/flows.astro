@@ -3,7 +3,7 @@ import DocsLayout from "../../layouts/DocsLayout.astro";
 import DocsCode from "../../layouts/DocsCode.astro";
 
 // Link the inputs and interpreter used for these results together.
-const revision = "658f27b84c88abdc34a584532069c7adf97262d3";
+const revision = "5766a2cf4610cf799feb849760b232f2dcc3701b";
 const source = `https://github.com/CorpoSpec/corpospec/blob/${revision}`;
 const outcomes = [
   { label: "Regular hours", shipped: 6, inspection: 2, waiting: 4 },
@@ -15,7 +15,10 @@ const sections = [
   { id: "deadline", label: "Test the deadline" },
   { id: "cash", label: "Cash and crates" },
   { id: "settlement", label: "Store settlement" },
+  { id: "currencies", label: "Currency conversion" },
   { id: "dispatch", label: "Shipment approval" },
+  { id: "rework", label: "Repacking limits" },
+  { id: "provider", label: "HTTPS provider" },
   { id: "record", label: "Company records" },
   { id: "rust", label: "Rust components" },
 ];
@@ -138,6 +141,32 @@ cargo run --locked -p corpospec-cli -- group reconcile examples/flows/group-dist
     </p>
   </section>
 
+  <section id="currencies">
+    <h2>Find a one-cent error</h2>
+    <p>
+      The store now collects dollars in one account and pays the factory in euro cents from another.
+      The <a href={`${source}/examples/flows/portfolio-store.json`}>two-account statement</a> quotes
+      USD 1 for 80 euro cents on day two. The USD 6 payment should cost 480 euro cents.
+    </p>
+    <DocsCode
+      lang="bash"
+      label="Check both store accounts"
+      code={`cargo run --locked -p corpospec-cli -- group reconcile \\
+  examples/flows/group-distribution.json examples/flows/portfolio-store.json --format json`}
+    />
+    <p>
+      In a local copy of the statement, change the recorded amount on <code>line-3</code> from
+      <code>-480</code> to <code>-479</code>. Leave the expected payment unchanged.
+      Run the command with your copy. Both amounts round to USD 6, yet <code>supply-2</code> fails
+      by one euro cent. The CLI prints the differences and exits unsuccessfully.
+    </p>
+    <p>
+      The <a href={`${source}/crates/corpospec-ontology/PORTFOLIO.md`}>conversion rules</a> compare each
+      obligation in its original unit. For each account and period, the interpreter converts total receipts
+      and total payments separately. It rounds each total once, choosing the even integer at an exact half.
+    </p>
+  </section>
+
   <section id="dispatch">
     <h2>Check the shipment before dispatch</h2>
     <p>
@@ -167,6 +196,68 @@ cargo run --locked -p corpospec-cli -- group reconcile examples/flows/group-dist
       A <code>verified</code> result leaves the journal untouched and creates no ticket.
       If a live request loses its acknowledgement, use <code>--recover</code> to look up that action ID without resending the request.
       See the <a href={`${source}/crates/corpospec-ontology/DISPATCH.md`}>operator and adapter contract</a>.
+    </p>
+  </section>
+
+  <section id="rework">
+    <h2>Repeat the checks after repacking</h2>
+    <p>
+      A second <a href={`${source}/examples/flows/rework-release.yaml`}>shipment process</a> allows one
+      request to weigh the package again and up to two requests to repack it.
+      In the <a href={`${source}/examples/flows/rework-release.json`}>recorded case</a>, the inspector
+      asks for a new measurement. The manifest stays valid. When the dispatcher later requests new packaging,
+      the team must repeat both the paperwork and the weight check.
+    </p>
+    <DocsCode
+      lang="bash"
+      label="Replay the corrections"
+      code={`cargo run --locked -p corpospec-cli -- process examples/flows/rework-release.yaml \\
+  examples/flows/rework-release.json --format json --require-end released`}
+    />
+    <p>
+      In <code>rework</code>, look for one use of <code>remeasure</code> and one of <code>repack</code>.
+      Repacking does not reset either count. Every repeated step needs fresh evidence.
+      The final review releases the shipment.
+    </p>
+    <p>
+      On Unix, test that release together with both store accounts. This isolated preview first verifies
+      the request, then checks that the one-cent shortfall blocks it even after the final review.
+    </p>
+    <DocsCode
+      lang="bash"
+      label="Test release against both accounts"
+      code={`cargo test --locked -p corpospec-cli --test dispatch \\
+  release_after_rework_depends_on_every_native_posting`}
+    />
+  </section>
+
+  <section id="provider">
+    <h2>See what the warehouse receives</h2>
+    <p>
+      After approval, an operator’s adapter can send the warehouse these five fields over HTTPS.
+      The <a href={`${source}/crates/corpospec-ontology/src/dispatch/provider.rs`}>Rust component</a>
+      keeps the approval, process evidence and account records local.
+    </p>
+    <DocsCode
+      lang="json"
+      label="Warehouse work for order 42"
+      code={`{
+  "id": "pick-42",
+  "operation": "create-pick-ticket",
+  "resource": "operations/orders/order-42",
+  "quantity": 1,
+  "unit": "kits"
+}`}
+    />
+    <DocsCode
+      lang="bash"
+      label="Inspect the work and confirmation schemas"
+      code="cargo run --locked -p corpospec-cli -- dispatch --provider-schema"
+    />
+    <p>
+      This command prints the <a href={`${source}/crates/corpospec-ontology/DISPATCH.md#https-provider-profile-v1`}>provider contract</a>
+      without contacting the warehouse. A confirmation must return the same work, a stable reference and
+      <code>applied</code> status. That confirms the pick ticket. Shipment still needs separate evidence.
     </p>
   </section>
 
