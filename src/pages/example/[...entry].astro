@@ -5,7 +5,8 @@ import type { ComponentProps } from "astro/types";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Icon from "../../components/Icon.astro";
 import ExampleTree from "../../components/ExampleTree.astro";
-import { examples, relatedFiles } from "../../lib/example.ts";
+import { examples, relatedFiles, type Folder } from "../../lib/example.ts";
+import { rawExampleUrl, exampleIndexUrl } from "../../lib/agents.ts";
 
 export function getStaticPaths() {
   return examples.flatMap(company => company.files.map(file => ({
@@ -17,10 +18,29 @@ export function getStaticPaths() {
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { company, file } = Astro.props;
 
-const source = `https://github.com/CorpoSpec/corpospec.com/blob/main/content/examples/${company.id}/${file.path}`;
+const raw = rawExampleUrl(company.id, file.path);
+const source = `https://github.com/CorpoSpec/corpospec.com/blob/main/content/examples/${encodeURIComponent(company.id)}/${file.path.split("/").map(encodeURIComponent).join("/")}`;
 const isManifest = file.path === "manifest.yaml";
+const isCollection = file.href === "/example/";
 const language = file.path.endsWith(".md") ? "markdown" : "yaml";
+const fileType = language === "markdown" ? "text/markdown" : "application/yaml";
+const FileHeading = isManifest ? "h3" : "h1";
+const RelatedHeading = isManifest ? "h3" : "h2";
 const related = relatedFiles(company, file);
+
+// Keep the full tree on each company's index, including without JavaScript.
+// On large detail pages, render the selected branch and open others on demand.
+function currentBranch(folder: Folder, path: string): Folder {
+  const [next, ...rest] = path.split("/");
+  return {
+    ...folder,
+    folders: folder.folders.map(child => child.name === next
+      ? currentBranch(child, rest.join("/"))
+      : { name: child.name, files: [], folders: [] }),
+  };
+}
+const lazy = !isManifest && company.files.length > 100;
+const initialTree = lazy ? currentBranch(company.tree, file.path) : company.tree;
 
 // Turn an exact record ID or path into a link without changing the source text.
 const linkReferences: ComponentProps<typeof Code>["transformers"] = [{
@@ -37,19 +57,44 @@ const linkReferences: ComponentProps<typeof Code>["transformers"] = [{
 
 const { schema } = file;
 const total = examples.reduce((sum, example) => sum + example.files.length, 0);
+const introduction = `Explore ${total} files across ${examples.length} fictional companies. Choose a company to follow a case from one record to the next.`;
+
+// Keep enough of a long path to distinguish files such as an invoice and
+// its bank transaction, which often share a filename.
+const suffix = ` · ${company.label} · CorpoSpec`;
+let titlePath = file.path;
+while (titlePath.length + suffix.length > 70 && titlePath.includes("/")) {
+  const shorter = titlePath.slice(titlePath.indexOf("/") + 1);
+  if (company.files.some(other => other.path !== file.path &&
+      (other.path === shorter || other.path.endsWith("/" + shorter)))) break;
+  titlePath = shorter;
+}
+const title = isCollection ? "Example companies · CorpoSpec"
+  : isManifest ? `${company.label} · Example companies · CorpoSpec`
+  : titlePath + suffix;
+const profile = `${company.label} (${company.industry})`;
+const description = isCollection ? introduction
+  : isManifest ? `Explore ${company.files.length} files from ${profile}. Start with manifest.yaml to see the CorpoSpec version and pillars this example uses.`
+  : schema?.slug === "bdr" ? `Read ${file.path} from ${profile}. This Markdown decision uses the BDR schema for its YAML front matter.`
+  : schema ? `Explore ${file.path} from ${profile}. This YAML example uses the ${schema.slug} schema.`
+  : `Explore ${file.path} from ${profile}. This company-specific ${language === "markdown" ? "Markdown" : "YAML"} file has no published schema.`;
 ---
 
 <BaseLayout
-  title={isManifest ? `${company.label} · Example companies · CorpoSpec` : `${file.path} · ${company.label} · CorpoSpec`}
-  description={`Explore ${file.path} in ${company.label}. ${company.story}`}
+  title={title}
+  description={description}
   active="example"
 >
+  <Fragment slot="head">
+    <link rel="alternate" type={fileType} href={raw} title={file.path} />
+    <link rel="index" type="application/json" href={exampleIndexUrl(company.id)} title={`${company.label} file index`} />
+  </Fragment>
+  {isManifest && <>
   <header class="example-header" id="companies">
-    <div class="eyebrow">Reference repositories</div>
-    <h1>Example companies</h1>
+    <div class="eyebrow">{isCollection ? "Reference repositories" : "Example companies"}</div>
+    <h1>{isCollection ? "Example companies" : company.label}</h1>
     <p class="lead">
-      Explore {total} files across {examples.length} fictional companies. Choose a company to follow a case
-      from one record to the next, or browse its <code>.corpospec/</code> folder.
+      {isCollection ? introduction : `Explore the ${company.industry.toLowerCase()} records of ${company.label} or choose another fictional company.`}
     </p>
   </header>
 
@@ -63,14 +108,15 @@ const total = examples.reduce((sum, example) => sum + example.files.length, 0);
       </a>
     ))}
   </nav>
+  </>}
 
   <section id="files" aria-label="Example file browser">
     <div class="company-bar">
       <div class="identity">
-        <h2>{company.label}</h2>
+        {isManifest ? <h2>{company.label}</h2> : <a class="company-link" href={`${company.href}#files`}>{company.label}</a>}
         <span class="snapshot">{company.version} <span>·</span> {company.files.length} files</span>
       </div>
-      <a href="#companies"><Icon name="grid" size={15} /> All companies</a>
+      <a href={isManifest ? "#companies" : "/example/#companies"}><Icon name="grid" size={15} /> All companies</a>
     </div>
     <p class="story">{company.story}</p>
     <nav class="shortcuts" aria-label={`Follow the ${company.label} example`}>
@@ -89,24 +135,35 @@ const total = examples.reduce((sum, example) => sum + example.files.length, 0);
           Browse files
           <Icon name="chevron-down" size={16} />
         </summary>
-        <div class="search" hidden>
+        {/* Size the sidebar before the viewer paints. Without JS it stays open. */}
+        <script is:inline>
+          if (matchMedia("(max-width: 760px)").matches) document.getElementById("file-sidebar").open = false;
+        </script>
+        <div class="search js-only">
           <label>
             <Icon name="search" size={16} />
             <input id="file-search" type="search" placeholder="Find a file…" aria-label={`Find a file in ${company.label}`} aria-controls="file-tree" autocomplete="off" spellcheck="false" />
           </label>
         </div>
         <p id="file-count" role="status"></p>
-        <nav id="file-tree" aria-label={`${company.label} files`}>
-          <ExampleTree folder={company.tree} selected={file.path} />
+        {lazy && <a class="all-files" href={`${company.href}#files`}>Browse all {company.label} files</a>}
+        <nav id="file-tree" aria-label={`${company.label} files`} data-index={lazy ? `/example/${company.id}/file-search.json` : undefined}>
+          <ExampleTree folder={initialTree} selected={file.path} />
         </nav>
       </details>
 
       <article class="viewer" id="viewer" tabindex="-1">
         <header class="toolbar">
-          <h3><Icon name="file" size={17} /><span>{file.path}</span></h3>
+          <FileHeading class="file-title">
+            <Icon name="file" size={17} />
+            <span>{!isManifest && <span class="sr-label">{company.label} / </span>}{file.path}</span>
+          </FileHeading>
           <div class="actions">
             <a href={source} title="Open file on GitHub" aria-label="Open file on GitHub">
               <Icon name="github" size={17} />
+            </a>
+            <a class="raw" href={new URL(raw).pathname} type={fileType} aria-label={`Raw ${file.path}`}>
+              <Icon name="code" size={15} /> Raw
             </a>
             <button type="button" class="js-only" data-copy-target="example-source" aria-label="Copy file contents">
               <Icon name="copy" size={15} /> Copy
@@ -144,7 +201,7 @@ const total = examples.reduce((sum, example) => sum + example.files.length, 0);
         </div>
         {related.length > 0 && (
           <nav class="related" aria-label="Related files">
-            <h3>Related files</h3>
+            <RelatedHeading>Related files</RelatedHeading>
             {related.map(target => (
               <a href={`${target.href}#files`}><Icon name="file" size={14} />{target.path}</a>
             ))}
@@ -157,19 +214,21 @@ const total = examples.reduce((sum, example) => sum + example.files.length, 0);
 </BaseLayout>
 
 <script>
+  import { normalize } from "../../lib/search.ts";
+
   const sidebar = document.querySelector<HTMLDetailsElement>("#file-sidebar")!;
   const tree = document.querySelector<HTMLElement>("#file-tree")!;
   const input = document.querySelector<HTMLInputElement>("#file-search")!;
   const count = document.querySelector<HTMLElement>("#file-count")!;
-  const folders = [...tree.querySelectorAll("details")];
-  const files = [...tree.querySelectorAll("a")].map(link => ({
+  const allFiles = sidebar.querySelector<HTMLAnchorElement>(".all-files");
+  const readFiles = () => [...tree.querySelectorAll("a")].map(link => ({
     link,
-    key: [".corpospec", ...link.pathname.split("/").slice(3, -2), link.textContent].join("/").toLowerCase(),
+    key: normalize([".corpospec", ...decodeURI(link.pathname).split("/").slice(3, -2), link.textContent].join("/")),
   }));
+  let folders = [...tree.querySelectorAll("details")];
+  let files = readFiles();
   const mobile = window.matchMedia("(max-width: 760px)");
-  sidebar.open = !mobile.matches;
   mobile.addEventListener("change", () => { sidebar.open = !mobile.matches; });
-  sidebar.querySelector<HTMLElement>(".search")!.hidden = false;
 
   function revealSelection() {
     const current = tree.querySelector<HTMLElement>('[aria-current="page"]');
@@ -180,9 +239,72 @@ const total = examples.reduce((sum, example) => sum + example.files.length, 0);
   sidebar.addEventListener("toggle", revealSelection);
   revealSelection();
 
+  // Only a first search or expansion needs the rest of a large tree. Preserve
+  // the existing summary elements so that the keyboard focus stays in place.
+  let request: Promise<boolean> | undefined;
+  async function loadBranches() {
+    const url = tree.dataset.index;
+    if (!url) return true;
+    count.textContent = "Loading files…";
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw Error();
+      const index: Record<string, string[]> = await response.json();
+      const base = url.slice(0, url.lastIndexOf("/") + 1);
+      function populate(parent: HTMLElement, path: string) {
+        for (const name of index[path]) {
+          if (name.endsWith("/")) {
+            const details = document.createElement("details");
+            const summary = document.createElement("summary");
+            const label = document.createElement("span");
+            label.textContent = name.slice(0, -1);
+            summary.append(label);
+            const content = document.createElement("div");
+            populate(content, path + name);
+            details.append(summary, content);
+            parent.append(details);
+          } else {
+            const link = document.createElement("a");
+            link.textContent = name;
+            link.href = base + (path + name).replace(/\.(yaml|md)$/, "").split("/").map(encodeURIComponent).join("/") + "/#files";
+            parent.append(link);
+          }
+        }
+      }
+      for (const folder of folders) {
+        const content = folder.querySelector("div")!;
+        if (content.childElementCount) continue;
+        let path = "";
+        for (let node: HTMLDetailsElement | null = folder; node; node = node.parentElement!.closest("details")) {
+          if (node === sidebar) break;
+          path = node.querySelector("summary")!.textContent!.trim() + "/" + path;
+        }
+        populate(content, path);
+      }
+      delete tree.dataset.index;
+      folders = [...tree.querySelectorAll("details")];
+      files = readFiles();
+      count.textContent = "";
+      allFiles?.classList.remove("visible");
+      if (input.value) filter();
+      return true;
+    } catch {
+      count.textContent = "Could not load all files.";
+      allFiles?.classList.add("visible");
+      return false;
+    }
+  }
+  function ensureTree() {
+    return request ??= loadBranches().finally(() => { request = undefined; });
+  }
+  tree.addEventListener("toggle", (event) => {
+    if (tree.dataset.index && event.target instanceof HTMLDetailsElement && event.target.open &&
+        !event.target.querySelector("a")) void ensureTree();
+  }, true);
+
   let expanded: Set<HTMLDetailsElement> | undefined;
-  input.addEventListener("input", () => {
-    const query = input.value.toLowerCase().trim();
+  function filter() {
+    const query = normalize(input.value).trim();
     if (query && !expanded) expanded = new Set(folders.filter(folder => folder.open));
     const words = query.split(/\s+/);
     let matches = 0;
@@ -200,9 +322,20 @@ const total = examples.reduce((sum, example) => sum + example.files.length, 0);
       expanded = undefined;
       revealSelection();
     }
+  }
+  input.addEventListener("input", () => {
+    if (tree.dataset.index) void ensureTree();
+    else filter();
   });
-  input.addEventListener("keydown", event => {
-    if (event.key === "Enter") tree.querySelector<HTMLAnchorElement>("a:not([hidden])")?.click();
+  input.addEventListener("keydown", async event => {
+    const query = input.value;
+    if (event.isComposing || !normalize(query).trim() || !["Enter", "ArrowDown"].includes(event.key)) return;
+    event.preventDefault();
+    if (tree.dataset.index && !await ensureTree()) return;
+    if (input.value !== query || document.activeElement !== input) return;
+    const first = tree.querySelector<HTMLAnchorElement>("a:not([hidden])");
+    if (event.key === "Enter") first?.click();
+    else first?.focus();
   });
 </script>
 
@@ -257,7 +390,7 @@ const total = examples.reduce((sum, example) => sum + example.files.length, 0);
   .companies a > :global(svg) { margin-left: auto; color: var(--accent); flex-shrink: 0; }
   #files { padding: 30px 0 10px; scroll-margin-top: -22px; }
   .identity { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
-  .identity h2 { font-size: 24px; margin: 0; }
+  .identity h2, .identity .company-link { color: var(--ink); font-size: 24px; margin: 0; font-weight: 640; letter-spacing: -.04em; }
   .story { color: var(--ink-soft); font-size: 15px; margin: 8px 0 0; }
   .company-bar a, .actions button, .actions a, .context a, .shortcuts a, .related a {
     display: inline-flex;
@@ -283,6 +416,9 @@ const total = examples.reduce((sum, example) => sum + example.files.length, 0);
     min-width: 0;
   }
   .sidebar > summary { display: none; }
+  .all-files { display: block; font-size: 14px; padding: 12px 16px; }
+  :global(html.js) .all-files:not(.visible) { display: none; }
+  :global(html:not(.js)) #file-tree :global(details:not(:has(a))) { display: none; }
   .search { padding: 14px 14px 8px; }
   .search label {
     display: flex;
@@ -369,9 +505,10 @@ const total = examples.reduce((sum, example) => sum + example.files.length, 0);
   #file-tree :global(a[aria-current])::before { background: currentColor; }
   .viewer { display: flex; flex-direction: column; min-width: 0; }
   .toolbar { padding: 14px 20px; border-bottom: 1px solid var(--rule); }
-  .toolbar h3 { display: flex; align-items: center; gap: 9px; font: 600 14px/1.5 var(--font-mono); margin: 0; }
-  .toolbar h3 span { overflow-wrap: anywhere; }
-  .toolbar h3 :global(svg) { color: var(--accent); }
+  .toolbar .file-title { display: flex; align-items: center; gap: 9px; font: 600 14px/1.5 var(--font-mono); letter-spacing: -.02em; margin: 0; }
+  .toolbar .file-title span { overflow-wrap: anywhere; }
+  .toolbar .file-title :global(svg) { color: var(--accent); }
+  .sr-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .actions { display: flex; align-items: center; gap: 6px; }
   .actions a, .actions button {
     background: none;
@@ -382,7 +519,7 @@ const total = examples.reduce((sum, example) => sum + example.files.length, 0);
     padding: 8px;
     font: 550 13px var(--font-sans);
   }
-  .actions button { border-color: var(--rule); padding-inline: 11px; }
+  .actions .raw, .actions button { border-color: var(--rule); padding-inline: 11px; }
   .actions a:hover, .actions button:hover { color: var(--accent); background: var(--paper-alt); }
   .context { padding: 13px 20px; font-size: 13px; color: var(--ink-soft); border-bottom: 1px solid var(--rule-soft); }
   .context a { flex-shrink: 0; }
@@ -415,7 +552,7 @@ const total = examples.reduce((sum, example) => sum + example.files.length, 0);
   }
   :global(html[data-theme="dark"]) .source :global(.astro-code span) { color: var(--shiki-dark) !important; }
   .related { display: grid; gap: 7px; padding: 16px 20px; border-top: 1px solid var(--rule); }
-  .related h3 { margin: 0; font-size: 14px; }
+  .related :is(h2,h3) { margin: 0; font-size: 14px; }
   .related a { font: 12px/1.5 var(--font-mono); overflow-wrap: anywhere; justify-self: start; }
   .shortcuts { justify-content: start; gap: 10px 22px; padding: 13px 0 20px; font-size: 14px; }
   .shortcuts span {
@@ -442,7 +579,7 @@ const total = examples.reduce((sum, example) => sum + example.files.length, 0);
     .companies small { font-size: 12px; }
     .companies a > :global(svg) { display: none; }
     .identity { display: grid; }
-    .identity h2 { font-size: 21px; }
+    .identity h2, .identity .company-link { font-size: 21px; }
     .company-bar a { font-size: 13px; }
     .shortcuts { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; font-size: 13px; }
     .workspace { grid-template-columns: minmax(0, 1fr); }
@@ -454,7 +591,9 @@ const total = examples.reduce((sum, example) => sum + example.files.length, 0);
     .search input { font-size: 16px; }
     #file-tree { height: min(350px, 45vh); }
     .toolbar, .context, .related { padding: 12px 14px; gap: 6px; }
-    .toolbar h3 { font-size: 13px; }
+    .toolbar .file-title { font-size: 13px; }
+    .actions a, .actions button { min-width: 40px; min-height: 40px; justify-content: center; }
+    .shortcuts a { min-height: 32px; }
     .workspace :global(#example-source) { padding: 16px; font-size: 12px; }
     .source :global(.line)::before { display: none; }
   }

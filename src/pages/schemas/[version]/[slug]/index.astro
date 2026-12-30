@@ -1,4 +1,6 @@
 ---
+import { readFileSync } from "node:fs";
+import type { PathIndex } from "../../../../lib/path-rules.ts";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
 import VersionPicker from "../../../../components/VersionPicker.astro";
 import FieldList from "../../../../components/FieldList.astro";
@@ -17,11 +19,16 @@ import {
 } from "../../../../lib/schemas.ts";
 
 export function getStaticPaths() {
+  const registry: PathIndex = JSON.parse(readFileSync("public/schema-paths.json", "utf8"));
   return listVersions().flatMap((version) =>
-    listSlugs(version).map((slug) => ({ params: { version, slug } })),
+    listSlugs(version).map((slug) => ({
+      params: { version, slug },
+      props: { paths: version === registry.version ? registry.rules.filter(r => r.slug === slug) : [] },
+    })),
   );
 }
 const { version, slug } = Astro.params as { version: string; slug: string };
+const { paths } = Astro.props;
 const schema = readSchema(version, slug)!;
 const pillar = pillarMeta(pillarForSlug(version, slug));
 const title = displayName(schema.title ?? slug);
@@ -31,6 +38,11 @@ const defs = Object.entries(schema.$defs ?? {});
 const customLayout = new Set(["EntityCustom", "IpBoundaries"]);
 const fieldCount = Object.keys(schema.properties ?? {}).length;
 const required = schema.required?.length ?? 0;
+const fields = Object.keys(schema.properties ?? {}).filter(field => field !== "id").slice(0, 3);
+const short = description.length >= 30 && description.length <= 110;
+const details = fields.length ? ` Fields include ${fields.join(", ")}.` : "";
+const preview = short ? description + "." : `Inspect validation rules and linked records.${details}`;
+const meta = `${title} schema for CorpoSpec ${version}. ${preview}`;
 const base = `/schemas/${version}/`;
 const raw = base + slug + ".schema.json";
 const url = schema.$id ?? new URL(raw, Astro.site).href;
@@ -48,10 +60,11 @@ function fieldLink(from: string, field: string) {
 
 <BaseLayout
   title={`${title} schema · CorpoSpec ${version}`}
-  description={description || undefined}
+  description={meta}
   active="schemas"
   version={version}
 >
+  <link slot="head" rel="alternate" type="application/schema+json" href={url} title={`${title} JSON Schema`} />
   <header>
     <div class="trail">
       <nav aria-label="Breadcrumb">
@@ -271,9 +284,24 @@ function fieldLink(from: string, field: string) {
       }
       <section id="yaml">
         <h2>Use in YAML</h2>
+        {paths.length > 0 && (
+          <div class="paths">
+            <h3>Where to save this record</h3>
+            <ul>
+              {paths.map(rule => (
+                <li>
+                  <code>.corpospec/{rule.path}{rule.kind === "singleton" ? ".yaml" : ""}</code>
+                  <span>{rule.kind === "collection" ? "Folder" : rule.kind === "singleton" ? "Exact file" : "Path prefix"}</span>
+                </li>
+              ))}
+            </ul>
+            <a href="/agents/#paths">Check a path against the validator’s rules</a>
+          </div>
+        )}
         <p>
-          Add this line to the top of a YAML file to enable validation and completion in editors that use YAML
-          Language Server.
+          {slug === "bdr"
+            ? "A decision uses Markdown with YAML front matter. The schema describes the metadata between the opening and closing delimiters. Place the following hint inside the front matter."
+            : "Add this line to the top of a YAML file to enable validation and completion in editors that use YAML Language Server."}
         </p>
         <div class="panel pin">
           <code>{pin}</code><button class="icon-btn js-only" aria-label="Copy YAML header" data-copy={pin}
@@ -580,6 +608,12 @@ function fieldLink(from: string, field: string) {
     padding: 13px 20px;
   }
   .edge a {
+    display: inline-block;
+    min-height: 26px;
+    min-width: 24px;
+    line-height: 1.65;
+    max-width: 100%;
+    overflow-wrap: anywhere;
     text-decoration: underline;
     text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
   }
@@ -589,6 +623,12 @@ function fieldLink(from: string, field: string) {
     color: var(--ink-soft);
     margin-left: 7px;
   }
+  .paths { margin: 18px 0 24px; font-size: 14px; }
+  .paths h3 { font-size: 16px; }
+  .paths ul { list-style: none; padding: 0; margin: 10px 0; }
+  .paths li { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 4px 0; }
+  .paths code { overflow-wrap: anywhere; }
+  .paths span { color: var(--muted); font-size: 13px; }
   .pin {
     padding: 17px;
     gap: 12px;

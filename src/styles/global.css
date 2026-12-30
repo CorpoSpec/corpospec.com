@@ -302,6 +302,7 @@ pre code {
   gap: clamp(18px, 2.1vw, 34px);
 }
 #primary a {
+  white-space: nowrap;
   font-size: 14px;
   font-weight: 525;
   line-height: var(--header-height);
@@ -358,6 +359,7 @@ kbd {
   background: var(--paper);
   border-radius: 4px;
 }
+.open-search kbd::before { content: attr(data-shortcut); }
 .open-search kbd {
   margin-left: auto;
 }
@@ -395,7 +397,7 @@ kbd {
   font-size: 14px;
   box-shadow: var(--shadow);
 }
-@media (max-width: 1050px) {
+@media (max-width: 1140px) {
   .open-search :is(span, kbd) {
     display: none;
   }
@@ -414,7 +416,7 @@ kbd {
     height: 20px;
   }
 }
-@media (max-width: 880px) {
+@media (max-width: 948px) {
   :root {
     --gap: 20px;
     --header-height: 64px;
@@ -428,6 +430,8 @@ kbd {
   #primary {
     position: absolute;
     top: 100%;
+    max-height: calc(100dvh - var(--header-height));
+    overflow-y: auto;
     left: 0;
     width: 100%;
     flex-direction: column;
@@ -455,6 +459,7 @@ kbd {
   }
   html:not(.js) #primary {
     order: 3;
+    max-height: none;
     position: static;
     flex-direction: row;
     gap: 8px 15px;

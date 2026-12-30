@@ -410,6 +410,8 @@
   .explorer .count {
     padding: 4px 14px;
   }
+  /* Reserve the first screen of results while the schema picker initializes. */
+  #choices:empty { height: 145px; }
   #choices {
     contain: none;
     flex: none;

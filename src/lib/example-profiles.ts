@@ -1,4 +1,4 @@
-// Public navigation metadata only. The YAML and Markdown stay on the build server.
+// Public navigation metadata shared by the example browser and the agent catalog.
 interface Profile {
   id: string;
   label: string;

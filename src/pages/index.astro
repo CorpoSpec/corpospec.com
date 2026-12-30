@@ -34,8 +34,8 @@ const records = [
       </a>
       <h1>Company <br />as <span>Code.</span></h1>
       <p>
-        CorpoSpec is an open standard for describing your company in YAML. Connect records, validate them with
-        JSON Schema, and review changes in Git.
+        CorpoSpec gives teams and AI agents a shared way to describe a company. Link YAML records,
+        validate them with JSON Schema and review changes in Git.
       </p>
       <div class="actions">
         <a class="btn btn--primary" href="/guide/">Get started <Icon name="arrow-right" size={19} /></a>
@@ -43,6 +43,9 @@ const records = [
           ><Icon name="node" size={19} /> Explore schemas</a
         >
       </div>
+      <a class="text-link agent-link" href="/agents/">
+        <Icon name="code" size={17} /> Connect an AI agent <Icon name="arrow-right" size={16} />
+      </a>
     </div>
     <div class="model"><Model /></div>
   </section>
@@ -196,6 +199,7 @@ const records = [
     letter-spacing: -0.022em;
     text-wrap: pretty;
   }
+  .agent-link { margin-top: 16px; min-height: 32px; }
   .actions {
     display: flex;
     align-items: center;

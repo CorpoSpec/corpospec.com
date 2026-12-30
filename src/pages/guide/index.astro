@@ -7,6 +7,9 @@ import { load } from "js-yaml";
 import { latestVersion, readSchema } from "../../lib/schemas.ts";
 
 const latest = latestVersion();
+// Keep the validator and the example files on the same release.
+const revision = "5766a2cf4610cf799feb849760b232f2dcc3701b";
+if (latest !== "v0.18.2") throw new Error("Pin the quickstart validator to a reviewed revision for " + latest);
 const version = latest.replace(/^v/, "");
 const schema = (slug: string) => `/schemas/${latest}/${slug}/`;
 const editor = (slug: string) => `# yaml-language-server: $schema=https://corpospec.com/schemas/${latest}/${slug}.schema.json`;
@@ -21,7 +24,7 @@ const files = [
     lang: "yaml",
     code: `${editor("manifest")}
 corpospec_version: "${version}"
-schema_version: "${version}"
+schema_version: "1.0.0"
 company_id: acme
 created: "2026-04-01"
 pillars:
@@ -164,9 +167,9 @@ EOF_FILE`).join("\n")}
       <h2>{file.heading}</h2>
       {file.id === "manifest" && (
         <p>
-          The manifest names the company and lists its pillars. Use the same
-          release number for both version fields. The first line tells a compatible
-          YAML editor which JSON Schema to use for field checks.
+          The manifest names the company and lists its pillars. Use <code>corpospec_version</code>
+          for the standard and <code>schema_version</code> for your own content shape.
+          The first line helps a compatible editor check fields against the manifest schema.
         </p>
       )}
       {file.id === "company" && (
@@ -201,12 +204,12 @@ EOF_FILE`).join("\n")}
   <section id="validate">
     <h2>Validate the repository</h2>
     <p>
-      Install the <a href="https://github.com/CorpoSpec/corpospec">reference validator</a>
+      Install the <a href={`https://github.com/CorpoSpec/corpospec/tree/${revision}`}>reference validator for {latest}</a>
       with a current stable Rust toolchain. You only need to install it once.
     </p>
     <DocsCode
       label="Installation"
-      code="cargo install --locked --git https://github.com/CorpoSpec/corpospec.git corpospec-validate"
+      code={`cargo install --locked --git https://github.com/CorpoSpec/corpospec.git --rev ${revision} corpospec-validate`}
       lang="bash"
     />
     <p>Run the check from the directory that contains <code>.corpospec/</code>.</p>
@@ -237,7 +240,8 @@ EOF_FILE`).join("\n")}
     <p>
       Choose a pillar in the <a href={`/schemas/${latest}/`}>schema reference</a>.
       Add it to the manifest, create a record and validate again.
-      Choose an <a href="/example/">example company</a> to follow a real-world task across records.
+      Choose an <a href="/example/">example company</a> to follow a task across records, or
+      <a href="/agents/">give an AI agent the same task</a>.
     </p>
     <div class="examples">
       {profiles.map(({id, icon, label, story}) => (
