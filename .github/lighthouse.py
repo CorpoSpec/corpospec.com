@@ -77,7 +77,8 @@ def check_samples(samples):
 def main():
     release = json.loads((DIST / "agents.json").read_bytes())["latest_version"]
     pages = ["/", "/why/", "/agents/", "/guide/", "/guide/lifecycle/", "/guide/close/",
-             "/guide/group-reporting/", f"/schemas/{release}/entity/",
+             "/guide/group-reporting/", "/simulations/", "/simulations/financing/",
+             "/simulations/expansion/", "/simulations/consolidation/", f"/schemas/{release}/entity/",
              f"/schemas/{release}/explore/", "/example/", "/example/acme/entity/company/"]
     handler = partial(StaticSite, directory=str(DIST))
     columns = ["Device", "Page", *MINIMUM, "TBT (ms)", "LCP (ms)"]
@@ -96,6 +97,8 @@ def main():
             if len(server.font_requests) != 2 or len(set(server.font_requests)) != 2:
                 raise ValueError(f"Expected two distinct font downloads, got {server.font_requests}")
             print("Both fonts reused with zero transfer on the second visit.", flush=True)
+            subprocess.run(["node", str(Path(__file__).with_name("test_simulations.mjs")), origin],
+                           check=True, timeout=60)
             for device in ("mobile", "desktop"):
                 for path in pages:
                     # Measure the mobile homepage three times on every run.

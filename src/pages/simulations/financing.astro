@@ -1,0 +1,127 @@
+---
+import SimulationLayout from "../../layouts/SimulationLayout.astro";
+import { financing, consolidation } from "../../lib/simulation-data.json";
+import { money, percent } from "../../lib/simulations.ts";
+const original = financing.find(row => row.shares === consolidation.recorded_issue_shares)!;
+---
+<SimulationLayout
+  model="financing"
+  title="Financing and dilution simulation"
+  description="Compare four share issues for Atlas. See how much cash the company raises after fees, how ownership changes and what remains after debt service."
+  company="Atlas · Q1 2026 · USD"
+  question="How much ownership will the founders keep?"
+  command="corpospec finance examples/flows/close/financing.json --format json"
+>
+  <fieldset slot="controls" class="atlas-options">
+    <legend>New shares issued</legend>
+    <div class="choices">
+      {financing.map((issue, i) => (
+        <label>
+          <input type="radio" name="shares" data-choice={i} value={issue.shares}
+            aria-label={issue.shares / 1_000_000 + " million shares"} checked={issue === original} />
+          {issue.shares / 1_000_000}M
+        </label>
+      ))}
+    </div>
+  </fieldset>
+  <dl class="facts" slot="facts">
+    <div class="pair"><dt>Existing shares</dt><dd>{original.opening_shares.toLocaleString("en-US")}</dd></div>
+    <div class="pair"><dt>Price per share</dt><dd>{money(original.price_per_share)}</dd></div>
+    <div class="pair"><dt>Issue fee</dt><dd>{money(original.issue_fee)}</dd></div>
+    <div class="pair"><dt>Pre-money valuation</dt><dd>{money(original.pre_money)}</dd></div>
+    <div class="pair"><dt>Founders before issue</dt><dd>90%</dd></div>
+  </dl>
+
+  <div aria-live="polite">
+    {financing.map((issue, i) => (
+      <div data-view={i}>
+        <h3 class="fallback-title">{issue.shares.toLocaleString("en-US")} new shares</h3>
+        <div class="pair">
+          <p class="stat">Cash raised after fees<strong>{money(issue.shares * issue.price_per_share - issue.issue_fee)}</strong></p>
+          <p class="stat secondary">Post-money valuation<strong>{money(issue.post_money)}</strong></p>
+        </div>
+        <div class="ownership">
+          <div class="ring" aria-hidden="true" style={`--founders:${percent(issue.founders_bps)}; --investor:${percent(issue.investor_bps)}`}>
+            <strong>{percent(issue.founders_bps)}</strong>Founders
+          </div>
+          <dl class="owners">
+            <div class="pair"><dt><i></i>Founders</dt><dd>{percent(issue.founders_bps)}</dd></div>
+            <div class="pair"><dt><i class="investor"></i>New investor</dt><dd>{percent(issue.investor_bps)}</dd></div>
+            <div class="pair"><dt><i class="staff"></i>Employees</dt><dd>{percent(issue.employees_bps)}</dd></div>
+            <div class="pair"><dt>Total shares</dt><dd>{issue.closing_shares.toLocaleString("en-US")}</dd></div>
+          </dl>
+        </div>
+        <p class="outcome">
+          Before any transfer from Germany, Atlas has <strong>{money(issue.closing_cash)}</strong> in cash and {money(issue.principal)} of debt.
+          That covers <strong>{issue.runway_months} full months</strong> at the lender’s assumed spending rate.
+        </p>
+        <details>
+          <summary>Month-end cash before transfers</summary>
+          <table>
+            <tbody>
+              {issue.monthly_cash.map((cash, j) => (
+                <tr><th scope="row">{["January · Loan draw", "February · Share issue", "March · Quarter end"][j]}</th><td>{money(cash)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+      </div>
+    ))}
+  </div>
+  <Fragment slot="notes">
+    <h2>More capital, a smaller stake</h2>
+    <p>
+      The founders keep 7.2 million shares. Every new share increases the total, so their percentage falls.
+      The investor pays $0.75 per share. The $30,000 issue fee reduces cash proceeds but leaves the valuation unchanged.
+      Ownership percentages are rounded independently.
+    </p>
+    <p>
+      Atlas starts with $200,000 and borrows $300,000 at 9.5% in January. It pays a $3,000 loan fee,
+      interest and three $25,000 principal payments. The lender uses $120,000 a month to test runway.
+      That assumption creates no cash expense.
+    </p>
+    <p>Only the two-million-share issue appears in the <a href="/guide/close/#trace">Atlas journal</a>. Next, <a href="/simulations/expansion/">compare three expansion plans</a>.</p>
+  </Fragment>
+  <p slot="instructions">
+    The file issues two million shares. To test another amount, copy the file, change <code>shares</code>
+    in the <code>seed</code> event to the selected number of shares and run the command with the copy’s path.
+  </p>
+</SimulationLayout>
+
+<style>
+  .ownership { display: grid; grid-template-columns: 42% 1fr; align-items: center; gap: 6%; margin: 34px 0 }
+  .ring {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: min(100%, 210px);
+    aspect-ratio: 1;
+    margin: auto;
+    border-radius: 50%;
+    background: conic-gradient(var(--accent) var(--founders), var(--teal) 0 calc(var(--founders) + var(--investor)), var(--purple) 0);
+    isolation: isolate;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .ring::before { content: ""; position: absolute; inset: 13%; border-radius: 50%; background: var(--surface); z-index: -1 }
+  .ring strong { color: var(--ink); font-size: clamp(20px, 2.6vw, 34px); letter-spacing: -.05em; line-height: 1.25 }
+  .owners { font-size: 15px; margin: 0 }
+  .owners .pair { padding: 9px 0 }
+  .owners .pair:last-child { border-top: 1px solid var(--rule); margin-top: 6px }
+  .owners dt { display: flex; align-items: center; gap: 9px; color: var(--ink-soft) }
+  .owners dd { margin: 0; font-weight: 600 }
+  i { width: 10px; height: 10px; border-radius: 3px; background: var(--accent) }
+  i.investor { background: var(--teal) }
+  i.staff { background: var(--purple) }
+  @media (max-width: 960px) {
+    .owners { font-size: 13px }
+  }
+  @media (max-width: 530px) {
+    .ownership { grid-template-columns: 1fr; gap: 14px; margin: 24px 0 }
+    .ring { width: 152px }
+    .ring strong { font-size: 24px }
+    .owners .pair { padding: 5px 0 }
+  }
+</style>

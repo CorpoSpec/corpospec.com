@@ -73,11 +73,57 @@ class ReleaseTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "pnpm schemas:stage v1.10.0"):
             schemas.latest(self.root)
 
+    def simulation_fixture(self, source):
+        hashes = {}
+        for name in schemas.SIMULATION_INPUTS:
+            path = source / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(name.encode())
+            hashes[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+        snapshot = self.root / "src/lib/simulation-data.json"
+        snapshot.parent.mkdir(parents=True, exist_ok=True)
+        snapshot.write_text(json.dumps({"sources": hashes}))
+        return snapshot
+
+    def test_simulations_reject_changed_missing_or_unlisted_inputs(self):
+        source = self.root / "upstream"
+        snapshot = self.simulation_fixture(source)
+        schemas.check_simulation_inputs(self.root, source)
+        for name in schemas.SIMULATION_INPUTS:
+            path = source / name
+            original = path.read_bytes()
+            path.write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, f"{name}.*simulations.mjs"):
+                schemas.check_simulation_inputs(self.root, source)
+            path.write_bytes(original)
+        name = "examples/flows/close/financing.json"
+        (source / name).unlink()
+        with self.assertRaisesRegex(ValueError, "financing.json"):
+            schemas.check_simulation_inputs(self.root, source)
+        hashes = json.loads(snapshot.read_bytes())["sources"]
+        for invalid in [None, {**hashes, "../extra": "x"}, {k: v for k, v in hashes.items() if k != name}]:
+            snapshot.write_text(json.dumps({"sources": invalid}))
+            with self.assertRaisesRegex(ValueError, "Expected exactly"):
+                schemas.check_simulation_inputs(self.root, source)
+
+    def test_simulations_reject_symlinked_files_and_directories(self):
+        source = self.root / "upstream"
+        snapshot = self.simulation_fixture(source)
+        for path in (source / "examples/flows/close/expansion.json",
+                     source / "examples/acme/financials", snapshot, source):
+            target = path.rename(path.with_suffix(".original"))
+            path.symlink_to(target)
+            with self.assertRaisesRegex(ValueError, "symlink"):
+                schemas.check_simulation_inputs(self.root, source)
+            path.unlink()
+            target.rename(path)
+
     def example_checkout(self, command, **kwargs):
         if command[:2] == ["git", "clone"]:
             source = Path(command[-1])
             (source / "Cargo.toml").write_text(f'[workspace.package]\nversion = "{self.main_version}"\n')
             shutil.copytree(self.target, source / "schemas")
+            self.simulation_fixture(source)
             if self.changed_schema:
                 (source / "schemas/entity.schema.json").write_text("{}")
 

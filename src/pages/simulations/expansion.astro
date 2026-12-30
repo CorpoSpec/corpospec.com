@@ -1,0 +1,114 @@
+---
+import SimulationLayout from "../../layouts/SimulationLayout.astro";
+import { expansion } from "../../lib/simulation-data.json";
+import { money } from "../../lib/simulations.ts";
+const euro = (cents: number) => money(cents, "EUR");
+const names: Record<string, string> = { launch: "Launch", retain: "Retain", slow: "Slow start" };
+const scale = Math.max(...expansion.map(plan => plan.gross_receipts));
+---
+<SimulationLayout
+  model="expansion"
+  title="Market expansion simulation"
+  description="Test three expansion plans for Atlas in Germany. Trace euro receipts through local costs, reserves and currency conversion to cash at the US parent."
+  company="Atlas · Q1 2026 · EUR / USD"
+  question="Can the new market fund a transfer home?"
+  command="corpospec expand examples/flows/close/expansion.json --format json"
+>
+  <fieldset slot="controls" class="atlas-options">
+    <legend>German launch plan</legend>
+    <div class="options">
+      {expansion.map((plan, i) => (
+        <label>
+          <input type="radio" name="scenario" data-choice={i} value={plan.id} checked={plan.id === "launch"} />
+          <span>{names[plan.id]}<small>{plan.orders} orders · {plan.id === "retain" ? "Keep cash locally" : "Transfer surplus"}</small></span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+
+  <div aria-live="polite">
+    {expansion.map((plan, i) => (
+      <div data-view={i}>
+        <h3 class="fallback-title">{names[plan.id]} · {plan.orders} orders</h3>
+        <div class="pair">
+          <p class="stat">Projected US receipt<strong>{money(plan.parent_receipt)}</strong></p>
+          <p class="stat secondary">Cash in Germany<strong>{euro(plan.closing_cash)}</strong></p>
+        </div>
+        <div class="bridge">
+          {[
+            ["Customer receipts", plan.gross_receipts],
+            ["After sales tax", plan.gross_receipts - plan.tax],
+            ["After processing", plan.gross_receipts - plan.tax - plan.processor],
+            ["Operating contribution", plan.contribution],
+          ].map(([label, cents]) => (
+            <div class="stage">
+              <span>{label}</span>
+              <div class="track" aria-hidden="true"><div style={`width:${100 * Number(cents) / scale}%`}></div></div>
+              <strong>{euro(Number(cents))}</strong>
+            </div>
+          ))}
+        </div>
+        <p class:list={["outcome", { hold: !plan.passed }]}>
+          <strong>{plan.passed ? "Pass." : "Hold."}</strong>
+          {plan.id === "retain" ?
+            ` Contribution exceeds ${euro(plan.minimum_contribution)}. This plan requires no transfer, so the subsidiary keeps the full balance.` :
+            ` ${plan.passed ? "The plan meets" : "The plan misses"} both targets of ${euro(plan.minimum_contribution)} in contribution and ${money(plan.minimum_receipts)} in parent receipts.`}
+          {!plan.passed && " The projected transfer cannot go into the close."}
+        </p>
+        <details>
+          <summary>Costs, reserves and transfer</summary>
+          <table><tbody>
+            <tr><th scope="row">Sales tax</th><td>{euro(plan.tax)}</td></tr>
+            <tr><th scope="row">Processing fees</th><td>{euro(plan.processor)}</td></tr>
+            <tr><th scope="row">Operating costs</th><td>{euro(plan.cost)}</td></tr>
+            <tr><th scope="row">Opening cash + contribution</th><td>{euro(plan.closing_cash + plan.fx_fee + plan.remitted)}</td></tr>
+            <tr><th scope="row">Required reserve</th><td>{euro(plan.reserve)}</td></tr>
+            <tr><th scope="row">Exchange fee</th><td>{euro(plan.fx_fee)}</td></tr>
+            <tr><th scope="row">Loan repayment before conversion</th><td>{euro(plan.remitted)}</td></tr>
+            <tr><th scope="row">Parent receipt at $1.10 per euro</th><td>{money(plan.parent_receipt)}</td></tr>
+          </tbody></table>
+        </details>
+      </div>
+    ))}
+  </div>
+  <Fragment slot="notes">
+    <h2>From customer receipts to parent cash</h2>
+    <p>
+      Each order brings in €100 before tax. At 100 orders, sales cross the example’s €9,000 threshold.
+      Atlas collects 10% tax on the whole period. At 30 orders, the policy requires no collection.
+      These rules and rates are fictional.
+    </p>
+    <p>
+      The local team adds its contribution to €10,000 of opening cash and keeps at least €11,000.
+      Under Launch, €6,000 is available. After a 1% exchange fee, €5,940 repays an internal loan.
+      The parent receives $6,534.
+    </p>
+    <p>Only Launch feeds the <a href="/simulations/consolidation/">consolidated accounts</a>.
+      The <a href="/guide/close/#trace">close guide</a> also shows how missing approvals can block a transfer.</p>
+  </Fragment>
+  <p slot="instructions">The command returns all three scenarios. Match the selected plan to <code>launch</code>, <code>retain</code> or <code>slow</code>. Amounts are in cents.</p>
+</SimulationLayout>
+
+<style>
+  .bridge { display: grid; gap: 22px; margin: 38px 0 }
+  .stage {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 166px 1fr 72px;
+    gap: 16px;
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+  .stage strong { text-align: right; color: var(--ink); font-weight: 580 }
+  .track { background: var(--paper-alt); border-radius: 5px }
+  .track div { background: var(--accent); height: 18px; border-radius: 5px }
+  .stage:last-child .track div { background: var(--teal) }
+  .outcome.hold { background: color-mix(in srgb, var(--negative) 8%, var(--surface)) }
+  .outcome.hold strong { color: var(--negative) }
+  @media (max-width: 600px), (min-width: 801px) and (max-width: 940px) {
+    .bridge { gap: 14px; margin: 24px 0 }
+    .stage { grid-template-columns: 1fr auto; gap: 5px; font-size: 13px }
+    .track { grid-column: 1 / -1; grid-row: 2 }
+    .track div { height: 11px }
+  }
+</style>

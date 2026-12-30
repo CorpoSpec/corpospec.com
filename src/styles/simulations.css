@@ -1,0 +1,177 @@
+.sim {
+  --pad: clamp(24px, 3vw, 40px);
+  --teal: light-dark(#0a877d, #58cfbb);
+  --purple: light-dark(#a563cd, #d992ff);
+  padding-top: clamp(28px, 4vw, 54px);
+  font-variant-numeric: tabular-nums;
+}
+.sim-head, .sim-nav, .sim-nav a, .sim .pair, .sim-command div, .sim-command :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.sim-head, .sim .pair, .sim-command div { justify-content: space-between }
+.sim-head h1 { font-size: clamp(32px, 4vw, 48px) }
+.sim-nav {
+  margin: 24px 0 28px;
+  gap: clamp(16px, 3vw, 40px);
+  border-bottom: 1px solid var(--rule);
+}
+.sim-nav a {
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 540;
+  padding: 12px 2px 15px;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+}
+.sim-nav a:hover, .sim-nav a[aria-current] { color: var(--accent); text-decoration: none }
+.sim-nav a[aria-current] { border-color: currentColor }
+.sim .workbench {
+  background: var(--surface);
+  display: grid;
+  grid-template-columns: 33% minmax(0, 1fr);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+.sim .inputs {
+  border-right: 1px solid var(--rule);
+  border-radius: 16px 0 0 16px;
+  background: color-mix(in srgb, var(--paper-alt) 68%, var(--surface));
+  display: flex;
+  flex-direction: column;
+}
+.sim :is(.inputs, .results) {
+  min-width: 0;
+  padding: var(--pad);
+}
+.sim .inputs h2 {
+  font-size: clamp(22px, 2.1vw, 28px);
+  line-height: 1.23;
+  margin: 12px 0 30px;
+  text-wrap: pretty;
+}
+.sim fieldset { border: 0; min-width: 0; margin: 0; padding: 0 }
+.sim :is(legend, .control-label) { font-size: 14px; font-weight: 580; padding: 0 }
+.sim legend { margin-bottom: 10px }
+.sim .choices { display: flex; gap: 6px }
+.sim .options { display: grid; gap: 10px }
+.sim :is(.choices, .options) label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  min-height: 42px;
+  font-weight: 560;
+  font-size: 14px;
+}
+.sim .choices label { justify-content: center; position: relative }
+.sim .choices input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.sim .options label { padding: 11px 14px }
+.sim .options small { display: block; color: var(--ink-soft); font-size: 13px; font-weight: 430 }
+.sim .options input { margin: 0; accent-color: var(--accent); width: 16px; height: 16px }
+.sim label:has(input[type="radio"]):hover { border-color: var(--accent) }
+.sim label:has(input[type="radio"]:checked) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: inset 0 0 0 0.5px var(--accent);
+}
+.sim label:has(input[type="radio"]:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px }
+.sim .facts { margin: auto 0 0; padding-top: 28px; color: var(--ink-soft); font-size: 14px }
+.sim .facts .pair { border-top: 1px solid var(--rule); padding: 10px 0 }
+.sim .facts dd { margin: 0; color: var(--ink); font-weight: 560; text-align: right }
+.sim .facts .pair:last-child { padding-bottom: 0 }
+/* Native radios keep the Atlas comparisons usable without a script. */
+.sim .atlas-options { display: none }
+.sim .fallback-title { margin: 24px 0 14px }
+@supports selector(:has(*)) {
+  .sim [data-view], .sim .fallback-title { display: none }
+  .sim .atlas-options { display: block }
+}
+.workbench:has([data-choice="0"]:checked) [data-view="0"],
+.workbench:has([data-choice="1"]:checked) [data-view="1"],
+.workbench:has([data-choice="2"]:checked) [data-view="2"],
+.workbench:has([data-choice="3"]:checked) [data-view="3"] { display: block }
+.sim .stat { color: var(--ink-soft); font-size: 14px; font-weight: 500 }
+.sim .stat strong {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink);
+  font-size: clamp(27px, 3.2vw, 42px);
+  letter-spacing: -0.052em;
+  line-height: 1.2;
+  font-weight: 620;
+}
+.sim .stat.secondary { text-align: right }
+.sim .stat.secondary strong { font-size: clamp(20px, 2.1vw, 28px); color: var(--ink-soft) }
+.sim .outcome {
+  background: color-mix(in srgb, var(--accent-soft) 56%, var(--surface));
+  padding: 14px 18px;
+  border-radius: 8px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.sim .outcome strong { color: var(--accent-ink); font-weight: 630 }
+.sim table { width: 100%; border-collapse: collapse; font-size: 14px }
+.sim :is(th, td) { border-bottom: 1px solid var(--rule-soft); padding: 9px 0; text-align: right }
+.sim th { font-weight: 500; text-align: left; color: var(--ink-soft) }
+.sim thead th { font-size: 13px; padding-top: 0 }
+.sim thead th:not(:first-child) { text-align: right }
+.sim details { margin-top: 16px }
+.sim summary { font-weight: 530; font-size: 14px; cursor: pointer; color: var(--accent) }
+.sim details[open] summary { margin-bottom: 16px }
+.sim-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7%; padding-top: 54px }
+.sim-notes h2 { font-size: 24px }
+.sim-notes p { margin-top: 14px; font-size: 15px; line-height: 1.7; color: var(--ink-soft) }
+.sim-command { margin-top: 20px; border-radius: 10px; border: 1px solid var(--rule); background: var(--surface) }
+.sim-command div { padding: 6px 14px; background: var(--paper-alt); border-radius: 10px 10px 0 0 }
+.sim-command :is(a, button) { gap: 6px; font-size: 13px; min-height: 30px; font-weight: 520 }
+.sim-command button:hover { color: var(--accent) }
+.sim-command pre { padding: 16px; white-space: pre-wrap; overflow-wrap: anywhere }
+@media (max-width: 990px) {
+  .sim .workbench { grid-template-columns: 36% minmax(0, 1fr) }
+  .sim { --pad: 22px }
+  .sim .facts { font-size: 13px }
+}
+@media (max-width: 800px) {
+  .sim .workbench, .sim-notes { grid-template-columns: minmax(0, 1fr) }
+  .sim-notes { padding-top: 36px; gap: 36px }
+  .sim .inputs { display: contents }
+  .sim .parameters {
+    padding: var(--pad);
+    background: color-mix(in srgb, var(--paper-alt) 68%, var(--surface));
+    border-radius: 16px 16px 0 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .sim .inputs h2 { margin: 8px 0 18px }
+  .sim .facts { order: 1; padding: 0 var(--pad) var(--pad) }
+  .sim .facts .pair { padding: 5px 0 }
+  .sim .options label { padding: 8px 12px }
+}
+@media (max-width: 640px) {
+  .sim { --pad: 18px }
+  .sim-head { flex-wrap: wrap }
+  .sim-head .btn { padding: 0; border: 0; background: none; min-height: 32px; color: var(--accent) }
+  .sim-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; margin: 12px 0 18px }
+  .sim-nav a { font-size: 14px; padding: 10px 0; gap: 6px }
+  .sim .stat { font-size: 13px }
+  .sim .stat strong { font-size: clamp(21px, 5.7vw, 28px) }
+  .sim .stat.secondary strong { font-size: 18px }
+  .sim table, .sim thead th { font-size: clamp(11px, 3.1vw, 14px) }
+  .sim .outcome { padding: 12px 14px }
+  .sim-command pre { font-size: 12px }
+}

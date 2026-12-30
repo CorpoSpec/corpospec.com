@@ -1,0 +1,388 @@
+{
+  "format_version": 1,
+  "repository": "https://github.com/CorpoSpec/corpospec",
+  "revision": "8c39a8d6fe873aee905bffb468f9eebbab523925",
+  "sources": {
+    "examples/flows/close/financing.json": "f3de51aa56f033ab5edd7684155596dc83bff276dcc77c0e510a655346009f30",
+    "examples/flows/close/expansion.json": "8ee2bb8144bff8c41800212c403f3e74c7abbac15ca038c0b595212f1e26d149",
+    "examples/flows/close/consolidation.json": "c3d94b8626decdc0a8515aa8ae7dab0b301262da86a1402870c12c81045718be",
+    "examples/acme/financials/actuals/2026-03.yaml": "3af7e17a9a9c172331776c64ebc51675c19e8a9ad3a64fbde86bb3543807a6cd"
+  },
+  "units": {
+    "financing": "USD cents, whole shares, ownership in basis points",
+    "expansion": "EUR cents except parent_receipt and minimum_receipts in USD cents",
+    "consolidation": "USD cents except local in EUR cents",
+    "cashFlow": "USD, monthly closing balances"
+  },
+  "financing": [
+    {
+      "shares": 1000000,
+      "price_per_share": 75,
+      "pre_money": 600000000,
+      "post_money": 675000000,
+      "opening_shares": 8000000,
+      "closing_shares": 9000000,
+      "closing_cash": 113555822,
+      "principal": 22500000,
+      "passed": true,
+      "issue_fee": 3000000,
+      "founders_bps": 8000,
+      "employees_bps": 889,
+      "investor_bps": 1111,
+      "runway_months": 9,
+      "monthly_cash": [
+        46957945,
+        116257534,
+        113555822
+      ]
+    },
+    {
+      "shares": 2000000,
+      "price_per_share": 75,
+      "pre_money": 600000000,
+      "post_money": 750000000,
+      "opening_shares": 8000000,
+      "closing_shares": 10000000,
+      "closing_cash": 188555822,
+      "principal": 22500000,
+      "passed": true,
+      "issue_fee": 3000000,
+      "founders_bps": 7200,
+      "employees_bps": 800,
+      "investor_bps": 2000,
+      "runway_months": 15,
+      "monthly_cash": [
+        46957945,
+        191257534,
+        188555822
+      ]
+    },
+    {
+      "shares": 3000000,
+      "price_per_share": 75,
+      "pre_money": 600000000,
+      "post_money": 825000000,
+      "opening_shares": 8000000,
+      "closing_shares": 11000000,
+      "closing_cash": 263555822,
+      "principal": 22500000,
+      "passed": true,
+      "issue_fee": 3000000,
+      "founders_bps": 6545,
+      "employees_bps": 727,
+      "investor_bps": 2727,
+      "runway_months": 21,
+      "monthly_cash": [
+        46957945,
+        266257534,
+        263555822
+      ]
+    },
+    {
+      "shares": 4000000,
+      "price_per_share": 75,
+      "pre_money": 600000000,
+      "post_money": 900000000,
+      "opening_shares": 8000000,
+      "closing_shares": 12000000,
+      "closing_cash": 338555822,
+      "principal": 22500000,
+      "passed": true,
+      "issue_fee": 3000000,
+      "founders_bps": 6000,
+      "employees_bps": 667,
+      "investor_bps": 3333,
+      "runway_months": 28,
+      "monthly_cash": [
+        46957945,
+        341257534,
+        338555822
+      ]
+    }
+  ],
+  "expansion": [
+    {
+      "id": "launch",
+      "passed": true,
+      "holds": [],
+      "minimum_contribution": 500000,
+      "minimum_receipts": 650000,
+      "reserve": 1100000,
+      "orders": 100,
+      "registered": true,
+      "gross_receipts": 1100000,
+      "tax": 100000,
+      "processor": 25000,
+      "cost": 275000,
+      "contribution": 700000,
+      "fx_fee": 6000,
+      "remitted": 594000,
+      "parent_receipt": 653400,
+      "closing_cash": 1100000
+    },
+    {
+      "id": "retain",
+      "passed": true,
+      "holds": [],
+      "minimum_contribution": 500000,
+      "minimum_receipts": 0,
+      "reserve": 1100000,
+      "orders": 100,
+      "registered": true,
+      "gross_receipts": 1100000,
+      "tax": 100000,
+      "processor": 25000,
+      "cost": 275000,
+      "contribution": 700000,
+      "fx_fee": 0,
+      "remitted": 0,
+      "parent_receipt": 0,
+      "closing_cash": 1700000
+    },
+    {
+      "id": "slow",
+      "passed": false,
+      "holds": [
+        "Below minimum operating contribution",
+        "Below minimum parent receipts"
+      ],
+      "minimum_contribution": 500000,
+      "minimum_receipts": 650000,
+      "reserve": 1100000,
+      "orders": 30,
+      "registered": false,
+      "gross_receipts": 300000,
+      "tax": 0,
+      "processor": 6900,
+      "cost": 135000,
+      "contribution": 158100,
+      "fx_fee": 581,
+      "remitted": 57519,
+      "parent_receipt": 63271,
+      "closing_cash": 1100000
+    }
+  ],
+  "consolidation": {
+    "start": "2026-01-01",
+    "end": "2026-03-31",
+    "reporting_currency": "USD",
+    "recorded_issue_shares": 2000000,
+    "recorded_expansion": "launch",
+    "parent": {
+      "cash": 189209222,
+      "assets": 189725222,
+      "liabilities": 22500000,
+      "revenue": 110000,
+      "expenses": 944178,
+      "net_income": -834178,
+      "equity": 167225222
+    },
+    "local": {
+      "cash": 1100000,
+      "assets": 1100000,
+      "liabilities": 100000,
+      "revenue": 1000000,
+      "expenses": 406000,
+      "net_income": 594000,
+      "equity": 1000000
+    },
+    "translated": {
+      "cash": 1210000,
+      "assets": 1210000,
+      "liabilities": 110000,
+      "revenue": 1100000,
+      "expenses": 446600,
+      "net_income": 653400,
+      "equity": 1100000
+    },
+    "combined": {
+      "cash": 190419222,
+      "assets": 190935222,
+      "liabilities": 22610000,
+      "revenue": 1210000,
+      "expenses": 1390778,
+      "net_income": -180778,
+      "equity": 168325222
+    },
+    "group": {
+      "cash": 190419222,
+      "assets": 190419222,
+      "liabilities": 22500000,
+      "revenue": 1100000,
+      "expenses": 1280778,
+      "net_income": -180778,
+      "equity": 167919222
+    },
+    "eliminations": [
+      {
+        "id": "eu-current",
+        "amount": 110000
+      },
+      {
+        "id": "eu-services",
+        "amount": 110000
+      },
+      {
+        "id": "eu-shares",
+        "amount": 406000
+      }
+    ]
+  },
+  "cashFlow": {
+    "source": "financials/actuals/2026-03",
+    "entity": "entity/acme-corp",
+    "period": {
+      "end": "2026-03-31",
+      "start": "2026-03-01",
+      "type": "duration"
+    },
+    "currency": "USD",
+    "cash_scope": "operating",
+    "total_cash": 7300000,
+    "restricted_cash": 1100000,
+    "operating_cash": 6200000,
+    "monthly_net_burn": 355000,
+    "months": [
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09",
+      "2026-10",
+      "2026-11",
+      "2026-12",
+      "2027-01",
+      "2027-02",
+      "2027-03"
+    ],
+    "scenarios": [
+      {
+        "extra_burn": 0,
+        "monthly_net_burn": 355000,
+        "cash": [
+          5845000,
+          5490000,
+          5135000,
+          4780000,
+          4425000,
+          4070000,
+          3715000,
+          3360000,
+          3005000,
+          2650000,
+          2295000,
+          1940000
+        ]
+      },
+      {
+        "extra_burn": 25000,
+        "monthly_net_burn": 380000,
+        "cash": [
+          5820000,
+          5440000,
+          5060000,
+          4680000,
+          4300000,
+          3920000,
+          3540000,
+          3160000,
+          2780000,
+          2400000,
+          2020000,
+          1640000
+        ]
+      },
+      {
+        "extra_burn": 50000,
+        "monthly_net_burn": 405000,
+        "cash": [
+          5795000,
+          5390000,
+          4985000,
+          4580000,
+          4175000,
+          3770000,
+          3365000,
+          2960000,
+          2555000,
+          2150000,
+          1745000,
+          1340000
+        ]
+      },
+      {
+        "extra_burn": 75000,
+        "monthly_net_burn": 430000,
+        "cash": [
+          5770000,
+          5340000,
+          4910000,
+          4480000,
+          4050000,
+          3620000,
+          3190000,
+          2760000,
+          2330000,
+          1900000,
+          1470000,
+          1040000
+        ]
+      },
+      {
+        "extra_burn": 100000,
+        "monthly_net_burn": 455000,
+        "cash": [
+          5745000,
+          5290000,
+          4835000,
+          4380000,
+          3925000,
+          3470000,
+          3015000,
+          2560000,
+          2105000,
+          1650000,
+          1195000,
+          740000
+        ]
+      },
+      {
+        "extra_burn": 125000,
+        "monthly_net_burn": 480000,
+        "cash": [
+          5720000,
+          5240000,
+          4760000,
+          4280000,
+          3800000,
+          3320000,
+          2840000,
+          2360000,
+          1880000,
+          1400000,
+          920000,
+          440000
+        ]
+      },
+      {
+        "extra_burn": 150000,
+        "monthly_net_burn": 505000,
+        "cash": [
+          5695000,
+          5190000,
+          4685000,
+          4180000,
+          3675000,
+          3170000,
+          2665000,
+          2160000,
+          1655000,
+          1150000,
+          645000,
+          140000
+        ]
+      }
+    ]
+  }
+}

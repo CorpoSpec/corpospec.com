@@ -1,0 +1,73 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import Icon from "../components/Icon.astro";
+import data from "../lib/simulation-data.json";
+import "../styles/simulations.css";
+
+const models = {
+  cashFlow: { label: "Cash flow", path: "/simulations/", icon: "metrics", file: `examples/acme/${data.cashFlow.source}.yaml` },
+  financing: { label: "Financing", path: "/simulations/financing/", icon: "financials", file: "examples/flows/close/financing.json" },
+  expansion: { label: "Expansion", path: "/simulations/expansion/", icon: "market", file: "examples/flows/close/expansion.json" },
+  consolidation: { label: "Consolidation", path: "/simulations/consolidation/", icon: "layers", file: "examples/flows/close/consolidation.json" },
+};
+interface Props {
+  model: keyof typeof models;
+  title: string;
+  description: string;
+  company: string;
+  question: string;
+  command: string;
+}
+const { model, title, description, company, question, command } = Astro.props;
+const source = models[model].file;
+const repo = data.repository;
+---
+<BaseLayout active="simulations" title={title + " · CorpoSpec"} description={description}>
+  <link slot="head" rel="describedby" type="application/json" href="/simulations/data.json" title="Financial scenario results" />
+  <div class="sim">
+    <header class="sim-head">
+      <h1>Financial simulations</h1>
+      <a class="btn btn--ghost" href="/simulations/data.json"><Icon name="code" /> Scenario data</a>
+    </header>
+    <nav aria-label="Financial simulations" class="sim-nav">
+      {Object.entries(models).map(([id, item]) => (
+        <a href={item.path} aria-current={id === model ? "page" : undefined}>
+          <Icon name={item.icon} size={19} /> {item.label}
+        </a>
+      ))}
+    </nav>
+    <section class="workbench" aria-labelledby="decision">
+      <div class="inputs">
+        <div class="parameters">
+          <p class="eyebrow">{company}</p>
+          <h2 id="decision">{question}</h2>
+          <slot name="controls" />
+        </div>
+        <slot name="facts" />
+      </div>
+      <div class="results"><slot /></div>
+    </section>
+    <div class="sim-notes">
+      <section>
+        <slot name="notes" />
+      </section>
+      <section>
+        <h2>Reproduce the numbers</h2>
+        <p>
+          These are fictional examples. Each option shows results from the CorpoSpec CLI.
+          <a href="/guide/close/#run">Build the same version</a> and run this from the repository root.
+        </p>
+        <slot name="instructions" />
+        <div class="sim-command">
+          <div>
+            <a href={`${repo}/blob/${data.revision}/${source}`}>
+              <Icon name="file" size={15} /> {source.split("/").at(-1)} <Icon name="arrow-up-right" size={14} />
+            </a>
+            <button class="js-only" data-copy-target="command" type="button"><Icon name="copy" size={15} /> Copy</button>
+          </div>
+          <pre id="command"><code>{command}</code></pre>
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

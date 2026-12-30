@@ -1,0 +1,120 @@
+---
+import SimulationLayout from "../../layouts/SimulationLayout.astro";
+import { consolidation as book, expansion, financing } from "../../lib/simulation-data.json";
+import { money } from "../../lib/simulations.ts";
+const measures = [
+  ["revenue", "Revenue"], ["expenses", "Expenses"], ["net_income", "Net income"],
+  ["assets", "Assets"], ["liabilities", "Liabilities"], ["equity", "Equity"],
+] as const;
+const labels: Record<string, string> = {
+  "eu-shares": "Investment and subsidiary capital",
+  "eu-current": "Intercompany receivable and payable",
+  "eu-services": "Internal service revenue and expense",
+};
+const receipt = expansion.find(row => row.id === book.recorded_expansion)!.parent_receipt;
+const financingCash = financing.find(row => row.shares === book.recorded_issue_shares)!.closing_cash;
+---
+<SimulationLayout
+  model="consolidation"
+  title="Group consolidation simulation"
+  description="Translate a German subsidiary’s accounts into dollars, then compare Atlas’s combined and consolidated statements to see which internal transactions cancel."
+  company="Atlas · Q1 2026 · USD"
+  question="What changes when the group reports as one?"
+  command="corpospec consolidate examples/flows/close/consolidation.json --format json"
+>
+  <fieldset slot="controls" class="atlas-options">
+    <legend>Reporting view</legend>
+    <div class="options">
+      <label>
+        <input type="radio" name="report" data-choice="0" value="combined" />
+        <span>Combined<small>Add both sets of accounts</small></span>
+      </label>
+      <label>
+        <input type="radio" name="report" data-choice="1" value="group" checked />
+        <span>Consolidated<small>Remove internal transactions</small></span>
+      </label>
+    </div>
+  </fieldset>
+  <dl class="facts" slot="facts">
+    <div class="pair"><dt>Parent cash</dt><dd>{money(book.parent.cash)}</dd></div>
+    <div class="pair"><dt>Subsidiary cash</dt><dd>{money(book.local.cash, "EUR")}</dd></div>
+    <div class="pair"><dt>Closing rate</dt><dd>$1.10 / €1</dd></div>
+    <div class="pair"><dt>Translated cash</dt><dd>{money(book.translated.cash)}</dd></div>
+  </dl>
+
+  <div aria-live="polite">
+    {[book.combined, book.group].map((report, i) => (
+      <div data-view={i}>
+        <h3 class="fallback-title">{i ? "Consolidated" : "Combined"}</h3>
+        <div class="pair">
+          <p class="stat">Group cash<strong>{money(report.cash)}</strong></p>
+          <p class="stat secondary">Quarterly loss<strong>{money(-report.net_income)}</strong></p>
+        </div>
+        <table class="statement">
+          <thead><tr><th>Q1 · USD</th><th>Removed</th><th>{i ? "Consolidated" : "Combined"}</th></tr></thead>
+          <tbody>
+            {measures.map(([key, label]) => (
+              <tr>
+                <th scope="row">{label}</th>
+                <td class:list={{ removed: book.combined[key] !== report[key] }}>{money(book.combined[key] - report[key])}</td>
+                <td>{money(report[key])}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="outcome">
+          {i === 0 ? (
+            <Fragment>These totals still include <strong>$1,100 of internal sales</strong>. The group also counts the parent’s investment and a balance owed between the two companies.</Fragment>
+          ) : (
+            <Fragment>Removing <strong>$1,100 of internal sales</strong> reduces expenses by the same amount. Cash and net income stay the same.</Fragment>
+          )}
+        </p>
+      </div>
+    ))}
+  </div>
+  <details>
+    <summary>Three entries removed on consolidation</summary>
+    <table>
+      <tbody>{book.eliminations.map(entry => (
+        <tr><th scope="row">{labels[entry.id]}</th><td>{money(entry.amount)}</td></tr>
+      ))}</tbody>
+    </table>
+  </details>
+  <details>
+    <summary>Translate the two companies’ accounts</summary>
+    <table>
+      <thead><tr><th>Q1</th><th>US parent</th><th>Germany</th><th>Germany in USD</th></tr></thead>
+      <tbody>{measures.map(([key, label]) => (
+        <tr><th scope="row">{label}</th><td>{money(book.parent[key])}</td><td>{money(book.local[key], "EUR")}</td><td>{money(book.translated[key])}</td></tr>
+      ))}</tbody>
+    </table>
+  </details>
+  <Fragment slot="notes">
+    <h2>Follow the money across the group</h2>
+    <p>
+      The <a href="/guide/close/#trace">Atlas journal</a> records the <a href="/simulations/financing/">two-million-share issue</a>
+      and the <a href="/simulations/expansion/">Launch plan</a>. Trying other scenarios on those pages leaves these books unchanged.
+    </p>
+    <p>
+      The parent has {money(financingCash)} after financing. The subsidiary repays {money(receipt)}, bringing the parent’s balance to
+      {money(book.parent.cash)}. The German account holds another {money(book.translated.cash)} after conversion.
+      Each dollar appears once in group cash.
+    </p>
+    <p>
+      See how <a href="/guide/group-reporting/#shares">Ridge divides profit between owners</a> or how
+      <a href="/guide/group-reporting/#adjust">Northstar adjusts income without moving cash</a>.
+    </p>
+  </Fragment>
+  <p slot="instructions">Add the two <code>translated</code> statements for the combined view. Compare that sum with <code>statements</code> after eliminations. Amounts are in cents.</p>
+</SimulationLayout>
+
+<style>
+  .statement { margin: 26px 0 22px }
+  .statement tr:last-child > * { border-bottom: 0 }
+  .statement td:last-child { font-weight: 560; width: 36% }
+  .statement td:nth-child(2) { color: var(--muted) }
+  .statement td.removed { color: var(--accent); font-weight: 550 }
+  @media(max-width: 420px) {
+    details :is(th,td) { font-size: 10px; padding-inline: 1px; letter-spacing: -.03em }
+  }
+</style>

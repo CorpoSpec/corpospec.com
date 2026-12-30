@@ -170,6 +170,9 @@ def check_page(page, route, latest, redirects, unique):
                           ("describedby", "/agents.json"), ("describedby", "/llms.txt")):
             require(href in page.fields[key] or SITE + href in page.fields[key],
                     f"Missing discovery hint for {href}")
+    if route.startswith("/simulations/"):
+        require("/simulations/data.json" in page.fields["describedby"]
+                and "/simulations/data.json" in page.links, "Missing scenario data link")
     if release and release[2] not in ("", "explore/"):
         raw = SITE + route.rstrip("/") + ".schema.json"
         require(("application/schema+json", raw) in page.alternates, f"Missing alternate {raw}")
@@ -207,6 +210,7 @@ def verify(dist):
     for old, new in redirects.items():
         require(old in routes and new in routes and new not in redirects, f"Broken redirect {old} -> {new}")
     expected = {"/", "/why/", "/guide/", "/guide/flows/", "/guide/lifecycle/", "/guide/close/",
+                "/simulations/", "/simulations/financing/", "/simulations/expansion/", "/simulations/consolidation/",
                 "/guide/group-reporting/", "/spec/", "/example/", "/agents/", "/schemas/",
                 f"/schemas/{latest}/", f"/schemas/{latest}/explore/"}
     missing = (expected | {"/404.html"}) - routes.keys()
@@ -230,7 +234,9 @@ def verify(dist):
             reached.add(route)
             pending.extend(graph[route].intersection(graph) - reached)
     require(reached == sitemap, f"Not reachable from the homepage: {sorted(sitemap - reached)[:5]}")
-    for resource in ("/agents.json", "/llms.txt", "/llms-full.txt"):
+    require(json.loads((dist / "simulations/data.json").read_bytes())
+            == json.loads((ROOT / "src/lib/simulation-data.json").read_bytes()), "Stale scenario results")
+    for resource in ("/agents.json", "/llms.txt", "/llms-full.txt", "/simulations/data.json"):
         require((dist / resource[1:]).is_file() and any(resource in links for links in graph.values()),
                 f"Missing or unlinked discovery resource {resource}")
     print(f"Verified SEO for {len(routes)} pages, {len(sitemap)} discoverable URLs and {len(redirects)} redirects")

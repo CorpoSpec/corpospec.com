@@ -19,6 +19,12 @@ SCHEMA = re.compile(r"[a-z0-9][a-z0-9-]*\.schema\.json")
 PAGES = ("index.html", "spec/index.html", "guide/index.html", "example/index.html",
          "schemas/index.html", "sitemap-index.xml")
 LIMIT = 32 * 1024 * 1024
+SIMULATION_INPUTS = (
+    "examples/flows/close/financing.json",
+    "examples/flows/close/expansion.json",
+    "examples/flows/close/consolidation.json",
+    "examples/acme/financials/actuals/2026-03.yaml",
+)
 
 
 def validate(tag, files):
@@ -84,6 +90,33 @@ def latest(root):
     return published
 
 
+def check_simulation_inputs(root, source):
+    """Check the inputs without running the upstream CLI or opening paths from JSON."""
+    def regular_file(base, name):
+        if base.is_symlink():
+            raise ValueError("Unexpected symlink at checkout root")
+        path = base
+        for component in Path(name).parts:
+            path /= component
+            if path.is_symlink():
+                raise ValueError(f"Unexpected symlink in {name}")
+        if not path.is_file():
+            raise ValueError(f"Expected regular file {name}")
+        return path
+
+    snapshot = json.loads(regular_file(root, "src/lib/simulation-data.json").read_bytes())
+    hashes = snapshot.get("sources") if isinstance(snapshot, dict) else None
+    if not isinstance(hashes, dict) or hashes.keys() != set(SIMULATION_INPUTS):
+        raise ValueError("Expected exactly the four reviewed source paths in simulation-data.json")
+    for name in SIMULATION_INPUTS:
+        with regular_file(source, name).open("rb") as file:
+            digest = hashlib.file_digest(file, "sha256").hexdigest()
+        if hashes[name] != digest:
+            raise ValueError(f"Simulation input changed: {name}. Review the public checkout, "
+                             "then run node .github/simulations.mjs ../corpospec --write")
+    print(f"Verified {len(SIMULATION_INPUTS)} simulation inputs")
+
+
 def check_examples(root):
     """Compare with reviewed upstream records without running code from that checkout."""
     tag = latest(root)
@@ -107,6 +140,7 @@ def check_examples(root):
         if {p.name: p.read_bytes() for p in expected.iterdir()} != {
                 p.name: p.read_bytes() for p in published.iterdir()}:
             raise ValueError(f"{tag} differs from the upstream schemas at {commit}")
+        check_simulation_inputs(root, source)
         subprocess.run(["node", "--experimental-strip-types", ".github/examples.mjs", tmp],
                        cwd=root, check=True)
 
