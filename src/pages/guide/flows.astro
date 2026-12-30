@@ -86,9 +86,9 @@ cargo run --locked -p corpospec-cli -- flow compare examples/flows/factory.json`
     <h2>Test the deadline</h2>
     <p>
       Move the third overtime event from period 3 to period 4 in your local copy. Run the comparison again.
-      The shipment check now fails because the extra kit stays in inspection until day five. Add <code
-        >--format json</code
-      > to inspect <code>pending</code> and the failed <code>checks</code>.
+      The extra kit stays in inspection until day five. Only eight kits ship, bringing in 25,600 US cents.
+      Both the shipment and cash checks fail. Add <code>--format json</code> to inspect
+      <code>pending</code> and the failed <code>checks</code>.
     </p>
     <p>
       Even with more assembly time, shipping can handle only three kits a day. No kits finish inspection on
