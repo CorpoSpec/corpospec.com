@@ -39,6 +39,7 @@ Read .corpospec/manifest.yaml first. Use the repository's declared release. The 
 - [Compare delivery schedules with the CLI](${docs.flows})
 - [Check lifecycle evidence and compare review dates](${docs.lifecycle})
 - [Reconcile a group close with signed cash records](${docs.close})
+- [Trace group ownership, adjust a period and monitor signed updates](${docs.group_reporting})
 - [Reference implementation and example repositories](${docs.source})
 `;
 

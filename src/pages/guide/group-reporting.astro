@@ -1,0 +1,233 @@
+---
+import DocsLayout from "../../layouts/DocsLayout.astro";
+import DocsCode from "../../layouts/DocsCode.astro";
+import RidgeShares from "../../components/RidgeShares.astro";
+
+const revision = "8c39a8d6fe873aee905bffb468f9eebbab523925";
+const source = `https://github.com/CorpoSpec/corpospec/blob/${revision}`;
+const programs = `${source}/examples/flows/group-close`;
+const sections = [
+  { id: "shares", label: "Votes and income" },
+  { id: "ownership", label: "Review ownership" },
+  { id: "allocation", label: "Find a misplaced cent" },
+  { id: "adjust", label: "Adjust January income" },
+  { id: "monitor", label: "Monitor a payment" },
+  { id: "freshness", label: "Check freshness" },
+  { id: "stream", label: "Replay a stream" },
+];
+---
+
+<DocsLayout
+  title="Who earns the subsidiary’s profit?"
+  description="Ridge controls 60% of the votes in East. Of East’s $1,000 profit, only $450 belongs to Ridge. Follow the ownership chain, then test a one-cent error."
+  active="guide"
+  guidePage="reporting"
+  sections={sections}
+>
+  <section id="shares">
+    <h2>Follow both paths to East</h2>
+    <p>
+      Ridge holds shares in East directly and through North, a company it controls.
+      Switch between votes and income to see how each path counts.
+    </p>
+    <RidgeShares />
+    <p>
+      Ridge directs enough votes to consolidate East’s whole business.
+      Its economic share is 10% directly plus 70% × 50% through North.
+      The other $550 belongs to non-controlling interests, including the outside owners of North.
+    </p>
+  </section>
+
+  <section id="ownership">
+    <h2>Review all five companies</h2>
+    <p>
+      Start with Git, Rust and a Unix shell in a new directory. Build the
+      <a href="https://github.com/CorpoSpec/corpospec/tree/main">CorpoSpec CLI</a>
+      with the fictional examples from the same revision. Keep this shell open for the exercises.
+    </p>
+    <DocsCode
+      lang="bash"
+      label="Build the CLI and prepare a private directory"
+      code={`git clone https://github.com/CorpoSpec/corpospec.git
+cd corpospec
+git checkout --detach ${revision}
+cargo build --locked -p corpospec-cli --target-dir target
+export PATH="$PWD/target/debug:$PATH"
+umask 077
+review=$(mktemp -d)
+echo "$review"
+d=examples/flows/group-close`}
+    />
+    <DocsCode
+      lang="bash"
+      label="Run the Ridge ownership model"
+      code={`corpospec ownership "$d/ownership.json" \\
+  --html "$review/ridge.html" --events "$review/ridge.json"`}
+    />
+    <p>
+      Open <code>ridge.html</code> in the directory printed above. Find <code>entity/east</code>
+      and compare the votes with the parent fraction of <code>0.45</code>.
+      On narrow screens, scroll each table sideways to see all columns.
+      The <a href={`${programs}/ownership.json`}>ownership program</a> specifies percentages
+      in basis points and USD amounts in cents. The report shows $7,100 in group income,
+      split between <strong>$5,560 for Ridge</strong> and $1,540 for non-controlling interests.
+    </p>
+    <p>
+      North and East are subsidiaries. Lens is an associate, and an agreement establishes joint control of Harbor.
+      The equity method adds $300 from Lens and subtracts $200 for Harbor’s loss.
+      Their bank accounts stay outside the group cash balance of $58,000.
+    </p>
+    <p>
+      After a pass, <code>--events</code> writes six expected cash movements for Ridge, North and East.
+      The file provides expectations for independent verification. It cannot prove the payments occurred.
+      Choose fresh filenames for each report and export.
+    </p>
+    <p>
+      The <a href={`${source}/crates/corpospec-ontology/OWNERSHIP.md`}>ownership model</a>
+      covers the first period after acquisition, with fixed interests and a single currency.
+      It uses a voting majority to establish control. Review the agreements and valuations independently.
+      For a wholly owned subsidiary in another currency, see <a href="/guide/close/#trace">the Atlas close</a>.
+    </p>
+  </section>
+
+  <section id="allocation">
+    <h2>Move a cent without changing total profit</h2>
+    <p>
+      With <code>jq</code> installed, make a copy of the reported results that allocates one extra cent
+      to Ridge. Leave all five companies’ journals unchanged.
+    </p>
+    <DocsCode
+      lang="bash"
+      label="Expect a hold and exit code 1"
+      code={`jq '.reported.parent_income += 1 | .reported.nci_income -= 1' \\
+  "$d/ownership.json" > "$review/misallocated.json"
+corpospec ownership "$review/misallocated.json" \\
+  --html "$review/hold.html" --events "$review/held.json"`}
+    />
+    <p>
+      Open <code>hold.html</code>. Both <code>parent_income</code> and <code>nci_income</code> differ
+      from the calculated amounts. The total still equals $7,100. The CLI withholds <code>held.json</code>.
+    </p>
+  </section>
+
+  <section id="adjust">
+    <h2>Adjust January income without changing cash</h2>
+    <p>
+      In a separate example, Northstar collected $900 on January 1 for support through March 31.
+      The <a href={`${programs}/adjustments.json`}>adjustment program</a> recognizes 31 of 90 service
+      days in January. That earns $310 and leaves $590 deferred.
+    </p>
+    <DocsCode
+      lang="bash"
+      label="Compare the original and adjusted trial balances"
+      code={`corpospec adjust "$d/adjustments.json" --html "$review/january.html"`}
+    />
+    <p>
+      In <code>january.html</code>, follow <code>lathe-wear</code> and <code>lathe-review</code> in order.
+      Depreciation reduces the lathe’s carrying amount from $921 to $642. A $42 impairment
+      brings it down to $600. The two entries explain $321 of January expense.
+    </p>
+    <p>
+      The <a href={`${source}/crates/corpospec-ontology/ADJUSTMENTS.md`}>nine schedules</a>
+      also cover amortization, a foreign invoice, utilities and profit on inventory
+      transferred within the group. Together they reduce income from <strong>$350 to $144</strong>.
+      Cash stays at $6,600. The CLI checks both sets of balances and preserves the three cash postings.
+      The proposed February 1 reversal of January’s $30 accrual remains a proposal.
+    </p>
+  </section>
+
+  <section id="monitor">
+    <h2>Follow a disputed payment through correction</h2>
+    <p>
+      Return to <a href="/guide/close/#creator">Creator ACME’s campaign</a>. The
+      <a href={`${source}/examples/flows/close/creator-events.json`}>expected events</a>
+      cover three integrations and a payment of $18,500. This exercise uses its own
+      <a href={`${programs}/trust.json`}>trust policy</a> and two fictional signers.
+    </p>
+    <DocsCode
+      lang="bash"
+      label="Start both sources at sequence 1"
+      code={`campaign=examples/flows/close/creator-events.json
+corpospec monitor "$campaign" --policy "$d/trust.json" \\
+  --state "$review/checkpoint.json" --initialize \\
+  --as-of 2026-10-14 --update "$d/initial.json"`}
+    />
+    <p>
+      Both sources confirm both events. The checkpoint keeps each source’s latest signed snapshot.
+      Keep that file private, protect it against rollback and use a single writer.
+      Resume without <code>--initialize</code>. Each source sends its full observations through the stated date
+      and advances its own sequence by one.
+    </p>
+    <DocsCode
+      lang="bash"
+      label="Expect a disputed payment and exit code 1"
+      code={`corpospec monitor "$campaign" --policy "$d/trust.json" \\
+  --state "$review/checkpoint.json" --as-of 2026-10-14 \\
+  --update "$d/revised.json"`}
+    />
+    <p>
+      At sequence 2, the counterparty reports <strong>$18,499.99</strong>.
+      The settlement source still reports $18,500. The CLI flags <code>pipeline-paid</code>
+      and saves the disagreement. Delivery remains confirmed.
+    </p>
+    <DocsCode
+      lang="bash"
+      label="Accept the next signed correction"
+      code={`corpospec monitor "$campaign" --policy "$d/trust.json" \\
+  --state "$review/checkpoint.json" --as-of 2026-10-14 \\
+  --update "$d/corrected.json"`}
+    />
+    <p>
+      The counterparty restores the original amount at sequence 3. Both events pass again.
+      Repeating the latest signed snapshot leaves its sequence unchanged.
+      A skipped sequence, conflicting reuse or older snapshot fails before replacing the checkpoint.
+    </p>
+  </section>
+
+  <section id="freshness">
+    <h2>Check whether the sources are still current</h2>
+    <p>
+      A tick advances the review date without adding observations. By October 22, both statements
+      issued October 14 exceed the policy’s seven-day limit.
+    </p>
+    <DocsCode
+      lang="bash"
+      label="Expect two stale sources and exit code 1"
+      code={`corpospec monitor "$campaign" --policy "$d/trust.json" \\
+  --state "$review/checkpoint.json" --as-of 2026-10-22 --tick`}
+    />
+    <p>
+      Both sources now need fresh statements. The checkpoint’s date cannot go backwards.
+      For a current review, omit <code>--as-of</code> to use the UTC date.
+      A pass during an open period covers only events due so far. Check <code>complete</code> in
+      <code>--format json</code> before treating the entire period as confirmed.
+    </p>
+  </section>
+
+  <section id="stream">
+    <h2>Replay all three updates in one process</h2>
+    <p>
+      Use a separate checkpoint. Each line on standard input contains one JSON bundle.
+      Compact the outer JSON with <code>jq</code> and preserve the exact signed payload strings inside.
+    </p>
+    <DocsCode
+      lang="bash"
+      label="Read three results and expect exit code 1"
+      code={`jq -c . "$d/initial.json" "$d/revised.json" "$d/corrected.json" |
+  corpospec monitor "$campaign" --policy "$d/trust.json" \\
+    --state "$review/stream.json" --initialize --as-of 2026-10-14 \\
+    --update - --format json`}
+    />
+    <p>
+      The three results are pass, hold and pass. The process exits with code 1 because the stream included a hold.
+      Keep the output history separately. The checkpoint retains only the latest snapshot per source.
+    </p>
+    <p>
+      For a real feed, follow the <a href={`${source}/crates/corpospec-ontology/MONITOR.md`}>monitoring contract</a>.
+      Obtain the policy independently and confirm the sources are separate.
+      An open live stream checks freshness after 60 seconds without a complete line.
+      Alert on unexpected termination. The CLI cannot detect a withheld correction,
+      establish the truth of the source records or move money.
+    </p>
+  </section>
+</DocsLayout>
