@@ -1,0 +1,90 @@
+---
+// Direct and indirect interests in East from the Ridge ownership program.
+const views = [
+  {
+    id: "votes", label: "Votes", direct: 20, indirect: 40,
+    title: "Ridge controls 60% of the votes",
+    note: "Ridge controls North, so it directs all 40% of the votes North holds in East.",
+  },
+  {
+    id: "income", label: "Income", direct: 10, indirect: 35,
+    title: "Ridge earns 45% of the income",
+    note: "North earns half of East’s income. Ridge receives credit for 70% of that half, or 35% of the total.",
+  },
+];
+---
+
+<figure>
+  <figcaption>East · First quarter of 2026</figcaption>
+  <div class="views" role="radiogroup" aria-label="Compare votes and income at East">
+    {views.map(({ id, label, direct, indirect, title, note }, index) => (
+      <div class="view">
+        <label>
+          <input type="radio" name="east" checked={index === 0} aria-describedby={`east-${id}`} />
+          {label}
+        </label>
+        <div class="detail" id={`east-${id}`}>
+          <strong>{title}</strong>
+          <div class="bar" aria-hidden="true">
+            <span style={`width:${direct}%`}></span>
+            <span style={`width:${indirect}%`}></span>
+            <span style={`width:${100 - direct - indirect}%`}></span>
+          </div>
+          <dl>
+            <div><dt>Ridge directly</dt><dd>{direct}%</dd></div>
+            <div><dt>Via North</dt><dd>{indirect}%</dd></div>
+            <div><dt>Other owners</dt><dd>{100 - direct - indirect}%</dd></div>
+          </dl>
+          <p>{note}</p>
+        </div>
+      </div>
+    ))}
+  </div>
+</figure>
+
+<style>
+  figure {
+    margin: 22px 0;
+    padding: clamp(14px, 3vw, 26px);
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    --other: repeating-linear-gradient(-45deg, var(--muted) 0 2px, var(--rule) 2px 5px);
+  }
+  figcaption { font: 500 13px var(--font-mono); color: var(--ink-soft); }
+  .views { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 6px; margin-top: 16px; }
+  .view { display: contents; }
+  label {
+    display: flex;
+    grid-row: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    min-height: 42px;
+    border-radius: 7px;
+    color: var(--ink-soft);
+    background: var(--paper-alt);
+    cursor: pointer;
+  }
+  input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; cursor: pointer; }
+  label:has(:checked), label:hover { background: var(--accent-soft); color: var(--accent-ink); }
+  .detail { grid-column: 1 / -1; grid-row: 2; }
+  label:has(input:not(:checked)) + .detail { display: none; }
+  strong { font-size: clamp(17px, 3vw, 21px); font-weight: 630; }
+  .bar { display: flex; border-radius: 5px; overflow: hidden; height: 20px; margin: 13px 0; }
+  .bar span + span { border-left: 2px solid var(--surface); }
+  dl { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; }
+  dl div, dt { display: flex; align-items: center; gap: 7px; font-size: 14px; color: var(--ink-soft); }
+  dt::before { content: ""; width: 11px; height: 11px; border-radius: 2px; }
+  .bar span:first-child, dl div:first-child dt::before { background: var(--accent); }
+  .bar span:nth-child(2), dl div:nth-child(2) dt::before { background: var(--positive); }
+  .bar span:last-child, dl div:last-child dt::before { background: var(--other); }
+  dd { margin: 0; color: var(--ink); font: 600 14px var(--font-mono); }
+  p { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--rule); color: var(--ink-soft); font-size: 15px; }
+  @media (max-width: 560px) {
+    dl { display: grid; }
+    dl div { justify-content: space-between; }
+  }
+</style>

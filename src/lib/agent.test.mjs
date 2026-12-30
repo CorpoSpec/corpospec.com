@@ -114,6 +114,8 @@ test("the text guides point to working resources and demonstrate a real typed re
   assert.ok(short.includes(index.docs.lifecycle));
   assert.equal(index.docs.close, site + "/guide/close/");
   for (const guide of [short, long]) assert.ok(guide.includes(index.docs.close));
+  assert.equal(index.docs.group_reporting, site + "/guide/group-reporting/");
+  for (const guide of [short, long]) assert.ok(guide.includes(index.docs.group_reporting));
   const known = new Set([site + "/agents.json", ...Object.values(index.docs), ...routes.keys()]);
   for (const release of index.releases) {
     known.add(release.search_url);
