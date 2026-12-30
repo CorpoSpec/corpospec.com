@@ -2,7 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
 // Link the inputs and interpreter used for these results together.
-const revision = "b6927f8bd1bab2a9bf201be82aba4c7b78429318";
+const revision = "dc38919a1abe2185744d01e66bdd0234426efd06";
 const source = `https://github.com/CorpoSpec/corpospec/blob/${revision}`;
 const outcomes = [
   { label: "Regular hours", shipped: 6, inspection: 2, waiting: 4 },
@@ -68,6 +68,18 @@ cargo run --locked -p corpospec-cli -- flow compare examples/flows/factory.json`
   <p class="prose">
     Even with more assembly time, shipping can handle only three kits a day. No kits finish inspection on day one.
     This leaves three shipping days and a ceiling of nine deliveries.
+  </p>
+
+  <h2>Follow the cash and the empty crates</h2>
+  <p class="prose">
+    In a second <a href={`${source}/examples/flows/order-to-cash.json`}>workshop model</a>,
+    the team pays for parts before assembly. Customers pay two days after delivery and return the shipping crate a day later.
+    Which resource would you add to complete more orders?
+  </p>
+  <pre><code>cargo run --locked -p corpospec-cli -- flow compare examples/flows/order-to-cash.json</code></pre>
+  <p class="prose">
+    By day twelve the workshop delivers seven kits. Doubling opening cash allows eight. Doubling the crate pool allows eleven.
+    Only the combined change delivers all twelve. The model tracks both resources across repeated cycles.
   </p>
 
   <h2>Read a company record</h2>
