@@ -1,0 +1,128 @@
+---
+import { load } from "js-yaml";
+import { examples } from "../lib/example.ts";
+import { dollars, estimateRunway } from "../lib/runway.ts";
+import Icon from "./Icon.astro";
+
+const acme = examples.find(company => company.id === "acme")!;
+const file = acme.byPath.get("financials/actuals/2026-03")!;
+const actuals = load(file.source);
+function amount(path: string) {
+  let value: unknown = actuals;
+  for (const key of path.split(".")) {
+    if (!value || typeof value !== "object" || !Object.hasOwn(value, key)) {
+      throw new Error(`Missing ${path} in ${file.path}`);
+    }
+    value = Reflect.get(value, key);
+  }
+  if (typeof value !== "number" || !Number.isFinite(value)) throw new Error(`Invalid ${path} in ${file.path}`);
+  return value;
+}
+const total = amount("balance_sheet.assets.cash_and_equivalents");
+const available = amount("custom.cash_split.operating");
+const restricted = amount("custom.cash_split.restricted");
+const burn = amount("custom.monthly_net_burn");
+const extra = 50000;
+const allMonths = estimateRunway(total, burn);
+const usableMonths = estimateRunway(available, burn);
+const scenario = estimateRunway(available, burn + extra);
+const rows = [
+  ["All cash, including restricted funds", allMonths],
+  ["Cash available for operations", usableMonths],
+  ["Available cash with extra spending", scenario],
+] as const;
+---
+
+<p>
+  In <a href={file.href + "#files"}>ACME’s March 2026 accounts</a>, the company holds
+  {dollars(total)}. Of that, {dollars(restricted)} is restricted.
+  That leaves {dollars(available)} for operations. In March, ACME spent {dollars(burn)} more than it took in.
+</p>
+<p>
+  At that rate, counting restricted funds overstates operating runway by
+  <strong>{((total - available) / burn).toFixed(2)} months</strong>.
+  How much runway would ACME have if it hired more people?
+</p>
+
+<figure data-runway data-available={available} data-burn={burn} data-scale={allMonths}>
+  <figcaption>
+    <span><Icon name="financials" size={18} /> ACME cash runway</span>
+    <small>March 2026 · USD</small>
+  </figcaption>
+  <div class="bars">
+    {rows.map(([label, months]) => (
+      <div class="row">
+        <div class="label"><span>{label}</span><strong><span data-months>{months.toFixed(2)}</span> months</strong></div>
+        <div class="track" aria-hidden="true"><div class="bar" style={`width:${100 * months / allMonths}%`}></div></div>
+      </div>
+    ))}
+  </div>
+  <div class="assumption">
+    <label for="extra-spend">Monthly cost of new hires <b data-extra>{dollars(extra)}</b></label>
+    <input id="extra-spend" class="js-only" type="range" min="0" max="150000" step="5000"
+      value={extra} aria-valuetext={dollars(extra)} aria-describedby="formula" />
+    <div id="formula" aria-live="polite" aria-atomic="true">
+      {dollars(available)} ÷ {dollars(burn + extra)} per month = {scenario.toFixed(2)} months
+    </div>
+  </div>
+</figure>
+<p>
+  This calculator uses ACME’s own fields for operating cash and monthly net spending.
+  It assumes no new funding and holds other cash flows steady. Changing the hiring cost
+  leaves the original accounts intact.
+</p>
+
+<script>
+  import { dollars, estimateRunway } from "../lib/runway.ts";
+  const chart = document.querySelector<HTMLElement>("[data-runway]")!;
+  const input = chart.querySelector("input")!;
+  const available = Number(chart.dataset.available);
+  const burn = Number(chart.dataset.burn);
+  const scale = Number(chart.dataset.scale);
+  const update = () => {
+    const extra = input.valueAsNumber;
+    const months = estimateRunway(available, burn + extra);
+    input.setAttribute("aria-valuetext", dollars(extra));
+    chart.querySelector("[data-extra]")!.textContent = dollars(extra);
+    chart.querySelector(".row:last-child [data-months]")!.textContent = months.toFixed(2);
+    chart.querySelector<HTMLElement>(".row:last-child .bar")!.style.width = `${100 * months / scale}%`;
+    chart.querySelector("#formula")!.textContent =
+      `${dollars(available)} ÷ ${dollars(burn + extra)} per month = ${months.toFixed(2)} months`;
+  };
+  input.addEventListener("input", update);
+  window.addEventListener("pageshow", update);
+</script>
+<style>
+  figure {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    margin: 24px 0;
+    overflow: hidden;
+    font-variant-numeric: tabular-nums;
+    --pad: clamp(16px, 3vw, 28px);
+  }
+  figcaption, .label, label, figcaption span {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px 16px;
+    justify-content: space-between;
+  }
+  figcaption { padding: 18px var(--pad); border-bottom: 1px solid var(--rule); font-weight: 600; }
+  figcaption span { gap: 9px; }
+  figcaption :global(svg), .row:last-child strong, b { color: var(--accent-ink); }
+  small { font: 500 12px var(--font-mono); color: var(--muted); }
+  .bars { padding: var(--pad); display: grid; gap: 21px; }
+  .label { font-size: 15px; color: var(--ink-soft); }
+  strong { color: var(--ink); }
+  .track { margin-top: 8px; background: var(--rule-soft); }
+  .bar, .track { height: 10px; border-radius: 4px; }
+  .bar { background: var(--positive); }
+  .row:first-child .bar { background: repeating-linear-gradient(-45deg, var(--muted) 0 2px, var(--rule) 2px 5px); }
+  .row:last-child .bar { background: var(--accent); }
+  .assumption { background: var(--paper-alt); border-top: 1px solid var(--rule); padding: 18px var(--pad); }
+  label { font-size: 15px; font-weight: 550; }
+  input { width: 100%; margin: 6px 0; height: 32px; cursor: pointer; accent-color: var(--accent); }
+  #formula { font: 500 13px/1.6 var(--font-mono); color: var(--ink-soft); text-wrap: balance; }
+</style>

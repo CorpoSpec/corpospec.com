@@ -1,0 +1,178 @@
+---
+import DocsLayout from "../layouts/DocsLayout.astro";
+import Runway from "../components/Runway.astro";
+import { latestVersion } from "../lib/schemas.ts";
+
+const sections = [
+  { id: "problem", label: "Which plan is current?" },
+  { id: "evidence", label: "From evidence to facts" },
+  { id: "teams", label: "One change across teams" },
+  { id: "runway", label: "Test a cash flow scenario" },
+  { id: "standard", label: "Why an open standard?" },
+];
+const status = `/schemas/${latestVersion()}/product-feature/#def-FeatureStatus`;
+---
+
+<DocsLayout
+  title="Why Company as Code?"
+  description="An AI agent can read every document your company has written and still miss the decision you made yesterday. How does it know which plan to follow?"
+  active="why"
+  sections={sections}
+>
+  <section id="problem">
+    <h2>Which plan is current?</h2>
+    <p>
+      On Monday, the sales team posts a plan in SharePoint to win new accounts. On Tuesday, a founder
+      proposes a shift to renewals in Slack. On Wednesday, the leadership team approves the change.
+      It takes effect next month.
+    </p>
+    <p>
+      On Thursday, a rep asks an AI agent, “Who should I call today?” The newest message says
+      renewals. The plan in force still says prospects. Searching more documents can turn up both
+      answers. The rep needs to know which decision applies today.
+    </p>
+    <p>
+      We started CorpoSpec so people and their AI agents could work from the same
+      <strong>digital model of how a company operates</strong>. We call this Company as Code.
+      It connects facts, decisions and the people responsible for them. Anyone with access can
+      trace what changed, when it applies and why.
+    </p>
+    <p>
+      Why code? Give dates, amounts and commitments a consistent structure and software can work
+      with them directly. A tool can select the plan in effect today or calculate how long cash will
+      last under a proposed budget. An agent can explain the result and show its work.
+    </p>
+  </section>
+
+  <section id="evidence">
+    <h2>How a company establishes a fact</h2>
+    <p>
+      A single source of truth starts with an agreement about which record settles each question.
+      Your accounting system can still hold the transactions. Your team can still debate a proposal in Slack.
+    </p>
+    <ol class="review">
+      <li>
+        <strong>Gather the evidence</strong>
+        <p>Bring together the proposal, meeting notes and sales targets. An agent can flag where they disagree and draft a change.</p>
+      </li>
+      <li>
+        <strong>Confirm the decision</strong>
+        <p>The person responsible checks the evidence, records when the new priority begins and identifies the plan it replaces.</p>
+      </li>
+      <li>
+        <strong>Publish a reviewed change</strong>
+        <p>Link the decision to the goal and its owner. Review the change in Git. Give the sales team and its tools access to the approved version.</p>
+      </li>
+    </ol>
+    <p>
+      Now the rep’s agent can recommend calling prospects today and scheduling renewal calls for next month.
+      If leadership moves the date, the sales lead updates the decision. Each tool that reads the latest
+      approved version can pick up the change without anyone rewriting its instructions.
+    </p>
+    <p>
+      Software can check that a date is valid and a link resolves. A person still has to verify that the
+      decision happened. Even a verified record can go stale. In the <a href="/guide/lifecycle/#dates">marketplace example</a>,
+      a risk register passes a renewal check in June and falls outside the plan’s 30-day limit in July.
+      When evidence is stale or conflicting, the agent should flag it and ask the owner.
+    </p>
+  </section>
+
+  <section id="teams">
+    <h2>One change reaches more than one team</h2>
+    <p>
+      Take the fictional software company ACME. Its <a href="/example/acme/market/campaigns/product-launch-q2/#files">launch plan</a>
+      mentions AI Templates. Its <a href="/example/acme/product/features/templates/#files">product record</a>
+      says <code>in-progress</code>. A campaign describes an intention. Product owns the answer about availability.
+    </p>
+    <p>
+      Once Product confirms general availability, it can change the feature status to
+      <a href={status}><code>live</code></a>. Sales can introduce the feature, Support can explain
+      how to use it and Marketing can retire the waitlist.
+    </p>
+    <p>
+      Give each team’s agent read access to the relevant current records. When a rep asks for a customer email,
+      the agent can look up the status without the rep having to repeat the launch history.
+      <a href="/#sales">Compare the two drafts</a>. The rep still decides what to send.
+    </p>
+    <p>
+      At a <a href="/example/roastery/governance/decisions/0002-holiday-reserve/#files">coffee roastery</a>,
+      one holiday decision guides production and sales. The roasters reserve 60 kg a week for cafés
+      before the shop takes preorders. If more than 40 eligible bags remain after orders for two weeks
+      in a row, the team pauses the next promotional batch.
+    </p>
+  </section>
+
+  <section id="runway">
+    <h2>How many months of cash do we have?</h2>
+    <p>
+      A founder weighing a hire needs to know how long the company can cover its expenses.
+      A paragraph in a board update might give one answer. To test a different plan, a tool needs
+      the amounts, their meaning and the assumptions behind the calculation.
+    </p>
+    <Runway />
+    <p>
+      There’s a reason to question even the shorter estimate. ACME’s March collections include advance
+      payments on annual contracts. Its plan assumes that pattern through June. Before recommending a hire,
+      the agent should ask how much cash customers will pay in July.
+    </p>
+    <p>
+      Finance confirms the inputs. A calculator repeats the arithmetic for each plan. An agent can
+      then explain which assumption changes the answer and cite the figures. The founder decides whether to hire.
+    </p>
+    <p>
+      For a model where time and inventory also matter, <a href="/guide/flows/#cash">run the delivery comparison</a>.
+      Extra cash and extra shipping crates solve different problems.
+    </p>
+  </section>
+
+  <section id="standard">
+    <h2>Why an open standard?</h2>
+    <p>
+      Every new tool needs a way to understand the company. If each team teaches its own agent what a
+      customer, a commitment or a release means, the definitions drift as the business changes.
+    </p>
+    <p>
+      <a href="/spec/">CorpoSpec defines a common format</a> for linked records in YAML and Markdown.
+      A team can change AI models or bring in a new employee while keeping the same records, evidence
+      and history. Each team that maintains a fact makes it useful to every other team with permission to read it.
+    </p>
+    <p>
+      The goal is for companies to be able to share tools while keeping their data private.
+      A developer can write a validator or a planning tool against the published schemas.
+      Each company can run it on its own records and check the assumptions that matter to its business.
+    </p>
+    <p>
+      Start with one question two teams answer differently. Agree on who can settle it and what evidence counts.
+      Record the answer once. Then <a href="/agents/#review">ask an agent to show its sources</a> before you rely on it.
+    </p>
+  </section>
+</DocsLayout>
+
+<style>
+  .review { margin: 24px 0; list-style: none; padding: 0; counter-reset: step; }
+  li { position: relative; padding: 0 0 22px 50px; counter-increment: step; }
+  li:last-child { padding-bottom: 0; }
+  li::before {
+    content: counter(step);
+    /* The ordered list already provides the step number to assistive technology. */
+    content: counter(step) / "";
+    position: absolute;
+    left: 0;
+    top: -3px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    border-radius: 50%;
+    font: 600 14px var(--font-mono);
+  }
+  li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    inset: 34px auto 8px 15px;
+    border-left: 1px solid var(--rule);
+  }
+  li p { margin-top: 4px; color: var(--ink-soft); max-width: 67ch; }
+</style>

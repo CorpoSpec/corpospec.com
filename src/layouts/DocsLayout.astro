@@ -6,7 +6,7 @@ import { latestVersion } from "../lib/schemas.ts";
 interface Props {
   title: string;
   description: string;
-  active: "guide" | "spec" | "agents";
+  active: "why" | "guide" | "spec" | "agents";
   guidePage?: "flows" | "lifecycle";
   sections: { id: string; label: string }[];
 }
@@ -15,6 +15,7 @@ const { title, description, active, sections, guidePage } = Astro.props;
 const latest = latestVersion();
 const guide = active === "guide";
 const agents = active === "agents";
+const why = active === "why";
 ---
 
 <BaseLayout title={`${title} · CorpoSpec`} description={description} active={active}>
@@ -32,6 +33,7 @@ const agents = active === "agents";
         ))}
       </ol>
       <div class="related">
+        {!why && <a href="/why/"><Icon name="node" size={16} />Why CorpoSpec</a>}
         {!agents && <a href="/agents/"><Icon name="node" size={16} />AI agent guide</a>}
         {guidePage && <a href="/guide/">
           <Icon name="book" size={16} /> Quickstart guide
@@ -56,7 +58,9 @@ const agents = active === "agents";
     <article>
       <header id="overview">
         <div class="intro-line">
-          {guidePage ? (
+          {why ? (
+            <span class="eyebrow">Why CorpoSpec</span>
+          ) : guidePage ? (
             <><a href="/guide/" class="eyebrow">Guide</a>
             <span class="version">{guidePage === "flows" ? "Value flows v1" : "Lifecycle v1"}</span></>
           ) : (

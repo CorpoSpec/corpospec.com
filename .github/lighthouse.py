@@ -76,7 +76,7 @@ def check_samples(samples):
 
 def main():
     release = json.loads((DIST / "agents.json").read_bytes())["latest_version"]
-    pages = ["/", "/agents/", "/guide/", "/guide/lifecycle/", f"/schemas/{release}/entity/",
+    pages = ["/", "/why/", "/agents/", "/guide/", "/guide/lifecycle/", f"/schemas/{release}/entity/",
              f"/schemas/{release}/explore/", "/example/", "/example/acme/entity/company/"]
     handler = partial(StaticSite, directory=str(DIST))
     columns = ["Device", "Page", *MINIMUM, "TBT (ms)", "LCP (ms)"]

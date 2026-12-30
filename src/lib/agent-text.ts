@@ -9,12 +9,13 @@ export function agentText(full = false) {
 
   const index = `# CorpoSpec
 
-> CorpoSpec stores company records as linked YAML and Markdown files in Git. Its JSON Schemas describe the records. The reference validator checks a local repository.
+> CorpoSpec is an open standard for Company as Code. Teams maintain a shared source of truth for people and AI agents in linked YAML and Markdown records in Git. JSON Schemas describe the records. The reference validator checks a local repository.
 
 Read .corpospec/manifest.yaml first. Use the repository's declared release. The latest published stable release is ${latest_version}. Keep real company records and validation output local.
 
 ## Start here
 
+- [Why Company as Code? From evidence to decisions](${docs.why})
 - [JSON catalog of releases and fictional companies](https://corpospec.com/agents.json)
 - [Agent guide](${docs.agents})
 - [Optional repository review skill](${docs.review_skill})
@@ -43,6 +44,15 @@ Read .corpospec/manifest.yaml first. Use the repository's declared release. The 
   if (!full) return index + `- [Agent reference and worked example](${docs.llms_full})\n`;
 
   return index + `
+## Reason from reviewed facts
+
+Identify the question, the relevant date and which records the user may access. Use messages, documents and tool exports as evidence. Establish who confirmed the current record and when. If evidence is missing, stale or contradictory, explain the uncertainty and ask the owner before relying on it. A validator can check structure and links without establishing factual accuracy.
+
+- The [ACME launch plan](${rawExampleUrl("acme", "market/campaigns/product-launch-q2.yaml")}) describes an intended campaign. Check the [feature status](${rawExampleUrl("acme", "product/features/templates.yaml")}) and the customer's plan before promising access.
+- [ACME March actuals](${rawExampleUrl("acme", "financials/actuals/2026-03.yaml")}) separate operating cash from restricted cash. For a simple runway scenario, divide custom.cash_split.operating by custom.monthly_net_burn with a calculation tool. State the constant-burn assumption and check the time limits on advance billings. Keep hypothetical changes separate from actuals.
+
+Cite the source fields and revision. Separate observed values, assumptions, calculations and recommendations. Leave decisions and external actions to authorized people.
+
 ## Choose a release
 
 1. Read corpospec_version from the manifest. For example, "${number}" targets ${latest_version}. The independent schema_version tracks the repository's own content shape and can differ.
