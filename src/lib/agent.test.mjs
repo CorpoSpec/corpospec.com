@@ -105,6 +105,10 @@ test("the text guides point to working resources and demonstrate a real typed re
   assert.ok(long.length > short.length);
   const index = await catalog().json();
   assert.equal(index.docs.review_skill, site + "/skills/corpospec-review/SKILL.md");
+  assert.equal(index.docs.why, site + "/why/");
+  for (const guide of [short, long]) assert.ok(guide.includes(index.docs.why));
+  assert.ok(long.includes("financials/actuals/2026-03.yaml"));
+  assert.ok(long.includes("product/features/templates.yaml"));
   assert.ok(short.includes(index.docs.review_skill));
   assert.equal(index.docs.lifecycle, site + "/guide/lifecycle/");
   assert.ok(short.includes(index.docs.lifecycle));

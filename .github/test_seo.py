@@ -165,6 +165,7 @@ def check_page(page, route, latest, redirects, unique):
                 and page.one(prefix + "image") == SITE + SOCIAL, f"Inconsistent {prefix} metadata")
         page.one(prefix + "image:alt")
     if route == "/":
+        require("/why/" in page.links, "Missing homepage link to the purpose of the standard")
         for key, href in (("sitemap", SITEMAP), ("ai-catalog", "/.well-known/ai-catalog.json"),
                           ("describedby", "/agents.json"), ("describedby", "/llms.txt")):
             require(href in page.fields[key] or SITE + href in page.fields[key],
@@ -205,7 +206,7 @@ def verify(dist):
               for p in dist.rglob("*.html")}
     for old, new in redirects.items():
         require(old in routes and new in routes and new not in redirects, f"Broken redirect {old} -> {new}")
-    expected = {"/", "/guide/", "/guide/flows/", "/guide/lifecycle/", "/spec/", "/example/", "/agents/", "/schemas/",
+    expected = {"/", "/why/", "/guide/", "/guide/flows/", "/guide/lifecycle/", "/spec/", "/example/", "/agents/", "/schemas/",
                 f"/schemas/{latest}/", f"/schemas/{latest}/explore/"}
     missing = (expected | {"/404.html"}) - routes.keys()
     require(not missing, f"Missing primary pages: {sorted(missing)}")

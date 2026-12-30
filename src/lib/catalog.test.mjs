@@ -20,6 +20,44 @@ import {
   compareVersionsDesc,
 } from "./schemas.ts";
 import { catalog, columns, constraints, diffReleases, summary } from "./catalog.ts";
+import { dollars, estimateRunway } from "./runway.ts";
+
+test("the decisions on the homepage and why page agree with the public records", () => {
+  const acme = examples.find(company => company.id === "acme");
+  const record = key => load(acme.byPath.get(key).source);
+  const templates = record("product/features/templates");
+  assert.equal(templates.name, "AI Templates");
+  assert.equal(templates.status, "in-progress");
+  const plan = record("market/campaigns/product-launch-q2");
+  assert.equal(plan.status, "planned");
+  assert.match(plan.description, /templates/);
+  const states = readSchema(latestVersion(), "product-feature").$defs.FeatureStatus.oneOf;
+  assert.ok(states.some(state => state.const === "live" && /generally available/i.test(state.description)));
+
+  const actuals = record("financials/actuals/2026-03");
+  const { cash_split, monthly_net_burn, runway_months, unrestricted_runway_months } = actuals.custom;
+  assert.equal(actuals.currency, "USD");
+  assert.equal(actuals.period.end, "2026-03-31");
+  assert.equal(cash_split.operating + cash_split.restricted, actuals.balance_sheet.assets.cash_and_equivalents);
+  assert.equal(monthly_net_burn, -actuals.cash_flow.operating);
+  assert.equal(estimateRunway(actuals.balance_sheet.assets.cash_and_equivalents, monthly_net_burn), runway_months);
+  assert.equal(estimateRunway(cash_split.operating, monthly_net_burn), unrestricted_runway_months);
+  assert.equal(estimateRunway(cash_split.operating, monthly_net_burn + 50000), 15.31);
+  assert.match(actuals.custom.assumptions.find(a => a.id === "asm-collections").description, /through June/);
+  const roastery = examples.find(company => company.id === "roastery");
+  const allocation = roastery.byPath.get("governance/decisions/0002-holiday-reserve").source;
+  assert.match(allocation, /60 kg a week/);
+  assert.match(allocation, /two consecutive weekly counts leave more than 40 eligible bags/);
+});
+
+test("runway calculations require available cash and a positive monthly outflow", () => {
+  assert.equal(estimateRunway(0, 1000), 0);
+  assert.equal(estimateRunway(1000, 300), 3.33);
+  assert.equal(dollars(50000), "$50,000");
+  for (const [cash, burn] of [[-1, 200], [NaN, 2], [1, 0], [1, -3], [1, Infinity]]) {
+    assert.throws(() => estimateRunway(cash, burn), /Runway/);
+  }
+});
 
 test("reader summaries omit implementation history", () => {
   assert.equal(summary("A repository manifest (BDRs 0123, 0124)."), "A repository manifest");

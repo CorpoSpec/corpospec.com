@@ -397,6 +397,10 @@ kbd {
   font-size: 14px;
   box-shadow: var(--shadow);
 }
+@media (min-width: 949px) and (max-width: 1240px) {
+  .topbar { gap: 18px; }
+  #primary { gap: 16px; }
+}
 @media (max-width: 1140px) {
   .open-search :is(span, kbd) {
     display: none;

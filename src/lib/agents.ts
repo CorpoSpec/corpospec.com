@@ -72,6 +72,7 @@ export function agentCatalog() {
     latest_version: latestVersion(),
     release_field: "corpospec_version",
     docs: {
+      why: absolute("/why/"),
       agents: absolute("/agents/"),
       review_skill: absolute("/skills/corpospec-review/SKILL.md"),
       quickstart: absolute("/guide/"),

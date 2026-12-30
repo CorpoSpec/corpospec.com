@@ -12,13 +12,13 @@ interface Props {
   title?: string;
   description?: string;
   canonical?: string;
-  active?: "spec" | "schemas" | "guide" | "example" | "explore" | "agents" | null;
+  active?: "why" | "spec" | "schemas" | "guide" | "example" | "explore" | "agents" | null;
   version?: string;
 }
 
 const {
   title = "CorpoSpec — Company as Code for AI agents and teams",
-  description = "Use CorpoSpec to model company records in YAML. Give AI agents versioned JSON Schemas, linked examples and a local validator for reviewing changes in Git.",
+  description = "CorpoSpec is an open standard for Company as Code. Give people and AI agents a shared source of truth for customer conversations, financial scenarios and strategy.",
   canonical,
   active = null,
   version = latestVersion(),
@@ -29,6 +29,7 @@ const indexed = indexable(new URL(pageUrl).pathname, latest);
 const specRepo = "https://github.com/CorpoSpec/corpospec";
 const siteRepo = "https://github.com/CorpoSpec/corpospec.com";
 const nav = [
+  ["why", "Why CorpoSpec", "/why/"],
   ["spec", "Specification", "/spec/"],
   ["schemas", "Schemas", `/schemas/${version}/`],
   ["explore", "Explorer", `/schemas/${version}/explore/`],
@@ -154,6 +155,7 @@ const nav = [
         >
         <a href="/schemas/" class="mono">{latest}</a>
         <nav aria-label="Project resources">
+          <a href="/why/">Why Company as Code?</a>
           <a href="/agents/">AI agents</a>
           <a href="/llms.txt">llms.txt</a>
           <a href="/schemas/">Releases</a>
