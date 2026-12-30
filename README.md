@@ -7,6 +7,7 @@ publishes the static site to GitHub Pages.
 - The [specification](https://corpospec.com/spec/) describes the file layout, pillars and PathRefs.
 - The [guide](https://corpospec.com/guide/) walks through creating and validating a `.corpospec/` directory.
 - The [value flow guide](https://corpospec.com/guide/flows/) shows how to compare delivery schedules and cash flow with the Rust CLI.
+- The [group close guide](https://corpospec.com/guide/close/) compares financing and expansion plans with journals and signed cash records.
 - The [example browser](https://corpospec.com/example/) follows eight fictional companies across software, digital media, manufacturing, coffee retail, architecture, rental marketplaces, environmental restoration and swimming lessons. Each company has a guided case and a searchable file tree.
 - The [schema browser](https://corpospec.com/schemas/) lists published versions. Each file in [public/schemas/](public/schemas/) has a stable URL such as [the v0.18.2 entity schema](https://corpospec.com/schemas/v0.18.2/entity.schema.json).
 
@@ -89,7 +90,7 @@ exact copies of the published files in `dist/`. `pnpm seo` checks the sitemap, c
 structured data, social cards and inline styles across the build. `pnpm lighthouse`
 starts a temporary loopback server. A disposable Chrome profile checks that both
 fonts load without a network transfer on a return visit after clearing the HTTP
-cache. Lighthouse then audits nine representative pages on mobile and desktop,
+cache. Lighthouse then audits ten representative pages on mobile and desktop,
 each in a fresh browser profile. Set `CHROME_PATH` if Chrome is not detected.
 The GitHub Actions summary shows every score, total blocking time and largest
 contentful paint.

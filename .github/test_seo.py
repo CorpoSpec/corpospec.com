@@ -206,7 +206,8 @@ def verify(dist):
               for p in dist.rglob("*.html")}
     for old, new in redirects.items():
         require(old in routes and new in routes and new not in redirects, f"Broken redirect {old} -> {new}")
-    expected = {"/", "/why/", "/guide/", "/guide/flows/", "/guide/lifecycle/", "/spec/", "/example/", "/agents/", "/schemas/",
+    expected = {"/", "/why/", "/guide/", "/guide/flows/", "/guide/lifecycle/", "/guide/close/",
+                "/spec/", "/example/", "/agents/", "/schemas/",
                 f"/schemas/{latest}/", f"/schemas/{latest}/explore/"}
     missing = (expected | {"/404.html"}) - routes.keys()
     require(not missing, f"Missing primary pages: {sorted(missing)}")

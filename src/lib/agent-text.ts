@@ -38,6 +38,7 @@ Read .corpospec/manifest.yaml first. Use the repository's declared release. The 
 - [Fallow Forge manifest](${forge("manifest.yaml")})
 - [Compare delivery schedules with the CLI](${docs.flows})
 - [Check lifecycle evidence and compare review dates](${docs.lifecycle})
+- [Reconcile a group close with signed cash records](${docs.close})
 - [Reference implementation and example repositories](${docs.source})
 `;
 

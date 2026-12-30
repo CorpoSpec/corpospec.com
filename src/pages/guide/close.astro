@@ -1,0 +1,255 @@
+---
+import DocsLayout from "../../layouts/DocsLayout.astro";
+import DocsCode from "../../layouts/DocsCode.astro";
+import AtlasCheck from "../../components/AtlasCheck.astro";
+
+const revision = "4ab07e5d7ae902dc621f4c0cccab8754145bda9d";
+const source = `https://github.com/CorpoSpec/corpospec/blob/${revision}`;
+const programs = `${source}/examples/flows/close`;
+const ontology = `${source}/crates/corpospec-ontology`;
+const sections = [
+  { id: "costs", label: "Compare payments" },
+  { id: "run", label: "Close the quarter" },
+  { id: "trace", label: "Trace the cash" },
+  { id: "hold", label: "Reproduce a hold" },
+  { id: "creator", label: "Verify a campaign" },
+  { id: "sales", label: "Check a sales claim" },
+  { id: "runway", label: "Estimate runway" },
+];
+---
+
+<DocsLayout
+  title="Can the books balance and still fail review?"
+  description="Two sources confirm all 17 cash movements at Atlas. Change two planned costs and the close fails, even though the balance stays at $1,904,192.22."
+  active="guide"
+  guidePage="close"
+  sections={sections}
+>
+  <section id="costs">
+    <h2>Compare the payments</h2>
+    <p>
+      Atlas is a fictional software company with a US parent and a German subsidiary.
+      The subsidiary’s revised plan cuts processing fees by €110 and adds €110 in fixed costs.
+      Switch between plans to see which one matches the journal.
+    </p>
+    <AtlasCheck />
+    <p>
+      The signed observations agree with the journal in both cases. The revised plan predicts
+      two different payments. A reviewer needs to find out which terms applied before accepting the close.
+    </p>
+  </section>
+
+  <section id="run">
+    <h2>Close the first quarter of 2026</h2>
+    <p>
+      Start in a new directory with Git, Rust and a Unix shell. Build the
+      <a href="https://github.com/CorpoSpec/corpospec/tree/main">CorpoSpec CLI</a>
+      and run the examples from the same revision.
+    </p>
+    <DocsCode
+      lang="bash"
+      label="Build the matching CLI"
+      code={`git clone https://github.com/CorpoSpec/corpospec.git
+cd corpospec
+git checkout --detach ${revision}
+cargo build --locked -p corpospec-cli --target-dir target
+export PATH="$PWD/target/debug:$PATH"`}
+    />
+    <DocsCode
+      lang="bash"
+      label="Check the original plan"
+      code={`d=examples/flows/close
+corpospec close --financing "$d/financing.json" \\
+  --expansion "$d/expansion.json" \\
+  --consolidation "$d/consolidation.json" \\
+  --policy "$d/trust.json" --evidence "$d/observations.json" \\
+  --as-of 2026-04-02 --html atlas.html`}
+    />
+    <p>
+      Expect <code>PASS</code>. Open <code>atlas.html</code> locally and find
+      <code>eu-q1-processor</code>. Its amount of <code>−25,000</code> cents means €250 left
+      the subsidiary’s account. The report uses cents for both currencies in this example.
+      Choose a new HTML filename each time.
+    </p>
+    <p>
+      The CLI compares all 17 planned cash movements with the
+      <a href={`${programs}/consolidation.json`}>journal entries</a> by ID, entity, account,
+      date, currency and signed amount. It also checks opening and closing cash.
+      The <a href={`${programs}/trust.json`}>trust policy</a> requires two independent sources to confirm each
+      journal movement in the <a href={`${programs}/observations.json`}>signed statements</a>.
+    </p>
+  </section>
+
+  <section id="trace">
+    <h2>Trace the cash across two companies</h2>
+    <p>
+      Run the three models separately to see what each contributes. Append <code>--format json</code>
+      to inspect the calculations, or run each command with <code>--schema</code> alone for its input format.
+    </p>
+    <DocsCode
+      lang="bash"
+      label="Inspect the three models"
+      code={`corpospec finance examples/flows/close/financing.json
+corpospec expand examples/flows/close/expansion.json
+corpospec consolidate examples/flows/close/consolidation.json`}
+    />
+    <h3>Parent financing</h3>
+    <p>
+      The <a href={`${programs}/financing.json`}>parent</a> starts with $200,000, borrows
+      $300,000 and issues two million shares at $0.75 each. After fees, interest and three principal
+      payments, the financing model shows <strong>$1,885,558.22</strong> in cash and $225,000 of debt.
+      The new investor holds 20% of the ten million shares. The $120,000 monthly burn assumption
+      only tests a <a href={`${ontology}/FINANCING.md`}>loan condition</a>. It creates no expense.
+    </p>
+    <h3>Local launch</h3>
+    <p>
+      In the selected <code>launch</code> scenario, the <a href={`${programs}/expansion.json`}>subsidiary</a>
+      fills 100 orders at €100 each. Its sales cross the example’s €9,000 threshold.
+      It collects €11,000, pays €1,000 in tax and spends €3,000 on processing and operations.
+      The €7,000 contribution brings the €10,000 opening balance to €17,000. The thresholds and rates are fictional.
+      The <a href={`${ontology}/EXPANSION.md`}>model</a> applies the supplied policy to the whole period.
+    </p>
+    <p>
+      Atlas keeps €11,000 in reserve, pays a €60 exchange fee and repays €5,940 of an internal loan.
+      At $1.10 per euro, the parent receives <strong>$6,534</strong>. The <code>retain</code> scenario
+      keeps all €17,000 locally. With only 30 orders, <code>slow</code> misses both the contribution
+      and parent receipt targets. Only a passing selected scenario supplies cash movements to the close.
+    </p>
+    <p>
+      A missing approval can also block launch. In a copy of the expansion plan, move the second
+      <code>service-readiness</code> window’s <code>from</code> date to March 2.
+      Run <code>corpospec expand</code> on that copy. The previous window ends February 28,
+      leaving March 1 uncovered.
+    </p>
+    <h3>Group accounts</h3>
+    <p>
+      Add the $6,534 receipt to the parent’s cash. Then translate the subsidiary’s remaining
+      €11,000 into $12,100. Together the two accounts hold <strong>$1,904,192.22</strong>.
+      The <a href={`${ontology}/CONSOLIDATION.md`}>consolidation</a> eliminates the parent’s investment
+      against subsidiary capital, the reciprocal balances owed and the internal service charge.
+      The group reports a <strong>$1,807.78 loss</strong>.
+      Raising capital increased cash without increasing revenue.
+    </p>
+    <p>
+      A loan can increase cash even when the ledger classifies it incorrectly. In a copy of
+      <code>consolidation.json</code>, change the <code>term-debt</code> account’s
+      <code>kind</code> from <code>liability</code> to <code>revenue</code>. Use the copy
+      with <code>--consolidation</code> and choose a new report filename.
+      Both sources still confirm the payments. The close rejects the entry because
+      the borrowing needs a liability account that matches the outstanding principal.
+    </p>
+    <p>
+      This linked close covers one parent, one wholly owned subsidiary and one cash account per entity.
+      Confirmations cover the listed cash movements. Reviewers still need to check completeness,
+      opening balances, ownership, exchange rates and the classification of noncash entries.
+    </p>
+  </section>
+
+  <section id="hold">
+    <h2>Reproduce the two mismatches</h2>
+    <p>
+      Create a temporary copy of the expansion plan. Cut the processing rate from 2% to 1%
+      and raise the fixed cost from €750 to €860. Leave the journal and signed observations unchanged.
+    </p>
+    <DocsCode
+      lang="bash"
+      label="Expect a hold and exit code 1"
+      code={`d=examples/flows/close
+changed=$(mktemp)
+sed -e 's/"processor_bps": 200/"processor_bps": 100/' \\
+    -e 's/"fixed_cost": 75000/"fixed_cost": 86000/' \\
+    "$d/expansion.json" > "$changed"
+corpospec close --financing "$d/financing.json" --expansion "$changed" \\
+  --consolidation "$d/consolidation.json" --policy "$d/trust.json" \\
+  --evidence "$d/observations.json" --as-of 2026-04-02 --html hold.html`}
+    />
+    <p>
+      Open <code>hold.html</code>. The review queue names <code>eu-q1-processor</code> and
+      <code>eu-q1-cost</code>. Both the original and revised plans pass the launch checks.
+      The differences appear when the close compares the revised amounts with the ledger.
+    </p>
+  </section>
+
+  <section id="creator">
+    <h2>Verify a campaign and its payment</h2>
+    <p>
+      <a href="/example/creator-acme/creator/sponsorships/2026-q3-pipeline-deal/#files">Creator ACME’s sponsorship</a>
+      calls for three pre-roll integrations worth $18,500 in total. The
+      <a href={`${programs}/creator-events.json`}>event list</a> assumes delivery on September 30,
+      the last day of the campaign. The <a href="/example/creator-acme/financials/subledger/bank-transactions/pipelineco-q3/#files"
+        >bank record</a> shows the October 12 payment, represented as 1,850,000 US cents.
+      Check both events without a group ledger.
+    </p>
+    <DocsCode
+      lang="bash"
+      label="Verify both campaign events"
+      code={`d=examples/flows/close
+corpospec verify-events "$d/creator-events.json" \\
+  --policy "$d/creator-trust.json" --evidence "$d/creator-observations.json" \\
+  --as-of 2026-10-14`}
+    />
+    <p>
+      Two sources confirm both events. Change the date to <code>2026-10-21</code> to see
+      verification fail. The October 13 statements are eight days old and the policy permits seven.
+      The <a href="/guide/lifecycle/#plans">creator lifecycle check</a> separately examines the links
+      between sponsorships, videos and revenue records.
+    </p>
+    <p>
+      All signers here are fictional. For real records, obtain the trusted keys, scope and
+      required number of confirmations independently of the submitted evidence.
+      <a href={`${ontology}/EVIDENCE.md`}>Verification</a> runs offline. It cannot establish that
+      the sources told the truth or authorize a payment.
+    </p>
+  </section>
+
+  <section id="sales">
+    <h2>Check a sales claim before sending it</h2>
+    <p>
+      ACME’s <a href="/example/acme/market/campaigns/product-launch-q2/#files">campaign</a>
+      mentions AI Templates. Can Sales announce general availability?
+      The <a href={`${source}/examples/flows/lifecycle/sales.json`}>sales plan</a> requires
+      the <a href="/example/acme/product/features/templates/#files">feature status</a> to be <code>live</code>.
+    </p>
+    <DocsCode
+      lang="bash"
+      label="Expect a missing release and exit code 1"
+      code={`corpospec lifecycle . --corpospec-dir examples/acme \\
+  --plan examples/flows/lifecycle/sales.json --require sell`}
+    />
+    <p>
+      The status is <code>in-progress</code>. The CLI reports <code>Missing</code> for <code>sell</code>.
+      <a href="/#sales">Compare the drafts</a> and check the customer’s eligibility separately before promising access.
+    </p>
+  </section>
+
+  <section id="runway">
+    <h2>Estimate runway with available cash</h2>
+    <p>
+      ACME’s <a href="/example/acme/financials/actuals/2026-03/#files">March statement</a> reports
+      $7.3 million in cash, including $1.1 million in restricted funds. Reproduce the
+      <a href="/why/#runway">runway calculator</a> with $50,000 of additional monthly spending.
+      These analytics use dollars for ACME. The Atlas cash programs use cents.
+    </p>
+    <DocsCode
+      lang="bash"
+      label="Compare cash balances and project three months"
+      code={`corpospec runway --corpospec-dir examples/acme
+corpospec runway --corpospec-dir examples/acme --cash-basis operating
+corpospec runway --corpospec-dir examples/acme \\
+  --cash-basis operating --extra-burn 50000
+corpospec simulate --corpospec-dir examples/acme \\
+  --cash-basis operating --extra-burn 50000 --horizon 3`}
+    />
+    <p>
+      At $355,000 of monthly net burn, total cash covers 20.56 months. Operating cash covers
+      17.46 months. The additional expense reduces that to <strong>15.31 months</strong> and leaves
+      $4,985,000 after three months. It leaves headcount unchanged.
+    </p>
+    <p>
+      Operating mode requires <code>custom.cash_split</code> to reconcile with total cash.
+      The <a href={`${source}/crates/corpospec-cli/ANALYTICS.md`}>projection</a> assumes steady monthly burn.
+      ACME’s advance billing assumption runs only through June. Revisit collections before relying on
+      that estimate for later months.
+    </p>
+  </section>
+</DocsLayout>
