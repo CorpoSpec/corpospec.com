@@ -124,8 +124,11 @@ const editorLine = `# yaml-language-server: $schema=https://corpospec.com/schema
     </section>
 
     <aside aria-label="Using schema releases">
-      <details class="help" open>
+      <details class="help">
         <summary><Icon name="chevron-right" size={18} />Reading the changes</summary>
+        <script is:inline>
+          if (matchMedia("(min-width: 901px)").matches) document.currentScript.parentElement.open = true;
+        </script>
         <p>
           Each comparison uses the preceding published version.
           It skips the top-level <code>$id</code> in each schema because it includes the version.
@@ -154,11 +157,6 @@ const editorLine = `# yaml-language-server: $schema=https://corpospec.com/schema
     </aside>
   </div>
 </BaseLayout>
-
-<script>
-  const help = document.querySelector<HTMLDetailsElement>(".help");
-  if (help && window.matchMedia("(max-width: 900px)").matches) help.open = false;
-</script>
 
 <style>
   .intro {

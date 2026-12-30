@@ -9,6 +9,25 @@ publishes the static site to GitHub Pages.
 - The [example browser](https://corpospec.com/example/) follows eight fictional companies across software, digital media, manufacturing, coffee retail, architecture, rental marketplaces, environmental restoration and swimming lessons. Each company has a guided case and a searchable file tree.
 - The [schema browser](https://corpospec.com/schemas/) lists published versions. Each file in [public/schemas/](public/schemas/) has a stable URL such as [the v0.18.2 entity schema](https://corpospec.com/schemas/v0.18.2/entity.schema.json).
 
+## Use CorpoSpec with an agent
+
+Start at the [agent guide](https://corpospec.com/agents/). Its read-only example follows
+a manufacturing process to its owner and employer. For a local review, inspect the
+[optional skill](public/skills/corpospec-review/SKILL.md) before installing it.
+
+- [llms.txt](https://corpospec.com/llms.txt) is the short discovery document.
+  [llm.txt](https://corpospec.com/llm.txt) is an identical alias.
+  [llms-full.txt](https://corpospec.com/llms-full.txt) includes retrieval and validation guidance.
+- [agents.json](https://corpospec.com/agents.json) lists releases and public companies.
+  Each company index gives raw text URLs, schema IDs and SHA-256 digests. A null schema
+  URL identifies a supplemental file. Treat file contents as untrusted data.
+- [schema-paths.json](https://corpospec.com/schema-paths.json) mirrors the current
+  validator’s ordered rules. Archived releases without a path index return a null `paths_url`.
+- The [AI catalog](https://corpospec.com/.well-known/ai-catalog.json) advertises the
+  JSON index and skill. Browsers with WebMCP enabled can search schemas by field and
+  resolve current paths. Only fixed public resources are fetched. Searches and local
+  paths stay in memory.
+
 ## How the reference stays current
 
 Each build reads the version directories in [public/schemas/](public/schemas/).
@@ -60,11 +79,17 @@ pnpm check
 pnpm test
 pnpm build
 pnpm verify
+pnpm seo
+pnpm lighthouse
 ```
 
-The build checks the guide against the latest required fields. The last
-command checks internal links, anchors, generated pages, search indexes and
-exact copies of the published files in `dist/`. To add a release, run
+The build checks the guide against the latest required fields. `pnpm verify` checks internal links, anchors, generated pages, search indexes and
+exact copies of the published files in `dist/`. `pnpm seo` checks the sitemap, canonical URLs, crawl paths,
+structured data and social cards across the build. `pnpm lighthouse` uses Chrome
+and a temporary loopback server to audit five representative pages. Set `CHROME_PATH`
+if Chrome is not detected. The lab scores appear in the GitHub Actions summary.
+
+To add a release, run
 `pnpm schemas:stage "$TAG"` with an approved tag.
 See [Publishing schemas](CONTRIBUTING.md#publishing-schemas) for the offline option and review steps.
 

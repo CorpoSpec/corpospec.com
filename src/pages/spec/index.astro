@@ -78,7 +78,7 @@ const required = readSchema(latest, "bdr")?.required;
     <p>
       The reference validator uses a file’s path to select its schema.
       Open an ACME file below or inspect the corresponding schema in {latest}.
-      The example files may target earlier releases.
+      The <a href="/agents/">agent guide</a> shows how to retrieve the raw records and their schemas.
     </p>
     <table>
       <thead>
@@ -228,8 +228,10 @@ employer: entity/acme-corp`}
     </p>
     <p>
       Each <a href="/schemas/">published version</a> has immutable schema URLs.
-      Review the changed fields, update both version entries in the manifest
-      and align your editor’s schema URLs before validating the upgrade.
+      Review the changed fields, update <code>corpospec_version</code> and align
+      your editor’s schema URLs before validating the upgrade. The independent
+      <code>schema_version</code> tracks changes to your repository’s content shape.
+      Increment it when consumers must re-read the full repository.
     </p>
   </section>
 </DocsLayout>

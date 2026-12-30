@@ -2,6 +2,8 @@
 import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
 import "../styles/global.css";
+import inter from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
+import { indexable, structuredData } from "../lib/metadata.ts";
 import Icon from "../components/Icon.astro";
 import Search from "../components/Search.astro";
 import { latestVersion } from "../lib/schemas.ts";
@@ -10,19 +12,20 @@ interface Props {
   title?: string;
   description?: string;
   canonical?: string;
-  active?: "spec" | "schemas" | "guide" | "example" | "explore" | null;
+  active?: "spec" | "schemas" | "guide" | "example" | "explore" | "agents" | null;
   version?: string;
 }
 
 const {
-  title = "CorpoSpec — The open standard for Company as Code",
-  description = "Describe your company in versioned YAML files. Explore the CorpoSpec schemas, follow links between records and validate a repository.",
+  title = "CorpoSpec — Company as Code for AI agents and teams",
+  description = "Use CorpoSpec to model company records in YAML. Give AI agents versioned JSON Schemas, linked examples and a local validator for reviewing changes in Git.",
   canonical,
   active = null,
   version = latestVersion(),
 } = Astro.props;
 const latest = latestVersion();
 const pageUrl = canonical ?? new URL(Astro.url.pathname, Astro.site).href;
+const indexed = indexable(new URL(pageUrl).pathname, latest);
 const specRepo = "https://github.com/CorpoSpec/corpospec";
 const siteRepo = "https://github.com/CorpoSpec/corpospec.com";
 const nav = [
@@ -31,6 +34,7 @@ const nav = [
   ["explore", "Explorer", `/schemas/${version}/explore/`],
   ["example", "Examples", "/example/"],
   ["guide", "Guide", "/guide/"],
+  ["agents", "AI agents", "/agents/"],
 ];
 ---
 
@@ -41,11 +45,16 @@ const nav = [
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#fcfcfd" />
+    <link rel="preload" href={inter} as="font" type="font/woff2" crossorigin="anonymous" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/brand/corpospec-mark.svg" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <link rel="canonical" href={pageUrl} />
-    {Astro.url.pathname.startsWith("/404") && <meta name="robots" content="noindex" />}
+    {!indexed && <meta name="robots" content="noindex,follow" />}
+    <link rel="ai-catalog" href="/.well-known/ai-catalog.json" />
+    <link rel="describedby" type="text/plain" href="/llms.txt" title="CorpoSpec for AI agents" />
+    <link rel="describedby" type="application/json" href="/agents.json" title="Releases and examples" />
+    <slot name="head" />
     <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -60,6 +69,11 @@ const nav = [
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={new URL("/brand/corpospec-social.png", Astro.site).href} />
+    <meta name="twitter:image:alt" content="CorpoSpec" />
+    {indexed && <script type="application/ld+json" is:inline set:html={structuredData(pageUrl, title, description)} />}
     <script is:inline>
       const prefersDark = matchMedia("(prefers-color-scheme: dark)");
       function setTheme(theme) {
@@ -105,7 +119,7 @@ const nav = [
             aria-haspopup="dialog"
           >
             <Icon name="search" size={16} />
-            <span>Search</span><kbd>⌘ K</kbd>
+            <span>Search</span><kbd aria-hidden="true" data-shortcut="⌘ K"></kbd>
           </button>
           <a class="icon-btn" href={specRepo} aria-label="CorpoSpec on GitHub" title="GitHub"
             ><Icon name="github" size={21} /></a
@@ -132,7 +146,7 @@ const nav = [
         </div>
       </div>
     </header>
-    <main id="main" class="shell page"><slot /></main>
+    <main id="main" data-version={version} data-latest={latest} class="shell page"><slot /></main>
     <footer class="site-footer">
       <div class="shell">
         <a href="/" class="wordmark" aria-label="CorpoSpec"
@@ -140,6 +154,8 @@ const nav = [
         >
         <a href="/schemas/" class="mono">{latest}</a>
         <nav aria-label="Project resources">
+          <a href="/agents/">AI agents</a>
+          <a href="/llms.txt">llms.txt</a>
           <a href="/schemas/">Releases</a>
           <a href={specRepo}>Toolchain <Icon name="arrow-up-right" size={13} /></a>
           <a href={siteRepo}>Site source <Icon name="arrow-up-right" size={13} /></a>
@@ -152,6 +168,15 @@ const nav = [
     <Search version={version} />
     <div id="toast" role="status" aria-live="polite"></div>
     <script>
+      import type { BrowserTools } from "../lib/browser-tools.ts";
+      const tools = (window as Window & { toolManager?: BrowserTools }).toolManager
+        ?? (document as Document & { modelContext?: BrowserTools }).modelContext;
+      if (tools?.registerTool) {
+        const { version, latest } = document.querySelector("main")!.dataset;
+        import("../lib/browser-tools.ts")
+          .then(({ register }) => register(tools, version!, latest!))
+          .catch(() => console.warn("Browser tools unavailable. Use /agents.json for schema discovery."));
+      }
       const html = document.documentElement;
       const theme = document.querySelector<HTMLButtonElement>("#theme")!;
       theme.setAttribute("aria-pressed", String(html.dataset.theme === "dark"));
@@ -170,7 +195,16 @@ const nav = [
         menu.setAttribute("aria-expanded", String(open));
         document.querySelector("#primary")!.classList.toggle("open", open);
       };
-      menu.onclick = () => showMenu(menu.getAttribute("aria-expanded") !== "true");
+      const primary = document.getElementById("primary")!;
+      menu.onclick = () => {
+        const open = menu.getAttribute("aria-expanded") !== "true";
+        showMenu(open);
+        if (open) primary.querySelector("a")?.focus();
+      };
+      primary.addEventListener("focusout", (event) => {
+        if (event.relatedTarget instanceof Node && !primary.contains(event.relatedTarget) && event.relatedTarget !== menu)
+          showMenu(false);
+      });
       document.addEventListener("keydown", (event) => {
         if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
           showMenu(false);

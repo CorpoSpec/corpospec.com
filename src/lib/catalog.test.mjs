@@ -1,6 +1,8 @@
 import { searchCatalog } from "./search.ts";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { load } from "js-yaml";
@@ -146,7 +148,7 @@ test("every company has a guided case and uses the latest stable schemas", () =>
   assert.ok(businessTypes.size >= 8);
 });
 
-test("the freshness check detects changes between releases without editing either tree", (t) => {
+function exampleSyncFixture(t) {
   const cwd = mkdtempSync(join(tmpdir(), "corpospec-examples-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   const upstream = join(cwd, "standard");
@@ -164,8 +166,43 @@ test("the freshness check detects changes between releases without editing eithe
     writeFileSync(join(folder, "manifest.yaml"), byPath.get("manifest").source);
     writeFileSync(join(folder, "decision.md"), "Initial decision\n");
   }
-  assert.equal(sync("--write").status, 0);
+  const registry = {
+    format_version: 1,
+    version: latestVersion(),
+    rules: [
+      { slug: "manifest", kind: "singleton", path: "manifest" },
+      { slug: "person", kind: "collection", path: "people/team/" },
+      { slug: "entity", kind: "prefix", path: "entity/company" },
+    ],
+  };
+  const release = join(cwd, "public/schemas", registry.version);
+  mkdirSync(release, { recursive: true });
+  for (const { slug } of registry.rules) writeFileSync(join(release, slug + ".schema.json"), "{}");
+  const source = join(upstream, "schema-paths.json");
+  const mirror = join(cwd, "public/schema-paths.json");
+  writeFileSync(source, JSON.stringify(registry, null, 2) + "\n");
+  return { upstream, site, sync, registry, source, mirror };
+}
+
+test("the freshness check detects changes between releases without editing either tree", (t) => {
+  const { upstream, site, sync, source, mirror } = exampleSyncFixture(t);
+  const initial = sync();
+  assert.equal(initial.status, 1);
+  assert.match(initial.stderr, /schema-paths\.json/);
+  assert.equal(existsSync(mirror), false);
+  const written = sync("--write");
+  assert.equal(written.status, 0, written.stderr);
   assert.equal(sync().status, 0);
+  const originalBytes = readFileSync(source, "utf8");
+  assert.equal(readFileSync(mirror, "utf8"), originalBytes);
+  writeFileSync(mirror, originalBytes.trimEnd());
+  const stale = sync();
+  assert.equal(stale.status, 1);
+  assert.match(stale.stderr, /schema-paths\.json/);
+  assert.equal(readFileSync(mirror, "utf8"), originalBytes.trimEnd());
+  assert.equal(readFileSync(source, "utf8"), originalBytes);
+  assert.equal(sync("--write").status, 0);
+  assert.equal(readFileSync(mirror, "utf8"), originalBytes);
   for (const name of ["decision.md", "manifest.yaml"]) {
     const file = join(site, "acme", name);
     const original = readFileSync(file, "utf8");
@@ -185,6 +222,38 @@ test("the freshness check detects changes between releases without editing eithe
   const removal = sync("--write");
   assert.equal(removal.status, 1);
   assert.match(removal.stderr, /retired\.yaml/);
+});
+
+test("sync checks the registry before writing any examples and rejects symlinks", (t) => {
+  const { upstream, site, sync, registry, source, mirror } = exampleSyncFixture(t);
+  const original = readFileSync(source);
+  assert.equal(sync("--write").status, 0);
+  writeFileSync(join(upstream, "examples/acme/decision.md"), "Updated decision\n");
+  for (const change of [
+    { version: "v999.0.0" },
+    { format_version: 2 },
+    { rules: [] },
+    { rules: [{ slug: "person", kind: "collection", path: "../people/" }] },
+    { rules: [{ slug: "person", kind: "unknown", path: "people/" }] },
+    { rules: [{ slug: "unpublished", kind: "collection", path: "people/" }] },
+  ]) {
+    writeFileSync(source, JSON.stringify({ ...registry, ...change }));
+    const invalid = sync("--write");
+    assert.equal(invalid.status, 1, JSON.stringify(change));
+    assert.match(invalid.stderr, /schema-paths\.json/);
+    assert.deepEqual(readFileSync(mirror), original);
+  }
+  rmSync(source);
+  assert.equal(sync("--write").status, 1);
+  symlinkSync(mirror, source);
+  assert.equal(sync("--write").status, 1);
+  rmSync(source);
+  writeFileSync(source, original);
+  rmSync(mirror);
+  symlinkSync(source, mirror);
+  assert.equal(sync("--write").status, 1);
+  assert.equal(readFileSync(join(site, "acme/decision.md"), "utf8"), "Initial decision\n");
+  assert.deepEqual(readFileSync(source), original);
 });
 
 test("sample invoices reconcile with the matching receipts and disbursements", () => {

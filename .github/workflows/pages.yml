@@ -61,13 +61,20 @@ jobs:
       - name: Verify published versions and deployment
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD^' }}
-        run: pnpm verify --base "$BASE"
+        run: |
+          pnpm verify --base "$BASE"
+          pnpm seo
+
+      - name: Audit mobile performance, accessibility, SEO and agent discovery
+        run: pnpm lighthouse
 
       - name: Upload Pages artifact
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+          # Verification permits only the public discovery manifest in .well-known.
+          include-hidden-files: true
 
   deploy:
     name: Deploy to GitHub Pages

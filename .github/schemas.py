@@ -197,7 +197,9 @@ def check_links(dist):
     # Parse each page once. Keep one example source per URL for diagnostics.
     files, anchors, links = set(), {}, {}
     for path in dist.rglob("*"):
-        if path.is_symlink() or path.name.startswith((".env", ".git")):
+        if path.is_symlink() or (any(part.startswith(".") for part in path.relative_to(dist).parts)
+                                 and path.relative_to(dist).as_posix() not in {
+                                     ".well-known", ".well-known/ai-catalog.json"}):
             raise ValueError(f"Unexpected deployment file {path.relative_to(dist)}")
         if not path.is_file():
             continue

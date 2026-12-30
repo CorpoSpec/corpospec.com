@@ -1,5 +1,4 @@
 ---
-import Icon from "./Icon.astro";
 interface Props {
   version: string;
 }
@@ -8,29 +7,33 @@ const { version } = Astro.props;
 
 <dialog aria-label="Search documentation" data-version={version} id="search-modal">
   <div class="query">
-    <Icon name="search" size={21} />
     <input
+      type="text"
       autofocus
-      type="search"
+      role="combobox"
+      inputmode="search"
+      enterkeyhint="search"
       autocomplete="off"
+      spellcheck="false"
       placeholder="Search pages, schemas and fields…"
       aria-label="Search pages, schemas and fields"
+      aria-expanded="true"
+      aria-autocomplete="list"
       aria-controls="search-results"
     />
-    <button class="icon-btn" aria-label="Close search"><Icon name="x" /></button>
+    <button class="icon-btn" type="button" aria-label="Close search">×</button>
   </div>
-  <div id="search-results"></div>
+  <div id="search-results" role="listbox" aria-label="Search results"></div>
   <div class="caption">
     <span role="status"></span>
-    <span>↑ ↓ Navigate &nbsp; ↵ Open &nbsp; Esc Close</span>
+    <span aria-hidden="true">↑ ↓ Navigate &nbsp; ↵ Open &nbsp; Esc Close</span>
   </div>
 </dialog>
 <script>
-  import { profiles, exampleHref } from "../lib/example-profiles.ts";
   import { searchCatalog, normalize, type SearchRow } from "../lib/search.ts";
   const modal = document.querySelector<HTMLDialogElement>("#search-modal")!;
   const input = modal.querySelector("input")!;
-  const results = modal.querySelector<HTMLElement>("#search-results")!;
+  const results = document.getElementById("search-results")!;
   const status = modal.querySelector<HTMLElement>('[role="status"]')!;
   const version = modal.dataset.version!;
   const base = "/schemas/" + version + "/";
@@ -42,121 +45,150 @@ const { version } = Astro.props;
     ["Relationship explorer", base + "explore/"],
     ["Version history", "/schemas/"],
     ["Example companies", "/example/"],
+    ["AI agents", "/agents/", "llms.txt agents.json catalogs"],
     ["PathRef syntax", "/spec/#pathref"],
     ["Validate a repository", "/guide/#validate"],
   ];
   let data: SearchRow[] | undefined;
+  let companies: typeof import("../lib/example-profiles.ts") | undefined;
   let request: Promise<void> | undefined;
-  let selected = 0;
+  let selected = -1;
   let error = false;
+  const links: HTMLAnchorElement[] = [];
+
   function highlight(index: number, scroll = true) {
-    const links = results.querySelectorAll("a");
     if (!links.length) return;
-    links[selected]?.removeAttribute("aria-current");
+    links[selected]?.setAttribute("aria-selected", "false");
     selected = (index + links.length) % links.length;
-    links[selected].setAttribute("aria-current", "true");
-    if (scroll) links[selected].scrollIntoView({ block: "nearest" });
+    const link = links[selected];
+    link.setAttribute("aria-selected", "true");
+    input.setAttribute("aria-activedescendant", link.id);
+    if (scroll) link.scrollIntoView({ block: "nearest" });
   }
+
   function render() {
     const q = normalize(input.value);
-    const matches = searchCatalog(data ?? [], q);
-    results.replaceChildren();
+    const words = q.split(" ");
+    const fragment = document.createDocumentFragment();
+    const previous = links[selected]?.href;
+    input.removeAttribute("aria-activedescendant");
+    links.length = 0;
+    selected = -1;
     function add(label: string, href: string, detail: string) {
       const row = document.createElement("a");
       row.href = href;
-      row.onclick = () => modal.close();
+      row.id = "search-result-" + links.length;
+      row.tabIndex = -1;
+      row.setAttribute("role", "option");
+      row.setAttribute("aria-selected", "false");
       row.textContent = label;
       const hint = document.createElement("small");
       hint.textContent = detail;
       row.append(hint);
-      const idx = results.childElementCount;
-      row.onpointermove = () => highlight(idx, false);
-      row.onfocus = () => highlight(idx);
-      results.append(row);
+      links.push(row);
+      fragment.append(row);
     }
-    for (const [name, path] of pages) if (normalize(name).includes(q)) add(name, path, "Page");
-    if (q) {
-      for (const { id, label, industry, story, steps } of profiles) {
-        const keywords = normalize(
-          [label, industry, "example", story, ...steps.map(([name]) => name)].join(" "),
-        );
-        if (q.split(" ").every((word) => keywords.includes(word))) add(label, exampleHref(id) + "#files", industry);
+    for (const [name, path, aliases = ""] of pages) {
+      const keywords = normalize(name + " " + aliases);
+      if (words.every(word => keywords.includes(word))) add(name, path, "Page");
+    }
+    if (q && companies) {
+      for (const { id, label, industry, story, steps } of companies.profiles) {
+        const keywords = normalize([label, industry, "example", story, ...steps.map(([name]) => name)].join(" "));
+        if (words.every(word => keywords.includes(word))) add(label, companies.exampleHref(id) + "#files", industry);
       }
     }
-    if (q)
-      for (const item of matches.slice(0, 40)) {
-        const field =
-          item.fields.find((f) => normalize(f) === q) ?? item.fields.find((f) => normalize(f).includes(q));
+    if (q && data) {
+      for (const item of searchCatalog(data, q).slice(0, 40)) {
+        const field = item.fields.find(f => normalize(f) === q) ?? item.fields.find(f => normalize(f).includes(q));
         const matchField = field && !normalize(item.title + " " + item.slug).includes(q);
         add(
-          item.title + (matchField ? "  /  " + field : ""),
-          base + item.slug + "/" + (matchField ? "#field-" + field : ""),
+          item.title + (matchField ? " / " + field : ""),
+          base + item.slug + "/" + (matchField ? "#field-" + encodeURIComponent(field!) : ""),
           item.pillar,
         );
       }
-    const count = results.childElementCount;
-    if (!count || error) {
-      const message = document.createElement("p");
-      message.textContent = error
-        ? "Schema search is unavailable. Reopen search to retry."
-        : data
-          ? "No results. Try a schema name or field such as employer."
-          : "Loading schemas…";
-      results.append(message);
     }
-    status.textContent = version + " · " + count + (count === 1 ? " result" : " results");
+    results.replaceChildren(fragment);
+    const count = links.length;
+    const message = q && error
+      ? "Some results are unavailable. Reopen search to retry."
+      : q && request
+        ? "Loading search results…"
+        : count ? count + (count === 1 ? " result" : " results")
+        : "No results. Try a schema name or field such as employer.";
+    status.textContent = version + " · " + message;
     results.scrollTop = 0;
-    highlight(0, false);
+    const match = links.findIndex(link => link.href === previous);
+    highlight(Math.max(match, 0), match > 0);
+  }
+
+  // Local pages work immediately. Opening the dialog or dismissing it without
+  // typing requires neither the schema index nor the company profiles.
+  function query() {
+    if (input.value.trim() && !request && !error && (!data || !companies)) {
+      request = Promise.allSettled([
+        data ?? fetch(base + "search.json").then(response => {
+          if (!response.ok) throw Error();
+          return response.json() as Promise<SearchRow[]>;
+        }),
+        companies ?? import("../lib/example-profiles.ts"),
+      ]).then(([schemas, profiles]) => {
+        if (schemas.status === "fulfilled") data = schemas.value;
+        if (profiles.status === "fulfilled") companies = profiles.value;
+        error = !data || !companies;
+        request = undefined;
+        if (modal.open) render();
+      });
+    }
+    selected = -1;
+    render();
+  }
+
+  // On mobile the on-screen keyboard can occupy part of the layout viewport.
+  const viewport = window.visualViewport;
+  function fit() {
+    if (viewport) modal.style.setProperty("--visible-height", viewport.height + "px");
   }
   function openSearch() {
-    modal.showModal();
-    input.value = "";
-    input.focus();
     error = false;
-    render();
-    if (!data)
-      request ??= fetch(base + "search.json")
-        .then((res) => {
-          if (!res.ok) throw Error();
-          return res.json();
-        })
-        .then((rows) => {
-          data = rows;
-        })
-        .catch(() => {
-          error = true;
-        })
-        .finally(() => {
-          request = undefined;
-          render();
-        });
+    input.value = "";
+    query();
+    fit();
+    viewport?.addEventListener("resize", fit);
+    modal.showModal();
+    input.focus();
   }
+
   const openButton = document.querySelector<HTMLButtonElement>(".open-search")!;
-  if (!/Mac|iPad|iPhone/.test(navigator.platform)) openButton.querySelector("kbd")!.textContent = "Ctrl K";
+  if (!/Mac|iPad|iPhone/.test(navigator.platform)) openButton.querySelector("kbd")!.dataset.shortcut = "Ctrl K";
   openButton.onclick = openSearch;
+  modal.onclose = () => viewport?.removeEventListener("resize", fit);
   modal.querySelector("button")!.onclick = () => modal.close();
-  modal.onclick = (e) => {
-    if (e.target === modal) modal.close();
+  modal.onclick = event => {
+    if (event.target === modal || (event.target instanceof Element && event.target.closest("a"))) modal.close();
   };
-  input.oninput = render;
-  document.addEventListener("keydown", (event) => {
-    if (modal.open) {
-      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-        event.preventDefault();
-        input.focus();
-        highlight(selected + (event.key === "ArrowDown" ? 1 : -1));
-      }
-      if (event.key === "Enter" && event.target === input) {
-        event.preventDefault();
-        results.querySelectorAll("a")[selected]?.click();
-      }
-      return;
+  results.onpointerover = event => {
+    const row = event.target instanceof Element && event.target.closest("a");
+    if (row && event.pointerType === "mouse") highlight(links.indexOf(row), false);
+  };
+  input.oninput = query;
+  input.onkeydown = async event => {
+    if (event.isComposing) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      highlight(selected + (event.key === "ArrowDown" ? 1 : -1));
     }
-    if (
-      event.target instanceof HTMLElement &&
-      event.target.closest("input,textarea,select,[contenteditable]")
-    )
-      return;
+    if (event.key === "Enter") {
+      event.preventDefault();
+      const value = input.value;
+      if (!links.length && request) await request;
+      if (modal.open && value === input.value) links[selected]?.click();
+    }
+  };
+  document.addEventListener("keydown", event => {
+    if (modal.open || event.isComposing || event.defaultPrevented || event.repeat) return;
+    if (event.target instanceof HTMLElement && event.target.closest("input,textarea,select,[contenteditable]")) return;
     if (event.key === "/" || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k")) {
       event.preventDefault();
       openSearch();
@@ -169,8 +201,11 @@ const { version } = Astro.props;
   }
   dialog {
     position: fixed;
-    margin: clamp(28px, 12vh, 130px) auto auto;
+    --offset: clamp(16px, 10dvh, 105px);
+    margin: var(--offset) auto auto;
     width: min(600px, 94vw);
+    max-height: calc(var(--visible-height, 100dvh) - var(--offset) - 16px);
+    grid-template-rows: auto minmax(0, 1fr) auto;
     color: var(--ink);
     background: var(--surface);
     padding: 0;
@@ -178,9 +213,9 @@ const { version } = Astro.props;
     border-radius: 15px;
     box-shadow: 0 20px 90px #070d3438;
   }
+  dialog[open] { display: grid; }
   dialog::backdrop {
     background: #0e132954;
-    backdrop-filter: blur(4px);
   }
   .query,
   .caption {
@@ -193,6 +228,10 @@ const { version } = Astro.props;
   .query {
     border-bottom: 1px solid var(--rule);
   }
+  .query .icon-btn { font-size: 24px; font-weight: 400; }
+  .query:has(input:focus-visible) {
+    box-shadow: inset 0 -2px var(--accent);
+  }
   input {
     flex: 1;
     min-width: 0;
@@ -204,8 +243,10 @@ const { version } = Astro.props;
   #search-results {
     max-height: 55dvh;
     overflow: auto;
+    overscroll-behavior: contain;
     padding: 8px;
   }
+  #search-results:empty { padding: 0; }
   #search-results :global(a) {
     display: flex;
     align-items: center;
@@ -219,7 +260,7 @@ const { version } = Astro.props;
     text-decoration: none;
     overflow-wrap: anywhere;
   }
-  #search-results :global(a[aria-current]) {
+  #search-results :global(a[aria-selected="true"]) {
     background: var(--accent-soft);
     color: var(--accent-ink);
   }
@@ -228,15 +269,20 @@ const { version } = Astro.props;
     font: 11px var(--font-mono);
     color: var(--muted);
   }
-  #search-results :global(p) {
-    padding: 28px 12px;
-    text-align: center;
-    color: var(--muted);
-    font-size: 14px;
-  }
   .caption {
     justify-content: space-between;
     border-top: 1px solid var(--rule);
+    line-height: 1.5;
+  }
+  #search-results:empty + .caption { color: var(--ink-soft); font: 14px/1.5 var(--font-sans); }
+  #search-results:empty + .caption span + span { display: none; }
+  @media (max-width: 640px), (max-height: 480px) {
+    dialog { --offset: 10px; }
+    .query { padding: 6px 12px; }
+    .query .icon-btn { width: 42px; height: 42px; }
+    input { font-size: 16px; height: 42px; }
+    #search-results :global(a) { min-height: 44px; }
+    .caption { padding: 9px 14px; }
   }
   @media (max-width: 540px) {
     .caption span + span {

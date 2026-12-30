@@ -1,7 +1,11 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 import redirects from "./src/lib/example-redirects.json" with { type: "json" };
+import { latestVersion } from "./src/lib/schemas.ts";
+import { indexable } from "./src/lib/metadata.ts";
 import sitemap from "@astrojs/sitemap";
+
+const latest = latestVersion();
 
 export default defineConfig({
   output: "static",
@@ -13,9 +17,7 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      changefreq: "weekly",
-      priority: 0.7,
-      lastmod: new Date(),
+      filter: (url) => indexable(new URL(url).pathname, latest),
     }),
   ],
 });

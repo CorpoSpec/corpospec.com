@@ -1,0 +1,936 @@
+{
+  "format_version": 1,
+  "version": "v0.18.2",
+  "rules": [
+    {
+      "slug": "manifest",
+      "kind": "singleton",
+      "path": "manifest"
+    },
+    {
+      "slug": "entity",
+      "kind": "prefix",
+      "path": "entity/company"
+    },
+    {
+      "slug": "stakeholder",
+      "kind": "collection",
+      "path": "entity/equity/stakeholders/"
+    },
+    {
+      "slug": "stock-class",
+      "kind": "collection",
+      "path": "entity/equity/stock-classes/"
+    },
+    {
+      "slug": "jurisdiction-de",
+      "kind": "prefix",
+      "path": "entity/jurisdiction/de"
+    },
+    {
+      "slug": "person",
+      "kind": "collection",
+      "path": "people/team/"
+    },
+    {
+      "slug": "role",
+      "kind": "collection",
+      "path": "people/roles/"
+    },
+    {
+      "slug": "org-structure",
+      "kind": "prefix",
+      "path": "people/org"
+    },
+    {
+      "slug": "bdr",
+      "kind": "collection",
+      "path": "governance/decisions/"
+    },
+    {
+      "slug": "resolution",
+      "kind": "collection",
+      "path": "governance/resolutions/"
+    },
+    {
+      "slug": "okr",
+      "kind": "collection",
+      "path": "governance/strategy/okrs/"
+    },
+    {
+      "slug": "board",
+      "kind": "collection",
+      "path": "governance/board/"
+    },
+    {
+      "slug": "risk-register",
+      "kind": "collection",
+      "path": "governance/risk/"
+    },
+    {
+      "slug": "financial-model",
+      "kind": "singleton",
+      "path": "financials/model"
+    },
+    {
+      "slug": "financial-model",
+      "kind": "collection",
+      "path": "financials/actuals/"
+    },
+    {
+      "slug": "financial-model",
+      "kind": "collection",
+      "path": "financials/forecasts/"
+    },
+    {
+      "slug": "bank-account",
+      "kind": "singleton",
+      "path": "financials/bank-accounts"
+    },
+    {
+      "slug": "metric",
+      "kind": "collection",
+      "path": "metrics/definitions/"
+    },
+    {
+      "slug": "cohort",
+      "kind": "collection",
+      "path": "metrics/cohorts/"
+    },
+    {
+      "slug": "feature-matrix",
+      "kind": "singleton",
+      "path": "product/feature-matrix"
+    },
+    {
+      "slug": "product-feature",
+      "kind": "collection",
+      "path": "product/features/"
+    },
+    {
+      "slug": "product-feature-flags",
+      "kind": "singleton",
+      "path": "product/feature-flags"
+    },
+    {
+      "slug": "product-lifecycle",
+      "kind": "singleton",
+      "path": "product/lifecycle"
+    },
+    {
+      "slug": "product-aso",
+      "kind": "singleton",
+      "path": "product/aso"
+    },
+    {
+      "slug": "product-localization",
+      "kind": "singleton",
+      "path": "product/localization"
+    },
+    {
+      "slug": "product-platform-config",
+      "kind": "singleton",
+      "path": "product/platform-config"
+    },
+    {
+      "slug": "product",
+      "kind": "prefix",
+      "path": "product/"
+    },
+    {
+      "slug": "monetization",
+      "kind": "collection",
+      "path": "market/monetization/"
+    },
+    {
+      "slug": "market-sizing",
+      "kind": "singleton",
+      "path": "market/tam-sam-som"
+    },
+    {
+      "slug": "gtm-strategy",
+      "kind": "singleton",
+      "path": "market/gtm-strategy"
+    },
+    {
+      "slug": "campaign",
+      "kind": "collection",
+      "path": "market/campaigns/"
+    },
+    {
+      "slug": "competitor",
+      "kind": "collection",
+      "path": "market/competitors/"
+    },
+    {
+      "slug": "icp",
+      "kind": "collection",
+      "path": "market/icp/"
+    },
+    {
+      "slug": "services-pricing",
+      "kind": "singleton",
+      "path": "market/services-pricing"
+    },
+    {
+      "slug": "brand-foundation",
+      "kind": "singleton",
+      "path": "brand/foundation"
+    },
+    {
+      "slug": "brand-logo",
+      "kind": "singleton",
+      "path": "brand/logo"
+    },
+    {
+      "slug": "brand-colors",
+      "kind": "singleton",
+      "path": "brand/colors"
+    },
+    {
+      "slug": "brand-typography",
+      "kind": "singleton",
+      "path": "brand/typography"
+    },
+    {
+      "slug": "brand-voice",
+      "kind": "singleton",
+      "path": "brand/voice"
+    },
+    {
+      "slug": "brand-architecture",
+      "kind": "singleton",
+      "path": "brand/architecture"
+    },
+    {
+      "slug": "brand-asset-catalog",
+      "kind": "singleton",
+      "path": "brand/asset-catalog"
+    },
+    {
+      "slug": "brand-iconography",
+      "kind": "singleton",
+      "path": "brand/iconography"
+    },
+    {
+      "slug": "brand-photography",
+      "kind": "singleton",
+      "path": "brand/photography"
+    },
+    {
+      "slug": "integration",
+      "kind": "collection",
+      "path": "integrations/sources/"
+    },
+    {
+      "slug": "integration",
+      "kind": "collection",
+      "path": "integrations/contracts/"
+    },
+    {
+      "slug": "contract",
+      "kind": "collection",
+      "path": "legal/contracts/agreements/"
+    },
+    {
+      "slug": "contract",
+      "kind": "collection",
+      "path": "legal/contracts/parties/"
+    },
+    {
+      "slug": "contract",
+      "kind": "collection",
+      "path": "legal/contracts/templates/"
+    },
+    {
+      "slug": "contract",
+      "kind": "prefix",
+      "path": "legal/contracts/"
+    },
+    {
+      "slug": "control",
+      "kind": "collection",
+      "path": "legal/regulatory/"
+    },
+    {
+      "slug": "control",
+      "kind": "collection",
+      "path": "legal/compliance/"
+    },
+    {
+      "slug": "policy",
+      "kind": "collection",
+      "path": "legal/policies/"
+    },
+    {
+      "slug": "legal-action-item",
+      "kind": "collection",
+      "path": "legal/action-items/"
+    },
+    {
+      "slug": "privacy-classification",
+      "kind": "singleton",
+      "path": "legal/privacy-classification"
+    },
+    {
+      "slug": "channel",
+      "kind": "collection",
+      "path": "creator/channels/"
+    },
+    {
+      "slug": "audience-snapshot",
+      "kind": "collection",
+      "path": "creator/audience-snapshots/"
+    },
+    {
+      "slug": "content-series",
+      "kind": "collection",
+      "path": "creator/content-series/"
+    },
+    {
+      "slug": "video",
+      "kind": "collection",
+      "path": "creator/videos/"
+    },
+    {
+      "slug": "sponsorship",
+      "kind": "collection",
+      "path": "creator/sponsorships/"
+    },
+    {
+      "slug": "revenue-stream",
+      "kind": "collection",
+      "path": "creator/revenue-streams/"
+    },
+    {
+      "slug": "digital-product",
+      "kind": "collection",
+      "path": "creator/digital-products/"
+    },
+    {
+      "slug": "gdpr-dpia",
+      "kind": "collection",
+      "path": "privacy/dpia/"
+    },
+    {
+      "slug": "gdpr-dpia",
+      "kind": "collection",
+      "path": "legal/gdpr/dpia/"
+    },
+    {
+      "slug": "gdpr-processing-record",
+      "kind": "collection",
+      "path": "privacy/processing-records/"
+    },
+    {
+      "slug": "gdpr-processing-record",
+      "kind": "collection",
+      "path": "legal/gdpr/ropa/"
+    },
+    {
+      "slug": "gdpr-subject-request",
+      "kind": "collection",
+      "path": "privacy/subject-requests/"
+    },
+    {
+      "slug": "gdpr-subject-request",
+      "kind": "collection",
+      "path": "legal/gdpr/subject-requests/"
+    },
+    {
+      "slug": "consent-record",
+      "kind": "collection",
+      "path": "privacy/consents/"
+    },
+    {
+      "slug": "consent-record",
+      "kind": "collection",
+      "path": "legal/gdpr/consent/"
+    },
+    {
+      "slug": "dpa",
+      "kind": "collection",
+      "path": "privacy/dpas/"
+    },
+    {
+      "slug": "dpa",
+      "kind": "collection",
+      "path": "legal/gdpr/dpas/"
+    },
+    {
+      "slug": "subprocessor",
+      "kind": "collection",
+      "path": "privacy/subprocessors/"
+    },
+    {
+      "slug": "subprocessor",
+      "kind": "collection",
+      "path": "legal/gdpr/subprocessors/"
+    },
+    {
+      "slug": "retention-schedule",
+      "kind": "collection",
+      "path": "privacy/retention/"
+    },
+    {
+      "slug": "retention-schedule",
+      "kind": "collection",
+      "path": "legal/retention/"
+    },
+    {
+      "slug": "service-catalog-entry",
+      "kind": "collection",
+      "path": "operations/services/"
+    },
+    {
+      "slug": "service-level-agreement",
+      "kind": "collection",
+      "path": "operations/slas/"
+    },
+    {
+      "slug": "sop",
+      "kind": "collection",
+      "path": "operations/sops/"
+    },
+    {
+      "slug": "runbook",
+      "kind": "collection",
+      "path": "operations/runbooks/"
+    },
+    {
+      "slug": "process-map",
+      "kind": "collection",
+      "path": "operations/processes/"
+    },
+    {
+      "slug": "incident",
+      "kind": "collection",
+      "path": "operations/incidents/"
+    },
+    {
+      "slug": "change-request",
+      "kind": "collection",
+      "path": "operations/change-requests/"
+    },
+    {
+      "slug": "change-request",
+      "kind": "collection",
+      "path": "operations/changes/"
+    },
+    {
+      "slug": "release-record",
+      "kind": "collection",
+      "path": "operations/release-records/"
+    },
+    {
+      "slug": "release-record",
+      "kind": "collection",
+      "path": "operations/releases/"
+    },
+    {
+      "slug": "api-endpoint",
+      "kind": "collection",
+      "path": "operations/api-endpoints/"
+    },
+    {
+      "slug": "feature-flag",
+      "kind": "collection",
+      "path": "operations/feature-flags/"
+    },
+    {
+      "slug": "knowledge-artefact",
+      "kind": "collection",
+      "path": "knowledge/artefacts/"
+    },
+    {
+      "slug": "knowledge-artefact",
+      "kind": "collection",
+      "path": "knowledge/architecture/"
+    },
+    {
+      "slug": "meeting-record",
+      "kind": "collection",
+      "path": "knowledge/meetings/"
+    },
+    {
+      "slug": "emissions-inventory",
+      "kind": "collection",
+      "path": "sustainability/emissions/"
+    },
+    {
+      "slug": "sustainability-disclosure",
+      "kind": "collection",
+      "path": "sustainability/disclosures/"
+    },
+    {
+      "slug": "supply-chain-due-diligence",
+      "kind": "collection",
+      "path": "sustainability/supply-chain/"
+    },
+    {
+      "slug": "vendor-risk-assessment",
+      "kind": "collection",
+      "path": "vendors/risk-assessments/"
+    },
+    {
+      "slug": "vendor-risk-assessment",
+      "kind": "collection",
+      "path": "vendors/risk_assessments/"
+    },
+    {
+      "slug": "vendor",
+      "kind": "collection",
+      "path": "vendors/"
+    },
+    {
+      "slug": "security-incident",
+      "kind": "collection",
+      "path": "legal/security/incidents/"
+    },
+    {
+      "slug": "security-incident",
+      "kind": "collection",
+      "path": "operations/security-incidents/"
+    },
+    {
+      "slug": "vulnerability",
+      "kind": "collection",
+      "path": "legal/security/vulnerabilities/"
+    },
+    {
+      "slug": "penetration-test",
+      "kind": "collection",
+      "path": "legal/security/pen-tests/"
+    },
+    {
+      "slug": "access-review",
+      "kind": "collection",
+      "path": "legal/security/access-reviews/"
+    },
+    {
+      "slug": "audit-evidence",
+      "kind": "collection",
+      "path": "legal/security/audit-evidence/"
+    },
+    {
+      "slug": "software-bill-of-materials",
+      "kind": "collection",
+      "path": "legal/security/sbom/"
+    },
+    {
+      "slug": "software-bill-of-materials",
+      "kind": "collection",
+      "path": "operations/sbom/"
+    },
+    {
+      "slug": "asset-inventory",
+      "kind": "collection",
+      "path": "legal/security/assets/"
+    },
+    {
+      "slug": "asset-inventory",
+      "kind": "collection",
+      "path": "operations/assets/"
+    },
+    {
+      "slug": "business-continuity-plan",
+      "kind": "collection",
+      "path": "operations/bcp/"
+    },
+    {
+      "slug": "disaster-recovery-plan",
+      "kind": "collection",
+      "path": "operations/dr/"
+    },
+    {
+      "slug": "accounting-period",
+      "kind": "collection",
+      "path": "financials/accounting-periods/"
+    },
+    {
+      "slug": "accrual-schedule",
+      "kind": "collection",
+      "path": "financials/accruals/"
+    },
+    {
+      "slug": "cash-forecast",
+      "kind": "collection",
+      "path": "financials/cash-forecasts/"
+    },
+    {
+      "slug": "cash-position",
+      "kind": "collection",
+      "path": "financials/cash-positions/"
+    },
+    {
+      "slug": "coa",
+      "kind": "singleton",
+      "path": "financials/chart-of-accounts"
+    },
+    {
+      "slug": "consolidation",
+      "kind": "collection",
+      "path": "financials/consolidations/"
+    },
+    {
+      "slug": "intercompany",
+      "kind": "collection",
+      "path": "financials/intercompany/"
+    },
+    {
+      "slug": "journal",
+      "kind": "collection",
+      "path": "financials/journal/"
+    },
+    {
+      "slug": "operating-segment",
+      "kind": "collection",
+      "path": "financials/segments/"
+    },
+    {
+      "slug": "reconciliation",
+      "kind": "collection",
+      "path": "financials/reconciliations/"
+    },
+    {
+      "slug": "scenario",
+      "kind": "collection",
+      "path": "financials/scenario-runs/"
+    },
+    {
+      "slug": "trial-balance",
+      "kind": "collection",
+      "path": "financials/trial-balances/"
+    },
+    {
+      "slug": "year-end-form",
+      "kind": "collection",
+      "path": "financials/year-end-forms/"
+    },
+    {
+      "slug": "tax-liability",
+      "kind": "collection",
+      "path": "financials/tax/liabilities/"
+    },
+    {
+      "slug": "tax-profile",
+      "kind": "singleton",
+      "path": "financials/tax/profile"
+    },
+    {
+      "slug": "tax-return",
+      "kind": "collection",
+      "path": "financials/tax/returns/"
+    },
+    {
+      "slug": "statutory-contribution",
+      "kind": "collection",
+      "path": "financials/tax/statutory/"
+    },
+    {
+      "slug": "cap-table",
+      "kind": "collection",
+      "path": "entity/equity/cap-tables/"
+    },
+    {
+      "slug": "share-register",
+      "kind": "collection",
+      "path": "entity/equity/share-registers/"
+    },
+    {
+      "slug": "round",
+      "kind": "collection",
+      "path": "entity/equity/rounds/"
+    },
+    {
+      "slug": "term-sheet",
+      "kind": "collection",
+      "path": "entity/equity/term-sheets/"
+    },
+    {
+      "slug": "ubo",
+      "kind": "collection",
+      "path": "entity/ubo/"
+    },
+    {
+      "slug": "use-of-funds",
+      "kind": "collection",
+      "path": "entity/equity/use-of-funds/"
+    },
+    {
+      "slug": "dividend-distribution",
+      "kind": "collection",
+      "path": "entity/equity/dividends/"
+    },
+    {
+      "slug": "equity-transaction",
+      "kind": "collection",
+      "path": "entity/equity/transactions/"
+    },
+    {
+      "slug": "option-plan",
+      "kind": "collection",
+      "path": "entity/equity/option-plans/"
+    },
+    {
+      "slug": "convertible-instrument-doc",
+      "kind": "collection",
+      "path": "entity/equity/convertibles/"
+    },
+    {
+      "slug": "investor-update",
+      "kind": "collection",
+      "path": "governance/investor-updates/"
+    },
+    {
+      "slug": "investment-vehicle",
+      "kind": "collection",
+      "path": "entity/equity/investment-vehicles/"
+    },
+    {
+      "slug": "employment-contract",
+      "kind": "collection",
+      "path": "people/contracts/"
+    },
+    {
+      "slug": "payslip",
+      "kind": "collection",
+      "path": "people/payroll/payslips/"
+    },
+    {
+      "slug": "leave",
+      "kind": "collection",
+      "path": "people/leave/"
+    },
+    {
+      "slug": "performance-review",
+      "kind": "collection",
+      "path": "people/reviews/"
+    },
+    {
+      "slug": "onboarding-plan",
+      "kind": "collection",
+      "path": "people/onboarding/"
+    },
+    {
+      "slug": "compensation-history",
+      "kind": "collection",
+      "path": "people/compensation/"
+    },
+    {
+      "slug": "termination",
+      "kind": "collection",
+      "path": "people/terminations/"
+    },
+    {
+      "slug": "customer",
+      "kind": "collection",
+      "path": "commercial/customers/"
+    },
+    {
+      "slug": "pricing-plan",
+      "kind": "collection",
+      "path": "commercial/plans/"
+    },
+    {
+      "slug": "career-ladder",
+      "kind": "collection",
+      "path": "people/ladders/"
+    },
+    {
+      "slug": "mcp-tool",
+      "kind": "collection",
+      "path": "mcp/tools/"
+    },
+    {
+      "slug": "lead",
+      "kind": "collection",
+      "path": "commercial/leads/"
+    },
+    {
+      "slug": "opportunity",
+      "kind": "collection",
+      "path": "commercial/opportunities/"
+    },
+    {
+      "slug": "customer-health",
+      "kind": "collection",
+      "path": "commercial/health/"
+    },
+    {
+      "slug": "partnership-agreement",
+      "kind": "collection",
+      "path": "legal/partnerships/"
+    },
+    {
+      "slug": "content-asset",
+      "kind": "collection",
+      "path": "knowledge/content/"
+    },
+    {
+      "slug": "ab-experiment",
+      "kind": "collection",
+      "path": "operations/experiments/"
+    },
+    {
+      "slug": "compliance-obligation",
+      "kind": "collection",
+      "path": "legal/obligations/"
+    },
+    {
+      "slug": "regulatory-filing",
+      "kind": "collection",
+      "path": "legal/regulatory-filings/"
+    },
+    {
+      "slug": "intellectual-property",
+      "kind": "collection",
+      "path": "legal/ip/"
+    },
+    {
+      "slug": "insurance-policy",
+      "kind": "collection",
+      "path": "legal/insurance/"
+    },
+    {
+      "slug": "litigation",
+      "kind": "collection",
+      "path": "legal/litigation/"
+    },
+    {
+      "slug": "whistleblower-report",
+      "kind": "collection",
+      "path": "legal/whistleblower/"
+    },
+    {
+      "slug": "policy-doc",
+      "kind": "collection",
+      "path": "legal/policy-docs/"
+    },
+    {
+      "slug": "security-control",
+      "kind": "collection",
+      "path": "legal/security/controls/"
+    },
+    {
+      "slug": "benefit-plan",
+      "kind": "collection",
+      "path": "people/benefits/"
+    },
+    {
+      "slug": "engagement-survey",
+      "kind": "collection",
+      "path": "people/engagement/"
+    },
+    {
+      "slug": "job-requisition",
+      "kind": "collection",
+      "path": "people/hiring/reqs/"
+    },
+    {
+      "slug": "pay-equity-audit",
+      "kind": "collection",
+      "path": "people/pay-equity/"
+    },
+    {
+      "slug": "training-module",
+      "kind": "collection",
+      "path": "people/training/"
+    },
+    {
+      "slug": "works-council",
+      "kind": "collection",
+      "path": "people/works-council/"
+    },
+    {
+      "slug": "board-committee",
+      "kind": "collection",
+      "path": "governance/board/committees/"
+    },
+    {
+      "slug": "entity-lifecycle",
+      "kind": "collection",
+      "path": "entity/lifecycle/"
+    },
+    {
+      "slug": "product-family",
+      "kind": "collection",
+      "path": "product/families/"
+    },
+    {
+      "slug": "product-identifier",
+      "kind": "collection",
+      "path": "product/identifiers/"
+    },
+    {
+      "slug": "roadmap-initiative",
+      "kind": "collection",
+      "path": "product/roadmap/"
+    },
+    {
+      "slug": "brand-portfolio",
+      "kind": "collection",
+      "path": "brand/portfolio/"
+    },
+    {
+      "slug": "kpi-definition",
+      "kind": "collection",
+      "path": "metrics/kpis/"
+    },
+    {
+      "slug": "shareholder",
+      "kind": "collection",
+      "path": "entity/shareholders/"
+    },
+    {
+      "slug": "debt",
+      "kind": "collection",
+      "path": "financials/debt/"
+    },
+    {
+      "slug": "fixed-asset",
+      "kind": "collection",
+      "path": "financials/fixed-assets/"
+    },
+    {
+      "slug": "fx-rate-table",
+      "kind": "collection",
+      "path": "financials/fx/rate-tables/"
+    },
+    {
+      "slug": "fx-policy",
+      "kind": "collection",
+      "path": "financials/fx/policies/"
+    },
+    {
+      "slug": "fx-exposure",
+      "kind": "collection",
+      "path": "financials/fx/exposures/"
+    },
+    {
+      "slug": "invoice-issued",
+      "kind": "collection",
+      "path": "financials/subledger/invoices-issued/"
+    },
+    {
+      "slug": "invoice-received",
+      "kind": "collection",
+      "path": "financials/subledger/invoices-received/"
+    },
+    {
+      "slug": "bank-transaction",
+      "kind": "collection",
+      "path": "financials/subledger/bank-transactions/"
+    },
+    {
+      "slug": "skill",
+      "kind": "collection",
+      "path": "people/skills/"
+    },
+    {
+      "slug": "skill-profile",
+      "kind": "collection",
+      "path": "people/skill-profiles/"
+    }
+  ]
+}

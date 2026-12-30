@@ -5,9 +5,9 @@ interface RecordRow extends SearchRow {
   types: string[];
 }
 const ui = document.querySelector<HTMLElement>(".explorer")!;
-const records: RecordRow[] = JSON.parse(ui.dataset.records!);
+const { records, edges }: { records: RecordRow[]; edges: RelationEdge[] } =
+  JSON.parse(document.getElementById("explorer-data")!.textContent!);
 const bySlug = new Map(records.map((row) => [row.slug, row]));
-const edges: RelationEdge[] = JSON.parse(ui.dataset.edges!);
 const base = ui.dataset.base!;
 const query = ui.querySelector("input")!;
 const group = ui.querySelector("select")!;

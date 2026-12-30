@@ -1,0 +1,27 @@
+{
+  "specVersion": "0.9",
+  "entries": [
+    {
+      "identifier": "urn:air:corpospec.com:reference",
+      "displayName": "CorpoSpec release and example index",
+      "type": "application/json",
+      "url": "https://corpospec.com/agents.json",
+      "description": "Find JSON Schemas by release and retrieve public company records with their schema links and checksums.",
+      "representativeQueries": [
+        "Which CorpoSpec schema describes a company?",
+        "Where can I find sample operational records for a manufacturer?"
+      ]
+    },
+    {
+      "identifier": "urn:air:corpospec.com:corpospec-review",
+      "displayName": "Review a CorpoSpec repository",
+      "type": "application/agent-skills+md",
+      "url": "https://corpospec.com/skills/corpospec-review/SKILL.md",
+      "description": "Read the file conventions, reference rules and validation workflow for a Company as Code repository.",
+      "representativeQueries": [
+        "How do I validate a CorpoSpec repository?",
+        "How should an agent follow links between company records?"
+      ]
+    }
+  ]
+}

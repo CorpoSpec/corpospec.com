@@ -20,7 +20,7 @@ details from examples, logs and screenshots.
 
 Make sample data changes in the [public standard](https://github.com/CorpoSpec/corpospec/tree/main/examples)
 and run its checks first. From this site, compare the two trees with `pnpm examples:sync ../corpospec`.
-Use `pnpm examples:sync ../corpospec --write` to copy reviewed YAML and Markdown from
+Use `pnpm examples:sync ../corpospec --write` to copy the ordered `schema-paths.json` registry and reviewed YAML and Markdown from
 that checkout. The command leaves binary assets, licenses and CLI flow scenarios alone.
 Review moved files manually and preserve any previous website URLs in
 [example-redirects.json](src/lib/example-redirects.json). Update [the company profiles](src/lib/example-profiles.ts)
@@ -33,7 +33,7 @@ Follow the [upstream release procedure](https://github.com/CorpoSpec/corpospec/b
 and wait for the tag workflow to pass.
 
 Run `pnpm schemas:latest` to check for a newer stable tag. The read-only
-`pnpm examples:check` also compares the schema directory and all public example
+`pnpm examples:check` also compares the schema directory, path rules and all public example
 records against the standard. Pages runs this on every pull request and before
 deployment. A daily check at 06:17 UTC catches upstream changes between builds.
 
@@ -62,7 +62,12 @@ Both commands verify the archive digest, complete `SHA256SUMS` manifest, schema
 IDs and JSON-LD context before writing `public/schemas/$TAG/`. They leave Git
 staging, review and publication to the maintainer.
 
-[Sync the examples](#updating-examples) from a checkout of the same stable tag.
+[Sync the examples](#updating-examples) and public path index from a checkout of the same stable tag.
+Pin the validator revision and release in [the quickstart](src/pages/guide/index.astro).
+Check the [agent walkthrough](src/pages/agents/index.astro) against a real example
+and run `pnpm test`, `pnpm build`, `pnpm seo` and `pnpm lighthouse`. Keep the
+versioned schema directories immutable. Older HTML references remain available
+with their original URLs and are excluded from the current sitemap.
 Run the [site checks](README.md#run-the-site). Submit a pull request containing
 the new directory and matching examples. Include the tag, upstream commit, schema count and
 archive digest. CI compares newly committed versions with the official tag and

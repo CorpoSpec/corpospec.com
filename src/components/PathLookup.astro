@@ -1,0 +1,79 @@
+---
+import { latestVersion } from "../lib/schemas.ts";
+import Icon from "./Icon.astro";
+const latest = latestVersion();
+---
+
+<div class="lookup js-only" data-release={latest}>
+  <label for="record-path">Find the schema for a file in {latest}</label>
+  <div class="row">
+    <input id="record-path" type="text" spellcheck="false" autocapitalize="off" autocomplete="off"
+      maxlength="512" value="entity/company.yaml" aria-describedby="path-help" />
+    <button type="button" class="btn btn--primary"><Icon name="search" size={16} /> Find schema</button>
+  </div>
+  <span id="path-help">Enter a path relative to <code>.corpospec/</code>. The lookup runs in your browser.</span>
+  <div role="status" aria-live="polite"></div>
+</div>
+
+<script>
+  import { fetchRules, matchPath } from "../lib/path-rules.ts";
+  const lookup = document.querySelector<HTMLElement>(".lookup")!;
+  const input = lookup.querySelector("input")!;
+  const submit = lookup.querySelector("button")!;
+  const result = lookup.querySelector<HTMLElement>('[role="status"]')!;
+  const version = lookup.dataset.release!;
+  async function resolve() {
+    const text = input.value;
+    result.textContent = "Reading public path rules…";
+    try {
+      const match = matchPath(await fetchRules(version), text);
+      if (text !== input.value) return;
+      if (!match) {
+        result.textContent = "No published schema matches this path. Check the folder and filename.";
+        return;
+      }
+      const link = document.createElement("a");
+      link.href = `/schemas/${version}/${match.slug}/`;
+      link.textContent = "Open " + match.slug + " schema";
+      result.replaceChildren(link, " · Matched " + match.kind + " “" + match.path + "”");
+    } catch (error) {
+      if (text === input.value && error instanceof Error) result.textContent = error.message;
+    }
+  }
+  input.addEventListener("input", () => result.replaceChildren());
+  input.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.isComposing) resolve();
+  });
+  submit.addEventListener("click", resolve);
+</script>
+
+<style>
+  .lookup {
+    margin: 20px 0;
+    padding: 18px;
+    background: var(--paper-alt);
+    border-radius: var(--radius);
+    border: 1px solid var(--rule);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  label { font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+  input {
+    flex: 1 1 310px;
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    color: var(--ink);
+    font: 14px/1.5 var(--font-mono);
+  }
+  #path-help { color: var(--ink-soft); }
+  [role="status"]:not(:empty) { margin-top: 12px; }
+  @media (max-width: 600px) {
+    input { font-size: 16px; }
+    button { width: 100%; }
+  }
+</style>
