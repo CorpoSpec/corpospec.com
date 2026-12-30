@@ -13,7 +13,11 @@ export default defineConfig({
   compressHTML: true,
   redirects,
   build: {
-    inlineStylesheets: "auto",
+    inlineStylesheets: "always",
+  },
+  vite: {
+    // Keep even the smaller unicode subsets out of each page's inline CSS.
+    build: { assetsInlineLimit: 0 },
   },
   integrations: [
     sitemap({

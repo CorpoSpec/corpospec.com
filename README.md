@@ -85,9 +85,19 @@ pnpm lighthouse
 
 The build checks the guide against the latest required fields. `pnpm verify` checks internal links, anchors, generated pages, search indexes and
 exact copies of the published files in `dist/`. `pnpm seo` checks the sitemap, canonical URLs, crawl paths,
-structured data and social cards across the build. `pnpm lighthouse` uses Chrome
-and a temporary loopback server to audit five representative pages. Set `CHROME_PATH`
+structured data, social cards and inline styles across the build. `pnpm lighthouse` uses Chrome
+and a temporary loopback server to audit seven representative pages on mobile and desktop. Set `CHROME_PATH`
 if Chrome is not detected. The lab scores appear in the GitHub Actions summary.
+
+Astro inlines the styles each page needs for first paint. Font files stay separate
+so the browser can reuse them. After load, a service worker saves only the two
+fingerprinted Latin fonts for return visits. It copies them from the browser's
+HTTP cache without making additional network requests. A changed font gets a new
+URL and the next worker removes old entries on activation. Pages, scripts, schemas
+and company records always use the browser's normal HTTP caching rules.
+The first visit and browsers without worker storage use the host's cache policy.
+If retiring the cache, remove registration and serve a cleanup worker at
+`/font-cache.js` that deletes only `corpospec-fonts` and unregisters itself.
 
 To add a release, run
 `pnpm schemas:stage "$TAG"` with an approved tag.

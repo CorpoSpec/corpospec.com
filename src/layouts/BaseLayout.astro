@@ -169,6 +169,12 @@ const nav = [
     <div id="toast" role="status" aria-live="polite"></div>
     <script>
       import type { BrowserTools } from "../lib/browser-tools.ts";
+      if (import.meta.env.PROD && "serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          // Storage may be disabled. Normal font loading works independently.
+          navigator.serviceWorker.register("/font-cache.js").catch(() => {});
+        }, { once: true });
+      }
       const tools = (window as Window & { toolManager?: BrowserTools }).toolManager
         ?? (document as Document & { modelContext?: BrowserTools }).modelContext;
       if (tools?.registerTool) {

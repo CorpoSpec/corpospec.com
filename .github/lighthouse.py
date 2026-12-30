@@ -19,15 +19,18 @@ class StaticSite(SimpleHTTPRequestHandler):
         pass
 
 
-def audit(url, report):
+def audit(url, report, device):
     subprocess.run([
         "lighthouse", url, "--quiet", "--output=json", f"--output-path={report}",
+        *(["--preset=desktop"] if device == "desktop" else []),
         "--chrome-flags=--headless=new --disable-dev-shm-usage",
         "--only-categories=" + ",".join(MINIMUM),
     ], check=True, timeout=120)
     data = json.loads(report.read_bytes())
     if data.get("runtimeError"):
         raise ValueError(f"{url} {data['runtimeError']}")
+    if data["configSettings"]["formFactor"] != device:
+        raise ValueError(f"Incorrect Lighthouse preset for {device}")
     scores = {key: round(100 * data["categories"][key]["score"]) for key in MINIMUM}
     audits = data["audits"]
     failures = [key for key, threshold in MINIMUM.items() if scores[key] < threshold]
@@ -47,25 +50,28 @@ def audit(url, report):
 
 def main():
     release = json.loads((DIST / "agents.json").read_bytes())["latest_version"]
-    pages = ["/", "/agents/", "/guide/", f"/schemas/{release}/entity/", "/example/acme/entity/company/"]
+    pages = ["/", "/agents/", "/guide/", f"/schemas/{release}/entity/",
+             f"/schemas/{release}/explore/", "/example/", "/example/acme/entity/company/"]
     handler = partial(StaticSite, directory=str(DIST))
-    rows = ["| Page | " + " | ".join(MINIMUM) + " |", "| --- " * (1 + len(MINIMUM)) + "|"]
+    rows = ["| Device | Page | " + " | ".join(MINIMUM) + " |", "| --- " * (2 + len(MINIMUM)) + "|"]
     failed = []
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, TemporaryDirectory() as tmp:
         Thread(target=server.serve_forever, daemon=True).start()
         try:
-            for path in pages:
-                scores, issues = audit(f"http://127.0.0.1:{server.server_port}{path}", Path(tmp) / "report.json")
-                row = f"| {path} | " + " | ".join(map(str, scores.values())) + " |"
-                print(row, flush=True)
-                rows.append(row)
-                if issues:
-                    failed.append((path, issues))
+            for device in ("mobile", "desktop"):
+                for path in pages:
+                    url = f"http://127.0.0.1:{server.server_port}{path}"
+                    scores, issues = audit(url, Path(tmp) / "report.json", device)
+                    row = f"| {device} | {path} | " + " | ".join(map(str, scores.values())) + " |"
+                    print(row, flush=True)
+                    rows.append(row)
+                    if issues:
+                        failed.append((device, path, issues))
         finally:
             server.shutdown()
     if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(summary, "a", encoding="utf-8") as output:
-            print("### Lighthouse mobile lab results\n", *rows, sep="\n", file=output)
+            print("### Lighthouse lab results\n", *rows, sep="\n", file=output)
     if failed:
         raise SystemExit(f"Lighthouse checks failed {failed}")
 
