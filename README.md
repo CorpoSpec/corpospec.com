@@ -1,4 +1,4 @@
-# corpospec.com
+# <img src="public/brand/corpospec-mark.svg" width="32" height="32" alt=""> corpospec.com
 
 This repository builds [corpospec.com](https://corpospec.com/) with Astro and
 publishes the static site to GitHub Pages.
@@ -34,6 +34,18 @@ pnpm dev
 
 Open [localhost:4321](http://localhost:4321). Run `pnpm check` for diagnostics
 and `pnpm build` to generate the site in `dist/`.
+
+## Logo
+
+Use the [horizontal logo](public/brand/corpospec-logo.svg) on light backgrounds.
+Its lettering is outlined, so it needs no installed fonts. The
+[symbol](public/brand/corpospec-mark.svg) adapts to light and dark browser tabs.
+The [square avatar](public/brand/corpospec-avatar.png) leaves room for a circular
+crop. Use the [social preview](public/brand/corpospec-social.png) for link cards.
+
+The `mark` path in the horizontal logo is the source for the symbol and icon
+exports. Keep the [reference implementation](https://github.com/CorpoSpec/corpospec)
+README symbol in sync when the artwork changes.
 
 ## Contribute
 
