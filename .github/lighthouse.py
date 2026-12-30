@@ -4,6 +4,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+from statistics import median
 import subprocess
 from tempfile import TemporaryDirectory
 from threading import Thread
@@ -50,6 +51,8 @@ def audit(url, report, device):
         if audits[key]["score"] != 1:
             failures.append(key)
     if failures:
+        for task in audits["long-tasks"].get("details", {}).get("items", [])[:5]:
+            print(f"{url} long task {task.get('duration')} ms {task.get('url')}", flush=True)
         for name in failures:
             refs = data["categories"].get(name, {}).get("auditRefs", [{"id": name}])
             for ref in refs:
@@ -59,6 +62,16 @@ def audit(url, report, device):
     blocking = round(audits["total-blocking-time"]["numericValue"])
     lcp = round(audits["largest-contentful-paint"]["numericValue"])
     return scores, failures, blocking, lcp
+
+
+def check_samples(samples):
+    # Only performance is timing-dependent. One failed accessibility, SEO,
+    # browser practice or discovery check must fail the whole set.
+    issues = {name for _, failures, _, _ in samples for name in failures if name != "performance"}
+    performance = median(scores["performance"] for scores, *_ in samples)
+    if performance < MINIMUM["performance"]:
+        issues.add("performance")
+    return performance, sorted(issues)
 
 
 def main():
@@ -84,11 +97,23 @@ def main():
             print("Both fonts reused with zero transfer on the second visit.", flush=True)
             for device in ("mobile", "desktop"):
                 for path in pages:
-                    scores, issues, tbt, lcp = audit(origin + path, Path(tmp) / "report.json", device)
-                    values = [device, path, *scores.values(), tbt, lcp]
-                    row = "| " + " | ".join(map(str, values)) + " |"
-                    print(row, flush=True)
-                    rows.append(row)
+                    # Measure the mobile homepage three times on every run.
+                    # Keep every sample in the summary, including outliers.
+                    count = 3 if (device, path) == ("mobile", "/") else 1
+                    samples = []
+                    for i in range(count):
+                        sample = audit(origin + path, Path(tmp) / "report.json", device)
+                        samples.append(sample)
+                        scores, _, tbt, lcp = sample
+                        label = device if count == 1 else f"{device} {i + 1}/{count}"
+                        values = [label, path, *scores.values(), tbt, lcp]
+                        row = "| " + " | ".join(map(str, values)) + " |"
+                        print(row, flush=True)
+                        rows.append(row)
+                    performance, issues = check_samples(samples)
+                    if count > 1:
+                        print(f"{device} {path} median performance {performance}", flush=True)
+                        rows.insert(0, f"Mobile homepage median performance **{performance}**\n")
                     if issues:
                         failed.append((device, path, issues))
         finally:

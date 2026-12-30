@@ -93,6 +93,12 @@ each in a fresh browser profile. Set `CHROME_PATH` if Chrome is not detected.
 The GitHub Actions summary shows every score, total blocking time and largest
 contentful paint.
 
+The mobile homepage showed substantial [timing variation](https://github.com/GoogleChrome/lighthouse/blob/main/docs/variability.md)
+on hosted runners. CI takes three independent cold measurements on every run and
+requires a median performance score of at least 90. Other pages and desktop use
+a single performance measurement with the same minimum. All accessibility, SEO,
+best practices and agent discovery checks must pass on every measurement.
+
 Astro inlines the styles each page needs for first paint. Font files stay separate
 so the browser can reuse them. After load, a service worker saves only the two
 fingerprinted Latin fonts for return visits. It copies them from the browser's
