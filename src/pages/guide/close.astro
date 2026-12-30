@@ -2,8 +2,9 @@
 import DocsLayout from "../../layouts/DocsLayout.astro";
 import DocsCode from "../../layouts/DocsCode.astro";
 import AtlasCheck from "../../components/AtlasCheck.astro";
+import simulations from "../../lib/simulation-data.json";
 
-const revision = "4ab07e5d7ae902dc621f4c0cccab8754145bda9d";
+const { revision } = simulations;
 const source = `https://github.com/CorpoSpec/corpospec/blob/${revision}`;
 const programs = `${source}/examples/flows/close`;
 const ontology = `${source}/crates/corpospec-ontology`;
@@ -85,6 +86,7 @@ corpospec close --financing "$d/financing.json" \\
     <p>
       Run the three models separately to see what each contributes. Append <code>--format json</code>
       to inspect the calculations, or run each command with <code>--schema</code> alone for its input format.
+      The journal matches one combination of choices. Atlas issues two million shares and follows the <code>launch</code> plan.
     </p>
     <DocsCode
       lang="bash"
@@ -100,6 +102,7 @@ corpospec consolidate examples/flows/close/consolidation.json`}
       payments, the financing model shows <strong>$1,885,558.22</strong> in cash and $225,000 of debt.
       The new investor holds 20% of the ten million shares. The $120,000 monthly burn assumption
       only tests a <a href={`${ontology}/FINANCING.md`}>loan condition</a>. It creates no expense.
+      <a href="/simulations/financing/">Change the share count</a> to compare cash raised with the founders’ remaining stake.
     </p>
     <h3>Local launch</h3>
     <p>
@@ -114,6 +117,7 @@ corpospec consolidate examples/flows/close/consolidation.json`}
       At $1.10 per euro, the parent receives <strong>$6,534</strong>. The <code>retain</code> scenario
       keeps all €17,000 locally. With only 30 orders, <code>slow</code> misses both the contribution
       and parent receipt targets. Only a passing selected scenario supplies cash movements to the close.
+      <a href="/simulations/expansion/">Compare the three launch plans</a>.
     </p>
     <p>
       A missing approval can also block launch. In a copy of the expansion plan, move the second
@@ -127,8 +131,8 @@ corpospec consolidate examples/flows/close/consolidation.json`}
       €11,000 into $12,100. Together the two accounts hold <strong>$1,904,192.22</strong>.
       The <a href={`${ontology}/CONSOLIDATION.md`}>consolidation</a> eliminates the parent’s investment
       against subsidiary capital, the reciprocal balances owed and the internal service charge.
-      The group reports a <strong>$1,807.78 loss</strong>.
-      Raising capital increased cash without increasing revenue.
+      The group reports a <strong>$1,807.78 loss</strong>. Raising capital increased cash without increasing revenue.
+      <a href="/simulations/consolidation/">Compare the statements before and after eliminations</a>.
     </p>
     <p>
       A loan can increase cash even when the ledger classifies it incorrectly. In a copy of
@@ -246,6 +250,7 @@ corpospec simulate --corpospec-dir examples/acme \\
       At $355,000 of monthly net burn, total cash covers 20.56 months. Operating cash covers
       17.46 months. The additional expense reduces that to <strong>15.31 months</strong> and leaves
       $4,985,000 after three months. It leaves headcount unchanged.
+      Set <code>--horizon 12</code> to extend the <a href="/simulations/">cash projection through March 2027</a>.
     </p>
     <p>
       Operating mode requires <code>custom.cash_split</code> to reconcile with total cash.

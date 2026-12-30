@@ -7,6 +7,7 @@ publishes the static site to GitHub Pages.
 - The [specification](https://corpospec.com/spec/) describes the file layout, pillars and PathRefs.
 - The [guide](https://corpospec.com/guide/) walks through creating and validating a `.corpospec/` directory.
 - The [value flow guide](https://corpospec.com/guide/flows/) shows how to compare delivery schedules and cash flow with the Rust CLI.
+- The [financial simulations](https://corpospec.com/simulations/) let readers project ACME’s cash, compare Atlas’s financing and expansion options, and see how consolidation removes internal transactions.
 - The [group close guide](https://corpospec.com/guide/close/) compares financing and expansion plans with journals and signed cash records.
 - The [group reporting guide](https://corpospec.com/guide/group-reporting/) traces indirect ownership, adjusts January income and follows corrections to a signed payment.
 - The [example browser](https://corpospec.com/example/) follows eight fictional companies across software, digital media, manufacturing, coffee retail, architecture, rental marketplaces, environmental restoration and swimming lessons. Each company has a guided case and a searchable file tree.
@@ -65,6 +66,12 @@ same check runs daily, on pull requests and before deployment.
 redirects. ACME's company-specific records are explicitly marked. They have no
 published schema. Completeness suggestions cover optional additional records.
 
+The [scenario results](https://corpospec.com/simulations/data.json) include the source
+revision, input digests and currency units. The site serves precomputed results from
+the Rust CLI. It runs no financial code from the upstream checkout during a site build.
+The example check compares all four inputs, and `pnpm test` reconciles the results.
+See [updating simulations](CONTRIBUTING.md#updating-simulations) to reproduce them.
+
 ## Run the site
 
 Use Node.js 24 and the pnpm version pinned in [package.json](package.json).
@@ -91,7 +98,8 @@ exact copies of the published files in `dist/`. `pnpm seo` checks the sitemap, c
 structured data, social cards and inline styles across the build. `pnpm lighthouse`
 starts a temporary loopback server. A disposable Chrome profile checks that both
 fonts load without a network transfer on a return visit after clearing the HTTP
-cache. Lighthouse then audits eleven representative pages on mobile and desktop,
+cache. A browser test exercises the cash forecast with the keyboard and switches
+between the Atlas scenarios with scripts disabled. Lighthouse then audits fifteen representative pages on mobile and desktop,
 each in a fresh browser profile. Set `CHROME_PATH` if Chrome is not detected.
 The GitHub Actions summary shows every score, total blocking time and largest
 contentful paint.

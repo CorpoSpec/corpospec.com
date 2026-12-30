@@ -19,6 +19,8 @@ export function structuredData(url: string, title: string, description: string) 
     parent.push({ name: "Example companies", item: home + "example/" });
   } else if (area === "guide" && version) {
     parent.push({ name: "Quickstart", item: home + "guide/" });
+  } else if (area === "simulations" && version) {
+    parent.push({ name: "Financial simulations", item: home + "simulations/" });
   }
   const collection = (area === "schemas" && !slug) || pathname === "/example/";
   const article = area === "guide" || area === "agents" || area === "spec" ||

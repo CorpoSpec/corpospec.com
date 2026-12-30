@@ -32,6 +32,14 @@ Read .corpospec/manifest.yaml first. Use the repository's declared release. The 
 - [Person schema](${schema("person")})
 - [Decision front matter schema](${schema("bdr")})
 
+## Financial simulations
+
+- [ACME cash flow over 12 months](${docs.simulations})
+- [Atlas financing and ownership after a share issue](${docs.financing})
+- [Atlas expansion across three launch scenarios](${docs.expansion})
+- [Atlas consolidation with currency translation and eliminations](${docs.consolidation})
+- [Simulation results in JSON](${docs.simulation_data})
+
 ## Examples and tools
 
 - [Fallow Forge file index with checksums](${exampleIndexUrl("forge")})
@@ -54,6 +62,12 @@ Identify the question, the relevant date and which records the user may access. 
 - [ACME March actuals](${rawExampleUrl("acme", "financials/actuals/2026-03.yaml")}) separate operating cash from restricted cash. For a simple runway scenario, divide custom.cash_split.operating by custom.monthly_net_burn with a calculation tool. State the constant-burn assumption and check the time limits on advance billings. Keep hypothetical changes separate from actuals.
 
 Cite the source fields and revision. Separate observed values, assumptions, calculations and recommendations. Leave decisions and external actions to authorized people.
+
+## Interpret a financial simulation
+
+Read the units field in the [simulation results](${docs.simulation_data}) before comparing figures. ACME reports month-end operating cash in whole US dollars from April 2026 through March 2027. Extra monthly spending changes cash while headcount stays fixed.
+
+Atlas reports money in US or euro cents and ownership in basis points. Its [first-quarter close](${docs.close}) records two million new shares and the launch scenario. The journal covers this combination only. Treat other share counts and expansion plans as separate projections.
 
 ## Choose a release
 

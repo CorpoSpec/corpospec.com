@@ -1,0 +1,262 @@
+---
+import SimulationLayout from "../../layouts/SimulationLayout.astro";
+import data from "../../lib/simulation-data.json";
+import { dollars } from "../../lib/runway.ts";
+import { month, series, cashCommand, cashAxisMax } from "../../lib/simulations.ts";
+
+const flow = data.cashFlow;
+const base = flow.scenarios[0];
+const plan = flow.scenarios[2];
+const horizon = plan.cash.length;
+const line = series(flow.operating_cash, plan.cash, horizon);
+const ending = plan.cash[horizon - 1];
+const original = base.cash[horizon - 1];
+---
+<SimulationLayout
+  model="cashFlow"
+  title="Cash flow simulation"
+  description="See how recurring spending affects operating cash over 3 to 12 months. Compare ACME’s monthly balances with a baseline and reproduce them with CorpoSpec."
+  company="ACME · USD"
+  question="How much cash will be left if spending rises?"
+  command={cashCommand(plan.extra_burn, horizon)}
+>
+  <Fragment slot="controls">
+    <div class="js-only" id="forecast" data-flow={JSON.stringify(flow)}>
+      <div class="pair">
+        <label for="spend" class="control-label">Extra spend per month</label>
+        <span id="spending">{dollars(plan.extra_burn)}</span>
+      </div>
+      <input id="spend" type="range" min="0" max={flow.scenarios.at(-1)!.extra_burn}
+        step={flow.scenarios[1].extra_burn} value={plan.extra_burn} aria-valuetext={dollars(plan.extra_burn)} />
+      <div class="pair endpoints" aria-hidden="true"><span>$0</span><span>{dollars(flow.scenarios.at(-1)!.extra_burn)}</span></div>
+      <fieldset>
+        <legend>Forecast period</legend>
+        <div class="choices">
+          {[3, 6, 9, 12].map(n => (
+            <label><input type="radio" name="months" value={n} checked={n === horizon} aria-label={n + " months"} />{n} mo</label>
+          ))}
+        </div>
+      </fieldset>
+    </div>
+    <noscript><p>This 12-month example adds {dollars(plan.extra_burn)} per month. Enable JavaScript to change the forecast.</p></noscript>
+  </Fragment>
+  <dl class="facts" slot="facts">
+    <div class="pair"><dt>Starting cash</dt><dd>{dollars(flow.operating_cash)}</dd></div>
+    <div class="pair"><dt>Baseline net outflow</dt><dd>{dollars(base.monthly_net_burn)}/mo</dd></div>
+    <div class="pair"><dt>New net outflow</dt><dd id="outflow">{dollars(plan.monthly_net_burn)}/mo</dd></div>
+  </dl>
+
+  <div class="pair" aria-live="polite" aria-atomic="true">
+    <p class="stat">Cash in <span id="end-month">{month(horizon)}</span><strong id="end-cash">{dollars(ending)}</strong></p>
+    <p class="stat secondary">At current spending<strong id="base-cash">{dollars(original)}</strong></p>
+  </div>
+  <div class="forecast-chart">
+    {[0, 2, 4, 6].map(tick => (
+      <div class="gridline" aria-hidden="true" style={`bottom:${100 * tick * 1_000_000 / cashAxisMax}%`}><span>{tick ? "$" + tick + "M" : "$0"}</span></div>
+    ))}
+    <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%">
+      <defs>
+        <linearGradient id="wash" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--accent)" stop-opacity=".2" />
+          <stop offset="100%" stop-color="var(--accent)" stop-opacity=".015" />
+        </linearGradient>
+      </defs>
+      <polygon id="fill" points={line.area} fill="url(#wash)" />
+      <polyline id="base-line" points={series(flow.operating_cash, base.cash, horizon).line}
+        stroke="var(--teal)" stroke-dasharray="6 5" fill="none" vector-effect="non-scaling-stroke" stroke-width="2.5" />
+      <polyline id="forecast-line" points={line.line} stroke="var(--accent)" fill="none" vector-effect="non-scaling-stroke" stroke-width="3" />
+    </svg>
+    {line.points.map(point => (
+      <div class="month-point" style={`left:${point.x}%;top:${point.y}%`}></div>
+    ))}
+    <div aria-hidden="true" class="axis">{[0, 1, 2, 3].map(i => <span>{month(i * horizon / 3)}</span>)}</div>
+    <input type="range" class="js-only" min="0" max={horizon} value={horizon} id="inspect"
+      aria-label="Compare balances by month" />
+    <div class="cursor" aria-hidden="true">
+      <div class="tooltip">
+        <strong id="point-month"></strong>
+        <span class="pair">New spending <b id="point-cash"></b></span>
+        <span class="pair">Current spending <b id="point-base"></b></span>
+      </div>
+    </div>
+  </div>
+  <div class="series-key" aria-hidden="true"><span>New spending</span><span>Current spending</span></div>
+  <p class="outcome" id="difference">
+    Spending another <strong>{dollars(plan.extra_burn)}</strong> per month leaves <strong>{dollars(original - ending)} less</strong> in operating cash after {horizon} months.
+  </p>
+  <details>
+    <summary>Monthly cash balances</summary>
+    <table>
+      <thead><tr><th>Month</th><th>Current spending</th><th>New spending</th></tr></thead>
+      <tbody>{plan.cash.map((cash, i) => (
+        <tr><th scope="row">{month(i + 1)}</th><td>{dollars(base.cash[i])}</td><td>{dollars(cash)}</td></tr>
+      ))}</tbody>
+    </table>
+  </details>
+
+  <Fragment slot="notes">
+    <h2>Which cash can ACME spend?</h2>
+    <p>
+      The <a href="/example/acme/financials/actuals/2026-03/#files">March 2026 statement</a> shows
+      {dollars(flow.total_cash)} in cash. ACME sets aside {dollars(flow.restricted_cash)} in restricted funds.
+      Only the remaining {dollars(flow.operating_cash)} funds operations.
+    </p>
+    <p>
+      The projection repeats March’s net cash outflow with no new funding or change in headcount.
+      ACME expects advance payments through June. Before relying on July’s balance, check whether customers
+      will keep paying in advance.
+    </p>
+    <p>
+      <a href="/why/#runway">Compare runway in months</a> or
+      <a href="/simulations/financing/">see how Atlas raises capital</a>.
+    </p>
+  </Fragment>
+  <p slot="instructions">
+    Month 0 in the CLI is April 2026. The chart starts one month earlier to show the opening balance.
+    All figures are in US dollars.
+  </p>
+</SimulationLayout>
+
+<script>
+  import { dollars } from "../../lib/runway.ts";
+  import { month, series, cashCommand, cashAxisMax } from "../../lib/simulations.ts";
+  import type data from "../../lib/simulation-data.json";
+
+  const byId = (id: string) => document.getElementById(id)!;
+  const controls = byId("forecast");
+  const flow: typeof data.cashFlow = JSON.parse(controls.dataset.flow!);
+  const spend = document.querySelector<HTMLInputElement>("#spend")!;
+  const inspect = document.querySelector<HTMLInputElement>("#inspect")!;
+  const base = flow.scenarios[0];
+  const selectedPlan = () => flow.scenarios.find(s => s.extra_burn === spend.valueAsNumber)!;
+
+  function compareMonth() {
+    const i = inspect.valueAsNumber;
+    const position = i / Number(inspect.max);
+    const current = i ? base.cash[i - 1] : flow.operating_cash;
+    const projected = i ? selectedPlan().cash[i - 1] : flow.operating_cash;
+    const balance = dollars(projected);
+    const baseline = dollars(current);
+    inspect.setAttribute("aria-valuetext", `${month(i)}, new spending ${balance}, current spending ${baseline}`);
+    byId("point-month").textContent = month(i);
+    byId("point-cash").textContent = balance;
+    byId("point-base").textContent = baseline;
+    inspect.parentElement!.style.setProperty("--position", position * 100 + "%");
+    inspect.parentElement!.classList.toggle("below", current + projected > cashAxisMax);
+  }
+
+  inspect.addEventListener("input", () => {
+    inspect.removeAttribute("data-dismissed");
+    compareMonth();
+  });
+  inspect.addEventListener("focus", () => inspect.removeAttribute("data-dismissed"));
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") inspect.setAttribute("data-dismissed", "");
+  });
+  inspect.addEventListener("pointermove", event => {
+    if (event.pointerType !== "mouse" || event.buttons) return;
+    const rect = inspect.getBoundingClientRect();
+    const index = Math.round((event.clientX - rect.left) / rect.width * Number(inspect.max));
+    inspect.removeAttribute("data-dismissed");
+    if (index === inspect.valueAsNumber) return;
+    inspect.value = String(index);
+    compareMonth();
+  });
+
+  function updateForecast() {
+    const plan = selectedPlan();
+    const horizon = Number(controls.querySelector<HTMLInputElement>("input:checked")!.value);
+    const chart = series(flow.operating_cash, plan.cash, horizon);
+    const ending = plan.cash[horizon - 1];
+    const original = base.cash[horizon - 1];
+    const extra = dollars(plan.extra_burn);
+    spend.setAttribute("aria-valuetext", extra);
+    byId("spending").textContent = extra;
+    byId("outflow").textContent = dollars(plan.monthly_net_burn) + "/mo";
+    byId("end-month").textContent = month(horizon);
+    byId("end-cash").textContent = dollars(ending);
+    byId("base-cash").textContent = dollars(original);
+    byId("fill").setAttribute("points", chart.area);
+    byId("forecast-line").setAttribute("points", chart.line);
+    byId("base-line").setAttribute("points", series(flow.operating_cash, base.cash, horizon).line);
+    document.querySelectorAll<HTMLElement>(".month-point").forEach((el, i) => {
+      el.hidden = i > horizon;
+      if (!el.hidden) {
+        el.style.left = chart.points[i].x + "%";
+        el.style.top = chart.points[i].y + "%";
+      }
+    });
+    document.querySelectorAll(".axis span").forEach((el, i) => el.textContent = month(i * horizon / 3));
+    document.querySelectorAll<HTMLTableRowElement>(".sim tbody tr").forEach((row, i) => {
+      row.hidden = i >= horizon;
+      row.cells[2].textContent = dollars(plan.cash[i]);
+    });
+    const highlight = (text: string) => {
+      const strong = document.createElement("strong");
+      strong.textContent = text;
+      return strong;
+    };
+    const difference = byId("difference");
+    if (plan.extra_burn === 0) {
+      difference.textContent = "With no extra spending, the two projections are identical.";
+    } else {
+      difference.replaceChildren("Spending another ", highlight(extra), " per month leaves ",
+        highlight(dollars(original - ending) + " less"), " in operating cash after " + horizon + " months.");
+    }
+    byId("command").textContent = cashCommand(plan.extra_burn, horizon);
+    inspect.max = String(horizon);
+    inspect.value = String(horizon);
+    compareMonth();
+  }
+  controls.addEventListener("input", updateForecast);
+  window.addEventListener("pageshow", updateForecast);
+</script>
+<style>
+  #spending { color: var(--accent); font-size: 17px; font-weight: 640; letter-spacing: -.03em }
+  #spend { width: 100%; height: 30px; margin: 6px 0 0; accent-color: var(--accent); cursor: pointer }
+  .endpoints { font-size: 12px; color: var(--ink-soft); margin-bottom: 24px }
+  .forecast-chart { position: relative; margin: 25px 10px 48px 40px; height: clamp(160px, 15vw, 218px) }
+  .forecast-chart svg { position: relative; display: block }
+  #inspect { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; cursor: crosshair; opacity: 0 }
+  .forecast-chart:has(#inspect:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px }
+  .cursor {
+    display: none;
+    position: absolute;
+    pointer-events: none;
+    inset: 0 auto 0 var(--position);
+    border-left: 1px dashed var(--muted);
+  }
+  #inspect:not([data-dismissed]):is(:hover, :focus-visible, :active) + .cursor { display: block }
+  .tooltip {
+    position: absolute;
+    top: 5px;
+    width: 204px;
+    transform: translateX(calc(-1 * var(--position)));
+    border: 1px solid var(--rule);
+    border-radius: 9px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+  .tooltip strong { display: block; margin-bottom: 4px; color: var(--ink) }
+  .below .tooltip { top: auto; bottom: 5px }
+  .tooltip b { font-weight: 560 }
+  .gridline { border-bottom: 1px solid var(--rule); width: 100%; position: absolute }
+  .gridline span, .axis { color: var(--muted); font-size: 12px; position: absolute }
+  .gridline span { right: calc(100% + 12px); transform: translateY(-50%) }
+  .axis { inset: calc(100% + 10px) -10px auto -16px; display: flex; justify-content: space-between }
+  .month-point { position: absolute; width: 9px; height: 9px; border: 2px solid var(--surface); border-radius: 50%; background: var(--accent); transform: translate(-50%,-50%) }
+  .series-key, .series-key span { display: flex; align-items: center; gap: 8px; color: var(--ink-soft); font-size: 13px }
+  .series-key { justify-content: center; gap: 20px; margin-bottom: 19px }
+  .series-key span::before { content: ""; width: 22px; border-bottom: 3px solid var(--accent) }
+  .series-key span + span::before { border-bottom: 2px dashed var(--teal) }
+  @media(max-width: 560px) {
+    .forecast-chart { margin-left: 32px }
+    .axis, .gridline span { font-size: 10px }
+    .series-key { gap: 10px }
+    .series-key span { font-size: 11px; gap: 4px }
+    .series-key span::before { width: 14px }
+  }
+</style>

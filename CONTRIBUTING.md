@@ -26,6 +26,25 @@ Review moved files manually and preserve any previous website URLs in
 [example-redirects.json](src/lib/example-redirects.json). Update [the company profiles](src/lib/example-profiles.ts)
 to change the guided cases or introduce a new company. Confirm the comparison reports no differences.
 
+## Updating simulations
+
+The [snapshot](src/lib/simulation-data.json) pins the public standard revision used by the
+financial simulations and the close guide. Use a **clean, reviewed checkout** of that
+revision with Git, Node.js and Rust installed. The following command builds and runs the CLI.
+
+```sh
+pnpm simulations:check ../corpospec
+```
+
+When the CLI or examples change, review the upstream changes first. Run
+`pnpm simulations:check ../corpospec --write` against the new checkout. Inspect the diff,
+check the labels, units and assumptions in the pages and close guide, then rerun the
+command without `--write` and run `pnpm test`. Only the original Atlas share issue and
+Launch plan correspond to the journal. The other options are projections.
+
+`pnpm examples:check` compares the four input digests against the public examples
+without executing upstream code. Changes to the calculations alone require a manual refresh.
+
 ## Publishing schemas
 
 Published directories in `public/schemas/` are immutable. Use a new version for corrections.

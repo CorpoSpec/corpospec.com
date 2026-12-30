@@ -116,6 +116,16 @@ test("the text guides point to working resources and demonstrate a real typed re
   for (const guide of [short, long]) assert.ok(guide.includes(index.docs.close));
   assert.equal(index.docs.group_reporting, site + "/guide/group-reporting/");
   for (const guide of [short, long]) assert.ok(guide.includes(index.docs.group_reporting));
+  for (const [key, path] of Object.entries({
+    simulations: "/simulations/",
+    financing: "/simulations/financing/",
+    expansion: "/simulations/expansion/",
+    consolidation: "/simulations/consolidation/",
+    simulation_data: "/simulations/data.json",
+  })) {
+    assert.equal(index.docs[key], site + path);
+    for (const guide of [short, long]) assert.ok(guide.includes(`](${site}${path})`), path);
+  }
   const known = new Set([site + "/agents.json", ...Object.values(index.docs), ...routes.keys()]);
   for (const release of index.releases) {
     known.add(release.search_url);

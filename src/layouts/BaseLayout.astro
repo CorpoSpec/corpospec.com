@@ -12,7 +12,7 @@ interface Props {
   title?: string;
   description?: string;
   canonical?: string;
-  active?: "why" | "spec" | "schemas" | "guide" | "example" | "explore" | "agents" | null;
+  active?: "why" | "spec" | "schemas" | "guide" | "example" | "explore" | "simulations" | "agents" | null;
   version?: string;
 }
 
@@ -34,6 +34,7 @@ const nav = [
   ["schemas", "Schemas", `/schemas/${version}/`],
   ["explore", "Explorer", `/schemas/${version}/explore/`],
   ["example", "Examples", "/example/"],
+  ["simulations", "Simulations", "/simulations/"],
   ["guide", "Guide", "/guide/"],
   ["agents", "AI agents", "/agents/"],
 ];
