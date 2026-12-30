@@ -1,0 +1,40 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../components/Icon.astro";
+import { latestVersion } from "../lib/schemas.ts";
+---
+
+<BaseLayout
+  canonical={new URL("/404.html", Astro.site).href}
+  title="Page unavailable · CorpoSpec"
+  description="Find a published version, schema or example in the CorpoSpec reference."
+>
+  <section>
+    <div class="eyebrow"><Icon name="file" /> 404</div>
+    <h1>Page unavailable</h1>
+    <p class="lead">
+      If you followed a schema link, check the version in the URL. Older releases can have different sets of
+      schemas.
+    </p>
+    <nav>
+      <a class="btn btn--primary" href="/schemas/">View all versions <Icon name="arrow-right" size={17} /></a>
+      <a class="btn btn--ghost" href={`/schemas/${latestVersion()}/`}>Browse current schemas</a>
+    </nav>
+  </section>
+</BaseLayout>
+<style>
+  section {
+    padding: clamp(60px, 13vh, 170px) 0;
+    max-width: 660px;
+    margin: auto;
+  }
+  h1 {
+    margin: 20px 0;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+</style>

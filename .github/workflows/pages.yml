@@ -1,9 +1,7 @@
 name: Deploy Pages
 
-# Deploys the static Astro build to GitHub Pages on every push to main,
-# and on every workflow_dispatch / ingest commit. The Pages source is
-# configured to "GitHub Actions" in repo settings.
 on:
+  pull_request:
   push:
     branches: [main]
   workflow_dispatch:
@@ -18,15 +16,21 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  NODE_VERSION: "22"
+  NODE_VERSION: "24"
 
 jobs:
   build:
-    name: Build
+    name: Check, build and verify
+    permissions:
+      contents: read
+    timeout-minutes: 20
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v5
@@ -40,37 +44,28 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Check types and run tests
+        run: |
+          pnpm check
+          pnpm test
+
       - name: Build Astro site
         run: pnpm build
 
-      - name: Verify dist contents
-        shell: bash
-        run: |
-          test -f dist/index.html     || (echo "Missing index.html"     && exit 1)
-          test -f dist/CNAME          || (echo "Missing CNAME"          && exit 1)
-          test -f dist/spec/index.html || (echo "Missing spec page"      && exit 1)
-          test -f dist/guide/index.html || (echo "Missing guide page"    && exit 1)
-          test -f dist/example/index.html || (echo "Missing example page" && exit 1)
-          test -f dist/schemas/index.html || (echo "Missing schemas index" && exit 1)
-          test -f dist/sitemap-index.xml || (echo "Missing sitemap"      && exit 1)
-
-          # Every published schema must remain reachable at the canonical URL.
-          for f in public/schemas/v*/*.schema.json; do
-            rel="${f#public/}"
-            test -f "dist/${rel}" || (echo "Missing $rel in dist" && exit 1)
-          done
-
-          # Never publish secrets or source control data.
-          ! find dist -name '.env*' | grep -q . || (echo "Found .env in dist" && exit 1)
-          ! find dist -name '.git*' | grep -q . || (echo "Found .git in dist" && exit 1)
+      - name: Verify published versions and deployment
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD^' }}
+        run: pnpm verify --base "$BASE"
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
   deploy:
     name: Deploy to GitHub Pages
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: [build]
     runs-on: ubuntu-latest
     environment:

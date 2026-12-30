@@ -1,86 +1,426 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
-import {
-  listVersions,
-  listSlugs,
-  listSlugsByPillar,
-  hasContext,
-  readSchemaMeta,
-} from "../../../lib/schemas.ts";
+import VersionPicker from "../../../components/VersionPicker.astro";
+import Icon from "../../../components/Icon.astro";
+import { catalog } from "../../../lib/catalog.ts";
+import { hasContext, listSlugsByPillar, listVersions } from "../../../lib/schemas.ts";
 
 export function getStaticPaths() {
-  return listVersions().map((version) => ({ params: { version } }));
+  return listVersions().map(version => ({ params: { version } }));
 }
 
-const { version } = Astro.params;
-const slugs = listSlugs(version!);
-const groups = listSlugsByPillar(version!);
-const ctx = hasContext(version!);
+const { version } = Astro.params as { version: string };
+const base = `/schemas/${version}/`;
+const schemas = catalog(version);
+const groups = listSlugsByPillar(version).map(({ pillar }) => ({
+  pillar, rows: schemas.filter(schema => schema.pillar === pillar.id),
+}));
+const pillars = groups.filter(({ pillar }) => pillar.id !== "root");
 ---
 
 <BaseLayout
-  title={`CorpoSpec Schemas ${version}`}
-  description={`${slugs.length} JSON Schemas published at corpospec.com/schemas/${version}/.`}
+  title={`Schema directory · CorpoSpec ${version}`}
+  description={`Find fields, required values and relationships in the ${schemas.length} JSON Schemas published with CorpoSpec ${version}.`}
   active="schemas"
+  version={version}
 >
-  <section class="hero">
-    <div class="hero__eyebrow">
-      <span class="badge badge--version">{version}</span>
-      <span>Schemas</span>
-    </div>
-    <h1 style="display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;">
-      <span>Schemas</span>
-      <span class="mono" style="font-size: 18px; font-weight: 500; color: var(--muted);">{version}</span>
-    </h1>
-    <p class="lead">
-      {slugs.length} JSON Schemas, grouped by pillar. {ctx ? "Includes the JSON-LD context." : "No JSON-LD context in this release."}
-    </p>
-    <div class="cta-row">
-      <a class="btn btn--primary" href={`/schemas/${version}/explore/`}>Open schema explorer →</a>
-      <a class="btn btn--ghost" href="/spec/">Read the spec</a>
-    </div>
-  </section>
-
-  {groups.map(({ pillar, slugs }) => (
-    <div class="pillar-group">
-      <div class="pillar-group__head">
-        <h3 style={`color: ${pillar.color};`}>
-          <span class="pill-dot"></span>{pillar.label}
-        </h3>
-        <span class="pillar-group__meta">
-          {slugs.length} schema{slugs.length === 1 ? "" : "s"} · {pillar.blurb}
-        </span>
+  <header class="intro">
+    <div>
+      <div class="eyebrow">JSON Schema reference</div>
+      <div class="title">
+        <h1>Schema directory</h1>
+        <VersionPicker version={version} />
       </div>
-      <div class="pillar-group__body">
-        {slugs.map((slug) => {
-          const meta = readSchemaMeta(version!, slug);
-          return (
-            <a href={`/schemas/${version}/${slug}/`}>
-              <span class="slug">{slug}</span>
-              {meta.description ? (
-                <span class="desc">{meta.description.split("\n")[0]}</span>
-              ) : (
-                <span class="desc">{meta.title ?? slug}</span>
-              )}
-            </a>
-          );
-        })}
+      <p class="lead">
+        Explore {schemas.length} schemas for the root manifest and {pillars.length} pillars.
+        <span>Select a schema to inspect its fields and validation rules.</span>
+      </p>
+    </div>
+    <div class="resources">
+      <a class="btn btn--primary" href={base + "explore/"}>
+        <Icon name="node" /> Open explorer <Icon name="arrow-right" size={16} />
+      </a>
+      <div>
+        <a href="/schemas/">Version history</a>
+        {hasContext(version) && (
+          <a href={base + "context.jsonld"}>JSON-LD context <Icon name="arrow-up-right" size={14} /></a>
+        )}
       </div>
     </div>
-  ))}
+  </header>
 
-  {ctx ? (
-    <>
-      <h2>JSON-LD context</h2>
-      <div class="rows">
-        <a href={`/schemas/${version}/context.jsonld`}>
-          <span class="left">
-            <span class="slug">context.jsonld</span>
-            <span class="title">Maps field names to schema.org, W3C ORG, vCard, XBRL, GLEIF…</span>
-          </span>
-          <span class="right">view raw</span>
+  <div class="directory" id="directory">
+    <nav id="pillars" aria-label="Jump to pillar">
+      <h2>Browse by pillar</h2>
+      <a href="#directory">
+        <Icon name="layers" size={16} /> All schemas <span>{schemas.length}</span>
+      </a>
+      {groups.map(({ pillar, rows }) => (
+        <a href={`#${pillar.id}`}>
+          <i style={{ background: pillar.color }}></i>
+          {pillar.label}
+          <span>{rows.length}</span>
         </a>
+      ))}
+    </nav>
+
+    <div class="results">
+      <div class="filters js-only" role="search" aria-label="Filter schemas">
+        <label class="query">
+          <Icon name="search" size={19} />
+          <input type="search" id="filter" placeholder="Search schemas and fields…" aria-label="Search schemas and fields" aria-controls="groups" autocomplete="off" spellcheck="false" />
+        </label>
+        <label class="scope">
+          <select id="scope" aria-label="Filter by pillar" aria-controls="groups">
+            <option value="">All groups</option>
+            {groups.map(({ pillar, rows }) => <option value={pillar.id}>{pillar.label} ({rows.length})</option>)}
+          </select>
+          <Icon name="chevron-down" size={16} />
+        </label>
       </div>
-    </>
-  ) : null}
+      <div class="status">
+        <span role="status" id="count"></span>
+        <button type="button" id="reset" hidden>Clear filters <Icon name="x" size={14} /></button>
+      </div>
+      <div id="no-results" hidden>
+        <Icon name="search" size={24} />
+        <h2>No matching schemas</h2>
+        <p>Try a shorter name or search for a field in all pillars.</p>
+      </div>
+      <div id="groups">
+        {groups.map(({ pillar, rows }) => (
+          <section id={pillar.id} aria-labelledby={`label-${pillar.id}`}>
+            <header>
+              <span class="icon" style={{ "--tone": pillar.color }}><Icon name={pillar.id} size={19} /></span>
+              <h2 id={`label-${pillar.id}`}>
+                <a href={`#${pillar.id}`}>{pillar.label}<Icon name="link" size={14} /></a>
+              </h2>
+              <p>{pillar.blurb}</p>
+            </header>
+            <ul>
+              {rows.map(row => (
+                <li data-slug={row.slug} data-fields={row.fields.join(" ")} data-required={row.required}>
+                  <div class="name">
+                    <a href={base + row.slug + "/"}>{row.title}</a>
+                    <span class="mono">{row.slug}</span>
+                  </div>
+                  <div class="description">
+                    <span>{row.summary}</span>
+                    <a class="field" hidden></a>
+                  </div>
+                  <div class="metadata" title={`${row.required} required`}>
+                    <span>{row.fields.length} {row.fields.length === 1 ? "field" : "fields"}</span>
+                    <Icon name="chevron-right" size={16} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  </div>
 </BaseLayout>
+
+<script>
+  import { normalize, searchCatalog } from "../../../lib/search.ts";
+
+  const directory = document.getElementById("directory")!;
+  const nav = document.getElementById("pillars")!;
+  const filters = directory.querySelector<HTMLElement>(".filters")!;
+  const input = directory.querySelector<HTMLInputElement>("#filter")!;
+  const scope = directory.querySelector<HTMLSelectElement>("#scope")!;
+  const reset = directory.querySelector<HTMLButtonElement>("#reset")!;
+  const count = document.getElementById("count")!;
+  const empty = document.getElementById("no-results")!;
+  const groups = document.getElementById("groups")!;
+  const sections = [...groups.querySelectorAll("section")];
+
+  // Build the local search index from the rendered directory. Only field
+  // names need extra markup, and filtering needs no additional request.
+  const rows = [...groups.querySelectorAll("li")].map(item => ({
+    item,
+    slug: item.dataset.slug!,
+    pillar: item.closest("section")!.id,
+    title: item.querySelector(".name a")!.textContent!,
+    summary: item.querySelector(".description span")!.textContent!,
+    fields: item.dataset.fields?.split(" ").filter(Boolean) ?? [],
+    required: Number(item.dataset.required),
+  }));
+
+  function render() {
+    const query = normalize(input.value);
+    const active = query || scope.value;
+    const matches = searchCatalog(scope.value ? rows.filter(row => row.pillar === scope.value) : rows, query);
+    const visible = new Set(matches);
+    count.textContent = active ? `${matches.length} of ${rows.length} schemas` : "";
+    reset.hidden = !active;
+    empty.hidden = matches.length > 0;
+    for (const row of rows) row.item.hidden = !visible.has(row);
+    for (const section of sections) section.hidden = !section.querySelector("li:not([hidden])");
+
+    // Lead with literal matches while keeping records grouped by pillar.
+    const order = new Set<HTMLElement>();
+    for (const row of matches) {
+      const field = query && (row.fields.find(key => normalize(key) === query)
+        ?? row.fields.find(key => normalize(key).includes(query)));
+      const link = row.item.querySelector<HTMLAnchorElement>(".field")!;
+      link.hidden = !field;
+      if (field) {
+        link.textContent = field;
+        link.href = row.item.querySelector<HTMLAnchorElement>(".name a")!.href + "#field-" + encodeURIComponent(field);
+      }
+      const list = row.item.parentElement!;
+      list.append(row.item);
+      order.add(list.parentElement!);
+    }
+    groups.append(...order);
+    highlight();
+  }
+
+  function update() {
+    render();
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    if (directory.getBoundingClientRect().top < filters.getBoundingClientRect().top) {
+      directory.scrollIntoView();
+    }
+  }
+
+  function clear() {
+    if (!input.value && !scope.value) return;
+    input.value = "";
+    scope.value = "";
+    render();
+  }
+
+  input.addEventListener("input", update);
+  scope.addEventListener("change", update);
+  reset.addEventListener("click", () => { clear(); input.focus(); });
+  input.addEventListener("keydown", event => {
+    if (event.key === "Enter") groups.querySelector<HTMLAnchorElement>("li:not([hidden]) .name a")?.click();
+  });
+
+  // Even a pillar hidden by the current filter must remain addressable.
+  function revealAnchor() {
+    if (!input.value && !scope.value) return;
+    clear();
+    document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }
+  nav.addEventListener("click", event => {
+    if (event.target instanceof Element && event.target.closest("a")) clear();
+  });
+  window.addEventListener("hashchange", revealAnchor);
+
+  // Keep the current pillar visible even on short laptop screens.
+  let current: HTMLAnchorElement | null = null;
+  function highlight() {
+    if (!nav.offsetHeight) return;
+    const toolbar = filters.getBoundingClientRect();
+    const top = toolbar.bottom + 24;
+    let active = scope.value || "directory";
+    if (!scope.value && toolbar.top <= parseFloat(getComputedStyle(filters).top)) {
+      for (const section of sections) {
+        if (section.hidden) continue;
+        const bounds = section.getBoundingClientRect();
+        if (bounds.top <= top && bounds.bottom >= top - 42) active = section.id;
+      }
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 1) {
+        active = groups.querySelector("section:not([hidden]):last-child")?.id ?? active;
+      }
+    }
+    const link = nav.querySelector<HTMLAnchorElement>(`a[href="#${active}"]`);
+    if (link === current) return;
+    current?.removeAttribute("aria-current");
+    current = link;
+    if (!link) return;
+    link.setAttribute("aria-current", "location");
+    if (link.offsetTop < nav.scrollTop) nav.scrollTop = link.offsetTop;
+    const delta = link.offsetTop + link.clientHeight - nav.scrollTop - nav.clientHeight;
+    if (delta > 0) nav.scrollTop += delta;
+  }
+  window.addEventListener("scroll", highlight, { passive: true });
+  window.addEventListener("resize", highlight);
+  highlight();
+</script>
+
+<style>
+  .intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: clamp(36px, 5vw, 64px) 0 42px;
+  }
+  .title, .resources, .resources div, .resources div a, .filters, .query, .scope, .status,
+  #reset, #pillars a, section header, .metadata { display: flex; align-items: center; }
+  .title { flex-wrap: wrap; gap: 14px 20px; margin: 12px 0; }
+  .lead { max-width: 62ch; }
+  .resources { flex-shrink: 0; flex-direction: column; align-items: end; gap: 16px; }
+  .resources div { gap: 16px; }
+  .resources div a { gap: 3px; font-size: 13px; font-weight: 525; color: var(--ink-soft); }
+  .resources div a:hover { color: var(--accent); }
+
+  .directory { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); }
+  #pillars {
+    position: sticky;
+    align-self: start;
+    top: calc(var(--header-height) + 22px);
+    max-height: calc(100dvh - var(--header-height) - 42px);
+    padding: 4px;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule) transparent;
+  }
+  #pillars h2 {
+    margin: 3px 12px 13px;
+    font: 600 12px var(--font-mono);
+    color: var(--muted);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  #pillars a {
+    padding: 8px 12px;
+    line-height: 1.45;
+    gap: 10px;
+    border-radius: 7px;
+    color: var(--ink-soft);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  #pillars i { width: 8px; height: 8px; border-radius: 50%; margin-inline: 4px; }
+  #pillars a span { margin-left: auto; font: 12px var(--font-mono); color: var(--muted); }
+  #pillars a:hover { text-decoration: none; background: var(--paper-alt); color: var(--ink); }
+  #pillars [aria-current] { color: var(--accent-ink); background: var(--accent-soft); }
+  #pillars [aria-current] span { color: inherit; }
+
+  .filters {
+    position: sticky;
+    top: var(--header-height);
+    z-index: 3;
+    background: var(--paper);
+    gap: 12px;
+    margin-top: -12px;
+    padding-block: 12px;
+  }
+  .query, .scope select {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    height: 48px;
+    border-radius: 9px;
+  }
+  .query { flex: 1; min-width: 0; padding: 0 15px; color: var(--muted); gap: 10px; }
+  .query input { width: 100%; min-width: 0; padding: 0; border: 0; color: var(--ink); background: none; font-size: 15px; outline: none; }
+  .query input::placeholder { color: var(--muted); }
+  .scope { position: relative; }
+  .scope select {
+    appearance: none;
+    padding-inline: 15px 40px;
+    font-size: 14px;
+    font-weight: 525;
+    color: var(--ink-soft);
+  }
+  .scope :global(svg) { position: absolute; right: 14px; color: var(--muted); pointer-events: none; }
+  .query:hover, .scope select:hover { border-color: var(--muted); }
+  .query:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .status { justify-content: space-between; color: var(--muted); font-size: 13px; }
+  #reset { gap: 6px; color: var(--accent); padding: 4px; font-weight: 525; }
+  #reset:hover { text-decoration: underline; }
+  #no-results { padding: 80px 10px; color: var(--muted); text-align: center; }
+  #no-results h2 { font-size: 22px; color: var(--ink); margin: 14px 0 8px; }
+  #no-results p { font-size: 15px; }
+
+  :global(.js) section { scroll-margin-top: 66px; }
+  section { margin-top: 18px; }
+  section:not([hidden]) ~ section { margin-top: 40px; }
+  section header { position: relative; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 14px; }
+  section h2 { font-size: 23px; }
+  section h2 a { color: inherit; }
+  section h2 a:hover { color: var(--accent); text-decoration: none; }
+  section h2 :global(svg) {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 33px;
+    height: 33px;
+    padding: 8px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+  section h2 a:is(:hover, :focus-visible) :global(svg) { display: block; }
+  section header p { color: var(--muted); font-size: 14px; }
+  .icon {
+    display: grid;
+    place-items: center;
+    height: 33px;
+    width: 33px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--tone) 10%, var(--surface));
+    color: color-mix(in srgb, var(--tone) 82%, var(--ink));
+  }
+  :global([data-theme=dark]) .icon { color: color-mix(in srgb, var(--tone) 55%, var(--ink)); }
+  ul { border-radius: var(--radius); border: 1px solid var(--rule); background: var(--surface); padding: 0; list-style: none; overflow: hidden; }
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(150px, 25%) minmax(0, 1fr) 92px;
+    gap: clamp(16px, 3vw, 38px);
+    align-items: center;
+    padding: 16px 20px;
+    overflow-wrap: anywhere;
+  }
+  li:not([hidden]) ~ li { border-top: 1px solid var(--rule-soft); }
+  .name { display: grid; gap: 4px; }
+  .name a { color: var(--ink); font-size: 15px; font-weight: 620; line-height: 1.38; letter-spacing: -.025em; }
+  .name a::after { content: ""; position: absolute; inset: 0; }
+  .name a:focus-visible { outline-offset: 2px; }
+  .name a:hover { text-decoration: none; }
+  .name .mono { color: var(--muted); font-size: 12px; line-height: 1.45; }
+  .description { color: var(--ink-soft); font-size: 14px; line-height: 1.52; }
+  .field { position: relative; display: block; width: fit-content; margin-top: 5px; font: 12px/1.5 var(--font-mono); text-decoration: underline dotted; }
+  .field:hover { text-decoration: underline; }
+  .metadata { justify-content: end; gap: 12px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  li:is(:hover, :focus-within) { background: color-mix(in srgb, var(--accent-soft) 46%, var(--surface)); }
+  li:is(:hover, :focus-within) .name a, li:is(:hover, :focus-within) .metadata :global(svg) { color: var(--accent-ink); }
+
+  @media (max-width: 960px) {
+    .directory { grid-template-columns: 190px minmax(0, 1fr); gap: 24px; }
+    #pillars a { padding-inline: 8px; }
+    .intro { flex-direction: column; align-items: start; }
+    .resources { flex-direction: row; align-items: center; gap: 20px; }
+    li { grid-template-columns: minmax(0, 1fr) auto; gap: 7px 12px; padding: 15px; }
+    .name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 10px; }
+    .description { grid-row: 2; grid-column: 1 / -1; }
+    .metadata { gap: 6px; }
+  }
+  @media (max-width: 760px) {
+    .intro { padding-bottom: 32px; }
+    .resources { flex-wrap: wrap; gap: 14px; }
+    .directory { display: block; }
+    #pillars { position: static; display: flex; gap: 4px; margin-bottom: 10px; }
+    #pillars a { flex-shrink: 0; }
+    :global(.js) #pillars, #pillars h2 { display: none; }
+    .filters { gap: 8px; }
+    .query { padding-inline: 10px; gap: 8px; }
+    .query input, .scope select { font-size: 16px; }
+    .scope select { padding-inline: 10px 26px; width: 176px; }
+    .scope :global(svg) { right: 8px; }
+    section header p { width: 100%; }
+  }
+  @media (max-width: 520px) {
+    .title { gap: 12px; }
+    .title h1 { font-size: clamp(34px, 10.6vw, 40px); }
+    .intro .lead { font-size: 16px; }
+    .intro .lead span, .resources .btn :global(svg:last-child) { display: none; }
+    .resources .btn { padding-inline: 11px; font-size: 13px; gap: 6px; }
+    .resources div { display: grid; gap: 4px; }
+    .filters { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .scope select { width: 100%; height: 40px; }
+    :global(.js) section { scroll-margin-top: 110px; }
+    section:not([hidden]) ~ section { margin-top: 32px; }
+    .name { display: grid; }
+    .metadata span { font-size: 12px; }
+    .metadata { align-self: start; }
+  }
+</style>

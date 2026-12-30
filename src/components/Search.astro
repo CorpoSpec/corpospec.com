@@ -1,0 +1,238 @@
+---
+import Icon from "./Icon.astro";
+interface Props {
+  version: string;
+}
+const { version } = Astro.props;
+---
+
+<dialog aria-label="Search documentation" data-version={version} id="search-modal">
+  <div class="query">
+    <Icon name="search" size={21} />
+    <input
+      autofocus
+      type="search"
+      autocomplete="off"
+      placeholder="Search pages, schemas and fields…"
+      aria-label="Search pages, schemas and fields"
+      aria-controls="search-results"
+    />
+    <button class="icon-btn" aria-label="Close search"><Icon name="x" /></button>
+  </div>
+  <div id="search-results"></div>
+  <div class="caption">
+    <span role="status"></span>
+    <span>↑ ↓ Navigate &nbsp; ↵ Open &nbsp; Esc Close</span>
+  </div>
+</dialog>
+<script>
+  import { searchCatalog, normalize, type SearchRow } from "../lib/search.ts";
+  const modal = document.querySelector<HTMLDialogElement>("#search-modal")!;
+  const input = modal.querySelector("input")!;
+  const results = modal.querySelector<HTMLElement>("#search-results")!;
+  const status = modal.querySelector<HTMLElement>('[role="status"]')!;
+  const version = modal.dataset.version!;
+  const base = "/schemas/" + version + "/";
+  const pages = [
+    ["Quickstart guide", "/guide/"],
+    ["Run a value flow with the Rust CLI", "/guide/flows/"],
+    ["Specification", "/spec/"],
+    ["Schema directory", base],
+    ["Relationship explorer", base + "explore/"],
+    ["Version history", "/schemas/"],
+    ["ACME example", "/example/"],
+    ["Creator ACME example", "/example/creator-acme/"],
+    ["PathRef syntax", "/spec/#pathref"],
+    ["Validate a repository", "/guide/#validate"],
+  ];
+  let data: SearchRow[] | undefined;
+  let request: Promise<void> | undefined;
+  let selected = 0;
+  let error = false;
+  function highlight(index: number, scroll = true) {
+    const links = results.querySelectorAll("a");
+    if (!links.length) return;
+    links[selected]?.removeAttribute("aria-current");
+    selected = (index + links.length) % links.length;
+    links[selected].setAttribute("aria-current", "true");
+    if (scroll) links[selected].scrollIntoView({ block: "nearest" });
+  }
+  function render() {
+    const q = normalize(input.value);
+    const matches = searchCatalog(data ?? [], q);
+    results.replaceChildren();
+    function add(label: string, href: string, detail: string) {
+      const row = document.createElement("a");
+      row.href = href;
+      row.onclick = () => modal.close();
+      row.textContent = label;
+      const hint = document.createElement("small");
+      hint.textContent = detail;
+      row.append(hint);
+      const idx = results.childElementCount;
+      row.onpointermove = () => highlight(idx, false);
+      row.onfocus = () => highlight(idx);
+      results.append(row);
+    }
+    for (const [name, path] of pages) if (normalize(name).includes(q)) add(name, path, "Page");
+    if (q)
+      for (const item of matches.slice(0, 40)) {
+        const field =
+          item.fields.find((f) => normalize(f) === q) ?? item.fields.find((f) => normalize(f).includes(q));
+        const matchField = field && !normalize(item.title + " " + item.slug).includes(q);
+        add(
+          item.title + (matchField ? "  /  " + field : ""),
+          base + item.slug + "/" + (matchField ? "#field-" + field : ""),
+          item.pillar,
+        );
+      }
+    const count = results.childElementCount;
+    if (!count || error) {
+      const message = document.createElement("p");
+      message.textContent = error
+        ? "Schema search is unavailable. Reopen search to retry."
+        : data
+          ? "No results. Try a schema name or field such as employer."
+          : "Loading schemas…";
+      results.append(message);
+    }
+    status.textContent = version + " · " + count + (count === 1 ? " result" : " results");
+    results.scrollTop = 0;
+    highlight(0, false);
+  }
+  function openSearch() {
+    modal.showModal();
+    input.value = "";
+    input.focus();
+    error = false;
+    render();
+    if (!data)
+      request ??= fetch(base + "search.json")
+        .then((res) => {
+          if (!res.ok) throw Error();
+          return res.json();
+        })
+        .then((rows) => {
+          data = rows;
+        })
+        .catch(() => {
+          error = true;
+        })
+        .finally(() => {
+          request = undefined;
+          render();
+        });
+  }
+  const openButton = document.querySelector<HTMLButtonElement>(".open-search")!;
+  if (!/Mac|iPad|iPhone/.test(navigator.platform)) openButton.querySelector("kbd")!.textContent = "Ctrl K";
+  openButton.onclick = openSearch;
+  modal.querySelector("button")!.onclick = () => modal.close();
+  modal.onclick = (e) => {
+    if (e.target === modal) modal.close();
+  };
+  input.oninput = render;
+  document.addEventListener("keydown", (event) => {
+    if (modal.open) {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        input.focus();
+        highlight(selected + (event.key === "ArrowDown" ? 1 : -1));
+      }
+      if (event.key === "Enter" && event.target === input) {
+        event.preventDefault();
+        results.querySelectorAll("a")[selected]?.click();
+      }
+      return;
+    }
+    if (
+      event.target instanceof HTMLElement &&
+      event.target.closest("input,textarea,select,[contenteditable]")
+    )
+      return;
+    if (event.key === "/" || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k")) {
+      event.preventDefault();
+      openSearch();
+    }
+  });
+</script>
+<style>
+  :global(html:has(#search-modal[open])) {
+    overflow: hidden;
+  }
+  dialog {
+    position: fixed;
+    margin: clamp(28px, 12vh, 130px) auto auto;
+    width: min(600px, 94vw);
+    color: var(--ink);
+    background: var(--surface);
+    padding: 0;
+    border: 1px solid var(--rule);
+    border-radius: 15px;
+    box-shadow: 0 20px 90px #070d3438;
+  }
+  dialog::backdrop {
+    background: #0e132954;
+    backdrop-filter: blur(4px);
+  }
+  .query,
+  .caption {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    color: var(--muted);
+  }
+  .query {
+    border-bottom: 1px solid var(--rule);
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    color: var(--ink);
+    border: 0;
+    background: transparent;
+    outline: 0;
+  }
+  #search-results {
+    max-height: 55dvh;
+    overflow: auto;
+    padding: 8px;
+  }
+  #search-results :global(a) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 7px;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 510;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  #search-results :global(a[aria-current]) {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+  #search-results :global(small),
+  .caption {
+    font: 11px var(--font-mono);
+    color: var(--muted);
+  }
+  #search-results :global(p) {
+    padding: 28px 12px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .caption {
+    justify-content: space-between;
+    border-top: 1px solid var(--rule);
+  }
+  @media (max-width: 540px) {
+    .caption span + span {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,282 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import Icon from "../components/Icon.astro";
+import { latestVersion } from "../lib/schemas.ts";
+
+interface Props {
+  title: string;
+  description: string;
+  active: "guide" | "spec";
+  flowGuide?: boolean;
+  sections: { id: string; label: string }[];
+}
+
+const { title, description, active, sections, flowGuide = false } = Astro.props;
+const latest = latestVersion();
+const guide = active === "guide";
+---
+
+<BaseLayout title={`${title} · CorpoSpec`} description={description} active={active}>
+  <div class="docs">
+    <nav class="contents" aria-label="On this page">
+      <span class="contents-label">On this page</span>
+      <button type="button" aria-expanded="false" aria-controls="section-list">
+        On this page
+        <span data-current></span>
+        <Icon name="chevron-down" size={16} />
+      </button>
+      <ol id="section-list">
+        {sections.map(({ id, label }) => (
+          <li><a href={`#${id}`}>{label}</a></li>
+        ))}
+      </ol>
+      <div class="related">
+        {guide && <a href={flowGuide ? "/guide/" : "/guide/flows/"}>
+          <Icon name={flowGuide ? "book" : "branch"} size={16} />
+          {flowGuide ? "Quickstart guide" : "Value flow guide"}
+        </a>}
+        <a href={guide ? "/spec/" : "/guide/"}>
+          <Icon name="book" size={16} />
+          {guide ? "Specification" : "Quickstart guide"}
+        </a>
+        <a href={`/schemas/${latest}/`}>
+          <Icon name="layers" size={16} />
+          Schema reference
+        </a>
+      </div>
+    </nav>
+
+    <article>
+      <header id="overview">
+        <div class="intro-line">
+          {flowGuide ? (
+            <><a href="/guide/" class="eyebrow">Guide</a><span class="version">Value flows v1</span></>
+          ) : (
+            <><span class="eyebrow">{guide ? "Quickstart guide" : "Reference"}</span>
+            <a class="version" href={`/schemas/${latest}/`}>{latest}</a></>
+          )}
+        </div>
+        <h1>{title}</h1>
+        <p class="lead">{description}</p>
+      </header>
+      <slot />
+      <footer>
+        <a href="#overview">Back to top</a>
+        <a class="next" href={guide ? "/spec/" : "/guide/"}>
+          {guide ? "Read the specification" : "Start the guide"}
+          <Icon name="arrow-right" size={16} />
+        </a>
+      </footer>
+    </article>
+  </div>
+</BaseLayout>
+
+<script>
+  const contents = document.querySelector<HTMLElement>(".contents");
+  const toggle = contents?.querySelector("button");
+  const label = contents?.querySelector("[data-current]");
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>("#section-list a"));
+
+  if (contents && toggle && label && links.length) {
+    contents.dataset.ready = "true";
+    const sections = links.map(link => document.getElementById(link.hash.slice(1)));
+    const close = () => toggle.setAttribute("aria-expanded", "false");
+    toggle.addEventListener("click", () => {
+      toggle.setAttribute("aria-expanded", String(toggle.getAttribute("aria-expanded") !== "true"));
+    });
+    contents.addEventListener("click", event => {
+      if (event.target instanceof Element && event.target.closest("a")) close();
+    });
+    contents.addEventListener("keydown", event => {
+      if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+        close();
+        toggle.focus();
+      }
+    });
+    document.addEventListener("click", event => {
+      if (event.target instanceof Node && !contents.contains(event.target)) close();
+    });
+    contents.addEventListener("focusout", event => {
+      if (event.relatedTarget instanceof Node && !contents.contains(event.relatedTarget)) close();
+    });
+
+    let active = -1;
+    function updateLocation() {
+      const threshold = Math.max(168, window.innerHeight * 0.25);
+      const end = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      const index = end ? links.length - 1 : Math.max(0,
+        sections.findLastIndex(section => section && section.getBoundingClientRect().top <= threshold)
+      );
+      if (index === active) return;
+      links[active]?.removeAttribute("aria-current");
+      links[index].setAttribute("aria-current", "location");
+      if (label) label.textContent = links[index].textContent;
+      active = index;
+    }
+    updateLocation();
+    window.addEventListener("scroll", updateLocation, { passive: true });
+    window.addEventListener("resize", updateLocation);
+  }
+</script>
+
+<style>
+  .docs {
+    display: grid;
+    grid-template-columns: minmax(210px, 1fr) minmax(0, 3.55fr);
+    gap: clamp(40px, 6vw, 86px);
+    align-items: start;
+    max-width: 1152px;
+    margin-inline: auto;
+    padding-top: clamp(44px, 5vw, 72px);
+  }
+  .contents {
+    position: sticky;
+    top: calc(var(--header-height) + 32px);
+    max-height: calc(100dvh - var(--header-height) - 48px);
+    overflow: auto;
+    padding: 6px 2px;
+    scrollbar-width: thin;
+    font-size: 14px;
+  }
+  .contents-label {
+    display: block;
+    font: 600 11px/1.5 var(--font-mono);
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    margin-bottom: 16px;
+  }
+  .contents button { display: none; }
+  ol { margin: 0; padding: 0; list-style: none; }
+  li { counter-increment: chapter; }
+  .contents a {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    color: var(--ink-soft);
+    line-height: 1.4;
+    font-weight: 500;
+    padding: 10px 0;
+    text-decoration: none;
+  }
+  .contents li a {
+    padding-left: 16px;
+    border-left: 2px solid var(--rule);
+  }
+  li a::before {
+    content: counter(chapter, decimal-leading-zero);
+    font: 500 11px var(--font-mono);
+    color: var(--muted);
+  }
+  .contents a:hover, li a[aria-current]::before { color: var(--accent-ink); }
+  .contents a[aria-current] {
+    color: var(--accent-ink);
+    border-color: var(--accent);
+    background: linear-gradient(90deg, var(--accent-soft), transparent);
+    font-weight: 600;
+  }
+  .related { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--rule); }
+  .related a { font-size: 13px; padding-block: 8px; }
+  .related :global(svg) { color: var(--muted); }
+  .intro-line { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .intro-line .eyebrow { margin: 0; }
+  .version {
+    color: var(--ink-soft);
+    border-left: 1px solid var(--rule);
+    padding-left: 12px;
+    font: 500 12px/1.35 var(--font-mono);
+  }
+  h1 { margin: 0 0 16px; }
+  .lead { max-width: 65ch; margin-bottom: 0; }
+  article { counter-reset: chapter; min-width: 0; }
+  article :global(section[id]) {
+    counter-increment: chapter;
+    border-top: 1px solid var(--rule);
+    padding-top: 36px;
+    margin-top: 44px;
+  }
+  article :global(section > h2) { margin: 0 0 18px; }
+  article :global(section > h2::before) {
+    content: counter(chapter, decimal-leading-zero);
+    font: 500 .55em var(--font-mono);
+    color: var(--accent);
+    vertical-align: .22em;
+    margin-right: .8em;
+    letter-spacing: -.03em;
+  }
+  article :global(section > h3) { margin: 28px 0 10px; }
+  article :global(section > p) {
+    font-size: 16px;
+    color: var(--ink-soft);
+    line-height: 1.75;
+    max-width: 75ch;
+    margin: 0 0 16px;
+  }
+  article :global(p code) { overflow-wrap: anywhere; }
+  article :global(section > :last-child) { margin-bottom: 0; }
+  footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
+    font-size: 14px;
+  }
+  footer a:first-child { color: var(--muted); }
+  .next { display: inline-flex; gap: 8px; align-items: center; font-weight: 600; }
+
+  @media (max-width: 920px) {
+    .docs { display: block; padding-top: 0; }
+    .contents {
+      position: static;
+      background: var(--paper);
+      border-bottom: 1px solid var(--rule);
+      padding: 0;
+      max-height: none;
+    }
+    .contents-label { margin-top: 20px; }
+    .contents[data-ready] {
+      position: sticky;
+      top: var(--header-height);
+      z-index: 2;
+      max-height: calc(100dvh - var(--header-height));
+      overscroll-behavior: contain;
+    }
+    .contents[data-ready] .contents-label, .related { display: none; }
+    .contents[data-ready] button {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font: 500 13px var(--font-sans);
+      border: none;
+      padding: 0;
+      width: 100%;
+      height: 50px;
+      background: none;
+      cursor: pointer;
+    }
+    [data-current] {
+      color: var(--accent-ink);
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      flex: 1;
+      text-align: left;
+    }
+    button[aria-expanded=true] :global(svg) { transform: rotate(180deg); }
+    .contents[data-ready] button[aria-expanded=false] + ol { display: none; }
+    ol { padding-bottom: 12px; }
+    article { padding-top: 32px; }
+    header, article :global(section[id]) { scroll-margin-top: 42px; }
+    article :global(section[id]) { padding-top: 28px; margin-top: 32px; }
+    article :global(section > h2) { font-size: clamp(22px, 4vw, 30px); }
+  }
+  @media print {
+    .contents, footer { display: none; }
+    .docs { display: block; }
+  }
+</style>

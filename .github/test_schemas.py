@@ -1,0 +1,183 @@
+"""Offline release and deployment checks. All writes stay in temporary sites."""
+import hashlib
+import io
+import json
+import shutil
+import tarfile
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import schemas
+
+TAG = "v1.2.3"
+FILES = {
+    "context.jsonld": b'{"@context":{"@version":1.1}}',
+    "entity.schema.json": b'{"$id":"https://corpospec.com/schemas/v1.2.3/entity.schema.json"}',
+}
+
+
+class ReleaseTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.base = self.root / "public/schemas"
+        self.base.mkdir(parents=True)
+        self.target = self.base / TAG
+        self.archive = self.root / f"corpospec-schemas-{TAG}.tar.gz"
+        self.checksum = Path(str(self.archive) + ".sha256")
+
+    def bundle(self, files=FILES, *, extra=None, manifest=None):
+        if manifest is None:
+            manifest = "".join(f"{hashlib.sha256(data).hexdigest()}  {name}\n"
+                               for name, data in sorted(files.items())).encode()
+        with tarfile.open(self.archive, "w:gz") as archive:
+            for name, data in {"SHA256SUMS": manifest, **files}.items():
+                member = tarfile.TarInfo(f"{TAG}/{name}")
+                member.size = len(data)
+                archive.addfile(member, io.BytesIO(data))
+            if extra:
+                archive.addfile(extra)
+        digest = hashlib.sha256(self.archive.read_bytes()).hexdigest()
+        self.checksum.write_text(f"{digest}  {self.archive.name}\n")
+
+    @patch("schemas.subprocess.run")
+    @patch("schemas.subprocess.check_output")
+    @patch("schemas.upstream", return_value=("commit", "tree"))
+    def test_download_selects_only_the_successful_tag_run(self, upstream, output, run):
+        output.return_value = b'[{"headBranch":"main","databaseId":1}]'
+        with self.assertRaises(ValueError):
+            schemas.download(TAG, self.root)
+        run.assert_not_called()
+        output.return_value = b'[{"headBranch":"v1.2.3","databaseId":2}]'
+        self.assertEqual(schemas.download(TAG, self.root), self.archive)
+        upstream.assert_called_with(TAG)
+        self.assertIn("commit", output.call_args.args[0])
+        self.assertIn("success", output.call_args.args[0])
+        self.assertIn("check.yml", output.call_args.args[0])
+        self.assertIn("schemas-v1.2.3", run.call_args.args[0])
+        self.assertIn("2", run.call_args.args[0])
+
+    @patch("schemas.subprocess.check_output")
+    def test_latest_uses_only_stable_versions_in_numeric_order(self, output):
+        self.target.mkdir()
+        output.return_value = "abc refs/tags/v2.0.0-rc1\n"
+        with patch("builtins.print") as message:
+            schemas.latest(self.root)
+            self.assertIn("No stable tags", message.call_args.args[0])
+        output.return_value = "abc refs/tags/v1.2.3\ndef refs/tags/v2.0.0-rc1\n"
+        schemas.latest(self.root)
+        output.return_value += "abc refs/tags/v1.9.0\ndef refs/tags/v1.10.0\n"
+        with self.assertRaisesRegex(ValueError, "pnpm schemas:stage v1.10.0"):
+            schemas.latest(self.root)
+
+    def test_exact_files_and_no_overwrite(self):
+        self.bundle()
+        schemas.stage(self.root, TAG, self.archive)
+        with self.assertRaises(FileExistsError):
+            schemas.stage(self.root, TAG, self.archive)
+        self.assertEqual({p.name: p.read_bytes() for p in self.target.iterdir()}, FILES)
+
+    def test_reject_incomplete_or_corrupt_archive_before_writing(self):
+        for files in [{}, {"context.jsonld": FILES["context.jsonld"]},
+                      {"entity.schema.json": FILES["entity.schema.json"]},
+                      {**FILES, "entity.schema.json": b'{"$id":"wrong"}'},
+                      {**FILES, "context.jsonld": b"invalid"},
+                      {**FILES, "unrelated.txt": b"{}"}]:
+            self.bundle(files)
+            with self.assertRaises(ValueError):
+                schemas.stage(self.root, TAG, self.archive)
+        self.bundle(manifest=b"")
+        with self.assertRaises(ValueError):
+            schemas.stage(self.root, TAG, self.archive)
+        self.bundle()
+        self.archive.write_bytes(self.archive.read_bytes() + b"changed")
+        with self.assertRaises(ValueError):
+            schemas.stage(self.root, TAG, self.archive)
+        self.assertFalse(self.target.exists())
+
+    def test_reject_unsafe_members(self):
+        link = tarfile.TarInfo(f"{TAG}/link.schema.json")
+        link.type = tarfile.SYMTYPE
+        link.linkname = "entity.schema.json"
+        for member in [link, tarfile.TarInfo(f"{TAG}/../other.schema.json"),
+                       tarfile.TarInfo(f"{TAG}/entity.schema.json"),
+                       tarfile.TarInfo("v9.9.9/context.jsonld")]:
+            self.bundle(extra=member)
+            with self.assertRaises(ValueError):
+                schemas.stage(self.root, TAG, self.archive)
+        self.assertFalse(self.target.exists())
+
+    def test_reject_unsafe_targets_before_download(self):
+        for tag in ["v0.1.0-rc1", "../v1.2.3", "v01.0.0", "latest"]:
+            with self.assertRaises(ValueError):
+                schemas.stage(self.root, tag)
+        self.base.rmdir()
+        self.base.symlink_to(self.root)
+        with self.assertRaises(ValueError):
+            schemas.stage(self.root, TAG)
+
+    @patch("schemas.upstream")
+    @patch("schemas.trees")
+    def test_immutable_releases_and_exact_new_tree(self, trees, upstream):
+        upstream.return_value = ("commit", "release")
+        for changed in [{}, {TAG: "modified"}, {TAG: "original", "v2.0.0": "partial"}]:
+            trees.side_effect = [{TAG: "original"}, changed]
+            with self.assertRaises(ValueError):
+                schemas.check_history(self.root, "base")
+        trees.side_effect = [{TAG: "original"}, {TAG: "original", "v2.0.0": "release"}]
+        schemas.check_history(self.root, "base")
+        upstream.assert_called_with("v2.0.0")
+
+    def test_local_links_and_assets(self):
+        dist = self.root / "dist"
+        explorer = dist / "schemas" / TAG / "explore"
+        explorer.mkdir(parents=True)
+        (explorer / "index.html").write_text('<a href="#entity=entity">Open</a>')
+        (explorer.parent / "entity.schema.json").write_bytes(FILES["entity.schema.json"])
+        (dist / "logo.svg").write_text("<svg/>")
+        (dist / "index.html").write_text('<section id="a&b">Root</section>')
+        source = dist / "guide page.html"
+        source.write_text(f"""
+          <img src="./logo.svg?cache=1"><a href="/#a%26b">Root</a>
+          <a href="https://corpospec.com/guide%20page.html#same">Local</a>
+          <a id="same" href="https://example.com/unknown">External</a>
+          <a href="schemas/{TAG}/explore/?pillar=entity#entity=entity">Entity</a>
+          <script>const text = '<a href="/not-real">';</script>""")
+        schemas.check_links(dist)
+        for link in ['<a href="#missing">', '<img src="logo%202.svg">',
+                     '<link href="/missing.css">', '<script src="/missing.js"></script>',
+                     '<a href="https://corpospec.com/#other">',
+                     f'<a href="/schemas/{TAG}/explore/#entity=unknown">']:
+            source.write_text(link)
+            with self.assertRaisesRegex(ValueError, "guide page.html"):
+                schemas.check_links(dist)
+
+    def test_deployment_requires_unchanged_files_and_generated_pages(self):
+        self.bundle()
+        schemas.stage(self.root, TAG, self.archive)
+        (self.root / "public/CNAME").write_text("corpospec.com")
+        dist = self.root / "dist"
+        shutil.copytree(self.root / "public", dist)
+        for path in [*schemas.PAGES, f"schemas/{TAG}/index.html",
+                     f"schemas/{TAG}/explore/index.html", f"schemas/{TAG}/entity/index.html"]:
+            page = dist / path
+            page.parent.mkdir(parents=True, exist_ok=True)
+            page.write_text("test")
+        release = dist / "schemas" / TAG
+        with self.assertRaises(ValueError):
+            schemas.verify(self.root)
+        (release / "search.json").write_text(json.dumps([{"slug": "wrong"}]))
+        with self.assertRaises(ValueError):
+            schemas.verify(self.root)
+        (release / "search.json").write_text(json.dumps([{"slug": "entity"}]))
+        schemas.verify(self.root)
+        (release / "context.jsonld").write_bytes(b"{}")
+        with self.assertRaises(ValueError):
+            schemas.verify(self.root)
+
+
+if __name__ == "__main__":
+    unittest.main()
