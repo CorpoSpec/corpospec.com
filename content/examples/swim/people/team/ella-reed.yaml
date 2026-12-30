@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/person.schema.json
+id: people/team/ella-reed
+type: Person
+name:
+  given: Ella
+  family: Reed
+  full: Ella Reed
+email: ella@tidepool.example
+role: people/roles/registrar
+unit: pool
+employer: entity/company
+start_date: "2025-02-03"
+status: active
+bio: >-
+  Ella maintains the desk register and shares the minimum attendance information
+  with the assigned instructor.

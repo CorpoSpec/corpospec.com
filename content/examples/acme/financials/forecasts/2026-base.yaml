@@ -1,0 +1,125 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/financial-model.schema.json
+id: financials/forecasts/2026-base
+period:
+  type: duration
+  start: "2026-01-01"
+  end: "2026-12-31"
+entity: entity/acme-corp
+currency: USD
+income_statement:
+  revenue: 6700000
+  cost_of_revenue: 1340000
+  gross_profit: 5360000
+  operating_expenses:
+    research_and_development: 6140000
+    sales_and_marketing: 3800000
+    general_and_administrative: 2158000
+  operating_income: -6738000
+  net_income: -6738000
+balance_sheet:
+  assets:
+    cash_and_equivalents: 4367000
+    accounts_receivable: 400000
+    total_assets: 4767000
+  liabilities:
+    accounts_payable: 125000
+    deferred_revenue: 1900000
+    total_liabilities: 2025000
+  equity:
+    total_equity: 2742000
+cash_flow:
+  operating: -5138000
+  investing: 0
+  financing: 9200000
+  net_change: 4062000
+custom:
+  description: >-
+    Full-year base case. Q1 actuals and the Q2 forecast are common to all cases.
+    Keep the hiring schedule and add two enterprise customers per month in the
+    second half. The business finishes December at $8,640,000 ARR with $4,367,000 of
+    total cash. No Series B proceeds are included.
+  stage: series-a
+  opening_cash: 305000
+  closing_arr: 8640000
+  closing_mrr: 720000
+  headcount: 58
+  customer_collections: 8300000
+  quarterly_breakdown:
+    - quarter: 2026-Q1
+      status: actual
+      closing_arr: 5900000
+      headcount: 47
+      revenue: 1310000
+      cost_of_revenue: 262000
+      operating_expenses: 2653000
+      net_income: -1605000
+      collections: 1910000
+      starting_cash: 305000
+      operating: -1005000
+      financing: 8000000
+      ending_cash: 7300000
+    - quarter: 2026-Q2
+      status: forecast
+      closing_arr: 6840000
+      headcount: 50
+      revenue: 1580000
+      cost_of_revenue: 316000
+      operating_expenses: 2955000
+      net_income: -1691000
+      collections: 2180000
+      starting_cash: 7300000
+      operating: -1091000
+      financing: 0
+      ending_cash: 6209000
+    - quarter: 2026-Q3
+      status: forecast
+      closing_arr: 7560000
+      headcount: 54
+      revenue: 1800000
+      cost_of_revenue: 360000
+      operating_expenses: 3150000
+      net_income: -1710000
+      collections: 2000000
+      starting_cash: 6209000
+      operating: -1510000
+      financing: 0
+      ending_cash: 5299000
+    - quarter: 2026-Q4
+      status: forecast
+      closing_arr: 8640000
+      headcount: 58
+      revenue: 2010000
+      cost_of_revenue: 402000
+      operating_expenses: 3340000
+      net_income: -1732000
+      collections: 2210000
+      starting_cash: 5299000
+      operating: -1532000
+      financing: 0
+      ending_cash: 4367000
+  cash_split:
+    operating: 3267000
+    restricted: 1100000
+  assumptions:
+    - id: asm-series-a
+      description: >-
+        The January round totals $9 million. Converting the $500,000 note leaves
+        $8.5 million of new cash. The model allows $500,000 of issuance costs,
+        giving $8 million of net financing.
+      evidence: >-
+        The January 15 cap table event records the gross amount and note conversion.
+        Issuance costs are an illustrative planning assumption.
+    - id: asm-collections
+      description: >-
+        Advance annual billings increase deferred revenue by $200,000 per month
+        through June. Receivables and payables remain at $400,000 and $125,000.
+      evidence: >-
+        Opening deferred revenue is $300,000. Cash collections equal recognised
+        revenue plus the change in deferred revenue.
+    - id: asm-expansion
+      description: >-
+        The German subsidiary formed in September 2025, hired its pilot team in
+        October and recorded its first sales in March 2026.
+      evidence: >-
+        The March investor update lists the first three paying customers in the
+        region.

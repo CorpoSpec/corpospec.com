@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/product.schema.json
+id: product/m42-sleeve
+name: M42 shaft sleeve
+stage: mature
+description: >-
+  A replaceable stainless sleeve for 42 mm pump shafts. Each sleeve ships with its heat number
+  and final dimensional results.
+target_customers:
+  - priority: primary
+    segment: Pump overhaul shops
+    description: >-
+      Protect the shaft where the mechanical seal runs and allow a worn sleeve to be exchanged
+      during a scheduled rebuild.
+    icp_reference: market/icp/shutdown-depot
+design_principles:
+  - name: Traceability
+    description: Keep the original heat number on the traveler and package label.
+  - name: Interchangeability
+    description: Inspect against the revision on the repair shop’s purchase order.

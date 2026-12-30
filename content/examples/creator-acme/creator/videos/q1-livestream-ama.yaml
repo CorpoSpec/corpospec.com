@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.13.1/video.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/video.schema.json
 id: creator/videos/q1-livestream-ama
 channel: creator/channels/main-channel
 content_series: creator/content-series/weekly-deepdive

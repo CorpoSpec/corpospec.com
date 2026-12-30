@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/sop.schema.json
+id: operations/sops/milestone-invoice
+name: Bill an accepted milestone
+entity: entity/studio
+version: 1.0.0
+owner: people/team/sol
+category: financial
+objective: Keep invoices tied to accepted scope and separate additional work from the base fee.
+control_basis: Fixed-fee decision and signed client appointment.
+status: approved
+effective_from: "2026-01-01"
+review_cadence: Semiannual
+next_review_due: "2026-06-30"
+triggers:
+  - The client accepts a phase in writing.
+preconditions:
+  - The review register contains the issued drawing list.
+steps:
+  - ordinal: 1
+    action: Match the signed acceptance to one fee installment.
+    acceptance_criterion: The approval names the phase and its issue date.
+    assignments:
+      - role: people/roles/architect
+        raci: responsible
+      - role: people/roles/principal
+        raci: accountable
+  - ordinal: 2
+    action: Check for a previous invoice, then issue the agreed amount with a 30-day due date.
+    acceptance_criterion: The invoice register contains one entry for the accepted phase.
+    assignments:
+      - role: people/roles/manager
+        raci: responsible
+      - role: people/roles/principal
+        raci: accountable
+  - ordinal: 3
+    action: Match payment to the invoice number and flag any shortfall.
+    acceptance_criterion: The bank receipt equals the invoice total or a balance remains open.
+    assignments:
+      - role: people/roles/manager
+        raci: responsible
+      - role: people/roles/principal
+        raci: accountable
+postconditions:
+  - Cash receipts reconcile to the bank export and unpaid amounts stay on the receivables list.

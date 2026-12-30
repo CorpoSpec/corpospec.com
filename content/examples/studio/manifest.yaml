@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/manifest.schema.json
+corpospec_version: "0.18.2"
+schema_version: "0.18.2"
+company_id: studio
+created: "2025-11-12"
+pillars:
+  - entity
+  - people
+  - governance
+  - market
+  - product
+  - legal
+  - operations
+  - financials
+  - metrics
+  - knowledge

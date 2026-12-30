@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.13.1/resolution.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/resolution.schema.json
 id: governance/resolutions/001-incorporation
 entity: entity/creator-acme
 date: "2025-04-12"

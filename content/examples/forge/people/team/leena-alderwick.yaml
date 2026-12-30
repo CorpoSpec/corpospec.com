@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/person.schema.json
+id: people/team/leena-alderwick
+type: Person
+name:
+  given: Leena
+  family: Alderwick
+  full: Leena Alderwick
+email: leena@fallow-forge.example
+role: people/roles/quality-lead
+unit: inspection
+employer: entity/company
+start_date: "2021-02-08"
+status: active
+bio: >-
+  Leena owns the gauge register. She can hold a shipment independently of the machining
+  schedule.

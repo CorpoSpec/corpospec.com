@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/process-map.schema.json
+id: operations/processes/sleeve-lot
+entity: entity/company
+name: Machine and release a shaft sleeve lot
+description: >-
+  Trace one lot from receiving to shipment. Failed measurements route to rework or scrap
+  before the dispatch count is finalized.
+version: 1.0.0
+owner: people/team/ivo-ternell
+status: approved
+control_basis: M42 traveler and independent inspection release
+last_modeled_on: "2026-04-01"
+next_review_due: "2027-04-01"
+lanes:
+  - id: stores
+    label: Materials
+    role: people/roles/materials-planner
+  - id: cell
+    label: Machining
+    role: people/roles/cell-lead
+  - id: qa
+    label: Inspection
+    role: people/roles/quality-lead
+nodes:
+  - id: start
+    label: Material order arrives
+    lane: stores
+    kind: start_event
+  - id: receive
+    label: Check heat documents and quantity
+    lane: stores
+    kind: receive_task
+    procedure_ref: operations/sops/blank-receipt
+  - id: turn
+    label: Machine approved blanks
+    lane: cell
+    kind: manual_task
+  - id: measure
+    label: Inspect each sleeve
+    lane: qa
+    kind: user_task
+    procedure_ref: operations/sops/sleeve-release
+  - id: result
+    label: Within the drawing limits?
+    lane: qa
+    kind: exclusive_gateway
+  - id: recover
+    label: Rework and return for inspection
+    lane: cell
+    kind: manual_task
+  - id: reject
+    label: Record scrap by heat
+    lane: cell
+    kind: manual_task
+  - id: scrapped
+    label: Scrap record closed
+    lane: stores
+    kind: end_event
+  - id: pack
+    label: Pick released stock and attach reports
+    lane: stores
+    kind: send_task
+    procedure_ref: operations/sops/dispatch
+  - id: finish
+    label: Carrier receipt recorded
+    lane: stores
+    kind: end_event
+flows:
+  - id: flow-1
+    from: start
+    to: receive
+    is_message_flow: false
+  - id: flow-2
+    from: receive
+    to: turn
+    is_message_flow: false
+  - id: flow-3
+    from: turn
+    to: measure
+    is_message_flow: false
+  - id: flow-4
+    from: measure
+    to: result
+    is_message_flow: false
+  - id: flow-5
+    from: result
+    to: recover
+    is_message_flow: false
+    condition: Recoverable deviation
+  - id: flow-6
+    from: recover
+    to: measure
+    is_message_flow: false
+  - id: flow-7
+    from: result
+    to: reject
+    is_message_flow: false
+    condition: Beyond rework allowance
+  - id: flow-8
+    from: reject
+    to: scrapped
+    is_message_flow: false
+  - id: flow-9
+    from: result
+    to: pack
+    is_message_flow: false
+    condition: Accepted and signed
+  - id: flow-10
+    from: pack
+    to: finish
+    is_message_flow: false
+sop_refs:
+  - operations/sops/blank-receipt
+  - operations/sops/sleeve-release
+  - operations/sops/dispatch

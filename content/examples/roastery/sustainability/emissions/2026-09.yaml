@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/emissions-inventory.schema.json
+id: sustainability/emissions/2026-09
+reporting_period_start: "2026-09-01"
+reporting_period_end: "2026-09-30"
+entity: entity/company
+created_at: "2026-10-05"
+base_year: 2026
+assurance_level: none
+organisational_boundary: operational_control
+methodology: >-
+  The sample covers September roasting fuel, metered electricity and purchased green coffee.
+  Transport and packaging remain outside the estimate. These illustrative factors model this
+  month’s activity only. Multiply quantity by kilograms of CO2e per unit and divide by 1,000.
+lines:
+  - scope: scope1
+    activity: Roaster fuel
+    activity_quantity: 95
+    activity_unit: therm
+    emission_factor_kg_co2e: 5.3
+    factor_source: Example September utility statement
+    tco2e: 0.5035
+  - scope: scope2
+    activity: Ventilation, grinders and retail counter
+    activity_quantity: 1250
+    activity_unit: kWh
+    emission_factor_kg_co2e: 0.24
+    factor_source: Illustrative local electricity factor
+    tco2e: 0.3
+    scope2_method: location_based
+  - scope: scope3
+    activity: Pier Blend green coffee received
+    activity_quantity: 900
+    activity_unit: kg
+    emission_factor_kg_co2e: 3.2
+    factor_source: Illustrative importer lot estimate
+    tco2e: 2.88
+    scope3_category: purchased_goods_services

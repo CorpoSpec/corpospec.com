@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/roadmap-initiative.schema.json
+id: product/roadmap/run-creation-reliability
+entity: entity/acme-corp
+name: Keep run creation fast as workspace histories grow
+category: platform
+status: in_progress
+owner: people/team/sarah-kim
+dri: people/team/raj-patel
+confidentiality: internal
+ratifying_bdr: governance/decisions/0032-run-latency-check
+objective: Keep POST /v1/runs at or below 350 ms p99 when a workspace reaches one million runs.
+description: >-
+  Apply the test added on April 21 to the server build and the proposed database engine.
+  Compare the query plan and latency at both scales before each rollout.
+start_date: "2026-04-29"
+target_end_date: "2026-05-12"
+milestones:
+  - id: M1
+    label: Agree on the test workspace and latency threshold
+    owner: people/team/sarah-kim
+    target_date: "2026-04-29"
+    actual_date: "2026-04-29"
+    status: achieved
+    evidence_ref: governance/decisions/0032-run-latency-check.md
+  - id: M2
+    label: Apply the check to server 1.8.0
+    owner: people/team/raj-patel
+    target_date: "2026-04-30"
+    actual_date: "2026-04-30"
+    status: achieved
+    evidence_ref: operations/releases/server-1-8-0.yaml
+  - id: M3
+    label: Compare PostgreSQL 15.6 and 16.2 on the same workspace before the maintenance window
+    owner: people/team/raj-patel
+    target_date: "2026-05-04"
+    status: in_progress
+  - id: M4
+    label: Review a week of production latency and timeouts with customer support
+    owner: people/team/erin-foster
+    target_date: "2026-05-12"
+    status: planned

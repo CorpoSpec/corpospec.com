@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/emissions-inventory.schema.json
+id: sustainability/emissions/2026-05
+reporting_period_start: "2026-05-01"
+reporting_period_end: "2026-05-31"
+entity: entity/company
+created_at: "2026-06-04"
+base_year: 2026
+assurance_level: none
+organisational_boundary: operational_control
+methodology: >-
+  The shop meters natural gas and electricity separately. Purchased goods cover the May
+  delivery of 400 blanks weighing 3 kg each. These illustrative factors model this month’s
+  activity only. Multiply quantity by kilograms of CO2e per unit and divide by 1,000.
+lines:
+  - scope: scope1
+    activity: Shop heating
+    activity_quantity: 300
+    activity_unit: therm
+    emission_factor_kg_co2e: 5.3
+    factor_source: May gas bill calculation example
+    tco2e: 1.59
+  - scope: scope2
+    activity: Turning centers, inspection bench and lighting
+    activity_quantity: 6400
+    activity_unit: kWh
+    emission_factor_kg_co2e: 0.35
+    factor_source: Illustrative regional grid factor
+    tco2e: 2.24
+    scope2_method: location_based
+  - scope: scope3
+    activity: Stainless blanks from heat SB-5A
+    activity_quantity: 1200
+    activity_unit: kg
+    emission_factor_kg_co2e: 2.4
+    factor_source: Example mill declaration SB-5A
+    tco2e: 2.88
+    scope3_category: purchased_goods_services

@@ -1,3 +1,4 @@
+# Company-specific record. No published CorpoSpec schema applies to this file.
 id: knowledge/runbooks/handle-trial-conversion
 kind: runbook
 title: "Handle Trial-to-Paid Conversion"

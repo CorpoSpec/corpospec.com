@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/sustainability-disclosure.schema.json
+id: sustainability/disclosures/marsh-review
+entity: entity/fieldwork
+reporting_period_start: "2026-01-01"
+reporting_period_end: "2026-03-31"
+created_at: "2026-04-07"
+framework: csrd_esrs
+status: draft
+assurance_level: none
+emission_inventory_refs:
+  - sustainability/emissions/2026-q1
+material_topics:
+  - topic: esrs_e4_biodiversity
+    materiality: impact
+    rationale: >-
+      The team planted six acres. Twelve baseline transects will support a separate survival
+      estimate after the growing season.
+  - topic: esrs_s3_communities
+    materiality: impact
+    rationale: >-
+      Residents contributed 288 field hours. The farm cooperative retained access to the north
+      crossing.
+  - topic: esrs_e1_climate
+    materiality: impact
+    rationale: >-
+      The three measured activities total 1.20 tonnes CO2e. The estimate excludes grading
+      machinery and makes no carbon removal claim.

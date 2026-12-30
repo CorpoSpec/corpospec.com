@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bank-transaction.schema.json
+id: financials/subledger/bank-transactions/cl-0901
+bank_account: financials/bank-accounts
+bank_statement_id: TRADE-2026-09
+booking_date: "2026-09-11"
+value_date: "2026-09-11"
+counterparty: vendors/cloud-ladder
+amount: -8550
+currency: USD
+description: Pier Blend import lot CL-0901, 15 sacks of 60 kg, priced per kilogram
+reference: CL-0901
+import_source: csv
+reconciliation_status: reconciled
+reconciled_to:
+  - financials/subledger/invoices-received/cl-0901

@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/person.schema.json
+id: people/team/nora-kest
+type: Person
+name:
+  given: Nora
+  family: Kest
+  full: Nora Kest
+email: nora@relay.example
+role: people/roles/market-lead
+unit: market
+employer: entity/company
+start_date: "2025-01-03"
+status: active
+bio: >-
+  Nora opened the Rivermark pilot with two independent depots. She reviews cases
+  that could change the rules for both sides of a rental.

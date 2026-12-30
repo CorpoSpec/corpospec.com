@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/meeting-record.schema.json
+id: knowledge/meetings/2026-04-award-review
+entity: entity/fieldwork
+title: First-quarter award review
+kind: board
+held_on: "2026-04-09"
+format: hybrid
+duration_minutes: 60
+chair: people/team/miri
+attendees:
+  - person: people/team/miri
+    role: chair
+    attended: true
+  - person: people/team/tomas
+    role: voting_member
+    attended: true
+  - person: people/team/iris
+    role: observer
+    attended: true
+agenda:
+  - Review USD 54,000 in grant payments and USD 9,000 in unrestricted payroll.
+  - Compare the south plot map with the March volunteer logs.
+  - Check the boundaries of the draft emissions estimate.
+resolutions:
+  - id: M1
+    motion: >-
+      Accept the quarter-end schedule with USD 52,000 left for works and USD 14,000 for
+      monitoring.
+    votes_for: 2
+    votes_against: 0
+    abstentions: 0
+    outcome: passed
+    bdr_ref: governance/decisions/0001-marsh-award
+  - id: M2
+    motion: Require a new access confirmation before ordering the northern plants.
+    votes_for: 2
+    votes_against: 0
+    abstentions: 0
+    outcome: passed
+    bdr_ref: governance/decisions/0002-access-window
+action_items:
+  - id: A1
+    description: Send the spending schedule and signed south map to the fund.
+    owner: people/team/tomas
+    due_date: "2026-04-15"
+    completed: false
+  - id: A2
+    description: Confirm the date of the June revisit with the surveyor.
+    owner: people/team/iris
+    due_date: "2026-05-01"
+    completed: false
+confidentiality: internal
+retention_until: "2033-12-31"

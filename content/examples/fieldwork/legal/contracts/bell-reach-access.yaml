@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/contract.schema.json
+id: legal/contracts/bell-reach-access
+title: Bell Reach access and habitat stewardship
+type: partnership
+counterparty: entity/company-bell-reach
+status: active
+effective_date: "2026-01-01"
+expiration_date: "2027-12-31"
+auto_renewal: false
+value:
+  currency: USD
+  amount: 0
+  frequency: one-time
+key_terms:
+  - The cooperative grants access without charge for twelve acres across two blocks.
+  - >-
+    Staff may grade and survey from January. Volunteers plant the south block in March and the
+    north block in September.
+  - >-
+    Both parties sign each planted-area map. The cooperative permits follow-up surveys through
+    December 2027.
+related_decisions:
+  - governance/decisions/0002-access-window

@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/meeting-record.schema.json
+id: knowledge/meetings/2026-04-practice-review
+entity: entity/studio
+title: Practice review after the design issue
+kind: leadership
+held_on: "2026-04-09"
+format: hybrid
+duration_minutes: 60
+chair: people/team/ellen
+attendees:
+  - person: people/team/ellen
+    role: chair
+    attended: true
+  - person: people/team/kai
+    role: voting_member
+    attended: true
+  - person: people/team/nia
+    role: observer
+    attended: true
+  - person: people/team/sol
+    role: secretary
+    attended: true
+agenda:
+  - Review two dimension corrections on the 20-sheet issue.
+  - Confirm USD 38,400 receivable and USD 19,200 left for tender delivery.
+  - Test the sample room and print hall requests against available design time.
+resolutions:
+  - id: M1
+    motion: Reserve an independent check before every tender issue.
+    votes_for: 2
+    votes_against: 0
+    abstentions: 0
+    outcome: passed
+    bdr_ref: governance/decisions/0002-drawing-rights
+  - id: M2
+    motion: Keep the sample room proposal outside the signed showroom fee.
+    votes_for: 2
+    votes_against: 0
+    abstentions: 0
+    outcome: passed
+    bdr_ref: governance/decisions/0001-fixed-fee
+action_items:
+  - id: A1
+    description: Confirm Granite Loom received invoice LS-2602 and verify its scheduled payment date.
+    owner: people/team/sol
+    due_date: "2026-04-17"
+    completed: false
+  - id: A2
+    description: Add the two recurring dimension checks to the review sheet.
+    owner: people/team/nia
+    due_date: "2026-04-21"
+    completed: false
+  - id: A3
+    description: Offer a start date for the sample room after tender handover.
+    owner: people/team/ellen
+    due_date: "2026-05-08"
+    completed: false
+confidentiality: internal
+retention_until: "2033-12-31"

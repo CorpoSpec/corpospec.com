@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/statutory-contribution.schema.json
+id: financials/tax/statutory/us-ca-sui-2026
+jurisdiction: US
+kind: us_suta
+effective_year: 2026
+rate_pct: 1.5
+employer_share_pct: 1.5
+bearer: employer
+annual_cap: 7000.0
+lower_threshold: null
+assessment_currency: USD
+statutory_basis: "California Unemployment Insurance Code §977; CA EDD 2026 new employer rate 3.4% (first 3 years); rate shown is illustrative post-stabilization estimate"
+regulation_ref: null

@@ -1,15 +1,15 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.13.1/metric.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/metric.schema.json
 id: metrics/definitions/runway
 name: Cash Runway
 abbreviation: Runway
-description: Months of operation remaining at current burn rate.
-formula: cash_and_equivalents / abs(monthly_burn_rate)
+description: Months of total cash at the current operating burn. Report unrestricted cash separately and omit the ratio when burn is zero.
+formula: cash_and_equivalents / nullif(monthly_burn_rate, 0)
 unit: months
 direction: up
 frequency: monthly
 source:
   system: quickbooks
-  query: accounts.balance(type=bank) / abs(metrics/definitions/burn-rate)
+  query: accounts.balance(type=bank) / nullif(metrics/definitions/burn-rate, 0)
 xbrl_mapping: null
 related_metrics:
 - metrics/definitions/burn-rate

@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/risk-register.schema.json
+id: governance/risk/operating
+as_of: "2026-09-30"
+risks:
+  - id: r1
+    name: Double allocation
+    description: Counter staff and web orders can reserve the same pack.
+    likelihood: medium
+    impact: high
+    owner: people/team/ada-wrenlow
+    status: mitigated
+    mitigation: Deduct pickups before making bags available online.
+    review_date: "2026-11-02"
+  - id: r2
+    name: Winter delivery delay
+    description: A missed delivery interrupts café service during peak weeks.
+    likelihood: medium
+    impact: medium
+    owner: people/team/remy-quillan
+    status: open
+    mitigation: Reserve a second van and confirm the morning handoff the prior day.
+    review_date: "2026-11-12"
+  - id: r3
+    name: Lot documentation delay
+    description: A missing pay sample could delay the winter purchase.
+    likelihood: low
+    impact: high
+    owner: people/team/nia-coveley
+    status: open
+    mitigation: Review redacted evidence before renewing importer approval.
+    review_date: "2026-11-06"

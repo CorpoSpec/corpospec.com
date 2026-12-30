@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/policy.schema.json
+id: legal/policies/replacement-credit
+name: School cancellation credit
+status: active
+owner: people/team/lina-vale
+scope: Direct family bookings and sponsored places
+description: Replace a cancelled session on the reserve date before closing the term.
+effective_date: "2026-02-16"
+review_date: "2027-01-12"
+provisions:
+  - Notify the payer and the participating household separately.
+  - >-
+    Credit EUR 20 to the original payer for each booked place if the school cannot
+    offer the replacement.
+  - Record personal absences separately from sessions the school failed to provide.
+related_decisions:
+  - governance/decisions/0001-cohort-cap

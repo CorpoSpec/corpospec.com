@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bank-account.schema.json
+id: financials/bank-accounts
+entity: entity/fieldwork
+accounts:
+  - name: Restoration and operating cash
+    bank: Keystone Reach Community Bank
+    currency: USD
+    type: operating
+    status: active
+    opened: "2021-09-01"

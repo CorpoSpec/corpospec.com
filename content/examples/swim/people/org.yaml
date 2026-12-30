@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/org-structure.schema.json
+id: people/org
+entity: entity/company
+name: Tidepool Swim
+type: FormalOrganization
+units:
+  - id: pool
+    name: Teaching and enrolment
+    type: OrganizationalUnit
+    head: people/roles/school-lead
+    members:
+      - people/team/lina-vale
+      - people/team/mara-bay
+      - people/team/dev-lark
+      - people/team/ella-reed

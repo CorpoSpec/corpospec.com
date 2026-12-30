@@ -1,3 +1,4 @@
+# Company-specific record. No published CorpoSpec schema applies to this file.
 id: mcp/servers/acme-api
 kind: mcp_server
 name: "Acme Workflow MCP Server"

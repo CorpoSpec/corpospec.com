@@ -1,11 +1,12 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0016-competitive-response
 status: accepted
 date: "2025-11-15"
 decision_makers:
-  - Alex Chen
+  - people/team/alex-chen
 consulted:
-  - Sarah Kim
+  - people/team/sarah-kim
 informed:
   - All Hands
 pillars:
@@ -28,7 +29,7 @@ Large incumbents (monday.com, Asana, ClickUp) are adding AI-powered workflow fea
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+A price cut could defend the next renewal. Reusable automation templates address the setup time customers identified in lost-deal interviews.
 
 ## Decision
 

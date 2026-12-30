@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/pricing-plan.schema.json
+id: commercial/plans/conversion
+entity: entity/studio
+display_name: Single-site conversion
+description: >-
+  The full Mill House brief covers one survey, a coordinated showroom layout and a tender set.
+  The contract divides the one-off price into three installments.
+version: 1.0.0
+status: active
+tier: business
+currency: USD
+base_price_per_period: 96000
+billing_period: one_off
+pricing_dimension: flat
+usage_limits:
+  - dimension: sites
+    hard_limit: 1
+  - dimension: coordinated_layouts
+    hard_limit: 1
+features:
+  - Measured base and existing conditions plan
+  - One approved layout with a coordinated drawing set
+  - Tender sheets and a bidder clarification round
+effective_from: "2025-12-12"
+publicly_listed: false

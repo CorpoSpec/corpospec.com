@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/statutory-contribution.schema.json
+id: financials/tax/statutory/de-kv-2026
+jurisdiction: DE
+kind: de_kv
+effective_year: 2026
+rate_pct: 14.6
+employer_share_pct: 7.3
+bearer: shared
+annual_cap: 66150.0
+lower_threshold: null
+assessment_currency: EUR
+statutory_basis: "SGB V § 249"
+regulation_ref: null

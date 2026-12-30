@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/policy.schema.json
+id: legal/policies/refunds
+name: Cancellations and unusable kits
+status: active
+owner: people/team/ira-fen
+scope: All single-day hires in the Rivermark pilot
+description: >-
+  The desk can reverse the full base price before handover or after confirming that
+  a fault prevented use.
+effective_date: "2026-03-01"
+review_date: "2027-01-12"
+provisions:
+  - >-
+    Confirm a cancellation against the handover timestamp. Restore the machine to
+    search only after the depot confirms availability.
+  - >-
+    Use the return checklist to review a reported defect. Hold the contested hire
+    while the depot responds.
+  - >-
+    Send a full reversal to the original payment method and set host payout and
+    platform fee to zero for that booking.
+related_decisions:
+  - governance/decisions/0001-return-window

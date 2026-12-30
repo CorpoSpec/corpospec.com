@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/person.schema.json
+id: people/team/remy-quillan
+type: Person
+name:
+  given: Remy
+  family: Quillan
+  full: Remy Quillan
+email: remy@harbor-roast.example
+role: people/roles/dispatch-lead
+unit: distribution
+employer: entity/company
+start_date: "2024-01-16"
+status: active
+bio: Remy manages standing café orders, parcel dispatch and supplier receipts.

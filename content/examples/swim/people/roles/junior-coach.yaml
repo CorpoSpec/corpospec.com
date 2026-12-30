@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/role.schema.json
+id: people/roles/junior-coach
+title: Junior instructor
+unit: pool
+level: lead
+headcount: 1
+reports_to: people/roles/school-lead
+responsibilities:
+  - Lead the junior class and verify the live count with the desk before admission.
+  - Record progress against the term plan and confirm handback to authorised adults.

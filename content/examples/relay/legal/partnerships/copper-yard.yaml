@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/partnership-agreement.schema.json
+id: legal/partnerships/copper-yard
+entity: entity/company
+partner_name: Copper Yard Hire
+partner_contact: bookings@copper.example
+kind: strategic_alliance
+tier: authorised
+status: active
+our_owner: people/team/nora-kest
+contract_ref: legal/contracts/agreements/copper-yard
+effective_from: "2026-03-01"
+currency: USD
+compensation_model: rev_share
+revenue_share_pct: 85
+exclusive: false
+governance_cadence: Monthly statement review and quarterly host terms review
+confidentiality: internal
+annual_target_revenue: 13680
+performance:
+  leads_sourced: 80
+  opportunities_created: 80
+  closed_won: 76
+  sourced_revenue: 1140
+  influenced_revenue: 0

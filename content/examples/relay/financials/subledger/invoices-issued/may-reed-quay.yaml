@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/invoice-issued.schema.json
+id: financials/subledger/invoices-issued/may-reed-quay
+entity: entity/company
+customer: commercial/customers/reed-quay
+invoice_number: RM-2026-05-02
+currency: USD
+issued_at: "2026-05-31"
+due_at: "2026-06-03"
+payment_terms: Provider remits accumulated commission by the third day of the next month.
+status: paid
+lines:
+  - description: >-
+      Reed Quay Tools host commission for 40 captures less 2 full refunds. The
+      provider paid USD 3230 directly to the host.
+    product: product/overview
+    quantity: 38
+    unit_price: 15
+    total_net: 570
+    vat_rate: 0
+    vat_amount: 0
+total_net: 570
+total_vat: 0
+total_gross: 570
+payments:
+  - bank_transaction: financials/subledger/bank-transactions/may-reed-quay
+    amount: 570

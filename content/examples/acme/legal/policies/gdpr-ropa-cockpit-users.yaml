@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.14.1/policy.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/policy.schema.json
 id: legal/policies/gdpr-ropa-cockpit-users
 name: "GDPR ROPA — Cockpit Product Users"
 description: >
@@ -12,7 +12,7 @@ owner: people/team/david-tanaka
 effective_date: "2026-01-01"
 review_date: "2027-01-01"
 provisions:
-  - "Controller: Acme Corp, Inc. (US); Acme Corp GmbH (DE) when operational"
+  - "Acme Corp GmbH is the controller for Berlin pilot accounts. Acme Corp, Inc. is the controller for accounts under its US agreements."
   - "Legal basis: Art. 6(1)(b) GDPR — performance of contract"
   - "Data categories: name, work email, IP address, session tokens, workflow data"
   - "Retention: account data 3 years post-contract termination; logs 90 days"

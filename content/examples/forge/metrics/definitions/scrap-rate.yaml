@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/metric.schema.json
+id: metrics/definitions/scrap-rate
+name: Sleeve scrap rate
+description: Share of starts rejected after all allowed rework.
+formula: 100 × final rejects / sleeves started
+unit: percentage
+direction: down
+frequency: weekly
+source:
+  system: manual
+  query: Use the signed scrap ticket. Four of 400 starts were rejected on FF-0507.
+related_metrics:
+  - metrics/definitions/first-pass-yield

@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/person.schema.json
+id: people/team/lina-vale
+type: Person
+name:
+  given: Lina
+  family: Vale
+  full: Lina Vale
+email: lina@tidepool.example
+role: people/roles/school-lead
+unit: pool
+employer: entity/company
+start_date: "2024-06-03"
+status: active
+bio: >-
+  Lina arranges the lane booking with the pool and keeps one reserve Saturday
+  available each term.

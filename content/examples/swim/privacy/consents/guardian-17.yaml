@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/consent-record.schema.json
+id: privacy/consents/guardian-17
+controller: entity/company
+subject_ref: commercial/customers/guardian-17
+subject_pseudonym: G17
+purpose: recording
+purpose_text: >-
+  Include a single private photograph in the learner’s term progress note for the
+  verified guardian.
+state: withdrawn
+channel: web_form
+granted_at: "2026-03-27"
+withdrawn_at: "2026-04-10"
+privacy_notice_version: "1.1"
+evidence_ref: knowledge/meetings/2026-04-10-withdrawal
+silent_or_pre_ticked: false
+bundled_with_contract: false
+pii_class: personal
+retention_until: "2027-04-10"

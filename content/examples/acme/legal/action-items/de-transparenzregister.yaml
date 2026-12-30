@@ -1,18 +1,17 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.14.1/legal-action-item.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/legal-action-item.schema.json
 id: legal/action-items/de-transparenzregister
 item: "Register Acme Corp GmbH UBO in German Transparenzregister"
-status: pending
+status: done
 priority: high
-due_date: "2026-05-15"
+due_date: "2025-10-15"
 note: >
-  GwG § 18-20 requires GmbH registration in the Transparenzregister within
-  one month of Handelsregister entry. Sole shareholder: Acme Corp, Inc.
-  (beneficial owner: Alex Chen 42%, Sarah Kim 28%, Sequoia 18.75%,
-  Index 6.25%, ESOP pool 5%). Notification via bundesanzeiger.de/transparenzregister.
-  Hengeler Mueller coordinating.
+  Acme Corp, Inc. owns all shares of the Berlin subsidiary. Counsel reviewed
+  the parent company's ownership records and submitted the beneficial owner
+  notification on 25 September 2025. The legal team retained the receipt
+  with the incorporation papers.
 custom:
   jurisdiction: "DE"
   entity: entity/acme-eu-gmbh
   dependencies:
-    - "Handelsregister entry (HRB number) must be issued first"
-    - "Beneficial ownership analysis by Hengeler Mueller"
+    - "The Berlin registry issued the registration number on 18 September 2025."
+    - "Counsel checked the ownership chain against the September share register."

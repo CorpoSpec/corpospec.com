@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/person.schema.json
+id: people/team/cal-mossby
+type: Person
+name:
+  given: Cal
+  family: Mossby
+  full: Cal Mossby
+email: cal@fallow-forge.example
+role: people/roles/materials-planner
+unit: supply
+employer: entity/company
+start_date: "2023-08-14"
+status: active
+bio: Cal manages releases against customer orders and reconciles the trade clearing statement.

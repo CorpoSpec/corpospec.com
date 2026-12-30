@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/board.schema.json
+id: governance/board/trustees
+name: Fieldwork Trust board of trustees
+entity: entity/fieldwork
+as_of: "2026-03-31"
+members:
+  - person: people/team/miri
+    role: chair
+    appointed: "2024-07-01"
+    term_end_date: "2027-06-30"
+  - person: people/team/tomas
+    role: member
+    appointed: "2025-01-01"
+    term_end_date: "2027-12-31"
+  - person: people/team/iris
+    role: observer
+    appointed: "2025-06-01"
+    term: Non-voting program representative

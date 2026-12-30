@@ -1,11 +1,12 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0017-partnership-strategy
 status: accepted
 date: "2025-12-01"
 decision_makers:
-  - Alex Chen
+  - people/team/alex-chen
 consulted:
-  - Sarah Kim
+  - people/team/sarah-kim
   - Engineering Team
 informed:
   - All Hands
@@ -29,7 +30,7 @@ Customers use 10-30 tools. Acme must integrate with these tools to automate cros
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+Building every connector internally would give the team control over quality. A partner SDK spreads maintenance for niche integrations while the team owns the busiest ones.
 
 ## Decision
 

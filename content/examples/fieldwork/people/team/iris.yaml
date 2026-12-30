@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/person.schema.json
+id: people/team/iris
+type: Person
+name:
+  given: Iris
+  family: Calder
+  full: Iris Calder
+email: iris@fieldwork.example
+employer: entity/fieldwork
+unit: restoration
+role: people/roles/director
+status: active
+start_date: "2022-10-03"
+bio: >-
+  Part-time program lead. Her work includes coordinating wetland construction and communicating
+  site impacts to tenants.

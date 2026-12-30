@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/product-family.schema.json
+id: product/families/pier-blend
+name: Pier Blend
+governing_entity: entity/company
+family_type: variant_tree
+members:
+  - product/pier-bag
+  - product/pier-kilo
+description: >-
+  The same roasted blend goes into two packages. Pack weights and channel prices differ, while
+  the roast profile and lot history are shared.

@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/market-sizing.schema.json
+id: market/tam-sam-som
+name: Annual spend on repair depot shutdown kits
+currency: USD
+as_of: "2026-05-31"
+description: >-
+  Illustrative annual planning model. A representative release consists of 360 sleeves and 120
+  rings at the current depot prices. Each release is worth USD 29520.
+tam:
+  methodology: Assume 200 independent repair depots place six releases per year.
+  value:
+    unit:
+      kind: currency
+      code: USD
+    amount: 35424000
+sam:
+  methodology: Forty of the modeled depots can receive a scheduled shipment within one day of the shop.
+  value:
+    unit:
+      kind: currency
+      code: USD
+    amount: 7084800
+som:
+  methodology: Two depot accounts placing six releases each would fill twelve monthly production slots.
+  value:
+    unit:
+      kind: currency
+      code: USD
+    amount: 354240

@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/skill.schema.json
 id: people/skills/enterprise-sales
 entity: entity/acme-corp
 family: go_to_market

@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bank-transaction.schema.json
+id: financials/subledger/bank-transactions/overhead
+bank_account: financials/bank-accounts
+booking_date: "2026-03-31"
+value_date: "2026-03-31"
+amount: -4000
+currency: USD
+description: Quarterly administration and shared workspace charges.
+reference: LS-ADMIN-2026-Q1
+import_source: csv
+reconciliation_status: reconciled

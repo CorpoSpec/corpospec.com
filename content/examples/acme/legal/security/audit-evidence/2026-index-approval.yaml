@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/audit-evidence.schema.json
+id: legal/security/audit-evidence/2026-index-approval
+entity: entity/acme-corp
+audit_id: legal/security/audits/spring-2026
+audit_kind: internal_audit
+control: legal/security/controls/change-management
+kind: test_sample
+artefact_ref: evidence/2026/index-approval.pdf
+collected_on: "2026-04-16"
+collected_by: people/team/maria-rodriguez
+valid_from: "2026-04-16"
+valid_to: "2026-12-31"
+review_status: internally_reviewed
+reviewed_by: people/team/david-tanaka
+reviewed_on: "2026-05-05"
+reviewer_notes: The sample for the run history index includes the CTO approval, the rollback procedure and the first ten minutes of latency measurements.
+confidentiality: restricted

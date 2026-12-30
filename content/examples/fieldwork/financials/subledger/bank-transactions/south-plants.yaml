@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bank-transaction.schema.json
+id: financials/subledger/bank-transactions/south-plants
+bank_account: financials/bank-accounts
+booking_date: "2026-03-20"
+value_date: "2026-03-20"
+amount: -12000
+currency: USD
+description: Native sedge plugs for the south block
+counterparty: vendors/sedge-house
+reference: SH-604
+import_source: csv
+reconciliation_status: reconciled
+reconciled_to:
+  - financials/subledger/invoices-received/south-plants

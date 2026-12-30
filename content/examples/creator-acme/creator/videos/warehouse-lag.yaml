@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/video.schema.json
+id: creator/videos/warehouse-lag
+channel: creator/channels/main-channel
+content_series: creator/content-series/weekly-deepdive
+platform_video_id: LagTrace07a
+title: When the sales dashboard is six hours late
+description: Separate source delays from warehouse lag by following one order through a nightly
+  import. Includes a paid 30-second introduction from PipelineCo Analytics.
+kind: regular_vod
+published_at: '2026-07-08T16:00:00Z'
+duration_seconds: 1362
+broadcast_state: none
+definition: hd
+privacy_status: public
+upload_status: processed
+license: platform_default
+embeddable: true
+made_for_kids: false
+contains_synthetic_media: false
+caption_available: true
+has_paid_product_placement: true
+default_language: en
+default_audio_language: en
+category_id: '28'
+tags:
+- analytics
+- operations
+- warehouse lag
+topic_categories:
+- https://en.wikipedia.org/wiki/Technology
+statistics:
+  view_count: 34128
+  like_count: 1579
+  comment_count: 119
+provenance:
+  synced_at: '2026-10-01T03:14:00Z'
+  data_class: metadata
+  retention_tier: thirty_day_strict
+  source_attribution: platform_data_api

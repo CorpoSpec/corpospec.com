@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/customer.schema.json
+id: commercial/customers/alder-steps
+kind: b2b
+display_name: Alder Steps Cafés
+legal_name: Alder Steps Cafés LLC
+jurisdiction: US
+billing_address:
+  city: Seaside
+  state: OR
+  country: US
+onboarded_at: "2024-06-11"
+status: active
+tier: business
+account_owner: people/team/nia-coveley
+success_owner: people/team/remy-quillan
+pricing_plan_ref: commercial/plans/cafe-kilo
+mrr_amount: 0
+mrr_currency: USD
+pii_class: none

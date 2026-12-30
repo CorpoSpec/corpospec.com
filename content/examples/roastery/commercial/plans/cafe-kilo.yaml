@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/pricing-plan.schema.json
+id: commercial/plans/cafe-kilo
+entity: entity/company
+display_name: Wholesale café price
+version: 1.0.0
+description: >-
+  USD 32 per 1 kg bag, ordered in full crates of twelve. A crate costs USD 384 including the
+  scheduled local delivery.
+status: active
+tier: business
+billing_period: one_off
+pricing_dimension: flat
+base_price_per_period: 32
+currency: USD
+effective_from: "2026-01-01"
+features:
+  - One lot code per bag
+  - Reusable crate exchange
+  - Weekly delivery window
+usage_limits: []
+publicly_listed: false

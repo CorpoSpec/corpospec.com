@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/contract.schema.json
+id: legal/contracts/mill-house
+title: Mill House conversion design appointment
+type: customer-agreement
+counterparty: commercial/customers/granite-loom
+status: active
+effective_date: "2025-12-18"
+expiration_date: "2026-06-30"
+auto_renewal: false
+value:
+  currency: USD
+  amount: 96000
+  frequency: per-milestone
+key_terms:
+  - The fixed fee covers the survey, design and tender set for the Granite Loom showroom.
+  - >-
+    Bill USD 24,000, USD 38,400 and USD 33,600 on written acceptance of the respective phases.
+    Payment terms are 30 days.
+  - >-
+    The client can share checked drawings with bidders for Mill House. Source models and the
+    studio detail library remain with Lantern.
+  - >-
+    The sample room is outside this scope. Both parties must sign a change order before
+    additional work starts.
+related_decisions:
+  - governance/decisions/0001-fixed-fee

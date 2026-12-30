@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/role.schema.json
+id: people/roles/materials-planner
+title: Materials planner
+unit: supply
+level: ic
+reports_to: people/roles/general-manager
+headcount: 1
+responsibilities:
+  - Match purchase receipts to invoices and bank debits.
+  - Maintain lot balances and book collection after inspection release.

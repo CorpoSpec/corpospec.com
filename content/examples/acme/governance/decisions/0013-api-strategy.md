@@ -1,13 +1,14 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0013-api-strategy
 status: accepted
 date: "2025-10-15"
 decision_makers:
-  - Sarah Kim
+  - people/team/sarah-kim
 consulted:
   - Engineering Team
 informed:
-  - Alex Chen
+  - people/team/alex-chen
 pillars:
   - product
 financial_impact:
@@ -27,7 +28,7 @@ Decide whether to build the product with a UI-first or API-first approach. This 
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+An interface built around the web editor could ship first. Publishing a stable API contract first gives integration partners a way to test changes before a UI release.
 
 ## Decision
 

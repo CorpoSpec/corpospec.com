@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/asset-inventory.schema.json
+id: legal/security/assets/workflow-api
+entity: entity/acme-corp
+kind: system
+name: Workflow API deployment
+description: Receives workflow runs and serves the run history in the editor. Each request carries the workspace ID.
+owner: people/team/sarah-kim
+custodian: people/team/raj-patel
+confidentiality: restricted
+pii_class: personal
+criticality: high
+location: US
+retention_policy: Request traces expire after 15 days. Customer data follows the workspace retention policy.
+disposal_method: secure_wipe
+lifecycle: active
+provisioned_on: "2025-09-01"
+last_reviewed: "2026-04-10"
+next_review_due: "2026-10-10"

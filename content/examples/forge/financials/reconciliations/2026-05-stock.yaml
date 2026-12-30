@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/reconciliation.schema.json
+id: financials/reconciliations/2026-05-stock
+kind: inventory
+entity: entity/company
+period: financials/accounting-periods/2026-05
+as_of: "2026-05-31"
+prepared_at: "2026-06-02"
+prepared_by: people/team/cal-mossby
+reviewed_at: "2026-06-04"
+reviewed_by: people/team/maren-rowick
+status: cleared
+expected_balance:
+  currency: USD
+  amount: 1386
+actual_balance:
+  currency: USD
+  amount: 1386
+variance:
+  currency: USD
+  amount: 0
+reconciling_items: []
+note: >-
+  Of 400 blanks, 386 passed first inspection, ten passed after rework and four were scrapped.
+  Material of USD 6600 plus conversion of USD 8646 gave USD 15246 for 396 accepted sleeves.
+  After shipping 360, 36 remain at USD 38.50 each. All 120 opening rings shipped at a carrying
+  cost of USD 22 per ring.

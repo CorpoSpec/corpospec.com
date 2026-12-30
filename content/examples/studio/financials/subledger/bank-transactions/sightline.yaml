@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bank-transaction.schema.json
+id: financials/subledger/bank-transactions/sightline
+bank_account: financials/bank-accounts
+booking_date: "2026-02-17"
+value_date: "2026-02-17"
+amount: -7200
+currency: USD
+description: Measured survey of Mill House, per floor
+counterparty: vendors/sightline
+reference: SS-115
+import_source: csv
+reconciliation_status: reconciled
+reconciled_to:
+  - financials/subledger/invoices-received/sightline

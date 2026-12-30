@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/metric.schema.json
+id: metrics/definitions/volunteer-hours
+name: Field volunteer hours
+description: >-
+  Four March shifts each involved 24 volunteers for three hours. The group logged 288 hours,
+  excluding orientation and travel.
+unit: hours
+direction: up
+frequency: monthly
+formula: sum(shift_duration_hours * checked_in_volunteers)
+source:
+  system: manual
+  query: Total crew attendance sheets for 7, 14, 21 and 28 March. Record aggregate hours only.
+related_metrics:
+  - metrics/definitions/planted-area

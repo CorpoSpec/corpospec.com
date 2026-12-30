@@ -1,6 +1,6 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.13.1/revenue-stream.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/revenue-stream.schema.json
 id: creator/revenue-streams/sponsorships-q2
-name: "Q2 2026 sponsorship revenue"
+name: "TechBrand campaign receipts, March and April 2026"
 kind: sponsorship
 channel: creator/channels/main-channel
 sponsorship: creator/sponsorships/2026-q2-techbrand

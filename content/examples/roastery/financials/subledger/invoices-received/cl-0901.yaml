@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/invoice-received.schema.json
+id: financials/subledger/invoices-received/cl-0901
+entity: entity/company
+vendor: vendors/cloud-ladder
+supplier_invoice_number: CL-0901
+received_at: "2026-09-01"
+due_at: "2026-09-15"
+currency: USD
+lines:
+  - description: Pier Blend import lot CL-0901, 15 sacks of 60 kg, priced per kilogram
+    quantity: 900
+    unit_price: 9.5
+    vat_rate: 0
+    vat_amount: 0
+    total_net: 8550
+status: paid
+payment_terms: 14 days net
+total_net: 8550
+total_vat: 0
+total_gross: 8550
+payments:
+  - bank_transaction: financials/subledger/bank-transactions/cl-0901
+    amount: 8550

@@ -1,15 +1,15 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.13.1/metric.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/metric.schema.json
 id: metrics/definitions/burn-rate
 name: Monthly Burn Rate
 abbreviation: Burn
-description: Net cash consumed per month. Negative indicates cash outflow.
-formula: abs(monthly_expenses - monthly_revenue)
+description: Operating cash consumed this month. Report zero when operations generate cash.
+formula: max(0, -cash_flow.operating)
 unit: currency
 direction: down
 frequency: monthly
 source:
   system: quickbooks
-  query: reports.profit_and_loss(period=monthly).net_income
+  query: max(0, -reports.cash_flow(period=monthly).operating)
 xbrl_mapping: null
 related_metrics:
 - metrics/definitions/runway

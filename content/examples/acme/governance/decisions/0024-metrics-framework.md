@@ -1,10 +1,11 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0024-metrics-framework
 status: accepted
 date: "2026-01-15"
 decision_makers:
-  - Alex Chen
-  - Sarah Kim
+  - people/team/alex-chen
+  - people/team/sarah-kim
 consulted:
   - Engineering Team
 informed:
@@ -29,7 +30,7 @@ Acme needs a single north star metric that aligns the entire team. Too many metr
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+Logins would count people who inspect an idle dashboard. Counting every execution would let one high-volume account dominate the trend.
 
 ## Decision
 

@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/org-structure.schema.json
+id: people/org
+entity: entity/fieldwork
+type: FormalOrganization
+name: Fieldwork Trust
+units:
+  - id: trustees
+    name: Board of trustees
+    type: OrganizationalUnit
+    head: people/roles/chair
+    members:
+      - people/team/miri
+      - people/team/tomas
+  - id: restoration
+    name: Restoration programs
+    type: OrganizationalUnit
+    head: people/roles/director
+    members:
+      - people/team/iris
+      - people/team/finn

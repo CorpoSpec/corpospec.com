@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/sop.schema.json
+id: operations/sops/condition-dispute
+name: Decide a condition dispute
+entity: entity/company
+owner: people/team/ira-fen
+category: customer_ops
+version: 1.0.0
+status: approved
+control_basis: Refund and appeal policies
+objective: Resolve a claim without blocking unrelated rentals.
+effective_from: "2026-03-01"
+next_review_due: "2027-01-12"
+review_cadence: Annual and after a material incident
+triggers:
+  - A renter reports missing or defective equipment during the return window.
+preconditions:
+  - The case includes the booking ID and a description of the missing function.
+steps:
+  - ordinal: 1
+    action: >-
+      Pause the contested rental and compare the listing, pickup list and return
+      receipt.
+    assignments:
+      - role: people/roles/trust
+        raci: responsible
+    acceptance_criterion: The case records the missing component and when the renter first reported it.
+  - ordinal: 2
+    action: >-
+      Invite the depot to respond within one business day. Decide whether the defect
+      prevented the booked use.
+    assignments:
+      - role: people/roles/trust
+        raci: responsible
+    acceptance_criterion: Both parties receive the rationale and the five-business-day appeal deadline.
+  - ordinal: 3
+    action: >-
+      Reverse the entire capture on an approved claim or release the original
+      allocation once eligible.
+    assignments:
+      - role: people/roles/settlements
+        raci: responsible
+    acceptance_criterion: The ledger shows either a full refund or a single host split.
+postconditions:
+  - The case is closed or assigned to the director for a second review.

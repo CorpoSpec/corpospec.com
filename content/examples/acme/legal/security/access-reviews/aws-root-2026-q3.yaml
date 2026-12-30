@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/access-review.schema.json
+id: legal/security/access-reviews/aws-root-2026-q3
+entity: entity/acme-corp
+system: legal/security/assets/aws-root-account
+cadence: quarterly
+status: closed
+period_start: '2026-07-01'
+period_end: '2026-09-30'
+due_date: '2026-10-10'
+reviewer: people/team/maria-rodriguez
+second_reviewer: people/team/alex-chen
+grants_reviewed: 2
+decisions:
+- person: people/team/maria-rodriguez
+  role: OrganizationAccountAccessRole
+  decision: retain
+  justification: CISO; required for security governance and break-glass procedures.
+  effective_at: null
+- person: people/team/sarah-kim
+  role: OrganizationAccountAccessRole
+  decision: retain
+  justification: CTO; required for architecture decisions affecting org-wide SCPs.
+  effective_at: null
+completed_at: '2026-10-01'
+evidence_ref: legal/security/access-reviews/aws-root-2026-q3-signed.pdf
+control_basis: ISO 27001:2022 A.5.18; SOC 2 CC6.1; CIS AWS Foundations Benchmark 1.4

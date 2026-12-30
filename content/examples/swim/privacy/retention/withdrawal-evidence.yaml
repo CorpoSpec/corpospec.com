@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/retention-schedule.schema.json
+id: privacy/retention/withdrawal-evidence
+entity: entity/company
+name: Evidence of a withdrawn photograph choice
+owner: people/team/ella-reed
+data_category: Guardian consent history and removal confirmation
+regime: internal
+citation: Optional progress photographs policy, version 1.1
+justification: >-
+  Keep a short audit trail for questions from households during the following
+  enrolment cycle.
+trigger: consent_withdrawal
+retention_months: 12
+disposition: secure_wipe
+supports_legal_hold: true
+effective_from: "2026-02-16"
+next_review_due: "2027-01-12"
+status: approved
+covers_assets:
+  - legal/security/assets/permission-ledger
+ropa_refs:
+  - privacy/processing-records/progress-notes

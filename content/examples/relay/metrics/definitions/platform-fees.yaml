@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/metric.schema.json
+id: metrics/definitions/platform-fees
+name: Platform fee revenue
+description: >-
+  Commission earned on settled hires. May produced USD 1,710 in fees before payment
+  costs.
+unit: currency
+direction: up
+frequency: monthly
+formula: settled_volume_usd * 0.15
+related_metrics:
+  - metrics/definitions/settled-volume

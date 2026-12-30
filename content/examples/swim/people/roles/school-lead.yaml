@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/role.schema.json
+id: people/roles/school-lead
+title: School director
+unit: pool
+level: director
+headcount: 1
+responsibilities:
+  - Agree lane times and confirm the venue duty team for every class.
+  - Approve instructor cover, postponements and any fee credits.

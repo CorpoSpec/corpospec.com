@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/pricing-plan.schema.json
+id: commercial/plans/pier-retail
+entity: entity/company
+display_name: Counter and online price
+version: 1.0.0
+description: One 300 g bag at the counter or for pickup. Parcel shipping is quoted separately.
+status: active
+tier: starter
+billing_period: one_off
+pricing_dimension: flat
+base_price_per_period: 16
+currency: USD
+effective_from: "2026-01-01"
+features:
+  - Whole bean or ground on request
+  - Roast date printed on the bag
+usage_limits: []
+publicly_listed: true

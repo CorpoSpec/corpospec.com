@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/services-pricing.schema.json
+id: market/services-pricing
+name: Rivermark one-day pilot
+description: >-
+  Both depots list a single-day kit for USD 100. This pilot tracks base rental
+  amounts only. Deposits, taxes and payment processing costs fall outside the
+  settlement example.
+services:
+  - name: Depot listing and collection
+    description: >-
+      Relay retains USD 15 on each USD 100 hire after the return window. A full
+      refund reduces the fee to zero.
+    engagement_model: 15% commission on the settled base price
+    typical_duration: One calendar day
+  - name: Renter reservation
+    description: >-
+      The displayed base price includes access to the reservation and dispute desk.
+      No separate buyer fee applies.
+    engagement_model: Single booking
+    typical_duration: Pickup and return on the reserved date
+related_decisions:
+  - governance/decisions/0001-return-window
+nrr_classification: Variable transaction revenue with no monthly commitment

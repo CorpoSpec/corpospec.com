@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/metric.schema.json
+id: metrics/definitions/cost-per-acre
+name: Site work per accepted acre
+description: >-
+  Direct site costs of USD 48,000 across six accepted acres equal USD 8,000 per acre. Survey
+  spending stays separate.
+unit: currency
+direction: down
+frequency: quarterly
+formula: paid_site_costs / accepted_plot_acres
+source:
+  system: manual
+  query: >-
+    Combine earthworks and nursery bills. Leave the measure blank before the first plot passes
+    inspection.
+related_metrics:
+  - metrics/definitions/planted-area
+  - metrics/definitions/award-used

@@ -1,11 +1,12 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0002-publishing-cadence
 status: accepted
 date: "2025-04-15"
 decision_makers:
-  - Jamie Lee
+  - people/team/jamie-lee
 consulted:
-  - Morgan Okafor
+  - people/team/morgan-okafor
 informed:
   - All Hands
 pillars:

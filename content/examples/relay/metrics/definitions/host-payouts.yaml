@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/metric.schema.json
+id: metrics/definitions/host-payouts
+name: Host payouts
+description: >-
+  Provider transfers to depot accounts. The May host total of USD 9,690 excludes
+  fees retained for Relay.
+unit: currency
+direction: neutral
+frequency: monthly
+formula: settled_volume_usd - platform_fees_usd
+related_metrics:
+  - metrics/definitions/settled-volume
+  - metrics/definitions/platform-fees

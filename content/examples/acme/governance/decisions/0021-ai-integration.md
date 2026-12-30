@@ -1,13 +1,14 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0021-ai-integration
 status: accepted
 date: "2025-12-15"
 decision_makers:
-  - Sarah Kim
+  - people/team/sarah-kim
 consulted:
   - Engineering Team
 informed:
-  - Alex Chen
+  - people/team/alex-chen
   - All Hands
 pillars:
   - product
@@ -28,7 +29,7 @@ Acme's differentiation depends on AI capabilities. The company must decide which
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+An end-to-end automation agent could demonstrate more features. A suggestion that the operator reviews first is easier to measure and undo.
 
 ## Decision
 

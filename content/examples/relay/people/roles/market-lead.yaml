@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/role.schema.json
+id: people/roles/market-lead
+title: Marketplace director
+unit: market
+level: director
+headcount: 1
+responsibilities:
+  - Approve host terms and changes to the commission rate.
+  - Review settlement exceptions separately from the person who prepares payouts.

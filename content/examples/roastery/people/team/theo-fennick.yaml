@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/person.schema.json
+id: people/team/theo-fennick
+type: Person
+name:
+  given: Theo
+  family: Fennick
+  full: Theo Fennick
+email: theo@harbor-roast.example
+role: people/roles/head-roaster
+unit: roasting
+employer: entity/company
+start_date: "2021-03-15"
+status: active
+bio: Theo keeps the batch ledger from receipt of each sack through pack-out.

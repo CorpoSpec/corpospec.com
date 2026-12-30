@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/audience-snapshot.schema.json
+id: creator/audience-snapshots/2026-07-08
+channel: creator/channels/main-channel
+date: '2026-07-08'
+views: 33900
+engaged_views: 24976
+estimated_minutes_watched: 227130
+average_view_duration_seconds: 402
+average_view_percentage: 43.9
+likes: 1604
+dislikes: 16
+comments: 185
+shares: 290
+subscribers_gained: 493
+subscribers_lost: 31
+videos_added_to_playlists: 92
+videos_removed_from_playlists: 6
+thumbnail_impressions: 625200
+thumbnail_impressions_ctr: 4.2
+provenance:
+  synced_at: '2026-07-09T03:14:00Z'
+  data_class: aggregate
+  retention_tier: auth_lifetime
+  source_attribution: platform_analytics_api

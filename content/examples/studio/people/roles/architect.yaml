@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/role.schema.json
+id: people/roles/architect
+title: Project architect
+unit: design
+level: lead
+reports_to: people/roles/principal
+headcount: 1
+responsibilities:
+  - Own the survey brief, drawing register and issue schedule.
+  - Record client acceptance and return marked-up sheets for review.

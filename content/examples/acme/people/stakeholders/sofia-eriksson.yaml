@@ -1,3 +1,4 @@
+# Company-specific record. No published CorpoSpec schema applies to this file.
 id: people/stakeholders/sofia-eriksson
 type: advisor
 name: "Sofia Eriksson"
@@ -13,4 +14,4 @@ expertise:
   - "German GmbH formation and Works Council (Betriebsrat) law"
   - "EU employment law (AT, DE, NL)"
 engagement_cadence: "Weekly 30-minute async + monthly structured call with General Counsel"
-contract_ref: people/contracts/templates/us-independent-contractor
+agreement: Advisory services on a monthly retainer

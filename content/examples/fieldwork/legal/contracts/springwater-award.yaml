@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/contract.schema.json
+id: legal/contracts/springwater-award
+title: Springwater restricted restoration award
+type: partnership
+counterparty: entity/company-springwater
+status: active
+effective_date: "2026-01-01"
+expiration_date: "2026-12-31"
+auto_renewal: false
+value:
+  currency: USD
+  amount: 120000
+  frequency: one-time
+key_terms:
+  - Springwater pays the full award in January for the Bell Reach marsh.
+  - Use up to USD 100,000 for site work and USD 20,000 for independent surveys.
+  - Exclude administration, ordinary wages and the imputed value of volunteer time.
+  - >-
+    Submit receipts and an accepted plot map each quarter. Return any unspent award balance at
+    year end.
+related_decisions:
+  - governance/decisions/0001-marsh-award

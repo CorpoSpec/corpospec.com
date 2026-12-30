@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/customer.schema.json
+id: commercial/customers/pipelineco
+display_name: PipelineCo Analytics
+kind: b2b
+tier: business
+status: active
+jurisdiction: US
+billing_address:
+  city: Portland
+  country: US
+account_owner: people/team/jamie-lee
+onboarded_at: "2026-06-22"
+pii_class: none
+mrr_currency: USD
+mrr_amount: 0
+master_subscription_agreement: legal/contracts/agreements/pipelineco

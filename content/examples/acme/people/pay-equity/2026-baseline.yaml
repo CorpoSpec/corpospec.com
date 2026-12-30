@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/pay-equity-audit.schema.json
+id: people/pay-equity/2026-baseline
+entity: entity/acme-corp
+reporting_period_start: "2026-01-01"
+reporting_period_end: "2026-01-31"
+headcount_fte: 38
+jurisdiction: US
+measurements:
+  - axis: gender
+    component: base_salary
+    reference_group: men
+    comparator_group: women
+    population_size: 38
+    mean_gap_pct: 2.3
+    median_gap_pct: 1.7
+quartiles:
+  - {quartile: 1, female_share_pct: 50, male_share_pct: 50, other_share_pct: 0, mean_gap_pct: 0.7}
+  - {quartile: 2, female_share_pct: 44.44, male_share_pct: 55.56, other_share_pct: 0, mean_gap_pct: 1.2}
+  - {quartile: 3, female_share_pct: 44.44, male_share_pct: 55.56, other_share_pct: 0, mean_gap_pct: 1.8}
+  - {quartile: 4, female_share_pct: 30, male_share_pct: 70, other_share_pct: 0, mean_gap_pct: 2.6}
+job_category_breakdown:
+  - category: engineering
+    mean_gap_pct: 2.6
+    median_gap_pct: 2.1
+    population_size: 24
+    crosses_art10_threshold: false
+  - category: commercial
+    mean_gap_pct: 1.8
+    median_gap_pct: 1.5
+    population_size: 8
+    crosses_art10_threshold: false
+  - category: administration
+    mean_gap_pct: 0.9
+    median_gap_pct: 0.6
+    population_size: 6
+    crosses_art10_threshold: false
+triggers_art10_joint_assessment: false
+status: validated
+retention_until: "2036-01-31"

@@ -1,10 +1,11 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0003-product-architecture
 status: accepted
 date: "2025-07-01"
 decision_makers:
-  - Sarah Kim
-  - Alex Chen
+  - people/team/sarah-kim
+  - people/team/alex-chen
 consulted:
   - Engineering Team
 informed:
@@ -28,7 +29,7 @@ The engineering team must decide between a microservices architecture and a mono
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+Separate services would allow independent deploys. A modular application gives two engineers a single release and rollback procedure while the workflow boundaries are changing.
 
 ## Decision
 

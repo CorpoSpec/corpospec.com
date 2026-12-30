@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/entity.schema.json
+id: entity/fieldwork
+type: non-profit
+legal_name: Fieldwork Trust
+jurisdiction: US
+functional_currency: USD
+status: active
+business_type: nonprofit
+trade_name: Fieldwork Trust
+company_purpose: >-
+  Restore wetland habitat on working land and train residents to monitor survival after the
+  first growing season.
+date_of_incorporation: "2021-08-02"
+url: https://fieldwork.example

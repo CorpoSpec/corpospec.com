@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/sop.schema.json
+id: operations/sops/verify-destination
+name: Review a payout destination change
+entity: entity/company
+owner: people/team/ira-fen
+category: information_security
+version: 1.0.0
+status: approved
+control_basis: Host payout fraud policy
+objective: Prevent a fraudulent change from redirecting rental proceeds.
+effective_from: "2026-03-01"
+next_review_due: "2027-01-12"
+review_cadence: Annual and after a material incident
+triggers:
+  - A depot requests a payout account change.
+preconditions:
+  - A prior verified contact exists.
+steps:
+  - ordinal: 1
+    action: Mark the destination pending and call the previously verified contact.
+    assignments:
+      - role: people/roles/trust
+        raci: responsible
+    acceptance_criterion: >-
+      The reviewer records confirmation or a mismatch without copying financial
+      details.
+  - ordinal: 2
+    action: >-
+      Approve confirmed changes. For a mismatch, keep the old destination, suspend
+      the request and escalate for account recovery.
+    assignments:
+      - role: people/roles/market-lead
+        raci: responsible
+    acceptance_criterion: >-
+      A second person signs the decision and the host receives a notice through its
+      original channel.
+  - ordinal: 3
+    action: Compare the approved destination token with the next provider batch.
+    assignments:
+      - role: people/roles/settlements
+        raci: responsible
+    acceptance_criterion: No unverified destination appears in the batch.
+postconditions:
+  - The host receives an independent confirmation of the disposition.

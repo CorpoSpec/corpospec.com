@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bank-transaction.schema.json
+id: financials/subledger/bank-transactions/hr-0923
+bank_account: financials/bank-accounts
+bank_statement_id: TRADE-2026-09
+booking_date: "2026-09-30"
+value_date: "2026-09-30"
+counterparty: commercial/customers/alder-steps
+amount: 7680
+currency: USD
+description: Alder Steps September deliveries
+reference: HR-0923
+import_source: csv
+reconciliation_status: reconciled
+reconciled_to:
+  - financials/subledger/invoices-issued/hr-0923

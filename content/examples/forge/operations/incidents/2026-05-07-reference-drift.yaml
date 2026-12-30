@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/incident.schema.json
+id: operations/incidents/2026-05-07-reference-drift
+entity: entity/company
+title: Reference check failed on the sleeve bench
+kind: data_correctness
+severity: sev4
+status: closed
+created_at: "2026-05-07"
+detected_at: "2026-05-07"
+mitigated_at: "2026-05-07"
+resolved_at: "2026-05-08"
+incident_commander: people/team/leena-alderwick
+affected_services:
+  - product/m42-sleeve
+affected_customers: 0
+customer_facing: false
+summary: >-
+  A reference reading drifted during lot FF-0507. Quality held the lot, then used the backup
+  bench. Of 400 sleeves, 386 passed on first inspection, ten passed after rework and four were
+  scrapped.
+root_cause: The comparator mount shifted between the opening and midday reference checks.
+timeline:
+  - at: "2026-05-07"
+    actor: people/team/ivo-ternell
+    note: Stopped release and separated the last tray.
+  - at: "2026-05-07"
+    actor: people/team/leena-alderwick
+    note: >-
+      Checked the reference on the second bench and repeated measurements on the affected
+      tray.
+  - at: "2026-05-08"
+    actor: people/team/leena-alderwick
+    note: Signed the reconciled traveler for 396 accepted units.
+corrective_actions:
+  - description: Add a recorded reference check at every tray change.
+    owner: people/team/ivo-ternell
+    due_date: "2026-05-12"
+    completed: true
+    completed_on: "2026-05-11"
+sla_credit_triggered: false
+status_page_updated: false

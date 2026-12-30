@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/sop.schema.json
+id: operations/sops/open-lane
+name: Open one scheduled class
+entity: entity/company
+owner: people/team/lina-vale
+category: quality
+version: 1.0.0
+status: approved
+control_basis: Deck admission and handback policy
+objective: >-
+  Start only the scheduled group with the correct register and confirmed
+  supervision.
+effective_from: "2026-02-16"
+next_review_due: "2027-01-12"
+review_cadence: Annual and after a material incident
+triggers:
+  - The next class reaches its check-in window.
+preconditions:
+  - >-
+    The venue duty lead has confirmed the lane and the school has confirmed its
+    assigned instructor.
+steps:
+  - ordinal: 1
+    action: >-
+      Compare the live register revision with the printed place list and mark
+      check-ins.
+    assignments:
+      - role: people/roles/registrar
+        raci: responsible
+    acceptance_criterion: The two versions match and no place appears twice.
+  - ordinal: 2
+    action: >-
+      For a junior slot, count the confirmed learners with the desk and check the
+      collection plan.
+    assignments:
+      - role: people/roles/junior-coach
+        raci: responsible
+    acceptance_criterion: The assigned instructor and registrar agree on every junior place.
+  - ordinal: 3
+    action: >-
+      For an adult slot, confirm the prior group has left and repeat the count with
+      the desk.
+    assignments:
+      - role: people/roles/adult-coach
+        raci: responsible
+    acceptance_criterion: The lane handover is complete and the list matches the adult group.
+  - ordinal: 4
+    action: >-
+      Record the venue duty confirmation and open the slot only if all applicable
+      checks agree.
+    assignments:
+      - role: people/roles/school-lead
+        raci: responsible
+    acceptance_criterion: The slot carries a start confirmation or a recorded postponement.
+postconditions:
+  - The assigned instructor has the live count. The desk retains the master list.

@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/person.schema.json
+id: people/team/finn
+type: Person
+name:
+  given: Finn
+  family: Vale
+  full: Finn Vale
+email: finn@fieldwork.example
+employer: entity/fieldwork
+unit: restoration
+role: people/roles/coordinator
+status: active
+start_date: "2025-04-15"
+bio: Volunteer crew lead. Finn schedules orientation sessions and maintains the field log.

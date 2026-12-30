@@ -1,4 +1,9 @@
+# Company-specific record. No published CorpoSpec schema applies to this file.
 metric: metrics/definitions/burn-rate
 date: "2026-02-01"
-value: 48000
+as_of: "2026-02-28"
+value: 340000
 source: manual
+basis: >-
+  Cash outflow from operations after collecting annual prepayments. Excludes
+  financing.

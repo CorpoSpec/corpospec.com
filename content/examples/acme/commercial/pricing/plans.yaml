@@ -1,3 +1,4 @@
+# Company-specific record. No published CorpoSpec schema applies to this file.
 id: commercial/pricing/plans
 kind: pricing_plans
 effective_date: "2026-01-01"

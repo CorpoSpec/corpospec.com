@@ -1,10 +1,10 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.14.1/contract.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/contract.schema.json
 id: legal/contracts/msa-hengeler-mueller
 type: service
 title: "Master Services Agreement — Hengeler Mueller (DE Counsel, GmbH Formation)"
 counterparty: people/team/alex-chen
 status: active
-effective_date: "2026-01-20"
+effective_date: "2025-07-28"
 expiration_date: null
 governing_law: "DE"
 auto_renewal: false
@@ -16,9 +16,9 @@ value:
 key_terms:
   - "GmbH formation: drafting Gesellschaftsvertrag and notarization coordination"
   - "Handelsregister application filing at Amtsgericht Charlottenburg"
-  - "Stammkapital EUR 25,000 — EUR 12,500 paid at notarization"
-  - "GDPR DPA template review for EU operations"
-  - "Scope limited to formation; ongoing advisory billed hourly"
+  - "Verify payment of EUR 12,500 toward the EUR 25,000 share capital before filing."
+  - "Prepare the beneficial owner notification after registration."
+  - "The fixed fee covers formation and registration. The parent approves any further advisory work separately."
 amendments: []
 documents: []
 related_decisions:

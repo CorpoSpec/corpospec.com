@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/vendor.schema.json
+id: vendors/sable-billet
+legal_name: Sable Billet Supply LLC
+display_name: Sable Billet Supply
+jurisdiction: US
+registered_address:
+  city: Butler
+  state: PA
+  country: US
+onboarded_at: "2021-06-07"
+status: active
+category: materials
+relationship: vendor_only
+internal_owner: people/team/cal-mossby
+spend_currency: USD
+spend_per_year: 79200
+last_risk_assessment: vendors/risk-assessments/sable-billet-2026

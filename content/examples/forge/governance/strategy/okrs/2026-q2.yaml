@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/okr.schema.json
+id: governance/strategy/okrs/2026-q2
+owner: people/team/leena-alderwick
+period:
+  type: duration
+  start: "2026-04-01"
+  end: "2026-06-30"
+status: active
+objectives:
+  - id: o1
+    title: Reduce repeat inspection without increasing scrap
+    description: May results cover the single M42 production lot. June closes the quarter.
+    priority: high
+    related_decisions:
+      - governance/decisions/0002-independent-release
+    key_results:
+      - id: kr-1
+        title: Improve the share accepted on the first pass
+        metric: metrics/definitions/first-pass-yield
+        start_value: 94
+        current_value: 96.5
+        target_value: 98
+        unit: percentage
+        confidence: 0.7
+      - id: kr-2
+        title: Reduce final rejects
+        metric: metrics/definitions/scrap-rate
+        start_value: 2
+        current_value: 1
+        target_value: 0.75
+        unit: percentage
+        confidence: 0.65

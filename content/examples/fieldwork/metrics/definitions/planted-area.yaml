@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/metric.schema.json
+id: metrics/definitions/planted-area
+name: Accepted planting area
+description: >-
+  The landholder signed off on six of twelve acres in March. An acre counts once even if the
+  team replaces plants.
+unit: area
+direction: up
+frequency: quarterly
+formula: sum(accepted_plot_acres)
+source:
+  system: manual
+  query: Sum distinct plots on the signed block maps. The south block covers six acres.
+related_metrics:
+  - metrics/definitions/volunteer-hours

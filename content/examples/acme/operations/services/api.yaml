@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/service-catalog-entry.schema.json
+id: operations/services/api
+entity: entity/acme-corp
+name: Acme workflow API and production database
+description: >-
+  The Acme Platform uses this service to create runs, list tenant workflows and retrieve run
+  history. The API persists workflow definitions and customer records in the production
+  PostgreSQL cluster. Redis caches short-lived results.
+owner: people/team/raj-patel
+tier: customer_facing
+criticality: tier0
+status: ga
+provisioned_on: "2025-08-15"
+deployment_posture: single_region_multi_az
+pii_class: personal
+tech_stack:
+  - Node.js with TypeScript
+  - REST and GraphQL
+  - Amazon ECS
+  - PostgreSQL on Amazon RDS
+  - Redis
+asset_refs:
+  - legal/security/assets/postgres-prod
+dependents:
+  - product/overview
+bcp_ref: operations/bcp/customer-comms-outage
+dr_plan_ref: operations/dr/postgres-prod
+sla_ref: operations/slas/enterprise-2026

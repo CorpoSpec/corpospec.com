@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/person.schema.json
+id: people/team/nia-coveley
+type: Person
+name:
+  given: Nia
+  family: Coveley
+  full: Nia Coveley
+email: nia@harbor-roast.example
+role: people/roles/owner
+unit: management
+employer: entity/company
+start_date: "2020-07-14"
+status: active
+bio: Nia sets seasonal commitments with cafés and buys green coffee against those commitments.

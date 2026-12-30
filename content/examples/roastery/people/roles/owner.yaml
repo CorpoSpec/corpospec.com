@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/role.schema.json
+id: people/roles/owner
+title: Owner and buyer
+unit: management
+level: director
+headcount: 1
+responsibilities:
+  - Approve purchase quantities, promotion dates and price changes.
+  - Review the month-end cash and stock counts.

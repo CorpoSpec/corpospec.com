@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/role.schema.json
+id: people/roles/general-manager
+title: General manager
+unit: management
+level: director
+headcount: 1
+responsibilities:
+  - Approve customer quotations and capital purchases.
+  - Review exceptions to the monthly close and authorize supplier changes.

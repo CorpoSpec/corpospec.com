@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/financial-model.schema.json
+id: financials/actuals/2026-q1
+entity: entity/studio
+currency: USD
+period:
+  type: duration
+  start: "2026-01-01"
+  end: "2026-03-31"
+income_statement:
+  revenue: 62400
+  cost_of_revenue: 36000
+  gross_profit: 26400
+  operating_expenses:
+    general_and_administrative: 4000
+  operating_income: 22400
+  net_income: 22400
+balance_sheet:
+  assets:
+    cash_and_equivalents: 14000
+    accounts_receivable: 38400
+    total_assets: 52400
+  liabilities:
+    accounts_payable: 0
+    total_liabilities: 0
+  equity:
+    total_equity: 52400
+cash_flow:
+  operating: -16000
+  investing: 0
+  financing: 0
+  net_change: -16000
+custom:
+  description: >-
+    Lantern recognizes the fixed fee on acceptance of each phase. It includes the full design
+    payroll and subcontracted survey in delivery costs. The model excludes the two open
+    proposals.
+  assumptions:
+    - id: acceptance
+      description: >-
+        USD 24,000 for the measured base and USD 38,400 for design are earned. The USD 33,600
+        tender payment remains outside this quarter.
+      evidence: Granite Loom approvals of 30 January and 24 March.
+    - id: delivery
+      description: >-
+        The design team cost USD 28,800. The three-floor survey added USD 7,200. The project
+        has USD 19,200 left in its direct cost budget.
+      evidence: Quarterly payroll and Sightline bill SS-115.
+    - id: cash
+      description: >-
+        Opening cash of USD 30,000 plus USD 24,000 collected less USD 40,000 paid leaves USD
+        14,000. The client owes USD 38,400 on 23 April.
+      evidence: LS-2601 cleared on 20 February. Invoice LS-2602 remained open at quarter end.

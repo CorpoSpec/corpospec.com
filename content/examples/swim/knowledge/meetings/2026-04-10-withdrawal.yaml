@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/meeting-record.schema.json
+id: knowledge/meetings/2026-04-10-withdrawal
+entity: entity/company
+title: Record a withdrawal for family account 17
+kind: special
+format: inperson
+held_on: "2026-04-10"
+duration_minutes: 25
+chair: people/team/ella-reed
+secretary: people/team/lina-vale
+attendees:
+  - person: people/team/ella-reed
+    role: chair
+    attended: true
+  - person: people/team/lina-vale
+    role: secretary
+    attended: true
+confidentiality: restricted
+agenda:
+  - Verify the guardian’s private form submission against the original account.
+  - >-
+    Check the 27 March opt-in under notice 1.1 and the 10 April withdrawal. No
+    public use was authorised.
+resolutions:
+  - id: motion-1
+    motion: >-
+      Mark optional photography withdrawn for guardian token G17. Keep attendance
+      and billing unchanged.
+    outcome: passed
+    votes_for: 2
+    votes_against: 0
+    abstentions: 0
+action_items:
+  - id: follow-up
+    owner: people/team/ella-reed
+    description: >-
+      Remove the private progress image, disable further capture and verify removal
+      from the instructor workspace.
+    due_date: "2026-04-10"
+    completed: true
+    completed_on: "2026-04-10"
+minutes_approved_on: "2026-04-10"
+retention_until: "2027-04-10"

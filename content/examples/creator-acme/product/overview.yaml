@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.13.1/product.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/product.schema.json
 id: product/overview
 name: "Creator Acme Studio"
 tagline: "Long-form clarity for operators who build."
@@ -10,7 +10,7 @@ description: >
   product surface for the team is the editorial calendar, the production
   pipeline, and the cohort delivery toolkit.
 stage: growth
-url: "https://www.youtube.com/@creator-acme"
+url: "https://video.creator-acme.example/@creator-acme"
 distribution:
   - web-direct
   - direct-sales

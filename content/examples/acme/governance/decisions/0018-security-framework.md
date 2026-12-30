@@ -1,9 +1,10 @@
 ---
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
 id: governance/decisions/0018-security-framework
 status: accepted
 date: "2025-12-01"
 decision_makers:
-  - Sarah Kim
+  - people/team/sarah-kim
 consulted:
   - Engineering Team
   - Legal Counsel
@@ -29,7 +30,7 @@ As Acme handles customer workflow data, security is a product requirement. The c
 
 ## Considered Options
 
-Multiple approaches were evaluated before reaching this decision.
+A private network would reduce configuration work but grant broad access to any service inside it. Per-service credentials let the team revoke one integration independently.
 
 ## Decision
 

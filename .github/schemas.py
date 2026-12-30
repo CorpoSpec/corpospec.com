@@ -8,6 +8,7 @@ import re
 import subprocess
 import tarfile
 import tempfile
+import tomllib
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
@@ -75,11 +76,39 @@ def latest(root):
                      if p.is_dir() and TAG.fullmatch(p.name)), key=version)
     if not newest:
         print(f"No stable tags found in {REPO}. The latest published version is {published}.")
-        return
+        return published
     if version(newest) > version(published):
         raise ValueError(f"{newest} is newer than {published}. After tag checks pass, "
                          f"run pnpm schemas:stage {newest}")
     print(f"Latest stable tag {newest}. Latest published version {published}.")
+    return published
+
+
+def check_examples(root):
+    """Compare with reviewed upstream records without running code from that checkout."""
+    tag = latest(root)
+    with tempfile.TemporaryDirectory() as tmp:
+        source = Path(tmp)
+        # Example corrections can land between releases without a version bump.
+        subprocess.run(["git", "clone", "--quiet", "--depth=1", "--no-tags", "--branch=main",
+                        f"https://{REPO}.git", tmp], check=True)
+        version = tomllib.loads((source / "Cargo.toml").read_text())["workspace"]["package"]["version"]
+        if f"v{version}" != tag:
+            # main may already be preparing the next release. Require the exact
+            # published tag in that case. Never compare with an arbitrary branch.
+            subprocess.run(["git", "fetch", "--quiet", "--depth=1", "--no-tags", "origin",
+                            f"refs/tags/{tag}"], cwd=source, check=True)
+            subprocess.run(["git", "checkout", "--quiet", "--detach", "FETCH_HEAD"],
+                           cwd=source, check=True)
+        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=source, text=True).strip()
+        print(f"Checking {tag} against {REPO} at {commit}", flush=True)
+        expected = source / "schemas"
+        published = root / "public/schemas" / tag
+        if {p.name: p.read_bytes() for p in expected.iterdir()} != {
+                p.name: p.read_bytes() for p in published.iterdir()}:
+            raise ValueError(f"{tag} differs from the upstream schemas at {commit}")
+        subprocess.run(["node", "--experimental-strip-types", ".github/examples.mjs", tmp],
+                       cwd=root, check=True)
 
 
 def upstream(tag):
@@ -250,6 +279,7 @@ if __name__ == "__main__":
     stage_args.add_argument("tag")
     stage_args.add_argument("--archive", type=Path, help="Local .tar.gz with an adjacent .sha256")
     commands.add_parser("latest", help="Check for a newer stable upstream tag")
+    commands.add_parser("examples", help="Check examples against the current public standard")
     commands.add_parser("verify").add_argument("--base", help="Compare committed versions with a base commit")
     args = parser.parse_args()
     site = Path(__file__).resolve().parents[1]
@@ -258,6 +288,8 @@ if __name__ == "__main__":
             stage(site, args.tag, args.archive)
         elif args.command == "latest":
             latest(site)
+        elif args.command == "examples":
+            check_examples(site)
         else:
             if args.base:
                 if subprocess.check_output(["git", "status", "--porcelain", "--ignored", "--",

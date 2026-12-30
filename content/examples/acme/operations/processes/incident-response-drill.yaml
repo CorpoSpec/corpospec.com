@@ -1,0 +1,122 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/process-map.schema.json
+id: operations/processes/incident-response-drill
+entity: entity/acme-corp
+name: Customer incident communication drill
+description: >-
+  Exercise the independent status page and enterprise contact list while the primary API and
+  internal messaging are unavailable. Use test recipients and an unpublished status draft.
+version: 1.0.0
+owner: people/team/erin-foster
+status: approved
+control_basis: Customer communications continuity plan, April tabletop
+last_modeled_on: "2026-04-09"
+next_review_due: "2027-04-09"
+lanes:
+  - id: response
+    label: Incident command
+    role: people/roles/vp-engineering
+  - id: accounts
+    label: Account communication
+    role: people/roles/vp-sales
+  - id: security
+    label: Privacy review
+    role: people/roles/ciso
+nodes:
+  - id: declare
+    label: Declare a simulated API outage and start the clock
+    lane: response
+    kind: start_event
+  - id: scope
+    label: Identify affected workflows and distinguish partial from total outage
+    lane: response
+    kind: user_task
+  - id: fork
+    label: Start communication and exposure checks together
+    lane: response
+    kind: parallel_gateway
+  - id: status
+    label: Prepare an independent status update within 15 minutes
+    lane: accounts
+    kind: user_task
+  - id: notify
+    label: Test the fallback contact tree for enterprise accounts within 30 minutes
+    lane: accounts
+    kind: send_task
+  - id: exposure
+    label: Does the scenario include possible exposure of personal data?
+    lane: security
+    kind: exclusive_gateway
+  - id: escalate
+    label: Exercise the breach escalation procedure
+    lane: security
+    kind: call_activity
+    procedure_ref: operations/sops/handle-data-breach
+  - id: clear
+    label: Record the basis for ruling out exposure
+    lane: security
+    kind: user_task
+  - id: merge
+    label: Complete the exposure check
+    lane: security
+    kind: exclusive_gateway
+  - id: join
+    label: Collect both reports
+    lane: response
+    kind: parallel_gateway
+  - id: close
+    label: Compare delivery times with the targets and assign follow-up work
+    lane: response
+    kind: end_event
+flows:
+  - id: flow-1
+    from: declare
+    to: scope
+    is_message_flow: false
+  - id: flow-2
+    from: scope
+    to: fork
+    is_message_flow: false
+  - id: flow-3
+    from: fork
+    to: status
+    is_message_flow: false
+  - id: flow-4
+    from: status
+    to: notify
+    is_message_flow: false
+  - id: flow-5
+    from: fork
+    to: exposure
+    is_message_flow: false
+  - id: flow-6
+    from: exposure
+    to: escalate
+    is_message_flow: false
+    condition: Exposure possible
+  - id: flow-7
+    from: exposure
+    to: clear
+    is_message_flow: false
+    condition: No indication of exposure
+  - id: flow-8
+    from: escalate
+    to: merge
+    is_message_flow: false
+  - id: flow-9
+    from: clear
+    to: merge
+    is_message_flow: false
+  - id: flow-10
+    from: merge
+    to: join
+    is_message_flow: false
+  - id: flow-11
+    from: notify
+    to: join
+    is_message_flow: false
+  - id: flow-12
+    from: join
+    to: close
+    is_message_flow: false
+sop_refs:
+  - operations/sops/handle-data-breach

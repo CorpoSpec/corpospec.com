@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/roadmap-initiative.schema.json
+id: product/roadmap/bell-reach
+entity: entity/fieldwork
+name: Bell Reach marsh restoration
+category: operations
+status: in_progress
+description: Restore shallow pools and replant the south and north blocks in separate access windows.
+objective: Obtain landholder acceptance for twelve planted acres by October.
+owner: people/team/iris
+dri: people/team/finn
+start_date: "2026-01-01"
+target_end_date: "2026-10-15"
+budget_currency: USD
+budget_amount: 100000
+actual_spend: 48000
+ratifying_bdr: governance/decisions/0002-access-window
+dependencies:
+  - vendors/siltline
+  - vendors/sedge-house
+linked_risks:
+  - governance/risk/register
+milestones:
+  - id: grade
+    label: Accept six acres of south block grading
+    owner: people/team/iris
+    target_date: "2026-01-30"
+    status: achieved
+    actual_date: "2026-01-29"
+  - id: south
+    label: Plant 6,000 plugs and sign the south block map
+    owner: people/team/finn
+    target_date: "2026-03-28"
+    status: achieved
+    actual_date: "2026-03-28"
+  - id: north
+    label: Plant the northern six acres
+    owner: people/team/finn
+    target_date: "2026-09-26"
+    status: planned
+  - id: handover
+    label: Obtain both plot map signatures
+    owner: people/team/iris
+    target_date: "2026-10-15"
+    status: planned
+confidentiality: internal

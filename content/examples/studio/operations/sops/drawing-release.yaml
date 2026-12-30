@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/sop.schema.json
+id: operations/sops/drawing-release
+name: Check a drawing set before issue
+entity: entity/studio
+version: 1.0.0
+owner: people/team/nia
+category: quality
+objective: Deliver only reviewed sheets and authorized third-party material.
+control_basis: Mill House design appointment and survey license.
+status: approved
+effective_from: "2026-01-01"
+review_cadence: Semiannual
+next_review_due: "2026-06-30"
+triggers:
+  - The project architect requests a drawing issue.
+preconditions:
+  - The architect has frozen the drawing register for this revision.
+steps:
+  - ordinal: 1
+    action: Compare dimensions against the measured base and log a result for each sheet.
+    acceptance_criterion: Every sheet has a dated first review result and a named checker.
+    assignments:
+      - role: people/roles/reviewer
+        raci: responsible
+      - role: people/roles/architect
+        raci: accountable
+  - ordinal: 2
+    action: Resolve every marked dimension and return the sheet to the reviewer.
+    acceptance_criterion: The reviewer signs off each revised sheet before the set leaves the studio.
+    assignments:
+      - role: people/roles/architect
+        raci: responsible
+      - role: people/roles/reviewer
+        raci: accountable
+  - ordinal: 3
+    action: Check the survey layer and export the approved PDFs.
+    acceptance_criterion: Only licensed layers appear and the source model stays in the studio.
+    assignments:
+      - role: people/roles/reviewer
+        raci: responsible
+      - role: people/roles/principal
+        raci: accountable
+postconditions:
+  - The issue register lists the recipients, revisions and client response.

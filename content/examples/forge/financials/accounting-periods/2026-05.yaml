@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/accounting-period.schema.json
+id: financials/accounting-periods/2026-05
+entity: entity/company
+fiscal_year: "2026"
+kind: month
+start: "2026-05-01"
+end: "2026-05-31"
+status: hard_close
+closed_at: "2026-06-04"
+closed_by: people/team/maren-rowick
+note: >-
+  May includes the full FF-0507 lot and the delivery of the remaining WR-0418 stock. All
+  sales, payroll and overhead were settled in May.

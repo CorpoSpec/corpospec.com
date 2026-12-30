@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/customer.schema.json
+id: commercial/customers/quay-trust
+display_name: Quay Community Trust
+kind: non_profit
+tier: business
+status: active
+jurisdiction: IE
+billing_address:
+  city: Harbourfen
+  country: IE
+account_owner: people/team/ella-reed
+onboarded_at: "2026-02-23"
+pii_class: none
+mrr_currency: EUR
+mrr_amount: 0
+pricing_plan_ref: commercial/plans/six-lessons

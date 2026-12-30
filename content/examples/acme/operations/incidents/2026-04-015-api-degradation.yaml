@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/incident.schema.json
+id: operations/incidents/2026-04-015-api-degradation
+entity: entity/acme-corp
+title: Workflow run creation slowed for high-volume tenants
+affected_services:
+  - operations/services/api
+affected_customers: 12
+customer_facing: true
+severity: sev2
+kind: performance_degradation
+status: closed
+created_at: "2026-04-15"
+impact_started_at: "2026-04-15"
+detected_at: "2026-04-15"
+mitigated_at: "2026-04-15"
+resolved_at: "2026-04-15"
+incident_commander: people/team/raj-patel
+summary: >-
+  POST /v1/runs reached a 99th percentile latency of 8.2 seconds. Some requests timed out. An
+  emergency index change restored the route to 320 ms without a database failover.
+root_cause: >-
+  The query for recent runs had to sort a growing tenant history before returning the latest
+  records.
+contributing_factors:
+  - The load test used small tenant histories and missed the additional sort cost.
+timeline:
+  - at: "2026-04-15"
+    actor: people/team/raj-patel
+    note: >-
+      09:20 UTC. Declared a partial degradation after the latency alert and confirmed timeouts
+      on large accounts.
+  - at: "2026-04-15"
+    actor: people/team/erin-foster
+    note: >-
+      09:31 UTC. Posted the affected route on the status page and contacted the enterprise
+      accounts.
+  - at: "2026-04-15"
+    actor: people/team/sarah-kim
+    note: >-
+      09:40 UTC. Authorized emergency change CR-2026-04-001 for the tenant and creation time
+      index.
+  - at: "2026-04-15"
+    actor: people/team/raj-patel
+    note: 09:45 UTC. Completed the index build with the service online.
+  - at: "2026-04-15"
+    actor: people/team/raj-patel
+    note: >-
+      09:55 UTC. Verified two consecutive five-minute windows below the 350 ms recovery
+      target.
+  - at: "2026-04-15"
+    actor: people/team/erin-foster
+    note: 10:00 UTC. Posted the recovery notice and confirmed that customers could start new runs.
+corrective_actions:
+  - description: Add a representative high-volume tenant to the run creation regression test.
+    owner: people/team/raj-patel
+    due_date: "2026-04-22"
+    completed: true
+    completed_on: "2026-04-21"
+  - description: >-
+      Review monthly availability by plan. April enterprise availability was 99.92%,
+      triggering a 10% credit. Pro availability of 99.93% met its target.
+    owner: people/team/erin-foster
+    due_date: "2026-05-05"
+    completed: true
+    completed_on: "2026-05-04"
+sla_credit_triggered: true
+sla_credit_pct: 10
+status_page_updated: true

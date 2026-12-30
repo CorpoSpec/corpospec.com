@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/financial-model.schema.json
+id: financials/actuals/2026-02
+period:
+  type: duration
+  start: "2026-02-01"
+  end: "2026-02-28"
+entity: entity/acme-corp
+currency: USD
+income_statement:
+  revenue: 435000
+  cost_of_revenue: 87000
+  gross_profit: 348000
+  operating_expenses:
+    research_and_development: 455000
+    sales_and_marketing: 275000
+    general_and_administrative: 158000
+  operating_income: -540000
+  net_income: -540000
+balance_sheet:
+  assets:
+    cash_and_equivalents: 7655000
+    accounts_receivable: 400000
+    total_assets: 8055000
+  liabilities:
+    accounts_payable: 125000
+    deferred_revenue: 700000
+    total_liabilities: 825000
+  equity:
+    total_equity: 7230000
+cash_flow:
+  operating: -340000
+  investing: 0
+  financing: 0
+  net_change: -340000
+custom:
+  description: >-
+    February 2026 close. Eleven new accounts and one departure brought the customer
+    count to 187. One departing employee received a final payment.
+  stage: series-a
+  opening_cash: 7995000
+  closing_arr: 5460000
+  closing_mrr: 455000
+  headcount: 41
+  customer_collections: 635000
+  monthly_net_burn: 340000
+  runway_months: 22.51
+  investor_runway_months: 20
+  runway_basis: >-
+    The investor update reports full months using a planning rate of $380,000 per
+    month. The metric uses closing cash divided by actual operating burn.
+  assumptions:
+    - id: asm-collections
+      description: >-
+        Advance annual billings increase deferred revenue by $200,000 per month
+        through June. Receivables and payables remain at $400,000 and $125,000.
+      evidence: >-
+        Opening deferred revenue is $300,000. Cash collections equal recognised
+        revenue plus the change in deferred revenue.
