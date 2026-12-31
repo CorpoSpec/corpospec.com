@@ -1,62 +1,49 @@
 ---
-// Period balances from the pinned subscription comparison in the lifecycle
-// guide. Keep cash in integer cents until formatting for display.
-const scenarios = [
-  {
-    label: "Normal",
-    cash: [0, 3000, 6000, 15000, 21000, 34500, 51000, 70500, 91500, 112500],
-    active: [2, 3, 5, 6, 8, 11, 13, 14, 14, 14],
-  },
-  {
-    label: "Constrained",
-    cash: [0, 1500, 1500, 6000, 6000, 13500, 24000, 37500, 54000, 73500],
-    active: [1, 1, 2, 2, 4, 7, 9, 11, 13, 14],
-  },
-  {
-    label: "Sunset",
-    cash: [0, 3000, 6000, 15000, 21000, 22500, 22500, 22500, 22500, 22500],
-    active: [2, 3, 5, 6, 0, 0, 0, 0, 0, 0],
-  },
-];
-const exiting = [0, 0, 1, 0, 7, 5, 3, 1, 0, 0];
-const months = scenarios[0].cash.map((_, i) => i);
-const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-function note(i: number) {
-  if (i < 4) return "The normal and sunset scenarios follow the same schedule through month four.";
-  if (!exiting[i]) return "The service has closed. All eight departing accounts have completed erasure.";
-  const waiting = exiting[i] === 1 ? "One account awaits" : `${exiting[i]} accounts await`;
-  return `Service has stopped. ${waiting} final erasure after export.`;
-}
+import { subscription } from "../lib/simulation-data.json";
+import { money } from "../lib/simulations.ts";
+
+const { scenarios, sunset } = subscription;
+const axisMaxCents = 120_000;
 ---
 
 <figure aria-labelledby="cash-caption">
   <figcaption id="cash-caption">Cash collected to date · USD</figcaption>
-  <div class="hint">Select a month to compare collections and active accounts.</div>
+  <div class="hint">Select a month to compare collections, active accounts and work left at shutdown.</div>
   <div class="chart" role="radiogroup" aria-label="Subscription month">
-    {months.map(i => (
+    {sunset.map((step, i) => (
       <div class="month">
         <label style={`grid-column:${i+1}`}>
-          <input type="radio" name="subscription-month" checked={i === 9}
-            aria-label={`Month ${i+1}`} aria-describedby={`snapshot-${i}`} />
+          <input type="radio" name="subscription-month" checked={step.month === 5}
+            aria-label={`Month ${step.month}`} aria-describedby={`snapshot-${i}`} />
           {i === 0 && <span class="scale" aria-hidden="true">
             <span>900</span><span>600</span><span>300</span><span>0</span>
           </span>}
           <span class="bars" aria-hidden="true">
             {scenarios.map(row => (
-              <span style={`height:${row.cash[i] / 1200}%`}></span>
+              <span style={`height:${row.cash[i] / axisMaxCents * 100}%`}></span>
             ))}
           </span>
-          <span class="tick">{i+1}</span>
+          <span class="tick">{step.month}</span>
         </label>
         <div class="detail" id={`snapshot-${i}`}>
           {scenarios.map(row => (
             <div class="reading">
-              <span class="key">{row.label}</span>
-              <strong>{money.format(row.cash[i] / 100)}</strong>
+              <span class="key">{row.scenario[0].toUpperCase() + row.scenario.slice(1)}</span>
+              <strong>{money(row.cash[i])}</strong>
               <span>{row.active[i]} active</span>
             </div>
           ))}
-          <div class="note"><b>Sunset · Month {i+1}</b> {note(i)}</div>
+          <div class="note">
+            <b>Sunset · Month {step.month}</b>
+            {step.closed ? `Shutdown complete. All ${step.erased} departing accounts have been erased.`
+              : step.month < 5 ? "The service is still running."
+              : "Service has stopped. The team erases each account one month after export."}
+            <dl>
+              <div><dt>Awaiting export</dt><dd>{step.awaiting_export}</dd></div>
+              <div><dt>Awaiting erasure</dt><dd>{step.awaiting_erasure}</dd></div>
+              <div><dt>Unpaid invoices</dt><dd>{step.unpaid_invoices}</dd></div>
+            </dl>
+          </div>
         </div>
       </div>
     ))}
@@ -129,8 +116,13 @@ function note(i: number) {
   .reading strong { display: block; color: var(--ink); font-size: clamp(20px, 4vw, 27px); font-variant-numeric: tabular-nums; }
   .note { grid-column: 1 / -1; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--rule); }
   .note b { display: block; color: var(--ink); }
+  dl { display: grid; grid-template-columns: 1fr 1.2fr 1fr; column-gap: 4px; margin: 12px 0 0; }
+  dl > div { display: flex; flex-direction: column; justify-content: space-between; }
+  dt { font-size: 13px; }
+  dd { color: var(--ink); font-size: 18px; font-weight: 600; margin: 0; }
   @media (max-width: 430px) {
-    .reading { font-size: 12px; }
+    .reading, dt { font-size: 12px; }
+    dt { max-width: 10ch; }
     .key::before { display: block; margin-bottom: 5px; }
   }
 </style>

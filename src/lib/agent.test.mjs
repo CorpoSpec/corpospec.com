@@ -192,6 +192,7 @@ test("the text guides point to working resources and demonstrate a real typed re
     financing: "/simulations/financing/",
     expansion: "/simulations/expansion/",
     consolidation: "/simulations/consolidation/",
+    subscription: "/guide/lifecycle/#subscription",
     simulation_data: "/simulations/data.json",
   })) {
     assert.equal(index.docs[key], site + path);

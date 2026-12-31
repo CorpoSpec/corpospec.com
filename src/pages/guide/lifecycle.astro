@@ -248,12 +248,21 @@ corpospec tui . --corpospec-dir examples/relay`}
     <SubscriptionChart />
     <p>
       Both continuing services end with 14 active accounts. The team with less time for onboarding
-      delivered 26 fewer subscriber-months and collected USD 390 less. In the retirement scenario,
-      service stops in month five. Outstanding work keeps the business from closing until month nine.
+      delivered 26 fewer subscriber-months and collected USD 390 less.
+    </p>
+    <p>
+      In the sunset scenario, service stops in month five. Five accounts still need an export.
+      Two more have been exported and await erasure. The last payment arrives in month six.
+      Of the USD 240 billed, the team collects USD 225 and writes off USD 15.
+    </p>
+    <p>
+      Select month eight. The export queue is empty, but one account still awaits erasure.
+      Shutdown finishes in month nine.
     </p>
     <p>
       Inspect <a href={`${source}/crates/corpospec-ontology/SUBSCRIPTION.md`}>the assumptions and 49 checks</a>
-      before adapting the program. These are simulated events. The CLI makes no changes to customer accounts.
+      or download the <a href="/simulations/data.json">monthly results in JSON</a>.
+      These are simulated events. The CLI makes no changes to customer accounts.
     </p>
   </section>
 </DocsLayout>

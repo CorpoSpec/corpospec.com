@@ -118,8 +118,17 @@ try {
     assert(visible[0].includes(result), route);
     await fits();
   }
+  // Service stops before the last export, which in turn precedes erasure.
+  await page.goto(process.argv[2] + "/guide/lifecycle/#subscription");
+  for (const [month, counts] of [[5, [5, 2, 1]], [8, [0, 1, 0]], [9, [0, 0, 0]]]) {
+    await page.click(`#subscription input[aria-label="Month ${month}"]`);
+    const panel = "#snapshot-" + (month - 1);
+    assert.deepEqual(await page.$$eval(panel + " dd", cells => cells.map(el => Number(el.innerText))), counts);
+    assert.equal((await text(panel + " .note")).includes("Shutdown complete"), month === 9);
+    await fits();
+  }
   assert.deepEqual(errors, []);
-  console.log("Verified cash projections and the three Atlas comparisons.");
+  console.log("Verified cash projections, the three Atlas comparisons and subscription shutdown.");
   await browser.disconnect();
 } finally {
   await chrome.kill();

@@ -6,13 +6,15 @@
     "examples/flows/close/financing.json": "f3de51aa56f033ab5edd7684155596dc83bff276dcc77c0e510a655346009f30",
     "examples/flows/close/expansion.json": "8ee2bb8144bff8c41800212c403f3e74c7abbac15ca038c0b595212f1e26d149",
     "examples/flows/close/consolidation.json": "c3d94b8626decdc0a8515aa8ae7dab0b301262da86a1402870c12c81045718be",
-    "examples/acme/financials/actuals/2026-03.yaml": "dc776726e8a53aa77aa81dcdb835b24561d84872481f3de472ee6b412f2c5b38"
+    "examples/acme/financials/actuals/2026-03.yaml": "dc776726e8a53aa77aa81dcdb835b24561d84872481f3de472ee6b412f2c5b38",
+    "examples/flows/subscription.json": "9025ee49cf16c40677d8a05af541790442735acde112aaf12601d7e7f4a80004"
   },
   "units": {
     "financing": "USD cents, whole shares, ownership in basis points",
     "expansion": "EUR cents except parent_receipt and minimum_receipts in USD cents",
     "consolidation": "USD cents except local in EUR cents",
-    "cashFlow": "USD, monthly closing balances"
+    "cashFlow": "USD, monthly closing balances",
+    "subscription": "Cumulative cash and write-offs in USD cents, total subscriber-months delivered, account and unpaid invoice counts at month end"
   },
   "financing": [
     {
@@ -382,6 +384,187 @@
           645000,
           140000
         ]
+      }
+    ]
+  },
+  "subscription": {
+    "checks": 49,
+    "scenarios": [
+      {
+        "scenario": "normal",
+        "cash": [
+          0,
+          3000,
+          6000,
+          15000,
+          21000,
+          34500,
+          51000,
+          70500,
+          91500,
+          112500
+        ],
+        "active": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          11,
+          13,
+          14,
+          14,
+          14
+        ],
+        "delivered": 90
+      },
+      {
+        "scenario": "constrained",
+        "cash": [
+          0,
+          1500,
+          1500,
+          6000,
+          6000,
+          13500,
+          24000,
+          37500,
+          54000,
+          73500
+        ],
+        "active": [
+          1,
+          1,
+          2,
+          2,
+          4,
+          7,
+          9,
+          11,
+          13,
+          14
+        ],
+        "delivered": 64
+      },
+      {
+        "scenario": "sunset",
+        "cash": [
+          0,
+          3000,
+          6000,
+          15000,
+          21000,
+          22500,
+          22500,
+          22500,
+          22500,
+          22500
+        ],
+        "active": [
+          2,
+          3,
+          5,
+          6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "delivered": 16
+      }
+    ],
+    "sunset": [
+      {
+        "month": 1,
+        "awaiting_export": 0,
+        "awaiting_erasure": 0,
+        "unpaid_invoices": 2,
+        "written_off": 0,
+        "erased": 0,
+        "closed": false
+      },
+      {
+        "month": 2,
+        "awaiting_export": 0,
+        "awaiting_erasure": 0,
+        "unpaid_invoices": 3,
+        "written_off": 0,
+        "erased": 0,
+        "closed": false
+      },
+      {
+        "month": 3,
+        "awaiting_export": 0,
+        "awaiting_erasure": 1,
+        "unpaid_invoices": 6,
+        "written_off": 0,
+        "erased": 0,
+        "closed": false
+      },
+      {
+        "month": 4,
+        "awaiting_export": 0,
+        "awaiting_erasure": 0,
+        "unpaid_invoices": 6,
+        "written_off": 0,
+        "erased": 1,
+        "closed": false
+      },
+      {
+        "month": 5,
+        "awaiting_export": 5,
+        "awaiting_erasure": 2,
+        "unpaid_invoices": 1,
+        "written_off": 1500,
+        "erased": 1,
+        "closed": false
+      },
+      {
+        "month": 6,
+        "awaiting_export": 3,
+        "awaiting_erasure": 2,
+        "unpaid_invoices": 0,
+        "written_off": 1500,
+        "erased": 3,
+        "closed": false
+      },
+      {
+        "month": 7,
+        "awaiting_export": 1,
+        "awaiting_erasure": 2,
+        "unpaid_invoices": 0,
+        "written_off": 1500,
+        "erased": 5,
+        "closed": false
+      },
+      {
+        "month": 8,
+        "awaiting_export": 0,
+        "awaiting_erasure": 1,
+        "unpaid_invoices": 0,
+        "written_off": 1500,
+        "erased": 7,
+        "closed": false
+      },
+      {
+        "month": 9,
+        "awaiting_export": 0,
+        "awaiting_erasure": 0,
+        "unpaid_invoices": 0,
+        "written_off": 1500,
+        "erased": 8,
+        "closed": true
+      },
+      {
+        "month": 10,
+        "awaiting_export": 0,
+        "awaiting_erasure": 0,
+        "unpaid_invoices": 0,
+        "written_off": 1500,
+        "erased": 8,
+        "closed": true
       }
     ]
   }

@@ -86,6 +86,7 @@ export function agentCatalog() {
       financing: absolute("/simulations/financing/"),
       expansion: absolute("/simulations/expansion/"),
       consolidation: absolute("/simulations/consolidation/"),
+      subscription: absolute("/guide/lifecycle/#subscription"),
       simulation_data: absolute("/simulations/data.json"),
       releases: absolute("/schemas/"),
       llms: absolute("/llms.txt"),

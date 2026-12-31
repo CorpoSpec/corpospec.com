@@ -79,7 +79,9 @@ published schema. Completeness suggestions cover optional additional records.
 The [scenario results](https://corpospec.com/simulations/data.json) include the source
 revision, input digests and currency units. The site serves precomputed results from
 the Rust CLI. It runs no financial code from the upstream checkout during a site build.
-The example check compares all four inputs, and `pnpm test` reconciles the results.
+The example check compares all five inputs, including the
+[subscription model](https://corpospec.com/guide/lifecycle/#subscription).
+`pnpm test` reconciles the amounts and checks when exports, erasure and billing finish.
 The [guide reports](src/lib/guide-reports.json) use the same CLI revision to count
 field usage and pillar requirements. Tests compare their input digest with every
 mirrored YAML and Markdown file. See [updating simulations](CONTRIBUTING.md#updating-simulations)
