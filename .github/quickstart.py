@@ -93,7 +93,8 @@ def smoke_test(checkout, revision, files):
         def validate(expected):
             run = subprocess.run([validator, "validate", "."], cwd=tmp, text=True,
                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-            if run.returncode != expected or (expected and "entity/missing" not in run.stdout):
+            message = "entity/missing" if expected else "All validations passed."
+            if run.returncode != expected or message not in run.stdout:
                 raise ValueError(f"Expected validation exit {expected}. Got {run.returncode}\n{run.stdout}")
 
         validate(0)

@@ -70,11 +70,12 @@ const status = `/schemas/${latestVersion()}/product-feature/#def-FeatureStatus`;
       </li>
     </ol>
     <p>
-      What if leadership moves the date? Record the new decision, <a href="/spec/#decisions">link it to the one it replaces</a>
-      and update the plan. Any tool using a saved copy needs to refresh it.
+      What if leadership moves the date? Put the earlier decision’s ID in the new decision’s
+      <a href="/spec/#decisions"><code>supersedes</code></a> list. The sales lead checks the ID
+      and confirms when the change takes effect, which may be later than the decision date.
+      Update the plan and refresh any saved copies.
     </p>
     <p>
-      A validator can check a date’s format and follow a link. The sales lead verifies what leadership agreed to.
       Even correct information can expire. In the <a href="/guide/lifecycle/#dates">marketplace example</a>,
       a document passes a 30-day freshness check in June and fails it in July.
     </p>
