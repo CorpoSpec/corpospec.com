@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/stock-movement.schema.json
+id: operations/stock-movements/opening
+entity: entity/company
+date: "2026-05-01"
+sequence: 1
+kind: opening
+item: product/revisions/wr80
+lot: WR-0418
+quantity: { units: 120, scale: 0, unit: piece }
+to: operations/locations/dispatch

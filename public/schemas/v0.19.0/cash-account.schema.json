@@ -1,0 +1,88 @@
+{
+  "$defs": {
+    "IsoCurrency": {
+      "description": "ISO 4217 currency code.",
+      "pattern": "^[A-Z]{3}$",
+      "type": "string"
+    },
+    "IsoDate": {
+      "description": "ISO 8601 date (YYYY-MM-DD).",
+      "format": "date",
+      "type": "string"
+    },
+    "PathRef": {
+      "description": "Path-based cross-reference relative to .corpospec/ root.\nPattern: `^[a-z0-9_-]+(/[a-z0-9_.-]+)+$`",
+      "pattern": "^[a-z0-9_-]+(/[a-z0-9_.-]+)+$",
+      "type": "string"
+    }
+  },
+  "$id": "https://corpospec.com/schemas/v0.19.0/cash-account.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "An independently addressable cash account with no routing credentials.\nWhen registry is set, the name must select exactly one entry there.",
+  "properties": {
+    "closed": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "currency": {
+      "$ref": "#/$defs/IsoCurrency"
+    },
+    "entity": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "entity"
+      ]
+    },
+    "id": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "self"
+      ]
+    },
+    "name": {
+      "maxLength": 160,
+      "minLength": 1,
+      "type": "string"
+    },
+    "opened": {
+      "$ref": "#/$defs/IsoDate"
+    },
+    "registry": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PathRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-corpospec-ref": [
+        "bank-account"
+      ]
+    },
+    "scale": {
+      "format": "uint8",
+      "maximum": 9,
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "id",
+    "entity",
+    "name",
+    "currency",
+    "scale",
+    "opened"
+  ],
+  "title": "CashAccount",
+  "type": "object",
+  "x-corpospec-pillar": "financials"
+}

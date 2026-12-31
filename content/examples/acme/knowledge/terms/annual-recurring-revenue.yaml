@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/knowledge-term.schema.json
+id: knowledge/terms/annual-recurring-revenue
+entity: entity/acme-corp
+term: Annual recurring revenue
+aliases: [ARR]
+language: en
+context: Subscription reporting
+definition: >-
+  Annualised value of active subscriptions at the measurement date. Multiply
+  monthly recurring revenue by twelve. Exclude one-time fees and services.
+maintained_by: people/team/quinn-murphy
+sources:
+  - metrics/definitions/arr
+  - metrics/definitions/mrr
+effective_from: "2026-03-01"
+review_due: "2026-09-01"

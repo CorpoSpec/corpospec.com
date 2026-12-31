@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/payroll-batch.schema.json
+id: people/payroll/batches/2026-03
+entity: entity/acme-corp
+period_start: "2026-03-01"
+period_end: "2026-03-31"
+pay_date: "2026-03-31"
+recipient_count: 47
+gross: { minor: 77350000, currency: USD, scale: 2 }
+deductions: { minor: 21658000, currency: USD, scale: 2 }
+net: { minor: 55692000, currency: USD, scale: 2 }
+employer_contributions: { minor: 8150000, currency: USD, scale: 2 }
+employer_cost: { minor: 85500000, currency: USD, scale: 2 }
+status: paid
+approval: governance/approvals/march-payroll

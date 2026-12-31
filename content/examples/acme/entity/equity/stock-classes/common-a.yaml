@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/stock-class.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/stock-class.schema.json
 id: entity/equity/stock-classes/common-a
 name: "Common Stock Class A"
 type: common

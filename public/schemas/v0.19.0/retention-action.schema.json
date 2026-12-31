@@ -1,0 +1,234 @@
+{
+  "$defs": {
+    "DispositionAction": {
+      "description": "Disposition action when retention expires.",
+      "oneOf": [
+        {
+          "const": "crypto_erase",
+          "description": "Cryptographic erase / DEK rotation.",
+          "type": "string"
+        },
+        {
+          "const": "physical_destruction",
+          "description": "Physical destruction.",
+          "type": "string"
+        },
+        {
+          "const": "secure_wipe",
+          "description": "Secure wipe.",
+          "type": "string"
+        },
+        {
+          "const": "anonymise",
+          "description": "Anonymise (statistical aggregation preserved).",
+          "type": "string"
+        },
+        {
+          "const": "pseudonymise",
+          "description": "Pseudonymise (linkability removed).",
+          "type": "string"
+        },
+        {
+          "const": "archive_cold_storage",
+          "description": "Archive to cold storage.",
+          "type": "string"
+        },
+        {
+          "const": "transfer_out",
+          "description": "Transfer to data-subject / counterparty.",
+          "type": "string"
+        },
+        {
+          "const": "no_action",
+          "description": "No action — retain indefinitely (rare; must be justified).",
+          "type": "string"
+        }
+      ]
+    },
+    "IsoDate": {
+      "description": "ISO 8601 date (YYYY-MM-DD).",
+      "format": "date",
+      "type": "string"
+    },
+    "PathRef": {
+      "description": "Path-based cross-reference relative to .corpospec/ root.\nPattern: `^[a-z0-9_-]+(/[a-z0-9_.-]+)+$`",
+      "pattern": "^[a-z0-9_-]+(/[a-z0-9_.-]+)+$",
+      "type": "string"
+    },
+    "RetentionCompletion": {
+      "additionalProperties": false,
+      "properties": {
+        "completed_on": {
+          "$ref": "#/$defs/IsoDate"
+        },
+        "disposition": {
+          "$ref": "#/$defs/DispositionAction"
+        },
+        "evidence": {
+          "$ref": "#/$defs/PathRef",
+          "x-corpospec-ref": [
+            "artefact"
+          ]
+        },
+        "performed_by": {
+          "$ref": "#/$defs/PathRef",
+          "x-corpospec-ref": [
+            "person",
+            "role",
+            "vendor",
+            "entity"
+          ]
+        }
+      },
+      "required": [
+        "completed_on",
+        "disposition",
+        "performed_by",
+        "evidence"
+      ],
+      "type": "object"
+    },
+    "RetentionHold": {
+      "additionalProperties": false,
+      "description": "A documented suspension. Open holds prevent completion.",
+      "properties": {
+        "evidence": {
+          "$ref": "#/$defs/PathRef",
+          "x-corpospec-ref": [
+            "artefact"
+          ]
+        },
+        "placed_on": {
+          "$ref": "#/$defs/IsoDate"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "release_evidence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PathRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-corpospec-ref": [
+            "artefact"
+          ]
+        },
+        "released_on": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IsoDate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "placed_on",
+        "reason",
+        "evidence"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://corpospec.com/schemas/v0.19.0/retention-action.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "One retention clock for a defined batch in an asset. No subject names or\nraw source data are required. Completion is evidence, never an instruction.",
+  "properties": {
+    "asset": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "asset-inventory"
+      ]
+    },
+    "batch": {
+      "description": "Opaque batch identifier scoped to this asset and schedule.",
+      "type": "string"
+    },
+    "completion": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RetentionCompletion"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "consent": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PathRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-corpospec-ref": [
+        "consent-record"
+      ]
+    },
+    "due_on": {
+      "$ref": "#/$defs/IsoDate",
+      "description": "Nominal deadline before any suspensions."
+    },
+    "entity": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "entity"
+      ]
+    },
+    "holds": {
+      "items": {
+        "$ref": "#/$defs/RetentionHold"
+      },
+      "type": "array"
+    },
+    "id": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "self"
+      ]
+    },
+    "processing_record": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PathRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-corpospec-ref": [
+        "gdpr-processing-record"
+      ]
+    },
+    "schedule": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "retention-schedule"
+      ]
+    },
+    "triggered_on": {
+      "$ref": "#/$defs/IsoDate"
+    }
+  },
+  "required": [
+    "id",
+    "entity",
+    "schedule",
+    "asset",
+    "batch",
+    "triggered_on",
+    "due_on"
+  ],
+  "title": "RetentionAction",
+  "type": "object",
+  "x-corpospec-pillar": "privacy"
+}

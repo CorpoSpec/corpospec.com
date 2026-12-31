@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/reconciliation.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/reconciliation.schema.json
 id: financials/reconciliations/2026-09-trade
 kind: bank
 entity: entity/company

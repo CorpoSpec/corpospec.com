@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/metric-observation.schema.json
+id: metrics/observations/subscribers-october
+entity: entity/creator-acme
+metric: metrics/definitions/subscriber-count
+start: "2026-10-31"
+end: "2026-10-31"
+recorded_on: "2026-10-31"
+value: { units: 73524, scale: 0, unit: count }
+dimensions:
+  - { name: channel, value: main }
+evidence:
+  - integrations/runs/channel-october

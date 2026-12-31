@@ -1,0 +1,201 @@
+{
+  "$defs": {
+    "IsoDate": {
+      "description": "ISO 8601 date (YYYY-MM-DD).",
+      "format": "date",
+      "type": "string"
+    },
+    "PathRef": {
+      "description": "Path-based cross-reference relative to .corpospec/ root.\nPattern: `^[a-z0-9_-]+(/[a-z0-9_.-]+)+$`",
+      "pattern": "^[a-z0-9_-]+(/[a-z0-9_.-]+)+$",
+      "type": "string"
+    },
+    "Pillar": {
+      "description": "Pillar name.\n\nThe canonical CorpoSpec pillar enumeration. Adding a variant is a\nbreaking change to the published `manifest` schema (the `pillars` list\nis constrained to this enum). New variants land via BDR.\n\nMarked `#[non_exhaustive]` so downstream consumers must handle new\nvariants gracefully when CorpoSpec evolves.",
+      "oneOf": [
+        {
+          "enum": [
+            "entity",
+            "financials",
+            "metrics",
+            "product",
+            "market",
+            "people",
+            "legal",
+            "governance",
+            "integrations",
+            "brand"
+          ],
+          "type": "string"
+        },
+        {
+          "const": "creator",
+          "description": "Creator-business pillar; activates only when an `Entity` declares\n`business_type: creator_business` (BDRs 0053, 0054, 0055).",
+          "type": "string"
+        },
+        {
+          "const": "privacy",
+          "description": "Privacy pillar — GDPR processing records, DPIAs, data-subject\nrequests, consent records, DPAs, subprocessors, retention schedules.\nPromoted to first-class status per BDR 0063 (CorpoSpec v1.0 roadmap).",
+          "type": "string"
+        },
+        {
+          "const": "operations",
+          "description": "Operations pillar — SOPs, runbooks, service catalog, SLAs, incidents,\nchange requests, release records, process maps, API endpoints,\nfeature flags. Promoted per BDR 0063.",
+          "type": "string"
+        },
+        {
+          "const": "knowledge",
+          "description": "Knowledge pillar — architecture artefacts, meeting records, internal\ndocs that participate in PathRef resolution. Promoted per BDR 0063.",
+          "type": "string"
+        },
+        {
+          "const": "sustainability",
+          "description": "Sustainability / ESG pillar — emissions inventories, sustainability\ndisclosures, supply-chain due diligence. Promoted per BDR 0063.",
+          "type": "string"
+        }
+      ]
+    },
+    "PillarMode": {
+      "description": "Maintained work is checked locally. Outsourced work still needs\naccountable oversight. Planned work remains visible as a gap.",
+      "enum": [
+        "maintained",
+        "planned",
+        "outsourced",
+        "not_applicable"
+      ],
+      "type": "string"
+    },
+    "PillarPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/PillarMode"
+        },
+        "owner": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PathRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-corpospec-ref": [
+            "person",
+            "role"
+          ]
+        },
+        "pillar": {
+          "$ref": "#/$defs/Pillar"
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PathRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Reference to a service agreement or vendor overseeing outsourced work.",
+          "x-corpospec-ref": [
+            "vendor",
+            "contract",
+            "service-level-agreement",
+            "agreement-obligation"
+          ]
+        },
+        "rationale": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "requirements": {
+          "items": {
+            "$ref": "#/$defs/RecordRequirement"
+          },
+          "maxItems": 128,
+          "type": "array"
+        }
+      },
+      "required": [
+        "pillar",
+        "mode",
+        "rationale"
+      ],
+      "type": "object"
+    },
+    "RecordRequirement": {
+      "additionalProperties": false,
+      "description": "Count documents where every requested field is populated. Arrays\nrequire a value in every element. False and zero are valid values.",
+      "properties": {
+        "entity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PathRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Require the named entity's records, using its exact declared ID in\nthe record's entity field (or its own id for an entity document).",
+          "x-corpospec-ref": [
+            "entity"
+          ]
+        },
+        "fields": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 128,
+          "type": "array"
+        },
+        "minimum": {
+          "format": "uint32",
+          "maximum": 1000000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "schema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema",
+        "minimum"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://corpospec.com/schemas/v0.19.0/company-model.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Operating scope and independently testable expectations for one repository.\nOmitted pillars remain unassessed. Each declared requirement is evaluated\nagainst schema-valid records in the same company.",
+  "properties": {
+    "as_of": {
+      "$ref": "#/$defs/IsoDate"
+    },
+    "id": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "self"
+      ]
+    },
+    "pillars": {
+      "items": {
+        "$ref": "#/$defs/PillarPlan"
+      },
+      "maxItems": 15,
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "as_of",
+    "pillars"
+  ],
+  "title": "CompanyModel",
+  "type": "object",
+  "x-corpospec-pillar": "governance"
+}

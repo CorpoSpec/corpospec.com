@@ -1,5 +1,6 @@
 ---
 import { profiles, exampleHref } from "../../lib/example-profiles.ts";
+import { revision } from "../../lib/simulation-data.json";
 import DocsLayout from "../../layouts/DocsLayout.astro";
 import DocsCode from "../../layouts/DocsCode.astro";
 import Icon from "../../components/Icon.astro";
@@ -8,8 +9,7 @@ import { latestVersion, readSchema } from "../../lib/schemas.ts";
 
 const latest = latestVersion();
 // Keep the validator and the example files on the same release.
-const revision = "8c39a8d6fe873aee905bffb468f9eebbab523925";
-if (latest !== "v0.18.2") throw new Error("Pin the quickstart validator to a reviewed revision for " + latest);
+if (latest !== "v0.19.0") throw new Error("Pin the quickstart validator to a reviewed revision for " + latest);
 const version = latest.replace(/^v/, "");
 const schema = (slug: string) => `/schemas/${latest}/${slug}/`;
 const editor = (slug: string) => `# yaml-language-server: $schema=https://corpospec.com/schemas/${latest}/${slug}.schema.json`;

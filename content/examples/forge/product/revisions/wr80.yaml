@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/item-revision.schema.json
+id: product/revisions/wr80
+entity: entity/company
+product: product/wr80-ring
+sku: WR80
+revision: A
+name: WR80 ring
+kind: good
+unit: piece
+effective_from: "2026-01-01"

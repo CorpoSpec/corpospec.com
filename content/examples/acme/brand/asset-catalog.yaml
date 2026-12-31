@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/brand-asset-catalog.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/brand-asset-catalog.schema.json
 id: brand/asset-catalog
 assets:
   - slug: primary

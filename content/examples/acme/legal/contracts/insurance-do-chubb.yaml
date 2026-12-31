@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/contract.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/contract.schema.json
 id: legal/contracts/insurance-do-chubb
 type: insurance
 title: "Directors & Officers Liability Insurance — Chubb (Policy CHB-DO-2026-AC-9017)"

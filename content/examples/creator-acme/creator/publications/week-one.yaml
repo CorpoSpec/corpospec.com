@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/publication.schema.json
+id: creator/publications/week-one
+entity: entity/creator-acme
+outlet: creator/outlets/course-letter
+title: Choosing a first evaluation task
+format: newsletter
+work: creator/digital-products/agentic-os-cohort
+contributors:
+  - people/team/jamie-lee
+  - people/team/priya-venkat
+brand_uses:
+  - brand/uses/course-letter
+revenue_stream: creator/revenue-streams/course-revenue
+scheduled_for: "2026-06-01"
+published_on: "2026-06-02"
+measurements:
+  - name: Confirmed deliveries
+    period_start: "2026-06-02"
+    period_end: "2026-06-03"
+    value: { units: 78, scale: 0, unit: messages }
+    evidence: evidence/aggregates/week-one-deliveries

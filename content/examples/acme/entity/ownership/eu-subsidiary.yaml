@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/ownership-link.schema.json
+id: entity/ownership/eu-subsidiary
+entity: entity/acme-eu-gmbh
+holder: entity/acme-corp
+economic_bps: 10000
+voting_bps: 10000
+effective_from: "2025-09-18"

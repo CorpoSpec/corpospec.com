@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/execution.schema.json
+id: operations/executions/sleeves
+entity: entity/company
+kind: deliver
+location: operations/locations/dispatch
+item: product/revisions/m42
+order: market/orders/cedar-bend
+line: sleeves
+started_on: "2026-05-21"
+completed_on: "2026-05-21"
+operator: people/team/cal-mossby
+procedure: operations/sops/dispatch
+accepted: { units: 360, scale: 0, unit: piece }
+evidence:
+  - financials/subledger/invoices-issued/ff-0521

@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/company-model.schema.json
+id: governance/model
+as_of: "2026-10-06"
+pillars:
+  - pillar: entity
+    mode: maintained
+    owner: people/roles/owner
+    rationale: Identify the buyer of green coffee and the seller of roasted goods.
+    requirements:
+      - { schema: entity, minimum: 1, fields: [legal_name, jurisdiction, functional_currency] }
+  - pillar: financials
+    mode: maintained
+    owner: people/roles/owner
+    rationale: Compare stock and trade balances and record the cost of the drum roaster.
+    requirements:
+      - { schema: reconciliation, minimum: 2, fields: [expected_balance.amount, actual_balance.amount, reviewed_by] }
+      - { schema: fixed-asset, minimum: 1, fields: [acquisition_cost.amount, depreciation_method] }
+      - { schema: bank-transaction, minimum: 2, fields: [amount, currency] }
+  - pillar: people
+    mode: maintained
+    owner: people/roles/owner
+    rationale: Identify the team responsible for buying, roasting, shop sales and dispatch.
+    requirements:
+      - { schema: role, minimum: 4, fields: [title, responsibilities] }
+      - { schema: person, minimum: 4, fields: [role] }
+  - pillar: product
+    mode: maintained
+    owner: people/roles/head-roaster
+    rationale: Track both pack sizes within the same coffee family.
+    requirements:
+      - { schema: product-family, minimum: 1, fields: [name, members] }
+      - { schema: product, minimum: 2, fields: [name, stage] }
+  - pillar: market
+    mode: maintained
+    owner: people/roles/shop-lead
+    rationale: Retain separate terms for café and retail customers.
+    requirements:
+      - { schema: pricing-plan, minimum: 2, fields: [currency, billing_period] }
+      - { schema: customer, minimum: 1, fields: [display_name] }
+  - pillar: operations
+    mode: outsourced
+    owner: people/roles/dispatch-lead
+    provider: vendors/jetty-route
+    rationale: Jetty Route delivers the café orders. Keep handoff procedures, carrier reviews and an outage plan in house.
+    requirements:
+      - { schema: process-map, minimum: 1, fields: [owner, sop_refs] }
+      - { schema: sop, minimum: 3, fields: [name] }
+      - { schema: vendor-risk-assessment, minimum: 2, fields: [assessed_at] }
+      - { schema: business-continuity-plan, minimum: 1, fields: [dependencies.backup_arrangement, tests.objectives_met] }
+  - pillar: metrics
+    mode: maintained
+    owner: people/roles/head-roaster
+    rationale: Track definitions for packed yield, reserve bags and on-time crate delivery.
+    requirements:
+      - { schema: metric, minimum: 3, fields: [name, description] }
+  - pillar: governance
+    mode: maintained
+    owner: people/roles/owner
+    rationale: Keep holiday objectives and operating risks visible during the allocation review.
+    requirements:
+      - { schema: okr, minimum: 1, fields: [objectives.title] }
+      - { schema: risk-register, minimum: 1, fields: [risks.mitigation] }
+  - pillar: knowledge
+    mode: maintained
+    owner: people/roles/shop-lead
+    rationale: Retain the holiday preorder allocation decision.
+    requirements:
+      - { schema: meeting-record, minimum: 1, fields: [title, held_on] }
+  - pillar: legal
+    mode: maintained
+    owner: people/roles/owner
+    rationale: Preserve the approved supplier code.
+    requirements:
+      - { schema: policy-doc, minimum: 1, fields: [artefact_ref, approver] }
+  - pillar: sustainability
+    mode: maintained
+    owner: people/roles/owner
+    rationale: Connect supplier due diligence with the emissions inventory and disclosure.
+    requirements:
+      - { schema: supply-chain-due-diligence, minimum: 1 }
+      - { schema: emissions-inventory, minimum: 1, fields: [lines.activity] }
+      - { schema: sustainability-disclosure, minimum: 1, fields: [emission_inventory_refs] }
+  - pillar: integrations
+    mode: planned
+    rationale: Specify how to import shop reservations without double counting café orders.
+  - pillar: brand
+    mode: planned
+    rationale: Record approval for the labels on both pack sizes.
+  - pillar: privacy
+    mode: planned
+    rationale: Set retention periods for retail pickup details.
+  - pillar: creator
+    mode: not_applicable
+    rationale: This review covers coffee sales and delivery.

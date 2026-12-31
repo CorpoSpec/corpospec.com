@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/company-model.schema.json
+id: governance/model
+as_of: "2026-05-01"
+pillars:
+  - pillar: entity
+    mode: maintained
+    owner: people/roles/chair
+    rationale: Distinguish the trust and the organizations involved in the award and land access.
+    requirements:
+      - { schema: entity, minimum: 3, fields: [legal_name, jurisdiction] }
+  - pillar: financials
+    mode: maintained
+    owner: people/roles/treasurer
+    rationale: Trace the survey payment to a named account, approval and restricted use of funds.
+    requirements:
+      - { schema: cash-account, minimum: 1, fields: [registry, currency] }
+      - { schema: settlement, minimum: 1, fields: [statement_reference, bank_transaction, approval, obligation, amount.minor] }
+      - { schema: invoice-received, minimum: 3, fields: [lines.description, lines.total_net] }
+  - pillar: people
+    mode: maintained
+    owner: people/roles/coordinator
+    rationale: Identify the field team and keep the training for plot leaders available.
+    requirements:
+      - { schema: person, minimum: 4, fields: [role] }
+      - { schema: training-module, minimum: 1, fields: [description, duration_minutes] }
+  - pillar: product
+    mode: maintained
+    owner: people/roles/director
+    rationale: Describe restoration and survey work as initiatives with milestones and budgets.
+    requirements:
+      - { schema: roadmap-initiative, minimum: 2, fields: [owner, budget_amount, milestones.target_date] }
+  - pillar: market
+    mode: not_applicable
+    rationale: This review covers a grant-funded project. The award and access terms sit with the agreements.
+  - pillar: operations
+    mode: maintained
+    owner: people/roles/director
+    rationale: Identify the suppliers and document how to close a field shift and check grant bills.
+    requirements:
+      - { schema: vendor, minimum: 3, fields: [category, internal_owner] }
+      - { schema: sop, minimum: 2, fields: [name, effective_from] }
+  - pillar: metrics
+    mode: maintained
+    owner: people/roles/treasurer
+    rationale: Keep separate definitions for acreage, cost per acre, volunteer time and award use.
+    requirements:
+      - { schema: metric, minimum: 4, fields: [name, description] }
+  - pillar: governance
+    mode: maintained
+    owner: people/roles/chair
+    rationale: Record who served as trustee and who could authorize the survey payment.
+    requirements:
+      - { schema: board, minimum: 1, fields: [members.person, members.role] }
+      - { schema: delegation, minimum: 1, fields: [grantor, delegate] }
+      - { schema: approval-decision, minimum: 1, fields: [subject, decided_by, requested_by] }
+  - pillar: knowledge
+    mode: maintained
+    owner: people/roles/chair
+    rationale: Keep the first-quarter award review available to trustees.
+    requirements:
+      - { schema: meeting-record, minimum: 1, fields: [title, held_on] }
+  - pillar: legal
+    mode: maintained
+    owner: people/roles/director
+    rationale: Preserve land access terms and the amount reserved for independent monitoring.
+    requirements:
+      - { schema: contract, minimum: 2, fields: [counterparty, effective_date] }
+      - { schema: agreement-obligation, minimum: 1, fields: [owner, agreement, due_on, spending_limit.minor] }
+  - pillar: sustainability
+    mode: maintained
+    owner: people/roles/director
+    rationale: Record the measured planting area, method and evidence. Survival needs a later survey.
+    requirements:
+      - { schema: impact-observation, minimum: 1, fields: [boundary, method, evidence, value.units, target.value.units] }
+      - { schema: sustainability-disclosure, minimum: 1, fields: [framework] }
+      - { schema: emissions-inventory, minimum: 1, fields: [lines.activity] }
+  - pillar: integrations
+    mode: planned
+    rationale: Define a repeatable import of survey measurements.
+  - pillar: brand
+    mode: planned
+    rationale: Record permissions for acknowledgements of the funding partner.
+  - pillar: privacy
+    mode: planned
+    rationale: Review retention of volunteer contact and training information.
+  - pillar: creator
+    mode: not_applicable
+    rationale: The trust reports restoration results to its partners through project disclosures.

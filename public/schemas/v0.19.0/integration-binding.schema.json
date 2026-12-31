@@ -1,0 +1,83 @@
+{
+  "$defs": {
+    "BindingDirection": {
+      "description": "One direction of an exchange with an external system.",
+      "enum": [
+        "import",
+        "export"
+      ],
+      "type": "string"
+    },
+    "PathRef": {
+      "description": "Path-based cross-reference relative to .corpospec/ root.\nPattern: `^[a-z0-9_-]+(/[a-z0-9_.-]+)+$`",
+      "pattern": "^[a-z0-9_-]+(/[a-z0-9_.-]+)+$",
+      "type": "string"
+    }
+  },
+  "$id": "https://corpospec.com/schemas/v0.19.0/integration-binding.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A scoped external dataset, natural key and local target. Contains no credentials.",
+  "properties": {
+    "account": {
+      "description": "Non-secret local alias, scoped to this integration.",
+      "type": "string"
+    },
+    "dataset": {
+      "type": "string"
+    },
+    "direction": {
+      "$ref": "#/$defs/BindingDirection"
+    },
+    "entity": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "entity"
+      ]
+    },
+    "id": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "self"
+      ]
+    },
+    "integration": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "integration"
+      ]
+    },
+    "key_fields": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "owner": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "person",
+        "role"
+      ]
+    },
+    "target_schema": {
+      "description": "Canonical schema slug of each receipt record.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "entity",
+    "integration",
+    "direction",
+    "account",
+    "dataset",
+    "key_fields",
+    "target_schema",
+    "owner"
+  ],
+  "title": "IntegrationBinding",
+  "type": "object",
+  "x-corpospec-pillar": "integrations"
+}

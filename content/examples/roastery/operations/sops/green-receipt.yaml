@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/sop.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/sop.schema.json
 id: operations/sops/green-receipt
 entity: entity/company
 name: Receive and count green coffee

@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/execution.schema.json
+id: operations/executions/club
+entity: entity/company
+kind: deliver
+location: operations/locations/pool
+item: product/revisions/junior
+order: market/orders/club
+line: junior
+started_on: "2026-03-28"
+completed_on: "2026-05-16"
+operator: people/team/mara-bay
+procedure: operations/sops/open-lane
+accepted: { units: 5, scale: 0, unit: place }
+evidence:
+  - knowledge/meetings/2026-05-18-term-close
+  - financials/subledger/invoices-issued/spring-learning-club

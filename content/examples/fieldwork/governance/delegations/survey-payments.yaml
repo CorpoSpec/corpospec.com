@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/delegation.schema.json
+id: governance/delegations/survey-payments
+entity: entity/fieldwork
+grantor: people/team/miri
+delegate: people/team/tomas
+action: disbursement
+account: financials/cash-accounts/restoration
+obligation: legal/agreements/obligations/springwater-monitoring
+limit: { minor: 750000, currency: USD, scale: 2 }
+effective_from: "2026-01-01"
+effective_through: "2026-12-31"

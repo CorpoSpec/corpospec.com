@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bank-transaction.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/bank-transaction.schema.json
 id: financials/subledger/bank-transactions/sightline
 bank_account: financials/bank-accounts
 booking_date: "2026-02-17"
