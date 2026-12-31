@@ -102,9 +102,10 @@ exact copies of the published files in `dist/`. `pnpm seo` checks the sitemap, c
 structured data, social cards and inline styles across the build. `pnpm lighthouse`
 starts a temporary loopback server. A disposable Chrome profile checks that both
 fonts load without a network transfer on a return visit after clearing the HTTP
-cache. A browser test exercises the cash forecast with the keyboard and switches
-between the Atlas scenarios with scripts disabled. Lighthouse then audits fifteen representative pages on mobile and desktop,
-each in a fresh browser profile. Set `CHROME_PATH` if Chrome is not detected.
+cache. Browser tests cover touch and keyboard use of shared cash forecasts,
+Atlas scenarios with scripts disabled, record ID search, field filters and
+explorer navigation. Lighthouse then audits the [representative pages](.github/lighthouse.py)
+on mobile and desktop, each in a fresh browser profile. Set `CHROME_PATH` if Chrome is not detected.
 The GitHub Actions summary shows every score, total blocking time and largest
 contentful paint.
 

@@ -1,0 +1,27 @@
+---
+import type { RelationEdge } from "../lib/schemas.ts";
+
+interface Props {
+  edges: RelationEdge[];
+  base: string;
+  published: boolean;
+  fieldLink: (from: string, field: string) => string;
+}
+
+// Scope styles on the containing list, once, instead of every nested link.
+const { edges, base, published, fieldLink } = Astro.props;
+---
+
+{edges.map(({ from, to, label }) => (
+  <div class="edge">
+    <div>
+      <a href={base + from + "/"}>{from}</a>
+      <span class="mono">
+        {published ? label?.split(", ").map((field, index) =>
+          <Fragment>{index > 0 ? ", " : ""}<a href={fieldLink(from, field)}>{field}</a></Fragment>
+        ) : label}
+      </span>
+    </div>
+    <a href={base + to + "/"}>{to}</a>
+  </div>
+))}

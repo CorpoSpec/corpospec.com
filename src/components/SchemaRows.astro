@@ -1,0 +1,71 @@
+---
+import type { SearchRow } from "../lib/search.ts";
+
+interface Props {
+  rows: SearchRow[];
+  base: string;
+}
+
+const { rows, base } = Astro.props;
+---
+
+<ul class="schema-rows">
+  {rows.map(row => (
+    <li data-fields={row.fields.join(" ")}>
+      <div class="name">
+        <a href={base + row.slug + "/"}>{row.title}</a>
+        <span class="mono">{row.slug}</span>
+      </div>
+      <div class="description">{row.summary}</div>
+      <span class="metadata" title={`${row.required} required`}>{row.fields.length} {row.fields.length === 1 ? "field" : "fields"}</span>
+    </li>
+  ))}
+</ul>
+
+{/* Scope the list once to avoid extra attributes on each field and link. */}
+<style is:global>
+  .schema-rows { border-radius: var(--radius); border: 1px solid var(--rule); background: var(--surface); padding: 0; list-style: none; overflow: hidden; }
+  .schema-rows li {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(150px, 25%) minmax(0, 1fr) 92px;
+    gap: clamp(16px, 3vw, 38px);
+    align-items: center;
+    padding: 16px 20px;
+    overflow-wrap: anywhere;
+  }
+  .schema-rows li:not([hidden]) ~ li { border-top: 1px solid var(--rule-soft); }
+  .schema-rows .name { display: grid; gap: 4px; }
+  .schema-rows .name a { color: var(--ink); font-size: 15px; font-weight: 620; line-height: 1.38; letter-spacing: -.025em; }
+  .schema-rows .name a::after { content: ""; position: absolute; inset: 0; }
+  .schema-rows .name a:focus-visible { outline-offset: 2px; }
+  .schema-rows .name a:hover { text-decoration: none; }
+  .schema-rows .name .mono { color: var(--muted); font-size: 12px; line-height: 1.45; }
+  .schema-rows .description { color: var(--ink-soft); font-size: 14px; line-height: 1.52; }
+  .schema-rows .description .field { position: relative; display: block; width: fit-content; margin-top: 5px; font: 12px/1.5 var(--font-mono); text-decoration: underline dotted; }
+  .schema-rows .description .field:hover { text-decoration: underline; }
+  .schema-rows .metadata { display: flex; align-items: center; justify-content: end; gap: 12px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .schema-rows .metadata::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    margin-inline: 3px 6px;
+    border: solid currentColor;
+    border-width: 1.25px 1.25px 0 0;
+    transform: rotate(45deg);
+  }
+  .schema-rows li:is(:hover, :focus-within) { background: color-mix(in srgb, var(--accent-soft) 46%, var(--surface)); }
+  .schema-rows li:is(:hover, :focus-within) .name a,
+  .schema-rows li:is(:hover, :focus-within) .metadata::after { color: var(--accent-ink); }
+
+  @media (max-width: 960px) {
+    .schema-rows li { grid-template-columns: minmax(0, 1fr) auto; gap: 7px 12px; padding: 15px; }
+    .schema-rows .name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 10px; }
+    .schema-rows .description { grid-row: 2; grid-column: 1 / -1; }
+    .schema-rows .metadata { gap: 6px; }
+  }
+  @media (max-width: 520px) {
+    .schema-rows .name { display: grid; }
+    .schema-rows .metadata { align-self: start; font-size: 12px; }
+  }
+</style>
