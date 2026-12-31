@@ -11,7 +11,7 @@ const pairs: Record<string, [number, number]> = {
 export function exampleGraph(company: typeof examples[number]) {
   const paths = new Map(company.files.map(({ path }, i) => [path, i]));
   const files: RecordNode[] = company.files.map(file => [
-    file.path, file.href, file.schema?.slug ?? null,
+    file.path, file.schema?.slug ?? null,
     connections(company, file).outgoing.map(link => [paths.get(link.file.path)!, link.fields]),
   ]);
   const [a, b] = pairs[company.id];
@@ -20,5 +20,5 @@ export function exampleGraph(company: typeof examples[number]) {
   if (!route(graph(files), start, end, false)?.length) {
     throw new Error("Check the suggested record route for " + company.id);
   }
-  return { files, defaults: [start, end] as [number, number] };
+  return { companyId: company.id, files, defaults: [start, end] as [number, number] };
 }

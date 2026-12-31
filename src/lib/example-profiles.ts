@@ -93,3 +93,9 @@ export const profiles: Profile[] = [
 export function exampleHref(id: string) {
   return id === "acme" ? "/example/" : `/example/${id}/`;
 }
+
+// Use the same URL for server-rendered records and the interactive route.
+export function exampleFileHref(id: string, path: string) {
+  if (path === "manifest.yaml") return exampleHref(id);
+  return `/example/${id}/${path.replace(/\.(yaml|md)$/, "")}/`;
+}

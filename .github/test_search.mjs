@@ -139,6 +139,25 @@ try {
   await page.waitForSelector("#record-links [data-empty][hidden]");
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 
+  // Browsing a company should not build two hidden lists of every file.
+  await page.goto(origin + "/example/");
+  const optionCount = () => page.$$eval("#trace option", options => options.length);
+  assert.equal(await optionCount(), 0);
+  const toggle = async () => {
+    await page.focus("#trace summary");
+    await page.keyboard.press("Enter");
+  };
+  await toggle();
+  await page.waitForSelector("#trace[open] ol li a");
+  const size = await optionCount();
+  assert.ok(size > 0);
+  await page.tap("#trace .swap");
+  const swapped = await page.$eval("#trace .copy", button => button.dataset.copy);
+  await toggle();
+  await toggle();
+  assert.equal(await optionCount(), size);
+  assert.equal(await page.$eval("#trace .copy", button => button.dataset.copy), swapped);
+
   // Open a record away from the tour. The employer ID differs from the
   // literal filename used for sharing. Both must open the same company.
   await page.goto(origin + "/example/acme/people/team/alex-chen/#files");

@@ -1,7 +1,9 @@
-import { graph, initialRoute, route, routeQuery, type RecordNode } from "./record-route.ts";
+import { graph, initialRoute, route, routeQuery } from "./record-route.ts";
+import type { exampleGraph } from "./example-graph.ts";
+import { exampleFileHref } from "./example-profiles.ts";
 
 export function activateRoute(box: HTMLDetailsElement) {
-  const { files, defaults }: { files: RecordNode[]; defaults: [number, number] } =
+  const { files, defaults, companyId }: ReturnType<typeof exampleGraph> =
     JSON.parse(box.querySelector("#trace-data")!.textContent!);
   const links = graph(files);
   const choices = Array.from(box.querySelectorAll<HTMLElement>(".choice"), root => ({
@@ -18,7 +20,7 @@ export function activateRoute(box: HTMLDetailsElement) {
   const outcome = box.querySelector<HTMLElement>(".outcome")!;
 
   const aliases: Record<string, string> = JSON.parse(document.getElementById("file-tree")?.dataset.aliases ?? "{}");
-  const optionNames = files.map(([path, , slug]) => {
+  const optionNames = files.map(([path, slug]) => {
     const name = aliases[path] ?? path.split("/").pop()!.replace(/\.(yaml|md)$/, "");
     return name + " · " + (slug ?? "local file");
   });
@@ -33,7 +35,7 @@ export function activateRoute(box: HTMLDetailsElement) {
     const query = filter.value.trim().toLowerCase().replace(/^\.corpospec\//, "");
     const terms = query.split(/\s+/);
     const list = document.createDocumentFragment();
-    for (const [i, [path, , slug]] of files.entries()) {
+    for (const [i, [path, slug]] of files.entries()) {
       const id = aliases[path] ?? path.replace(/\.(yaml|md)$/, "");
       const key = (path + " " + id + " " + (slug ?? "local")).toLowerCase();
       if (!terms.every(term => key.includes(term))) continue;
@@ -67,7 +69,7 @@ export function activateRoute(box: HTMLDetailsElement) {
       outcome.textContent = "Select a file at each end to show a path.";
       return;
     }
-    if (!files[start][2] || !files[end][2]) {
+    if (!files[start][1] || !files[end][1]) {
       outcome.textContent = "A selected file has no registered schema. Choose two registered records.";
       return;
     }
@@ -87,14 +89,14 @@ export function activateRoute(box: HTMLDetailsElement) {
       " across " + (path.length + 1) + " records" + (reversed ? " · " + reversed + " followed backwards" : "");
     const nodes = [start, ...path.map(step => step.target)];
     for (const [i, index] of nodes.entries()) {
-      const [name, href, slug] = files[index];
+      const [name, slug] = files[index];
       const row = document.createElement("li");
       const node = document.createElement("div");
       node.className = "node";
       node.dataset.step = String(i + 1);
       const link = document.createElement("a");
       link.textContent = name;
-      link.href = href + "#files";
+      link.href = exampleFileHref(companyId, name) + "#files";
       const type = document.createElement("span");
       type.textContent = slug;
       node.append(link, type);
