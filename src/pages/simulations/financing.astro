@@ -28,7 +28,7 @@ const original = financing.find(row => row.shares === consolidation.recorded_iss
     <div class="pair"><dt>Existing shares</dt><dd>{original.opening_shares.toLocaleString("en-US")}</dd></div>
     <div class="pair"><dt>Price per share</dt><dd>{money(original.price_per_share)}</dd></div>
     <div class="pair"><dt>Issue fee</dt><dd>{money(original.issue_fee)}</dd></div>
-    <div class="pair"><dt>Pre-money valuation</dt><dd>{money(original.pre_money)}</dd></div>
+    <div class="pair"><dt>Value before funding</dt><dd>{money(original.pre_money)}</dd></div>
     <div class="pair"><dt>Founders before issue</dt><dd>90%</dd></div>
   </dl>
 
@@ -38,7 +38,7 @@ const original = financing.find(row => row.shares === consolidation.recorded_iss
         <h3 class="fallback-title">{issue.shares.toLocaleString("en-US")} new shares</h3>
         <div class="pair">
           <p class="stat">Cash raised after fees<strong>{money(issue.shares * issue.price_per_share - issue.issue_fee)}</strong></p>
-          <p class="stat secondary">Post-money valuation<strong>{money(issue.post_money)}</strong></p>
+          <p class="stat secondary">Value after funding<strong>{money(issue.post_money)}</strong></p>
         </div>
         <div class="ownership">
           <div class="ring" aria-hidden="true" style={`--founders:${percent(issue.founders_bps)}; --investor:${percent(issue.investor_bps)}`}>

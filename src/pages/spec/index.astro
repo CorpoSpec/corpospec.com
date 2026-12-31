@@ -11,7 +11,7 @@ const groups = listSlugsByPillar(latest).filter(group => group.pillar.id !== "ro
 const sections = [
   { id: "company-as-code", label: "Company as Code" },
   { id: "repository-layout", label: "Repository layout" },
-  { id: "pathref", label: "PathRef" },
+  { id: "pathref", label: "Links between records" },
   { id: "decisions", label: "Decision records" },
   { id: "pillars", label: "Pillars" },
   { id: "validation", label: "Validation" },
@@ -36,7 +36,7 @@ const required = readSchema(latest, "bdr")?.required;
 
 <DocsLayout
   title="Specification"
-  description="CorpoSpec defines how to store company records in Git, link them by ID and check them against versioned JSON Schemas."
+  description="CorpoSpec defines where company records belong and how they link. The validator uses each file’s path to select a JSON Schema that describes its fields."
   active="spec"
   sections={sections}
 >
@@ -77,6 +77,7 @@ const required = readSchema(latest, "bdr")?.required;
       one part of the business.
     </p>
     <p>
+      A schema describes the fields and rules for one type of record.
       The reference validator uses a file’s path to select its schema.
       Open an ACME file below or inspect the corresponding schema in {latest}.
       The <a href="/agents/">agent guide</a> shows how to retrieve the raw records and their schemas.
@@ -107,7 +108,7 @@ const required = readSchema(latest, "bdr")?.required;
   </section>
 
   <section id="pathref">
-    <h2>PathRef</h2>
+    <h2>How records link to each other</h2>
     <p>
       A PathRef identifies another record by ID or by its path relative to
       <code>.corpospec/</code>. For example, Alex’s employer is
@@ -158,6 +159,10 @@ employer: entity/acme-corp`}
       {required?.map(field => <li><code>{field}</code></li>)}
     </ul>
     <p>
+      The <code>decision_makers</code> field accepts a list of strings. Our guide uses person IDs
+      so readers can find each person. Check these IDs against the team records yourself.
+    </p>
+    <p>
       Give the decision a title and explain the problem, options and outcome
       under separate headings. Follow the <a href="/guide/#decision">copyable template</a>
       or read <a href="/example/acme/governance/decisions/0001-entity-formation/#files">ACME’s formation decision</a>.
@@ -204,10 +209,9 @@ employer: entity/acme-corp`}
   <section id="validation">
     <h2>Validation</h2>
     <p>
-      A JSON Schema Draft 2020-12 validator checks one parsed document at a time.
-      The <a href="https://github.com/CorpoSpec/corpospec">reference validator</a>
-      also checks links across files, consistency between pillars and the structure
-      of decision records.
+      A JSON Schema validator can check the fields in one record.
+      The <a href="https://github.com/CorpoSpec/corpospec">CorpoSpec validator</a>
+      also checks links between records, consistency across business areas and the structure of Markdown decisions.
     </p>
     <p>
       <a href="/guide/#validate">Install the validator</a> and run this command
@@ -220,6 +224,11 @@ employer: entity/acme-corp`}
       rerun the check. Warnings and suggestions about missing records can accompany
       a successful result.
     </p>
+    <p>
+      A YAML file at an unrecognized path can pass without a schema check.
+      <a href="/agents/#paths">Check which schema the path selects</a>.
+      A reviewer still needs to confirm who approved a decision and whether it applies today.
+    </p>
     <h3>Matching versions</h3>
     <p>
       The validator uses its built-in schemas. Setting <code>corpospec_version</code>
@@ -231,8 +240,13 @@ employer: entity/acme-corp`}
       Each <a href="/schemas/">published version</a> has immutable schema URLs.
       Review the changed fields, update <code>corpospec_version</code> and align
       your editor’s schema URLs before validating the upgrade. The independent
-      <code>schema_version</code> tracks changes to your repository’s content shape.
+      <code>schema_version</code> tracks changes to your own data format.
       Increment it when consumers must re-read the full repository.
+    </p>
+    <p>
+      Need a field that other companies could use?
+      <a href="https://github.com/CorpoSpec/corpospec/blob/main/CONTRIBUTING.md#changing-a-schema">Propose a schema change</a>
+      in the public standard using fictional data.
     </p>
   </section>
 </DocsLayout>

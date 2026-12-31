@@ -8,7 +8,7 @@ import { latestVersion, readSchema } from "../../lib/schemas.ts";
 
 const latest = latestVersion();
 // Keep the validator and the example files on the same release.
-const revision = "5766a2cf4610cf799feb849760b232f2dcc3701b";
+const revision = "8c39a8d6fe873aee905bffb468f9eebbab523925";
 if (latest !== "v0.18.2") throw new Error("Pin the quickstart validator to a reviewed revision for " + latest);
 const version = latest.replace(/^v/, "");
 const schema = (slug: string) => `/schemas/${latest}/${slug}/`;
@@ -18,14 +18,14 @@ const files = [
   {
     id: "manifest",
     label: "Manifest",
-    heading: "Declare the repository",
+    heading: "Name the company and the standard version",
     path: ".corpospec/manifest.yaml",
     slug: "manifest",
     lang: "yaml",
     code: `${editor("manifest")}
 corpospec_version: "${version}"
 schema_version: "1.0.0"
-company_id: acme
+company_id: acme-corp
 created: "2026-04-01"
 pillars:
   - entity
@@ -40,9 +40,9 @@ pillars:
     slug: "entity",
     lang: "yaml",
     code: `${editor("entity")}
-id: entity/acme
+id: entity/acme-corp
 type: corporation
-legal_name: "ACME Corporation, Inc."
+legal_name: "Acme Corp, Inc."
 jurisdiction: US
 functional_currency: USD
 status: active`,
@@ -51,18 +51,18 @@ status: active`,
     id: "person",
     label: "Team member",
     heading: "Link a team member",
-    path: ".corpospec/people/team/alex.yaml",
+    path: ".corpospec/people/team/alex-chen.yaml",
     slug: "person",
     lang: "yaml",
     code: `${editor("person")}
-id: people/team/alex
+id: people/team/alex-chen
 type: Person
 name:
   given: Alex
   family: Chen
   full: Alex Chen
-email: alex@acme.example
-employer: entity/acme
+email: alex@acme-corp.example.com
+employer: entity/acme-corp
 status: active`,
   },
   {
@@ -77,7 +77,7 @@ id: governance/decisions/0001-adopt-corpospec
 status: accepted
 date: "2026-04-21"
 decision_makers:
-  - people/team/alex
+  - people/team/alex-chen
 pillars:
   - governance
 risk_level: low
@@ -131,22 +131,21 @@ EOF_FILE`).join("\n")}
 ---
 
 <DocsLayout
-  title="Your first repository"
-  description="Describe a fictional company in four files. Link Alex Chen to ACME, record a decision and check how the files fit together."
+  title="Your first four company records"
+  description="Who decided to adopt CorpoSpec, and where do they work? Create four files, follow the links to Alex Chen and ACME, then test what happens when a link breaks."
   active="guide"
   sections={sections}
 >
   <section id="setup">
-    <h2>Set up the directory</h2>
+    <h2>Choose how to start</h2>
     <p>
-      Who can confirm a company decision? In this example the decision points to Alex’s record,
-      and Alex’s record points to the company. These links let a colleague or an agent
-      <a href="/why/#evidence">trace the evidence</a> without searching for names in meeting notes.
+      <strong>Just exploring?</strong> <a href="/agents/#review">Follow three linked records in your browser</a>
+      or <a href="/#sales">see how a sales team checks a product claim</a>. Both examples work without installing anything.
     </p>
     <p>
-      Start in an empty Git repository. This walkthrough uses fictional data,
-      a POSIX shell and a text editor. You’ll need Rust and Cargo for
-      <a href="#validate">validation</a>.
+      <strong>Ready to build?</strong> Start in an empty Git repository with a text editor and a POSIX shell such as Bash.
+      You’ll need Rust and Cargo for <a href="#validate">validation</a>.
+      This exercise uses the same company and person IDs as <a href="/example/">ACME</a>, with a separate fictional decision.
     </p>
     <details class="shortcut">
       <summary>
@@ -154,15 +153,14 @@ EOF_FILE`).join("\n")}
         Create all four files with one script
       </summary>
       <p>
-        Run this script <strong>instead of the manual steps below</strong>. It creates the directories
-        and writes all four files. If <code>.corpospec/</code> exists, it stops.
-        Next, <a href="#validate">validate the repository</a>.
+        Run the script once, then skip to <a href="#validate">validation</a>.
+        It creates the directories and writes all four files. It stops if <code>.corpospec/</code> already exists.
       </p>
       <DocsCode label="Setup script" code={script} lang="bash" />
     </details>
     <p>
-      Create the directories below, then save each example at the path above its code.
-      Each top-level directory groups records about one business area, called a <a href="/spec/#pillars">pillar</a>.
+      <strong>To create the files by hand,</strong> run these two commands and save each example at the path shown above it.
+      Each top-level folder in this example covers one business area, called a <a href="/spec/#pillars">pillar</a>.
     </p>
     <DocsCode label="Terminal" code={directories} lang="bash" />
   </section>
@@ -172,22 +170,21 @@ EOF_FILE`).join("\n")}
       <h2>{file.heading}</h2>
       {file.id === "manifest" && (
         <p>
-          The manifest names the company and lists its pillars. Use <code>corpospec_version</code>
-          for the standard and <code>schema_version</code> for your own content shape.
+          The manifest identifies the company and lists its business areas. Use <code>corpospec_version</code>
+          for the standard and <code>schema_version</code> for your own data format.
           The first line helps a compatible editor check fields against the manifest schema.
         </p>
       )}
       {file.id === "company" && (
         <p>
-          Give the company a stable ID. Here <code>entity/acme</code> uses
-          the company ID from the manifest. Use a two-letter country code
-          for the jurisdiction and a three-letter currency code.
+          The manifest calls the company <code>acme-corp</code>. This file gives its record the ID
+          <code>entity/acme-corp</code>. Other records use that full ID to link to the company.
         </p>
       )}
       {file.id === "person" && (
         <p>
-          Alex Chen works for ACME. The <code>employer</code> field points to
-          the company ID with a <a href="/spec/#pathref">PathRef</a>. If ACME
+          Alex Chen works for ACME. The <code>employer</code> field links to
+          the company record. CorpoSpec calls this link a <a href="/spec/#pathref">PathRef</a>. If ACME
           changes its legal name, you only update the company file.
         </p>
       )}
@@ -195,7 +192,7 @@ EOF_FILE`).join("\n")}
         <p>
           Alex decides how to document future decisions. Save this Business
           Decision Record (BDR) as Markdown, starting with <code>---</code>.
-          The YAML at the top identifies Alex. The body explains the choice.
+          The YAML at the top lists Alex’s ID in <code>decision_makers</code>. The body explains the choice.
         </p>
       )}
       <DocsCode label={file.path} code={file.code} lang={file.lang} />
@@ -231,7 +228,12 @@ EOF_FILE`).join("\n")}
     </div>
     <p>
       Try changing Alex’s employer to <code>entity/missing</code> and run the check again.
-      The reference check will flag the missing company. Restore <code>entity/acme</code> and rerun it.
+      The validator will flag the missing company. Restore <code>entity/acme-corp</code> and run the check again.
+    </p>
+    <p>
+      A valid link tells you Alex’s employer record exists. A reviewer still needs to
+      <a href="/why/#evidence">check the evidence</a> that Alex made the decision.
+      The validator can also skip schema checks for YAML paths it doesn’t recognize.
     </p>
     <p>
       A version warning means the validator and manifest differ.
@@ -259,8 +261,8 @@ EOF_FILE`).join("\n")}
       ))}
     </div>
     <p>
-      To test how a change in capacity affects deliveries,
-      <a href="/guide/flows/">run a value flow</a> with the Rust CLI.
+      To see how extra work hours affect deliveries,
+      <a href="/guide/flows/">compare production schedules</a> with the command-line tool.
       To check which records support a renewal, follow the <a href="/guide/lifecycle/">lifecycle guide</a>.
     </p>
     <p>

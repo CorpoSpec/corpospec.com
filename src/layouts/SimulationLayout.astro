@@ -27,8 +27,13 @@ const repo = data.repository;
   <div class="sim">
     <header class="sim-head">
       <h1>Financial simulations</h1>
-      <a class="btn btn--ghost" href="/simulations/data.json"><Icon name="code" /> Scenario data</a>
+      <a class="btn btn--ghost" href="/simulations/data.json"><Icon name="code" /> Scenario data (JSON)</a>
     </header>
+    <p class="sim-intro">
+      {model === "consolidation"
+        ? "These fictional accounts use Atlas’s two-million-share issue and Launch plan. Trying other options leaves these figures unchanged."
+        : "Change an assumption and compare the results. The CorpoSpec command-line tool calculated each scenario from fictional company records."}
+    </p>
     <nav aria-label="Financial simulations" class="sim-nav">
       {Object.entries(models).map(([id, item]) => (
         <a href={item.path} aria-current={id === model ? "page" : undefined}>
@@ -54,8 +59,8 @@ const repo = data.repository;
       <section>
         <h2>Reproduce the numbers</h2>
         <p>
-          These are fictional examples. Each option shows results from the CorpoSpec CLI.
-          <a href="/guide/close/#run">Build the same version</a> and run this from the repository root.
+          <a href="/guide/close/#run">Build the same version of the CorpoSpec command-line tool</a>.
+          Run this command from the top folder of the repository.
         </p>
         <slot name="instructions" />
         <div class="sim-command">

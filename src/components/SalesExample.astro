@@ -5,8 +5,11 @@ import Icon from "./Icon.astro";
 
 const acme = examples.find(company => company.id === "acme")!;
 const file = acme.byPath.get("product/features/templates")!;
+const campaign = acme.byPath.get("market/campaigns/product-launch-q2")!;
+const plan = load(campaign.source);
 const feature = load(file.source);
-if (!feature || typeof feature !== "object" || !("status" in feature) || feature.status !== "in-progress"
+if (!plan || typeof plan !== "object" || !("status" in plan) || plan.status !== "planned"
+    || !feature || typeof feature !== "object" || !("status" in feature) || feature.status !== "in-progress"
     || !("name" in feature) || feature.name !== "AI Templates") {
   throw new Error("Review the homepage sales example against the current feature record");
 }
@@ -18,21 +21,27 @@ const states = [
 
 <div class="sales-example">
   <div class="head">
-    <span class="eyebrow">ACME · Sales example</span>
+    <span class="eyebrow">ACME · Fictional example</span>
     <div class="switch js-only" role="group" aria-label="Compare product availability">
       {states.map(({ label }, i) => <button type="button" aria-pressed={i === 0}>{label}</button>)}
     </div>
+  </div>
+  <div class="record plan">
+    <a href={campaign.href + "#files"}><Icon name="market" size={19} />Launch campaign<Icon name="arrow-up-right" size={15} /></a>
+    <code>status: <b>{plan.status}</b></code>
   </div>
   <div class="answers" aria-live="polite" aria-atomic="true">
     {states.map(({ label, status, draft }, i) => (
       <div class:list={["answer", { selected: i === 0 }]}>
         <noscript><strong>{label}</strong></noscript>
         <div class="record">
-          <a href={file.href + "#files"}><Icon name="product" size={19} />{feature.name}<Icon name="arrow-up-right" size={15} /></a>
+          {i === 0
+            ? <a href={file.href + "#files"}><Icon name="product" size={19} />{feature.name}<Icon name="arrow-up-right" size={15} /></a>
+            : <span><Icon name="product" size={19} />{feature.name} (what if)</span>}
           <code>status: <b>{status}</b></code>
         </div>
         <div class="draft">
-          <span class="eyebrow"><Icon name="mail" size={16} />{i === 0 ? "Agent’s draft" : "Hypothetical draft"}</span>
+          <span class="eyebrow"><Icon name="mail" size={16} />{i === 0 ? "Example reply" : "Reply if released"}</span>
           <p>“{draft}”</p>
         </div>
       </div>
@@ -57,7 +66,7 @@ const states = [
     box-shadow: var(--shadow);
     overflow: hidden;
   }
-  .head, .record, .record a { display: flex; align-items: center; gap: 10px; }
+  .head, .record, .record a, .record span { display: flex; align-items: center; gap: 10px; }
   .head, .record { flex-wrap: wrap; justify-content: space-between; }
   .head { background: var(--paper-alt); border-bottom: 1px solid var(--rule); padding: 14px 20px; }
   .eyebrow { font-size: 11px; }
@@ -69,8 +78,9 @@ const states = [
   :global(.js) .answers { display: grid; }
   :global(.js) .answer { grid-area: 1 / 1; }
   :global(.js) .answer:not(.selected) { visibility: hidden; }
-  .record { padding: 20px 0; border-bottom: 1px solid var(--rule); }
-  .record a { font-weight: 600; font-size: 15px; }
+  .record { padding: 14px 0; border-bottom: 1px solid var(--rule); }
+  .record a, .record span { font-weight: 600; font-size: 15px; }
+  .plan { margin-inline: clamp(16px, 2vw, 26px); }
   code { padding: 4px 8px; font-size: 13px; }
   code b { color: var(--accent-ink); font-weight: 550; }
   .answer + .answer code b { color: var(--positive); }
