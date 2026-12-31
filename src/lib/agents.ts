@@ -75,6 +75,7 @@ export function agentCatalog() {
     docs: {
       why: absolute("/why/"),
       agents: absolute("/agents/"),
+      verification_example: absolute("/agents/verify-forge.mjs"),
       review_skill: absolute("/skills/corpospec-review/SKILL.md"),
       quickstart: absolute("/guide/"),
       pillars: absolute("/guide/pillars/"),
