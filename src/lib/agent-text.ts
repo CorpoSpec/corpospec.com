@@ -112,7 +112,8 @@ Each link in references or local_references gives a target path and the source f
 
 - Use references for records with published schemas. In [ACME’s leave ledger](${rawExampleUrl("acme", "people/leave/alex-chen-2026.yaml")}), follow person to [Alex’s team record](${rawExampleUrl("acme", "people/team/alex-chen.yaml")}).
 - Use local_references for files without a published schema. The ledger’s policy field points to [ACME’s leave policy](${rawExampleUrl("acme", "people/policies/flexible-leave.yaml")}). Its index entry has a null schema_url.
-- Use artifact_fields to find pointers to supporting material. Read the evidence field in [ACME’s wordmark record](${rawExampleUrl("acme", "brand/uses/launch-wordmark.yaml")}) and inspect the file it names separately.
+- Use artifact_fields to find supporting material. Match the field’s value exactly to files[].path in the same index. For example, milestones[1].evidence_ref in [ACME’s roadmap](${rawExampleUrl("acme", "product/roadmap/run-creation-reliability.yaml")}) names the [server 1.8.0 release record](${rawExampleUrl("acme", "operations/releases/server-1-8-0.yaml")}). Fetch the matching entry’s url and check the claim against its contents.
+- If there is no match, report the gap. Never build a download URL from a field value. The evidence field in [ACME’s wordmark record](${rawExampleUrl("acme", "brand/uses/launch-wordmark.yaml")}) names an SVG outside the index. Cite what the approval says and state that you could not inspect the image.
 
 Each tour starts with a question, a summary answer and a limit on what the files establish. Check the original value at the one-based source line and indexed field in each step. An outgoing reference is on the current record. An incoming reference is on the next one. A comparison invites you to inspect two records with no direct typed link.
 

@@ -55,18 +55,21 @@ const total = outgoing.length + incoming.length + local.length + artifacts.lengt
         <section data-direction="artifacts" aria-label="Other evidence">
           <div class="caption">
             <strong>Other evidence</strong>
-            These fields name supporting material. Check the original source to verify it.
+            Open a linked file to check the evidence. Unlinked values have no separate file in this index.
           </div>
           <ul>
-            {artifacts.map(({ field, reference }) => (
-              <li>
-                <div class="artifact">
-                  <Icon name="file" size={16} />
-                  <span class="path">{reference}</span>
-                  <span class="fields"><code>{field}</code></span>
-                </div>
-              </li>
-            ))}
+            {artifacts.map(({ field, reference, file }) => {
+              const Row = file ? "a" : "div";
+              return (
+                <li>
+                  <Row class="artifact" href={file && file.href + "#files"}>
+                    <Icon name="file" size={16} />
+                    <span class="path">{reference}</span>
+                    <span class="fields"><code>{field}</code></span>
+                  </Row>
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}

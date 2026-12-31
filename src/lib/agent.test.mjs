@@ -241,7 +241,9 @@ test("the full agent guide follows ACME's published links, local files and evide
   const person = byPath.get("people/team/alex-chen.yaml");
   const policy = byPath.get("people/policies/flexible-leave.yaml");
   const wordmark = byPath.get("brand/uses/launch-wordmark.yaml");
-  for (const file of [ledger, person, policy, wordmark]) assert.ok(text.includes(file.url), file.path);
+  const roadmap = byPath.get("product/roadmap/run-creation-reliability.yaml");
+  const release = byPath.get("operations/releases/server-1-8-0.yaml");
+  for (const file of [ledger, person, policy, wordmark, roadmap, release]) assert.ok(text.includes(file.url), file.path);
   for (const key of ["references", "local_references", "artifact_fields"]) {
     assert.match(text, new RegExp("\\b" + key + "\\b"));
   }
@@ -249,7 +251,13 @@ test("the full agent guide follows ACME's published links, local files and evide
   assert.ok(ledger.local_references.some(link => link.path === policy.path && link.fields.includes("policy")));
   assert.equal(policy.schema_url, null);
   assert.ok(wordmark.artifact_fields.includes("evidence"));
-  assert.ok(load(await fetchExample(wordmark.url).text()).evidence);
+  const image = load(await fetchExample(wordmark.url).text()).evidence;
+  assert.equal(image, "brand/logos/acme-wordmark.svg");
+  assert.equal(byPath.has(image), false);
+  assert.ok(roadmap.artifact_fields.includes("milestones[1].evidence_ref"));
+  const milestone = load(await fetchExample(roadmap.url).text()).milestones[1];
+  assert.equal(byPath.get(milestone.evidence_ref), release);
+  assert.equal(load(await fetchExample(release.url).text()).version, "1.8.0");
 });
 
 // Run the downloadable script against the actual public routes, without a network fallback.
