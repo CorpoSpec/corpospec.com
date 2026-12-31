@@ -77,6 +77,15 @@ try {
   await page.tap("#record-links > summary");
   assert.match(await page.$eval(ref("outgoing", order), a => a.innerText), /order/);
 
+  // The parent ID also appears in custom.sole_shareholder, which is untyped.
+  await page.goto(origin + "/example/acme/entity/company-eu-gmbh/#files");
+  const parent = "/example/acme/entity/company/#files";
+  assert.deepEqual(await page.$$eval('#example-source a[href="' + parent + '"]', anchors =>
+    anchors.map(a => a.closest(".line").textContent.trim())), ["parent_organization: entity/acme-corp"]);
+  assert(await page.$('#example-source a[href="/example/acme/people/team/alex-chen/#files"]'));
+  assert.deepEqual(await page.$$eval(ref("outgoing", parent) + " code", fields =>
+    fields.map(field => field.textContent)), ["parent_organization"]);
+
   await page.goto(origin + "/example/acme/entity/company/#files");
   await page.tap("#record-links > summary");
   await page.focus("#record-links input[type=search]");

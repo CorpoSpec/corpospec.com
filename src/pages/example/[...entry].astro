@@ -29,7 +29,6 @@ const language = file.path.endsWith(".md") ? "markdown" : "yaml";
 const fileType = language === "markdown" ? "text/markdown" : "application/yaml";
 const FileHeading = isManifest ? "h3" : "h1";
 const links = connections(company, file);
-const destinations = new Set(links.outgoing.map(link => link.file.path));
 
 // Keep the full tree on each company's index, including without JavaScript.
 // On large detail pages, render the selected branch and open others on demand.
@@ -45,14 +44,15 @@ function currentBranch(folder: Folder, path: string): Folder {
 const lazy = !isManifest && company.files.length > 100;
 const initialTree = lazy ? currentBranch(company.tree, file.path) : company.tree;
 
-// Turn an exact record ID or path into a link without changing the source text.
+// The same ID can appear in prose or custom fields. Only link a token at
+// the source position of a typed value, preserving the original text.
 const linkReferences: ComponentProps<typeof Code>["transformers"] = [{
-  span(node) {
+  span(node, _line, _col, _element, token) {
     const text = node.children[0];
     if (text?.type !== "text") return;
     const ref = text.value.trim().replace(/^["']|["']$/g, "");
-    const target = company.byPath.get(ref);
-    if (!target || !destinations.has(target.path)) return;
+    const target = links.inline.get(token.offset + text.value.indexOf(ref));
+    if (!target || company.byPath.get(ref)?.path !== target.path) return;
     node.tagName = "a";
     node.properties = { href: `${target.href}#files`, title: `Open ${target.path}` };
   },

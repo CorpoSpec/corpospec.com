@@ -1,11 +1,14 @@
-import { JSON_SCHEMA, load } from "js-yaml";
+import { isScalar, parseDocument } from "yaml";
 import type { ExampleFile } from "./example.ts";
 import type { JsonSchema, SchemaFile } from "./schemas.ts";
+
+type FieldPath = (string | number)[];
 
 export interface RecordSource {
   file: ExampleFile;
   value: unknown;
   schema?: SchemaFile;
+  offset?: (path: FieldPath, ref: string) => number | undefined;
 }
 
 interface Link {
@@ -14,6 +17,8 @@ interface Link {
 }
 
 interface Connections {
+  /** Source text offset of each typed reference, including decision metadata. */
+  inline: Map<number, ExampleFile>;
   outgoing: Link[];
   incoming: Link[];
   /** Named schema target, but only a company-specific local record exists. */
@@ -25,15 +30,30 @@ interface Connections {
 // body or a second YAML-looking block embedded in the text of a decision.
 export function parseRecord(path: string, source: string) {
   let yaml = source;
+  let start = 0;
   if (path.endsWith(".md")) {
     if (!/^governance\/decisions\/[^/]+\.md$/.test(path)) return;
     const metadata = source.match(/^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/);
     if (!metadata) throw new Error(`Missing decision metadata in ${path}`);
     yaml = metadata[1];
+    start = source.indexOf("\n") + 1;
   }
+  const document = parseDocument(yaml, { resolveKnownTags: false, logLevel: "error" });
+  const issue = document.errors[0] ?? document.warnings[0];
+  if (issue) throw new Error(`${path}: ${issue.message}`);
   return {
     header: yaml.split("\n", 1)[0].trimEnd(),
-    value: load(yaml, { filename: path, schema: JSON_SCHEMA }),
+    value: document.toJS() as unknown,
+    offset(keys: FieldPath, ref: string) {
+      // Aliases and folded or escaped strings can still appear in the panel.
+      // Inline links require the literal ID at the field's own position.
+      const node = document.getIn(keys, true);
+      if (!isScalar(node) || !node.range || node.value !== ref) return;
+      const from = node.range[0];
+      const literal = yaml.slice(from, node.range[1]);
+      if (literal === ref) return start + from;
+      if (literal === '"' + ref + '"' || literal === "'" + ref + "'") return start + from + 1;
+    },
   };
 }
 
@@ -73,13 +93,18 @@ function matches(root: SchemaFile, node: JsonSchema, value: unknown, seen: JsonS
   return true;
 }
 
-type Visit = (field: string, ref: string, targets: string[]) => void;
+type Visit = (path: FieldPath, ref: string, targets: string[]) => void;
+
+function fieldName(path: FieldPath) {
+  return path.map((key, i) => typeof key === "string" && /^[\w-]+$/.test(key)
+    ? (i ? "." : "") + key : `[${JSON.stringify(key)}]`).join("");
+}
 
 function walkRecord(root: SchemaFile, value: unknown, visit: Visit) {
   // A local schema can refer to itself, and YAML aliases can share values.
   // Stop cycles on this traversal only. Two occurrences get distinct fields.
   const trail: [JsonSchema, unknown][] = [];
-  function walk(node: JsonSchema, data: unknown, field: string, inherited: string[] = []) {
+  function walk(node: JsonSchema, data: unknown, field: FieldPath, inherited: string[] = []) {
     if (data == null || trail.some(([schema, value]) => schema === node && value === data)) return;
     const raw = node["x-corpospec-ref"];
     const targets = Array.isArray(raw) ? raw.filter(t => typeof t === "string") : inherited;
@@ -103,20 +128,19 @@ function walkRecord(root: SchemaFile, value: unknown, visit: Visit) {
     }
     if (Array.isArray(data) && node.items) {
       const item = node.items;
-      data.forEach((v, i) => walk(item, v, `${field}[${i}]`, targets));
+      data.forEach((v, i) => walk(item, v, [...field, i], targets));
     }
     if (object(data)) {
       for (const [key, child] of Object.entries(data)) {
         const prop = node.properties && Object.hasOwn(node.properties, key) && node.properties[key];
         const schema = prop || node.additionalProperties;
         if (!object(schema)) continue;
-        const path = /^[\w-]+$/.test(key) ? (field ? field + "." + key : key) : `${field}[${JSON.stringify(key)}]`;
-        walk(schema, child, path, prop ? [] : targets);
+        walk(schema, child, [...field, key], prop ? [] : targets);
       }
     }
     trail.pop();
   }
-  walk(root, value, "");
+  walk(root, value, []);
 }
 
 // Index one company in two passes. An alias cannot shadow a filename or
@@ -125,7 +149,7 @@ export function indexRecords(records: RecordSource[]) {
   const byPath = new Map<string, ExampleFile>();
   const links = new Map<string, Connections>();
   for (const { file, value } of records) {
-    links.set(file.path, { outgoing: [], incoming: [], local: [], artifacts: [] });
+    links.set(file.path, { inline: new Map(), outgoing: [], incoming: [], local: [], artifacts: [] });
     const id = object(value) && Object.hasOwn(value, "id") && value.id;
     for (const key of [file.path.replace(/\.(yaml|md)$/, ""), id]) {
       if (typeof key !== "string" || !key) continue;
@@ -134,17 +158,23 @@ export function indexRecords(records: RecordSource[]) {
       byPath.set(key, file);
     }
   }
-  for (const { file, schema, value } of records) {
+  for (const { file, schema, value, offset } of records) {
     if (!schema) continue;
     const source = links.get(file.path)!;
     const destinations = new Map<ExampleFile, Set<string>>();
     const opaque = new Map<string, string>();
-    walkRecord(schema, value, (field, ref, targets) => {
-      const target = ref.includes(":") ? undefined : byPath.get(ref);
+    walkRecord(schema, value, (path, ref, targets) => {
+      // A repository alias is outside this company, even when a field also
+      // allows an artefact. Artefact-only fields can contain opaque URLs.
+      if (ref.includes(":") && targets.some(target => target !== "artefact")) return;
+      const field = fieldName(path);
+      const target = byPath.get(ref);
       if (target === file) return;
       if (targets.includes("artefact") && (!target?.schema || targets.length === 1)) {
         opaque.set(field, ref);
       } else if (target && (!target.schema || targets.includes(target.schema.slug))) {
+        const position = target.schema && offset?.(path, ref);
+        if (position !== undefined) source.inline.set(position, target);
         const fields = destinations.get(target) ?? new Set<string>();
         fields.add(field);
         destinations.set(target, fields);

@@ -293,7 +293,8 @@ myself: example/subject
 remote: other:entity/company
 optional:
 proof: entity/company
-evidence: [entity/company, evidence/file, company/alias]
+evidence: [entity/company, evidence/file, company/alias, other:entity/company]
+receipt: https://example.com/receipt.pdf
 policy: [company/alias, company/local]
 people: entity/company
 map:
@@ -309,6 +310,7 @@ custom: { identity: people/team/owner }
       myself: { "x-corpospec-ref": ["sample"] },
       remote: entity, optional: entity,
       proof: { "x-corpospec-ref": ["artefact"] },
+      receipt: { "x-corpospec-ref": ["artefact"] },
       evidence: { type: "array", items: { type: "string" }, "x-corpospec-ref": ["entity", "artefact"] },
       policy: { type: "array", items: { type: "string" }, "x-corpospec-ref": ["policy-doc"] },
       people: { type: "array", items: { type: "string" }, "x-corpospec-ref": ["entity"] },
@@ -330,6 +332,7 @@ custom: { identity: people/team/owner }
     { field: "proof", reference: "entity/company" },
     { field: "evidence[1]", reference: "evidence/file" },
     { field: "evidence[2]", reference: "company/alias" },
+    { field: "receipt", reference: "https://example.com/receipt.pdf" },
   ]);
   assert.deepEqual(links.get(subject.file.path).local, [
     { file: local.file, fields: ["policy[0]", "policy[1]"] },
@@ -338,6 +341,32 @@ custom: { identity: people/team/owner }
   assert.deepEqual(indexRecords([company, internal]).links.get(internal.file.path).outgoing, [
     { file: company.file, fields: ["sponsor.entity_id"] },
   ]);
+});
+
+test("inline source positions distinguish typed fields from identical text and Markdown prose", () => {
+  const file = { path: "governance/decisions/demo.md", schema: { slug: "bdr" } };
+  const source = [
+    "---", "note: entity/company", "refs: [entity/company, 'entity/company']",
+    "map: { west.zone: \"entity/company\" }", "custom: entity/company", "---", "entity/company",
+  ].join("\r\n");
+  const entity = { "x-corpospec-ref": ["entity"] };
+  const schema = { properties: {
+    refs: { type: "array", items: entity },
+    map: { additionalProperties: entity },
+  } };
+  const company = { file: { path: "entity/company.yaml", schema: { slug: "entity" } } };
+  const subject = { file, schema, ...parseRecord(file.path, source) };
+  const { inline, outgoing } = indexRecords([company, subject]).links.get(file.path);
+  const positions = [...source.matchAll(/entity\/company/g)].map(match => match.index);
+  assert.deepEqual([...inline.keys()], positions.slice(1, 4));
+  assert.deepEqual(outgoing[0].fields, ["refs[0]", "refs[1]", 'map["west.zone"]']);
+
+  const indirect = parseRecord(file.path, [
+    "---", "note: &name entity/company", "refs:", "  - *name", "  - >-", "    entity/company", "---",
+  ].join("\n"));
+  const panel = indexRecords([company, { file, schema, ...indirect }]).links.get(file.path);
+  assert.deepEqual(panel.outgoing[0].fields, ["refs[0]", "refs[1]"]);
+  assert.equal(panel.inline.size, 0);
 });
 
 test("aliases come from the root of one document and cannot shadow other aliases or paths", () => {
@@ -355,7 +384,7 @@ test("aliases come from the root of one document and cannot shadow other aliases
   const { byPath } = indexRecords([first, note, decision, child]);
   assert.equal(byPath.get("a/alias"), first.file);
   assert.equal(byPath.get("a/real"), decision.file);
-  assert.throws(() => parseRecord("bad.yaml", "id: a/b\nid: c/d"), /duplicated mapping key/);
+  assert.throws(() => parseRecord("bad.yaml", "id: a/b\nid: c/d"), /Map keys must be unique/);
   assert.throws(() => parseRecord("governance/decisions/test.md", "Body\n---\nid: a/fake\n---"), /metadata/);
 });
 
