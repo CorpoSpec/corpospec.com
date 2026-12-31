@@ -39,6 +39,7 @@ The public examples are fictional. For a private repository, read .corpospec/man
 - [Atlas financing and ownership after a share issue](${docs.financing})
 - [Atlas expansion across three launch scenarios](${docs.expansion})
 - [Atlas consolidation with currency translation and eliminations](${docs.consolidation})
+- [Subscription collections, exports and erasure](${docs.subscription})
 - [Simulation results in JSON](${docs.simulation_data})
 
 ## Examples and tools
@@ -73,6 +74,8 @@ Cite the source fields and revision. Separate observed values, assumptions, calc
 Read the units field in the [simulation results](${docs.simulation_data}) before comparing figures. ACME reports month-end operating cash in whole US dollars from April 2026 through March 2027. Extra monthly spending changes cash while headcount stays fixed.
 
 Atlas reports money in US or euro cents and ownership in basis points. Its [first-quarter close](${docs.close}) records two million new shares and the launch scenario. The journal covers this combination only. Treat other share counts and expansion plans as separate projections.
+
+The subscription model reports cumulative cash in US cents. In subscription.sunset, check awaiting_export, awaiting_erasure and unpaid_invoices separately. Month eight has no exports left and one pending erasure. The simulated service closes in month nine.
 
 ## Choose a release
 

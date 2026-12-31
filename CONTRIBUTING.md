@@ -40,14 +40,18 @@ pnpm simulations:check ../corpospec
 When the CLI or examples change, review the upstream changes first. Use the
 published tag or a reviewed commit on the public main branch after that tag
 that still declares the same version. The pinned checkout must match the schemas,
-path rules and four input files used by the freshness check. Run
+path rules and five input files used by the freshness check. Run
 `pnpm simulations:check ../corpospec --write` against the new checkout. Inspect the diff,
 check the labels, units and assumptions in the pages and close guide, then rerun the
 command without `--write` and run `pnpm test`. Only the original Atlas share issue and
 Launch plan correspond to the journal. The other options are projections.
 
-`pnpm examples:check` compares the four input digests against the public examples
+`pnpm examples:check` compares the five input digests against the public examples
 without executing upstream code. Changes to the calculations alone require a manual refresh.
+
+The lifecycle chart uses `flow compare examples/flows/subscription.json` from the same
+revision. Check the monthly balances against the shutdown guide. The `exiting` count
+includes accounts waiting for export and exported accounts waiting for erasure.
 
 The same `simulations:check` command runs `report fields` across the eight companies and
 `report pillars --check` for each one. The pillar and lifecycle guides use those totals.

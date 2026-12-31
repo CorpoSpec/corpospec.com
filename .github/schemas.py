@@ -24,6 +24,7 @@ SIMULATION_INPUTS = (
     "examples/flows/close/expansion.json",
     "examples/flows/close/consolidation.json",
     "examples/acme/financials/actuals/2026-03.yaml",
+    "examples/flows/subscription.json",
 )
 
 
@@ -106,7 +107,7 @@ def check_simulation_inputs(root, source):
     snapshot = json.loads(regular_file(root, "src/lib/simulation-data.json").read_bytes())
     hashes = snapshot.get("sources") if isinstance(snapshot, dict) else None
     if not isinstance(hashes, dict) or hashes.keys() != set(SIMULATION_INPUTS):
-        raise ValueError("Expected exactly the four reviewed source paths in simulation-data.json")
+        raise ValueError("Expected exactly the reviewed source paths in simulation-data.json")
     for name in SIMULATION_INPUTS:
         with regular_file(source, name).open("rb") as file:
             digest = hashlib.file_digest(file, "sha256").hexdigest()

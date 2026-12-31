@@ -226,7 +226,9 @@ corpospec monitor "$campaign" --policy "$d/trust.json" \\
     <p>
       For a real feed, follow the <a href={`${source}/crates/corpospec-ontology/MONITOR.md`}>monitoring contract</a>.
       Obtain the policy independently and confirm the sources are separate.
-      An open live stream checks freshness after 60 seconds without a complete line.
+      For live monitoring, start a separate checkpoint and omit <code>--as-of</code>.
+      The live stream checks freshness after 60 seconds without a complete line.
+      The dated replay above skips these idle checks.
       Alert on unexpected termination. The CLI cannot detect a withheld correction,
       establish the truth of the source records or move money.
     </p>

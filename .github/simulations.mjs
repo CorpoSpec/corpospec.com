@@ -27,14 +27,16 @@ const financeFile = "examples/flows/close/financing.json";
 const expansionFile = "examples/flows/close/expansion.json";
 const groupFile = "examples/flows/close/consolidation.json";
 const actualsFile = "examples/acme/financials/actuals/2026-03.yaml";
+const subscriptionFile = "examples/flows/subscription.json";
 const read = file => fs.readFileSync(path.join(cwd, file));
-const sources = Object.fromEntries([financeFile, expansionFile, groupFile, actualsFile].map(file =>
+const sources = Object.fromEntries([financeFile, expansionFile, groupFile, actualsFile, subscriptionFile].map(file =>
   [file, createHash("sha256").update(read(file)).digest("hex")]));
 const units = {
   financing: "USD cents, whole shares, ownership in basis points",
   expansion: "EUR cents except parent_receipt and minimum_receipts in USD cents",
   consolidation: "USD cents except local in EUR cents",
   cashFlow: "USD, monthly closing balances",
+  subscription: "Cumulative cash and write-offs in USD cents, total subscriber-months delivered, account and unpaid invoice counts at month end",
 };
 
 function pick(record, ...keys) {
@@ -132,9 +134,45 @@ const cashFlow = {
     cash: report.months.map(month => month.cash_position),
   })),
 };
+function subscriptionComparison() {
+  const { period_unit, units, runs } = cli("flow", "compare", subscriptionFile);
+  assert.equal(period_unit, "month");
+  assert.equal(units.cash, "USD-cent");
+  assert.equal(units["written-off"], "USD-cent");
+  assert.equal(units.delivered, "subscriber-months");
+  assert.equal(units.outstanding, "invoices");
+  for (const key of ["active", "exiting", "export-queue", "erased"]) assert.equal(units[key], "accounts");
+  assert.deepEqual(runs.map(run => run.scenario), ["normal", "constrained", "sunset"]);
+  const checks = runs.flatMap(run => run.checks);
+  assert.ok(checks.every(check => check.passed === true));
+  const scenarios = runs.map(({ scenario, periods }) => {
+    assert.deepEqual(periods.map(p => p.period), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    return {
+      scenario,
+      cash: periods.map(p => p.balances.cash),
+      active: periods.map(p => p.balances.active),
+      delivered: periods.at(-1).balances.delivered,
+    };
+  });
+  const sunset = runs[2].periods.map(({ period, balances }) => {
+    // Exiting includes both queues. An export schedules erasure one month later.
+    const waiting = balances["export-queue"];
+    assert.ok(waiting >= 0 && waiting <= balances.exiting);
+    assert.equal(balances.churned + balances.retired, balances.exiting + balances.erased);
+    assert.ok([0, 1].includes(balances.closed));
+    return {
+      month: period, awaiting_export: waiting, awaiting_erasure: balances.exiting - waiting,
+      unpaid_invoices: balances.outstanding, written_off: balances["written-off"],
+      erased: balances.erased, closed: balances.closed === 1,
+    };
+  });
+  return { checks: checks.length, scenarios, sunset };
+}
+
 const data = {
   format_version: 1, repository: "https://github.com/CorpoSpec/corpospec", revision,
   sources, units, financing, expansion, consolidation, cashFlow,
+  subscription: subscriptionComparison(),
 };
 const reports = guideReports(cli, revision, cwd);
 for (const [file, contents] of [[output, data], [new URL("guide-reports.json", output), reports]]) {

@@ -18,12 +18,45 @@ test("the report identifies its inputs and distinguishes dollars, cents and basi
   for (const name of ["financing", "expansion", "consolidation"]) {
     assert.match(snapshot.sources[`examples/flows/close/${name}.json`], /^[a-f0-9]{64}$/);
   }
+  assert.match(snapshot.sources["examples/flows/subscription.json"], /^[a-f0-9]{64}$/);
   assert.deepEqual(snapshot.units, {
     financing: "USD cents, whole shares, ownership in basis points",
     expansion: "EUR cents except parent_receipt and minimum_receipts in USD cents",
     consolidation: "USD cents except local in EUR cents",
     cashFlow: "USD, monthly closing balances",
+    subscription: "Cumulative cash and write-offs in USD cents, total subscriber-months delivered, account and unpaid invoice counts at month end",
   });
+});
+
+test("the subscription model separates service, export, erasure and financial close", () => {
+  const { scenarios, sunset, checks } = snapshot.subscription;
+  assert.equal(checks, 49);
+  assert.deepEqual(scenarios.map(row => row.scenario), ["normal", "constrained", "sunset"]);
+  const [normal, constrained, retired] = scenarios;
+  for (const row of scenarios) {
+    assert.equal(row.cash.length, 10);
+    assert.equal(row.active.length, 10);
+    assert.equal(row.active.reduce((sum, n) => sum + n, 0), row.delivered);
+    assert.ok(row.cash.every(n => Number.isInteger(n) && n >= 0 && n <= 120_000));
+  }
+  assert.equal(normal.active.at(-1), 14);
+  assert.equal(constrained.active.at(-1), 14);
+  assert.equal(normal.delivered - constrained.delivered, 26);
+  assert.equal(normal.cash.at(-1) - constrained.cash.at(-1), 39_000);
+  assert.deepEqual(retired.active.slice(4), [0, 0, 0, 0, 0, 0]);
+  assert.equal(sunset.length, 10);
+  let billed = 0;
+  for (const [i, step] of sunset.entries()) {
+    assert.equal(step.month, i + 1);
+    billed += retired.active[i] * 1500;
+    assert.equal(billed, retired.cash[i] + step.written_off + step.unpaid_invoices * 1500);
+    if (i > 0) assert.equal(step.erased - sunset[i - 1].erased, sunset[i - 1].awaiting_erasure);
+    if (step.month >= 5) assert.equal(step.awaiting_export + step.awaiting_erasure + step.erased, 8);
+    assert.equal(step.closed, step.month >= 9);
+  }
+  assert.deepEqual([billed, retired.cash.at(-1), sunset.at(-1).written_off], [24000, 22500, 1500]);
+  assert.deepEqual(sunset.slice(4).map(s => [s.awaiting_export, s.awaiting_erasure, s.unpaid_invoices]),
+    [[5, 2, 1], [3, 2, 0], [1, 2, 0], [0, 1, 0], [0, 0, 0], [0, 0, 0]]);
 });
 
 test("each ACME projection starts from the published operating balance and excludes restricted cash", () => {
