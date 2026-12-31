@@ -272,6 +272,7 @@ def check_links(dist):
             broken.append(f"{source} -> {url}")
     if broken:
         raise ValueError(f"{len(broken)} broken local links\n" + "\n".join(sorted(broken)[:12]))
+    return anchors
 
 
 def verify(root):
@@ -282,7 +283,7 @@ def verify(root):
         if not path.is_file() or not path.stat().st_size:
             raise ValueError(f"Missing or empty {path.relative_to(root)}")
 
-    check_links(dist)
+    anchors = check_links(dist)
     for name in PAGES:
         require(dist / name)
     require(public / "CNAME")
@@ -303,6 +304,16 @@ def verify(root):
         slugs = {name.removesuffix(".schema.json") for name in files if name != "context.jsonld"}
         for slug in ("", "explore", *slugs):
             require(pages / slug / "index.html")
+        # A missing field and its self-link would disappear together. Check
+        # published fragment IDs against each release, including the archives.
+        for slug in slugs:
+            schema = json.loads(files[slug + ".schema.json"])
+            expected = {"field-" + name for name in schema.get("properties", {})}
+            expected.update("def-" + name for name in schema.get("$defs", {}))
+            page = f"/schemas/{release.name}/{slug}/index.html"
+            missing = expected - anchors[page]
+            if missing:
+                raise ValueError(f"Missing anchors in {page}: {sorted(missing)}")
         require(pages / "search.json")
         entries = json.loads((pages / "search.json").read_bytes())
         if (not isinstance(entries, list) or len(entries) != len(slugs)

@@ -240,7 +240,9 @@ class ReleaseTest(unittest.TestCase):
                 schemas.check_links(dist)
 
     def test_deployment_requires_unchanged_files_and_generated_pages(self):
-        self.bundle()
+        schema = json.loads(FILES["entity.schema.json"])
+        schema.update({"properties": {"name": {}}, "$defs": {"Address": {}}})
+        self.bundle({**FILES, "entity.schema.json": json.dumps(schema).encode()})
         schemas.stage(self.root, TAG, self.archive)
         (self.root / "public/CNAME").write_text("corpospec.com")
         dist = self.root / "dist"
@@ -251,6 +253,9 @@ class ReleaseTest(unittest.TestCase):
             page.parent.mkdir(parents=True, exist_ok=True)
             page.write_text("test")
         release = dist / "schemas" / TAG
+        detail = release / "entity/index.html"
+        html = '<div id="field-name"></div><details id="def-Address"></details>'
+        detail.write_text(html)
         with self.assertRaises(ValueError):
             schemas.verify(self.root)
         (release / "search.json").write_text(json.dumps([{"slug": "wrong"}]))
@@ -258,6 +263,11 @@ class ReleaseTest(unittest.TestCase):
             schemas.verify(self.root)
         (release / "search.json").write_text(json.dumps([{"slug": "entity"}]))
         schemas.verify(self.root)
+        for anchor in ("def-Address", "field-name"):
+            detail.write_text(html.replace(anchor, "removed"))
+            with self.assertRaisesRegex(ValueError, "Missing anchors.*" + anchor):
+                schemas.verify(self.root)
+        detail.write_text(html)
         (release / "context.jsonld").write_bytes(b"{}")
         with self.assertRaises(ValueError):
             schemas.verify(self.root)

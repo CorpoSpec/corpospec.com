@@ -1,11 +1,13 @@
 import { searchCatalog, type SearchRow } from "./search.ts";
-import type { RelationEdge } from "./schemas.ts";
+
+export type ExplorerEdge = [from: number, to: number, label: string];
+type Connection = [row: RecordRow, label: string];
 
 interface RecordRow extends SearchRow {
   types: string[];
 }
 const ui = document.querySelector<HTMLElement>(".explorer")!;
-const { records, edges }: { records: RecordRow[]; edges: RelationEdge[] } =
+const { records, edges }: { records: RecordRow[]; edges: ExplorerEdge[] } =
   JSON.parse(document.getElementById("explorer-data")!.textContent!);
 const bySlug = new Map(records.map((row) => [row.slug, row]));
 const base = ui.dataset.base!;
@@ -42,7 +44,7 @@ function node(row: RecordRow, detail?: string) {
   const link = document.createElement("a");
   link.href = "#entity=" + row.slug;
   link.style.setProperty("--tint", groups.get(row.pillar)!.dataset.color!);
-  link.append(label(row.title));
+  link.textContent = row.title;
   if (detail) link.append(label(detail.replaceAll(".", ".\u200b"), "small"));
   return link;
 }
@@ -137,18 +139,17 @@ resize.observe(diagram);
 resize.observe(center);
 for (const section of diagram.querySelectorAll(".side")) resize.observe(section);
 
-function showSide(direction: "incoming" | "outgoing", links: RelationEdge[]) {
+function showSide(direction: "incoming" | "outgoing", links: Connection[]) {
   const side = diagram.querySelector<HTMLElement>("#" + direction)!;
   const pager = side.querySelector<HTMLElement>(".pager")!;
   const [prev, next] = pager.querySelectorAll("button");
   const list = side.querySelector(".links")!;
-  const key = direction === "incoming" ? "from" : "to";
   side.querySelector("h3 span")!.textContent = String(links.length);
   const size = 4;
   let start = 0;
   function show() {
     const items = links.slice(start, start + size);
-    list.replaceChildren(...items.map((edge) => node(bySlug.get(edge[key])!, edge.label)));
+    list.replaceChildren(...items.map(([row, detail]) => node(row, detail)));
     if (!links.length) list.append(label("No connections", "p"));
     pager.style.visibility = links.length <= size ? "hidden" : "visible";
     prev.disabled = start === 0;
@@ -190,19 +191,39 @@ function showRecord() {
     current.fields.length + " fields · " + current.required + " required";
   const icon = document.getElementById("symbol-" + current.pillar) as HTMLTemplateElement;
   center.querySelector(".symbol")!.replaceChildren(icon.content.cloneNode(true));
-  const other = edges.filter((edge) => edge.from !== edge.to);
-  showSide(
-    "incoming",
-    other.filter((edge) => edge.to === current.slug),
-  );
-  showSide(
-    "outgoing",
-    other.filter((edge) => edge.from === current.slug),
-  );
-  const self = edges.find((edge) => edge.from === current.slug && edge.to === current.slug);
-  loop.hidden = !self;
-  loop.textContent = self ? "References another " + current.title + " record via " + self.label : "";
+  const incoming: Connection[] = [];
+  const outgoing: Connection[] = [];
+  let self: string | undefined;
+  for (const [from, to, detail] of edges) {
+    if (records[from] === current && records[to] === current) self = detail;
+    else if (records[to] === current) incoming.push([records[from], detail]);
+    else if (records[from] === current) outgoing.push([records[to], detail]);
+  }
+  showSide("incoming", incoming);
+  showSide("outgoing", outgoing);
+  loop.hidden = self === undefined;
+  loop.textContent = self === undefined
+    ? ""
+    : "References another " + current.title + " record" + (self ? " via " + self : "");
   tabs[1].querySelector("span")!.textContent = String(current.fields.length);
+  pendingFields = current;
+  renderFields();
+  activeChoice?.removeAttribute("aria-current");
+  activeChoice = choiceLink(current);
+  activeChoice.setAttribute("aria-current", "true");
+  if (activeChoice.isConnected) {
+    choices.scrollTop = activeChoice.offsetTop - (choices.clientHeight - activeChoice.offsetHeight) / 2;
+  }
+}
+
+// Only build the field list when visible. Switching views can reuse it
+// until a different schema is selected.
+let pendingFields: RecordRow | undefined;
+function renderFields() {
+  if (!pendingFields || !connections.hidden) return;
+  const current = pendingFields;
+  pendingFields = undefined;
+  const url = base + current.slug + "/";
   ui.querySelector(".field-links")!.replaceChildren(
     ...current.fields.map((name, index) => {
       const link = document.createElement("a");
@@ -215,12 +236,6 @@ function showRecord() {
       return link;
     }),
   );
-  activeChoice?.removeAttribute("aria-current");
-  activeChoice = choiceLink(current);
-  activeChoice.setAttribute("aria-current", "true");
-  if (activeChoice.isConnected) {
-    choices.scrollTop = activeChoice.offsetTop - (choices.clientHeight - activeChoice.offsetHeight) / 2;
-  }
 }
 
 tabs.forEach(
@@ -230,6 +245,7 @@ tabs.forEach(
         button.setAttribute("aria-pressed", String(button === tab));
         document.getElementById(button.getAttribute("aria-controls")!)!.hidden = button !== tab;
       }
+      renderFields();
       scheduleDraw();
     }),
 );

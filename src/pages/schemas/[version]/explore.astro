@@ -3,6 +3,7 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
 import VersionPicker from "../../../components/VersionPicker.astro";
 import Icon from "../../../components/Icon.astro";
 import { catalog, columns } from "../../../lib/catalog.ts";
+import type { ExplorerEdge } from "../../../lib/explorer.ts";
 import {
   listVersions,
   listSlugsByPillar,
@@ -22,7 +23,17 @@ const records = catalog(version).map((row) => {
   return { ...row, fields: fields.map((f) => f.name), types: fields.map((f) => f.type) };
 });
 const base = `/schemas/${version}/`;
-const edges = graphEdgesForVersion(version);
+// The graph only points to records in this release. Keep its original order
+// for pagination, but send each endpoint as an index instead of another slug.
+const indices = new Map(records.map((row, i) => [row.slug, i]));
+function recordIndex(slug: string) {
+  const index = indices.get(slug);
+  if (index === undefined) throw new Error(`Missing ${slug} in the ${version} explorer`);
+  return index;
+}
+const edges = graphEdgesForVersion(version).map(
+  ({ from, to, label = "" }): ExplorerEdge => [recordIndex(from), recordIndex(to), label],
+);
 const first = records.find(row => row.slug === "person") ?? records[0];
 const firstGroup = groups.find(group => group.pillar.id === first.pillar)!.pillar.label;
 const data = JSON.stringify({ records, edges }).replaceAll("<", "\\u003c");
@@ -98,7 +109,7 @@ const data = JSON.stringify({ records, edges }).replaceAll("<", "\\u003c");
           ><Icon name="node" size={16} /> Connections</button
         >
         <button aria-pressed="false" aria-controls="columns"
-          ><Icon name="list" size={16} /> Fields <span></span></button
+          ><Icon name="list" size={16} /> Fields <span>{first.fields.length}</span></button
         >
         <button class="icon-btn" id="share" aria-label="Copy explorer link" title="Copy explorer link"
           ><Icon name="link" size={17} /></button

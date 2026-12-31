@@ -12,7 +12,7 @@ const slugs = listSlugs(version);
 const fields = columns(parent);
 ---
 
-<dl>
+<dl class="schema-fields">
   {
     fields.map((field) => {
       const id = "field-" + prefix + field.name;
@@ -70,11 +70,12 @@ const fields = columns(parent);
     })
   }
 </dl>
-<style>
-  dl {
+{/* Scope the list once. Repeating a scope attribute on every cell adds up on large schemas. */}
+<style is:global>
+  .schema-fields {
     margin: 0;
   }
-  dl > div {
+  .schema-fields > div {
     display: grid;
     grid-template-columns: 31% minmax(0, 1fr);
     gap: 22px;
@@ -82,52 +83,52 @@ const fields = columns(parent);
     padding: 19px 21px;
     overflow-wrap: anywhere;
   }
-  dl > div:first-child {
+  .schema-fields > div:first-child {
     border-top: none;
   }
-  dl > div:target {
+  .schema-fields > div:target {
     background: var(--accent-soft);
     box-shadow: inset 3px 0 var(--accent);
   }
-  .name {
+  .schema-fields .name {
     font-weight: 600;
     font-size: 14px;
     color: var(--ink);
   }
-  .name:hover {
+  .schema-fields .name:hover {
     color: var(--accent);
   }
-  dt small {
+  .schema-fields dt small {
     display: block;
     font-size: 12px;
     color: var(--muted);
     margin-top: 5px;
   }
-  dt .required {
+  .schema-fields dt .required {
     color: var(--accent-ink);
     font-weight: 550;
   }
-  dd {
+  .schema-fields dd {
     margin: 0;
   }
-  .type {
+  .schema-fields .type {
     font-size: 13px;
     font-weight: 500;
     line-height: 1.75;
     color: var(--ink-soft);
   }
-  .type a {
+  .schema-fields .type a {
     text-decoration: underline;
     text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
   }
-  dd p {
+  .schema-fields dd p {
     color: var(--ink-soft);
     font-size: 14px;
     line-height: 1.6;
     margin-top: 4px;
   }
-  .terms,
-  .targets {
+  .schema-fields .terms,
+  .schema-fields .targets {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -136,27 +137,27 @@ const fields = columns(parent);
     color: var(--muted);
     margin-top: 9px;
   }
-  .terms code {
+  .schema-fields .terms code {
     color: var(--ink-soft);
     padding: 2px 6px;
   }
-  .targets a {
+  .schema-fields .targets a {
     font-size: 12px;
     text-decoration: underline;
   }
   @media (max-width: 620px) {
-    dl > div {
+    .schema-fields > div {
       grid-template-columns: 1fr;
       padding: 16px;
       gap: 7px;
     }
-    dt {
+    .schema-fields dt {
       display: flex;
       align-items: baseline;
       gap: 8px;
       justify-content: space-between;
     }
-    dt small {
+    .schema-fields dt small {
       margin-top: 0;
     }
   }

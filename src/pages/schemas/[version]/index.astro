@@ -103,19 +103,13 @@ const pillars = groups.filter(({ pillar }) => pillar.id !== "root");
             </header>
             <ul>
               {rows.map(row => (
-                <li data-slug={row.slug} data-fields={row.fields.join(" ")} data-required={row.required}>
+                <li data-fields={row.fields.join(" ")} data-required={row.required}>
                   <div class="name">
                     <a href={base + row.slug + "/"}>{row.title}</a>
                     <span class="mono">{row.slug}</span>
                   </div>
-                  <div class="description">
-                    <span>{row.summary}</span>
-                    <a class="field" hidden></a>
-                  </div>
-                  <div class="metadata" title={`${row.required} required`}>
-                    <span>{row.fields.length} {row.fields.length === 1 ? "field" : "fields"}</span>
-                    <Icon name="chevron-right" size={16} />
-                  </div>
+                  <div class="description">{row.summary}</div>
+                  <span class="metadata" title={`${row.required} required`}>{row.fields.length} {row.fields.length === 1 ? "field" : "fields"}</span>
                 </li>
               ))}
             </ul>
@@ -140,19 +134,26 @@ const pillars = groups.filter(({ pillar }) => pillar.id !== "root");
   const groups = document.getElementById("groups")!;
   const sections = [...groups.querySelectorAll("section")];
 
-  // Build the local search index from the rendered directory. Only field
-  // names need extra markup, and filtering needs no additional request.
-  const rows = [...groups.querySelectorAll("li")].map(item => ({
-    item,
-    slug: item.dataset.slug!,
-    pillar: item.closest("section")!.id,
-    title: item.querySelector(".name a")!.textContent!,
-    summary: item.querySelector(".description span")!.textContent!,
-    fields: item.dataset.fields?.split(" ").filter(Boolean) ?? [],
-    required: Number(item.dataset.required),
-  }));
+  // Read the directory once, on first use. Browsing needs no search index.
+  function readRows() {
+    return [...groups.querySelectorAll("li")].map(item => {
+      const link = item.querySelector<HTMLAnchorElement>(".name a")!;
+      const description = item.querySelector<HTMLElement>(".description")!;
+      return {
+        item, link, description,
+        slug: item.querySelector(".mono")!.textContent!,
+        pillar: item.closest("section")!.id,
+        title: link.textContent!,
+        summary: description.textContent!,
+        fields: item.dataset.fields?.split(" ").filter(Boolean) ?? [],
+        required: Number(item.dataset.required),
+      };
+    });
+  }
+  let index: ReturnType<typeof readRows> | undefined;
 
   function render() {
+    const rows = index ??= readRows();
     const query = normalize(input.value);
     const active = query || scope.value;
     const matches = searchCatalog(scope.value ? rows.filter(row => row.pillar === scope.value) : rows, query);
@@ -160,6 +161,7 @@ const pillars = groups.filter(({ pillar }) => pillar.id !== "root");
     count.textContent = active ? `${matches.length} of ${rows.length} schemas` : "";
     reset.hidden = !active;
     empty.hidden = matches.length > 0;
+    groups.querySelectorAll(".field").forEach(link => link.remove());
     for (const row of rows) row.item.hidden = !visible.has(row);
     for (const section of sections) section.hidden = !section.querySelector("li:not([hidden])");
 
@@ -168,11 +170,12 @@ const pillars = groups.filter(({ pillar }) => pillar.id !== "root");
     for (const row of matches) {
       const field = query && (row.fields.find(key => normalize(key) === query)
         ?? row.fields.find(key => normalize(key).includes(query)));
-      const link = row.item.querySelector<HTMLAnchorElement>(".field")!;
-      link.hidden = !field;
       if (field) {
+        const link = document.createElement("a");
+        link.className = "field";
         link.textContent = field;
-        link.href = row.item.querySelector<HTMLAnchorElement>(".name a")!.href + "#field-" + encodeURIComponent(field);
+        link.href = row.link.href + "#field-" + encodeURIComponent(field);
+        row.description.append(link);
       }
       const list = row.item.parentElement!;
       list.append(row.item);
@@ -216,9 +219,10 @@ const pillars = groups.filter(({ pillar }) => pillar.id !== "root");
   window.addEventListener("hashchange", revealAnchor);
 
   // Keep the current pillar visible even on short laptop screens.
+  const compact = window.matchMedia("(max-width: 760px)");
   let current: HTMLAnchorElement | null = null;
   function highlight() {
-    if (!nav.offsetHeight) return;
+    if (compact.matches) return;
     const toolbar = filters.getBoundingClientRect();
     const top = toolbar.bottom + 24;
     let active = scope.value || "directory";
@@ -382,11 +386,20 @@ const pillars = groups.filter(({ pillar }) => pillar.id !== "root");
   .name a:hover { text-decoration: none; }
   .name .mono { color: var(--muted); font-size: 12px; line-height: 1.45; }
   .description { color: var(--ink-soft); font-size: 14px; line-height: 1.52; }
-  .field { position: relative; display: block; width: fit-content; margin-top: 5px; font: 12px/1.5 var(--font-mono); text-decoration: underline dotted; }
-  .field:hover { text-decoration: underline; }
+  .description :global(.field) { position: relative; display: block; width: fit-content; margin-top: 5px; font: 12px/1.5 var(--font-mono); text-decoration: underline dotted; }
+  .description :global(.field:hover) { text-decoration: underline; }
   .metadata { justify-content: end; gap: 12px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .metadata::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    margin-inline: 3px 6px;
+    border: solid currentColor;
+    border-width: 1.25px 1.25px 0 0;
+    transform: rotate(45deg);
+  }
   li:is(:hover, :focus-within) { background: color-mix(in srgb, var(--accent-soft) 46%, var(--surface)); }
-  li:is(:hover, :focus-within) .name a, li:is(:hover, :focus-within) .metadata :global(svg) { color: var(--accent-ink); }
+  li:is(:hover, :focus-within) .name a, li:is(:hover, :focus-within) .metadata::after { color: var(--accent-ink); }
 
   @media (max-width: 960px) {
     .directory { grid-template-columns: 190px minmax(0, 1fr); gap: 24px; }
@@ -424,7 +437,6 @@ const pillars = groups.filter(({ pillar }) => pillar.id !== "root");
     :global(.js) section { scroll-margin-top: 110px; }
     section:not([hidden]) ~ section { margin-top: 32px; }
     .name { display: grid; }
-    .metadata span { font-size: 12px; }
-    .metadata { align-self: start; }
+    .metadata { align-self: start; font-size: 12px; }
   }
 </style>
