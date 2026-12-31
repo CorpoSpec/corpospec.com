@@ -121,8 +121,8 @@ const { version } = Astro.props;
       if (words.every(word => keywords.includes(word))) add(name, path, "Page");
     }
     if (q && companies) {
-      for (const { id, label, industry, story, steps } of companies.profiles) {
-        const keywords = normalize([label, industry, "example", story, ...steps.map(([name]) => name)].join(" "));
+      for (const { id, label, industry, story, topics } of companies.profiles) {
+        const keywords = normalize([label, industry, "example", story, ...topics].join(" "));
         if (words.every(word => keywords.includes(word))) add(label, companies.exampleHref(id) + "#files", industry);
       }
     }
