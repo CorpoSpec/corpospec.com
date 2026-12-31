@@ -239,11 +239,13 @@ EOF_FILE`).join("\n")}
       The validator will flag the missing company. Restore <code>entity/acme-corp</code> and run the check again.
     </p>
     <p>
-      A valid link tells you Alex’s employer record exists. A reviewer still needs to
-      <a href="/why/#evidence">check the evidence</a> that Alex made the decision.
-      The validator can also skip schema checks for YAML paths it doesn’t recognize.
+      The {latest} validator follows Alex’s <code>employer</code> link. For Markdown decisions,
+      it checks that required fields and headings are present. The <code>decision_makers</code>
+      list accepts plain text. Match Alex’s ID to the <a href="#person">team record</a> and
+      <a href="/why/#evidence">verify who made the decision</a>.
     </p>
     <p>
+      The validator can skip schema checks for YAML paths it doesn’t recognize.
       A version warning means the validator and manifest differ.
       Check <a href="/spec/#validation">version compatibility</a> before changing the manifest.
       Keep real records and validation output private.

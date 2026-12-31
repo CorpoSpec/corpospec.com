@@ -100,11 +100,21 @@ The Node.js example checks one chain of evidence using the public index and the 
 
 For a local PathRef, check the declared ID and the path relative to the company root without its extension. Confirm the target type. If they point to different records, report the ambiguity. Operating records such as trade orders require a unique local target of an allowed type. A cross-repository alias cannot satisfy this check.
 
-A business decision lives under governance/decisions/ as Markdown with YAML at the top. The decision_makers field accepts a list of strings. If a value is a person ID, resolve it before citing the person.
+Save a business decision directly inside governance/decisions/ as Markdown with YAML at the top. The ${latest_version} validator checks that required fields and headings are present. Check the metadata against the BDR schema separately, including id and date (YYYY-MM-DD).
+
+The decision_makers field accepts a list of strings. Resolve person IDs before citing names. Follow each supersedes entry to the earlier decision and confirm which decision applies on the date in question.
 
 ## Read the fictional companies
 
-Use each catalog entry’s manifest_url to find the company_id. Its catalog key can differ from the ID inside the manifest. Fetch an index below, select a tour step by path and find it in files. The url field points to the original text. The browse_url field opens the reader. A null schema_url marks a file without a published schema. Example records may change independently of schema releases. For reproducible work, retain the index and compare sha256 with the downloaded bytes.
+Use each catalog entry’s manifest_url to find the company_id. Its catalog key can differ from the ID inside the manifest. Fetch an index below, select a tour step by path and find it in files. The url field points to the original text. The browse_url field opens the reader.
+
+Each link in references or local_references gives a target path and the source fields. Match path to files[].path in the same company index.
+
+- Use references for records with published schemas. In [ACME’s leave ledger](${rawExampleUrl("acme", "people/leave/alex-chen-2026.yaml")}), follow person to [Alex’s team record](${rawExampleUrl("acme", "people/team/alex-chen.yaml")}).
+- Use local_references for files without a published schema. The ledger’s policy field points to [ACME’s leave policy](${rawExampleUrl("acme", "people/policies/flexible-leave.yaml")}). Its index entry has a null schema_url.
+- Use artifact_fields to find pointers to supporting material. Read the evidence field in [ACME’s wordmark record](${rawExampleUrl("acme", "brand/uses/launch-wordmark.yaml")}) and inspect the file it names separately.
+
+Example records may change independently of schema releases. For reproducible work, retain the index and compare sha256 with the downloaded bytes.
 
 ${examples.map((company) => `- [${company.name}](${company.index_url}) — ${company.industry}. ${company.tour.map((step) => step.label).join(" → ")}.`).join("\n")}
 

@@ -167,14 +167,19 @@ employer: entity/acme-corp`}
       {required?.map(field => <li><code>{field}</code></li>)}
     </ul>
     <p>
-      The <code>decision_makers</code> field accepts a list of strings. Our guide uses person IDs
-      so readers can find each person. Check these IDs against the team records yourself.
+      The Markdown check looks for required fields and headings. A decision can pass
+      with a date like <code>next Friday</code>. Check the metadata against the schema
+      and use <code>YYYY-MM-DD</code> for the date.
+    </p>
+    <p>
+      The <code>decision_makers</code> field accepts a list of strings. Our guide uses person IDs.
+      Match them to team records and follow each <code>supersedes</code> link to confirm
+      which decision the new one replaces.
     </p>
     <p>
       Give the decision a title and explain the problem, options and outcome
       under separate headings. Follow the <a href="/guide/#decision">copyable template</a>
       or read <a href="/example/acme/governance/decisions/0001-entity-formation/#files">ACME’s formation decision</a>.
-      If a decision changes, use <code>supersedes</code> in a new record to link to the original.
     </p>
   </section>
 

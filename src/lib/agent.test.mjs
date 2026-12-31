@@ -197,13 +197,38 @@ test("the text guides point to working resources and demonstrate a real typed re
   assert.ok(long.includes("name.full " + person.name.full));
   assert.ok(long.includes("employer " + person.employer));
   assert.ok(long.includes("legal_name " + company.legal_name));
-  const makers = readSchema(forge.version, "bdr").properties.decision_makers;
+  const bdr = readSchema(forge.version, "bdr");
+  const makers = bdr.properties.decision_makers;
   assert.equal(makers.items.type, "string");
   assert.equal(makers["x-corpospec-ref"], undefined);
+  assert.equal(bdr.properties.date.$ref, "#/$defs/IsoDate");
+  assert.equal(bdr.$defs.IsoDate.format, "date");
+  assert.deepEqual(bdr.properties.supersedes["x-corpospec-ref"], ["bdr"]);
+  for (const term of ["decision_makers", "YYYY-MM-DD", "supersedes"]) assert.ok(long.includes(term), term);
   const annotation = readSchema(forge.version, process.schema).properties.owner["x-corpospec-ref"];
   assert.ok(annotation.includes(owner.schema));
   assert.equal(employer.schema, "entity");
   for (const record of [process, owner, employer]) assert.ok(long.includes(record.url));
+});
+
+test("the full agent guide follows ACME's published links, local files and evidence fields", async () => {
+  const text = await full().text();
+  const acme = (await catalog().json()).examples.find(company => company.id === "acme");
+  const { files } = await fetchExample(acme.index_url).json();
+  const byPath = new Map(files.map(file => [file.path, file]));
+  const ledger = byPath.get("people/leave/alex-chen-2026.yaml");
+  const person = byPath.get("people/team/alex-chen.yaml");
+  const policy = byPath.get("people/policies/flexible-leave.yaml");
+  const wordmark = byPath.get("brand/uses/launch-wordmark.yaml");
+  for (const file of [ledger, person, policy, wordmark]) assert.ok(text.includes(file.url), file.path);
+  for (const key of ["references", "local_references", "artifact_fields"]) {
+    assert.match(text, new RegExp("\\b" + key + "\\b"));
+  }
+  assert.ok(ledger.references.some(link => link.path === person.path && link.fields.includes("person")));
+  assert.ok(ledger.local_references.some(link => link.path === policy.path && link.fields.includes("policy")));
+  assert.equal(policy.schema_url, null);
+  assert.ok(wordmark.artifact_fields.includes("evidence"));
+  assert.ok(load(await fetchExample(wordmark.url).text()).evidence);
 });
 
 // Run the downloadable script against the actual public routes, without a network fallback.
