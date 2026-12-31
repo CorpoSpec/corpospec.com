@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/shareholder.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/shareholder.schema.json
 id: entity/shareholders/nia-coveley
 entity: entity/company
 party: people/team/nia-coveley

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/board.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/board.schema.json
 id: governance/board/trustees
 name: Fieldwork Trust board of trustees
 entity: entity/fieldwork

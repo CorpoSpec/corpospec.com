@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/knowledge-term.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/knowledge-term.schema.json
 id: knowledge/terms/annual-recurring-revenue
 entity: entity/acme-corp
 term: Annual recurring revenue

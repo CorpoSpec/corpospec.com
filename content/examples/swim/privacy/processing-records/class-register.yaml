@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/gdpr-processing-record.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/gdpr-processing-record.schema.json
 id: privacy/processing-records/class-register
 entity: entity/company
 activity_name: Saturday attendance and handback

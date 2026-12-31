@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/accounting-period.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/accounting-period.schema.json
 id: financials/accounting-periods/2026-09
 entity: entity/company
 fiscal_year: "2026"

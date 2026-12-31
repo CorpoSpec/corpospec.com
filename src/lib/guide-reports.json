@@ -1,16 +1,16 @@
 {
-  "revision": "915aec0289adc4b5be35cb7a1024322a439766f1",
-  "examples_sha256": "9d14adf52612c40892c63ea932d7f11de134fc027defbef027db8630d0c81a10",
+  "revision": "8f403dbf4e42a4e56713d3f9b5f079bf5b21fc76",
+  "examples_sha256": "494d8cc8407c1182a85b22e2d08c2f6bd4fe1ca2bf7585408f6ef7c2aef86cf0",
   "usage": {
     "schemas": 198,
     "schemas_used": 198,
-    "fields": 4822,
-    "fields_used": 3668
+    "fields": 4826,
+    "fields_used": 3670
   },
   "companies": {
     "acme": {
       "requirements": 45,
-      "records": 452
+      "records": 454
     },
     "creator-acme": {
       "requirements": 27,
@@ -477,7 +477,7 @@
       "creator": []
     }
   },
-  "cases_sha256": "3c67aa7b621ced1f1f827dc72d44fa0b97a0d3ab43c33b1ad8572ce8aa6d7870",
+  "cases_sha256": "a0b6bd6e83cee14a7fd1c83a20cc9fccb5a7b627403bfd38edc7a678dd867269",
   "measures": {
     "acme": {
       "start": "2026-03-01",

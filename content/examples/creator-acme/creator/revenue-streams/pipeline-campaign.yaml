@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/revenue-stream.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/revenue-stream.schema.json
 id: creator/revenue-streams/pipeline-campaign
 name: PipelineCo campaign receipts
 kind: sponsorship

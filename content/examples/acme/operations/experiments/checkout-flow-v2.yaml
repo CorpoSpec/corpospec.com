@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/ab-experiment.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/ab-experiment.schema.json
 id: operations/experiments/checkout-flow-v2
 name: "Checkout Flow v2 — Streamlined Two-Step"
 status: concluded

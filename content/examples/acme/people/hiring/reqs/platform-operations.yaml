@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/job-requisition.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/job-requisition.schema.json
 id: people/hiring/reqs/platform-operations
 entity: entity/acme-corp
 role: people/roles/devops-engineer

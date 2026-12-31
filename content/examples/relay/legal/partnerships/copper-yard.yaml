@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/partnership-agreement.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/partnership-agreement.schema.json
 id: legal/partnerships/copper-yard
 entity: entity/company
 partner_name: Copper Yard Hire

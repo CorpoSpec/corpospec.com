@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/kpi-definition.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/kpi-definition.schema.json
 id: metrics/kpis/workflow-runs
 entity: entity/acme-corp
 key: successful_runs_per_workspace

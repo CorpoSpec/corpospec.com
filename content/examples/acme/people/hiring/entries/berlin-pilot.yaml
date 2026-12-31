@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/workforce-entry.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/workforce-entry.schema.json
 id: people/hiring/entries/berlin-pilot
 entity: entity/acme-eu-gmbh
 route: direct

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/ownership-link.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/ownership-link.schema.json
 id: entity/ownership/eu-subsidiary
 entity: entity/acme-eu-gmbh
 holder: entity/acme-corp

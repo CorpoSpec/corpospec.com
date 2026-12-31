@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/journal.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/journal.schema.json
 id: financials/journal/2026-03/02-receipts
 entity: entity/acme-corp
 posted_at: "2026-04-01"

@@ -224,6 +224,13 @@ test("company links carry exact source fields through nested records, arrays and
   const lot = graph("forge", "operations/executions/ff-0507");
   assert.deepEqual(fields(lot.incoming, "metrics/observations/ff-0507.yaml"), ["evidence[0]"]);
   assert.deepEqual(fields(lot.outgoing, "operations/incidents/2026-05-07-reference-drift.yaml"), ["evidence[0]"]);
+  const registry = graph("acme", "entity/jurisdiction/de");
+  assert.deepEqual(fields(registry.outgoing, "legal/regulatory-filings/berlin-registration.yaml"),
+    ["handelsregister.incorporation_filing"]);
+  const group = graph("acme", "financials/consolidations/acme");
+  assert.deepEqual(fields(group.outgoing, "entity/ownership/eu-subsidiary.yaml"), ["members[0].direct_ownership"]);
+  const survey = graph("acme", "metrics/observations/january-response");
+  assert.deepEqual(fields(survey.outgoing, "people/engagement/january-handoffs.yaml"), ["evidence[0]"]);
   const person = graph("acme", "people/team/alex-chen");
   assert.deepEqual(fields(person.outgoing, "entity/company.yaml"), ["employer"]);
   assert.deepEqual(fields(person.incoming, "entity/company.yaml"), ["founders[0]"]);
@@ -718,6 +725,37 @@ test("v0.20.0 preserves the catalog and connects seven new record types to examp
   assert.equal(rows.find(row => row.slug === "mcp-server").title, "MCP Server");
 });
 
+test("the v0.21.0 upgrade distinguishes structural changes from revised descriptions", () => {
+  const current = "v0.21.0", previous = "v0.20.0";
+  const delta = diffReleases(current, previous);
+  assert.deepEqual(delta.added, []);
+  assert.deepEqual(delta.removed, []);
+  assert.equal(delta.changed.length, 81);
+  assert.equal(delta.unchanged, 117);
+  const structure = (version, slug) => JSON.stringify(readSchema(version, slug),
+    (key, value) => key === "$id" || key === "description" ? undefined : value);
+  const structural = delta.changed.filter(slug => structure(current, slug) !== structure(previous, slug));
+  assert.deepEqual(structural.sort(), ["consolidation", "entity", "jurisdiction-de", "metric", "metric-observation", "role"]);
+  for (const slug of delta.changed) {
+    assert.ok(schemaChanges(readSchema(previous, slug), readSchema(current, slug)).length, slug);
+  }
+});
+
+test("the ACME survey review selects only the aggregate reading and reproduces participation", () => {
+  const company = examples.find(example => example.id === "acme");
+  const observations = company.files.filter(file => file.schema?.slug === "metric-observation")
+    .map(file => load(file.source));
+  assert.equal(observations.length, 4);
+  assert.equal(observations.filter(row => row.calculation == null).length, 3);
+  const response = observations.find(row => row.calculation === "survey_response_rate");
+  assert.equal(response.id, "metrics/observations/january-response");
+  assert.deepEqual(response.evidence, ["people/engagement/january-handoffs"]);
+  const survey = load(company.byPath.get(response.evidence[0]).source);
+  assert.deepEqual([survey.response_count, survey.population_size], [30, 38]);
+  assert.deepEqual(response.value, { units: 7895, scale: 2, unit: "percentage" });
+  assert.equal(Math.round(survey.response_count * 10000 / survey.population_size), response.value.units);
+});
+
 test("the guide digest detects renamed or edited files regardless of traversal order", () => {
   const files = [["one.yaml", "value: one"], ["two.md", "notes"]];
   const digest = recordDigest(files);
@@ -736,9 +774,9 @@ test("the guides agree with the CLI reports for each example company", async () 
   const { usage } = reports;
   assert.equal(usage.schemas, listSlugs(latestVersion()).length);
   const typed = examples.flatMap(company => company.files.flatMap(file => file.schema ? [file.schema.slug] : []));
-  assert.equal(examples.flatMap(company => company.files).length, 1036);
-  assert.equal(typed.length, 991);
-  assert.deepEqual(usage, { schemas: 198, schemas_used: 198, fields: 4822, fields_used: 3668 });
+  assert.equal(examples.flatMap(company => company.files).length, 1038);
+  assert.equal(typed.length, 993);
+  assert.deepEqual(usage, { schemas: 198, schemas_used: 198, fields: 4826, fields_used: 3670 });
   assert.equal(usage.schemas_used, new Set(typed).size);
   assert.ok(usage.fields_used > 0 && usage.fields_used <= usage.fields);
   assert.equal(comparisons.length, 15);
@@ -848,9 +886,9 @@ test("the report guide uses one measured plan per company and links every questi
   assert.equal(cases_sha256, reviewDigest(), "Refresh the reviewed commands and results together");
   assert.deepEqual(Object.keys(measures), examples.map(company => company.id));
   assert.equal(Object.values(measures).reduce((sum, plan) => sum + plan.checks, 0), 89);
-  assert.equal(reviews.filter(row => row.expect.passed === false).length, 8);
-  assert.equal(reviews.length, 27);
-  assert.equal(new Set(reviews.map(row => row.report)).size, 17);
+  assert.equal(reviews.filter(row => row.expect.passed === false).length, 9);
+  assert.equal(reviews.length, 29);
+  assert.equal(new Set(reviews.map(row => row.report)).size, 18);
   const commands = new Set();
   for (const company of examples) {
     const plan = measures[company.id];
@@ -871,6 +909,13 @@ test("the report guide uses one measured plan per company and links every questi
   const dispute = reviews.filter(row => row.company === "fieldwork" && row.report === "confirmations");
   assert.deepEqual(dispute.map(row => row.expect["readings.0.state"]), ["contradicted", "confirmed"]);
   assert.ok(dispute.every(row => row.expect.source_checks === true));
+  const payroll = reviews.filter(row => row.company === "acme" && row.report === "population");
+  assert.deepEqual(payroll.map(row => row.expect.passed), [true, false]);
+  const acme = examples.find(company => company.id === "acme");
+  const batch = load(acme.byPath.get(payroll[1].record).source);
+  assert.equal(batch.recipient_count, 47);
+  assert.equal(payroll[1].expect["comparisons.0.matched"] + payroll[1].expect["comparisons.0.control.short"],
+    batch.recipient_count);
 });
 
 test("guide generation fails when a hold disappears or a cited output field goes missing", () => {

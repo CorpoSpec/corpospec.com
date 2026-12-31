@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/asset-inventory.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/asset-inventory.schema.json
 id: legal/security/assets/permission-ledger
 entity: entity/company
 kind: data

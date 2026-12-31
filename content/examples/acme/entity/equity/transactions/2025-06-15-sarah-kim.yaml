@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/equity-transaction.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/equity-transaction.schema.json
 id: entity/equity/transactions/2025-06-15-sarah-kim
 entity: entity/acme-corp
 tx_type: stock_issuance

@@ -1,5 +1,5 @@
 ---
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/bdr.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/bdr.schema.json
 id: governance/decisions/0024-metrics-framework
 status: accepted
 date: "2026-01-15"

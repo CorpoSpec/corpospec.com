@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/regulatory-filing.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/regulatory-filing.schema.json
 id: legal/regulatory-filings/berlin-registration
 # The filing calendar and supporting references are synthetic.
 entity: entity/acme-eu-gmbh

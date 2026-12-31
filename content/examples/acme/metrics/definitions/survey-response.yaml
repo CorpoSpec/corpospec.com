@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/metric.schema.json
+id: metrics/definitions/survey-response
+name: Survey participation
+description: >-
+  Review participation after the survey closes. Count responses across the
+  whole invited population, without identifying people or smaller groups.
+formula: 100 × response count / invited population
+calculation: survey_response_rate
+unit: percentage
+direction: neutral
+frequency: monthly

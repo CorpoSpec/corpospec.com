@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/lead.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/lead.schema.json
 id: commercial/leads/granite-loom
 entity: entity/company
 source: referral

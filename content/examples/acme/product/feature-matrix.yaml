@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/feature-matrix.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/feature-matrix.schema.json
 id: product/feature-matrix
 product: product/overview
 name: Competitive Feature Matrix

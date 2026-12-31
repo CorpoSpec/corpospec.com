@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/benefit-plan.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/benefit-plan.schema.json
 id: people/benefits/engineering-study
 entity: entity/acme-corp
 name: Engineering study allowance

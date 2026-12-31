@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/legal-action-item.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/legal-action-item.schema.json
 id: legal/action-items/us-delaware-franchise-tax
 entity: entity/acme-corp
 item: "File Delaware Annual Report and pay franchise tax for FY2025"

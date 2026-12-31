@@ -1,0 +1,18 @@
+{
+  "assets": {
+    "Cargo.lock": "d9754e1c1d928c4fc6740d94c64d1c156a0047c6400fda420c5c741d550dc615",
+    "corpospec-examples-v0.21.0.tar.gz": "a29b20fdfea66a8cabd74484769f9cf85786bb313fb18e369748cf720d8b5c15",
+    "corpospec-resources-v0.21.0.tar.gz": "c0fef99bc0cb46ce5b2184c9188e0d6ae7bfb05bbd5f3d7b0c21e15dbf29426d",
+    "corpospec-schemas-v0.21.0.tar.gz": "826fab848fc9d90c2682a83398a5b3bba1956b55e90b4cd5fb0d4573fefa4475",
+    "corpospec-schemas-v0.21.0.tar.gz.sha256": "c384d302055ee9042cac47a4404092f0ae3c1d772086bcc7c96b48716efb6e37",
+    "corpospec-v0.21.0-aarch64-apple-darwin.tar.gz": "bf16808978bbdd578286578685d5c290f6a06c30fa6e4150cee4ced809ef1653",
+    "corpospec-v0.21.0-aarch64-unknown-linux-musl.tar.gz": "2783f8d0fe5922e654ae969e66783e1e64471b8ee26f2cb441b4a5cdfee69098",
+    "corpospec-v0.21.0-x86_64-apple-darwin.tar.gz": "f4d7112d0634ebae81b6a378d00b4ab621b475507904dd0d537eeee128d2aa3c",
+    "corpospec-v0.21.0-x86_64-unknown-linux-musl.tar.gz": "3383564731671fdde0136163b1a343f15a744e9183aedd91bb3a341804d723e8",
+    "install.sh": "1f51680491fecf9a2f7108f177cd65307348706133c6c554f4b229ab3c46018c",
+    "schema-paths.json": "484c7c960c5abaff012f2232134c739c293536a60735f395716dc92b6ed2ab1e"
+  },
+  "commit": "8f403dbf4e42a4e56713d3f9b5f079bf5b21fc76",
+  "format_version": 1,
+  "version": "0.21.0"
+}

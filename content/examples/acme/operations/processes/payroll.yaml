@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/process-map.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/process-map.schema.json
 id: operations/processes/payroll
 entity: entity/acme-corp
 name: Approve and settle one payroll cycle

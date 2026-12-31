@@ -20,6 +20,7 @@ const sections = [
   { id: "compare", label: "Compare companies" },
   { id: "directory", label: "All 15 pillars" },
   { id: "adapt", label: "Start with a service" },
+  { id: "upgrade-021", label: "Upgrade from v0.20.0" },
   { id: "upgrade-020", label: "Upgrade from v0.19.0" },
 ];
 
@@ -298,6 +299,42 @@ corpospec report pillars "$review" --corpospec-dir swim --format json`}
       missing model, so the review also reports a validation error. Adding <code>--check</code>
       blocks the review. Start with a question your team needs to answer,
       name the responsible person or role and choose the smallest set of records that supports the answer.
+    </p>
+  </section>
+  <section id="upgrade-021">
+    <h2>Upgrade from v0.20.0 to v0.21.0</h2>
+    <p>
+      All 198 record types and <a href="/schema-paths/v0.21.0.json">230 path rules</a> carry forward.
+      Of the <a href="/schemas/#v0.21.0">81 changed schemas</a>, 75 change only descriptions.
+      Review the other six before migrating a copy of your records.
+    </p>
+    <p>
+      <a href="/schemas/v0.21.0/entity/#changes">Entity</a> and
+      <a href="/schemas/v0.21.0/role/#changes">role</a> accept
+      <code>custom.relationship_to_operating_entity</code> and <code>custom.ip_boundaries.employer_work</code>.
+      Upgrade all writers before moving a value from its deprecated key. Keep only one spelling per value.
+    </p>
+    <p>
+      A <a href="/schemas/v0.21.0/jurisdiction-de/#changes">German registration</a> can cite its
+      <a href="/example/acme/legal/regulatory-filings/berlin-registration/#files">incorporation filing</a>.
+      A <a href="/schemas/v0.21.0/consolidation/#changes">group member</a> can cite the
+      <a href="/example/acme/entity/ownership/eu-subsidiary/#files">parent’s direct interest</a>
+      on the inclusion date. Add these optional links when the evidence supports them.
+    </p>
+    <p>
+      Rebuild clients that enumerate calculations on
+      <a href="/schemas/v0.21.0/metric/#changes">metrics</a> and
+      <a href="/schemas/v0.21.0/metric-observation/#changes">observations</a>.
+      ACME’s <a href="/example/acme/metrics/observations/january-response/#files">January reading</a>
+      uses <code>survey_response_rate</code>. Thirty responses from 38 invitations give 78.95% participation.
+    </p>
+    <DocsCode lang="bash" label="Require survey evidence only for participation readings"
+      code={`corpospec report pillars . --corpospec-dir examples/acme \\
+  --require-link 'metric-observation[calculation=survey_response_rate].evidence=engagement-survey'`} />
+    <p>
+      The rule selects one of four observations. The other three record customer usage and omit the calculation.
+      Check the expected population separately. The <a href="/guide/reviews/#acme">March payroll example</a>
+      shows how one sample can match while 46 payslips remain unaccounted for.
     </p>
   </section>
   <section id="upgrade-020">

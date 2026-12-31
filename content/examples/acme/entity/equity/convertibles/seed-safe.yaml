@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/convertible-instrument-doc.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/convertible-instrument-doc.schema.json
 id: entity/equity/convertibles/seed-safe
 entity: entity/acme-corp
 name: Seed SAFE working terms

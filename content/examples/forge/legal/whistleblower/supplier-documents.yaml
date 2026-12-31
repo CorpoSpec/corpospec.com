@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/whistleblower-report.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/whistleblower-report.schema.json
 id: legal/whistleblower/supplier-documents
 entity: entity/company
 channel: internal_channel

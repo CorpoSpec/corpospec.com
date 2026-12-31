@@ -1,5 +1,5 @@
 ---
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/bdr.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/bdr.schema.json
 id: governance/decisions/0018-security-framework
 status: accepted
 date: "2025-12-01"

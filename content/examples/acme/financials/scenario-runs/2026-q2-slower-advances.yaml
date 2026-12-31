@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/scenario.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/scenario.schema.json
 id: financials/scenario-runs/2026-q2-slower-advances
 entity: entity/acme-corp
 kind: stress

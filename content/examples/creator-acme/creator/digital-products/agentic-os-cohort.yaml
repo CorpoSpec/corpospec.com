@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/digital-product.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/digital-product.schema.json
 id: creator/digital-products/agentic-os-cohort
 entity_id: entity/creator-acme
 name: "Agentic OS Cohort"

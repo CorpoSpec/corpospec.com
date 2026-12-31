@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/metric-snapshot.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/metric-snapshot.schema.json
 id: metrics/snapshots/pipelineco-october
 period: "2026-10"
 recorded_at: "2026-10-01"

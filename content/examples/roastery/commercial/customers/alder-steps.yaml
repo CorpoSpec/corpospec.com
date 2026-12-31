@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/customer.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/customer.schema.json
 id: commercial/customers/alder-steps
 kind: b2b
 display_name: Alder Steps Cafés
