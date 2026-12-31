@@ -76,14 +76,24 @@ It stages a new schema directory, the matching path rules, examples, reports and
 `public/release.json`. It tests the installed validator against the quickstart
 and saves a review patch for seven days.
 
-For automatic pull requests, install a GitHub App on this site repository alone.
-Grant **Contents** and **Pull requests** read and write access. Set the repository
-variable `CORPOSPEC_UPDATE_APP_CLIENT_ID` and secret `CORPOSPEC_UPDATE_APP_PRIVATE_KEY`.
+Choose how to open the review.
+
+- If organization policy permits, enable **Allow GitHub Actions to create and
+  approve pull requests** in the repository’s Actions settings and set the
+  repository variable `CORPOSPEC_UPDATE_USE_GITHUB_TOKEN=true`. The workflow
+  only opens PRs. A maintainer approves the [resulting check runs](https://docs.github.com/en/actions/concepts/security/github_token).
+- For checks that start unattended, install a dedicated GitHub App on this
+  repository with **Contents** and **Pull requests** read and write access.
+  Set the variable `CORPOSPEC_UPDATE_APP_CLIENT_ID` and the Actions secret
+  `CORPOSPEC_UPDATE_APP_PRIVATE_KEY`. The App takes precedence.
+- With both variables unset, download the run’s `release-patch` artifact.
+  Apply `git apply --index release.patch` on a fresh branch at the run’s
+  commit and open the review manually.
+
 A separate job checks the base and patch paths. It preserves any open release
 proposal, including maintainer edits. When no proposal is open, it creates a pull
 request on a fresh branch. Failed tests or deployment checks flag the proposal as
-a draft. Only this job receives the App key. Leave the client ID unset to collect
-the patch without opening a pull request.
+a draft. Only this job receives write access and, when configured, the App key.
 
 ### Local reproduction
 
