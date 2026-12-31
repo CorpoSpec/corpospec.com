@@ -29,7 +29,12 @@ function describeExample(company: Company) {
     index_url: exampleIndexUrl(company.id),
     manifest_url: rawExampleUrl(company.id, "manifest.yaml"),
     browse_url: absolute(company.href),
-    tour: company.tour.map(({ label, sample }) => ({ label, path: sample.path })),
+    question: company.question,
+    answer: company.answer,
+    limit: company.limit,
+    tour: company.tour.map(({ label, sample, field, line, reading, expect, next }) => ({
+      label, path: sample.path, field, line, reading, value: expect, next,
+    })),
   };
 }
 

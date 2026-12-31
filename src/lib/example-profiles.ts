@@ -6,7 +6,7 @@ interface Profile {
   icon: string;
   color: string;
   story: string;
-  steps: [label: string, path: string][];
+  topics: string[];
 }
 
 export const profiles: Profile[] = [
@@ -17,12 +17,7 @@ export const profiles: Profile[] = [
     icon: "code",
     color: "entity",
     story: "Follow a slow API request from the first alert to the database change that restored service.",
-    steps: [
-      ["Service", "operations/services/api"],
-      ["Incident", "operations/incidents/2026-04-015-api-degradation"],
-      ["Index change", "operations/changes/cr-2026-04-001-postgres-index"],
-      ["Review", "governance/decisions/0032-run-latency-check"],
-    ],
+    topics: ["Service", "Incident", "Index change", "Review"],
   },
   {
     id: "creator-acme",
@@ -31,12 +26,7 @@ export const profiles: Profile[] = [
     icon: "video",
     color: "creator",
     story: "Trace three sponsored episodes through an $18,500 campaign, an invoice and the October payment.",
-    steps: [
-      ["Sponsorship", "creator/sponsorships/2026-q3-pipeline-deal"],
-      ["Episode", "creator/videos/refund-ledger"],
-      ["Invoice", "financials/subledger/invoices-issued/pipelineco-q3"],
-      ["Payment", "financials/subledger/bank-transactions/pipelineco-q3"],
-    ],
+    topics: ["Sponsorship", "Episode", "Invoice", "Payment"],
   },
   {
     id: "forge",
@@ -46,12 +36,7 @@ export const profiles: Profile[] = [
     color: "operations",
     story:
       "See how a pump parts manufacturer checks a batch, investigates a measurement error and bills the order.",
-    steps: [
-      ["Production", "operations/processes/sleeve-lot"],
-      ["Quality check", "operations/sops/sleeve-release"],
-      ["Incident", "operations/incidents/2026-05-07-reference-drift"],
-      ["Invoice", "financials/subledger/invoices-issued/ff-0521"],
-    ],
+    topics: ["Production", "Quality check", "Incident", "Invoice"],
   },
   {
     id: "roastery",
@@ -61,12 +46,7 @@ export const profiles: Profile[] = [
     color: "financials",
     story:
       "Follow a coffee roaster from a holiday stock decision through wholesale pricing, roasting and inventory counts.",
-    steps: [
-      ["Stock decision", "governance/decisions/0002-holiday-reserve"],
-      ["Café pricing", "commercial/plans/cafe-kilo"],
-      ["Roasting", "operations/processes/roast-to-order"],
-      ["Stock count", "financials/reconciliations/2026-09-stock"],
-    ],
+    topics: ["Stock decision", "Café pricing", "Roasting", "Stock count"],
   },
   {
     id: "studio",
@@ -76,12 +56,7 @@ export const profiles: Profile[] = [
     color: "brand",
     story:
       "Track a $96,000 design commission through delivery milestones, progress billing and staff utilization.",
-    steps: [
-      ["Fees", "market/services-pricing"],
-      ["Design milestones", "product/roadmap/mill-house"],
-      ["Invoice", "financials/subledger/invoices-issued/mill-design"],
-      ["Utilization", "metrics/definitions/utilization"],
-    ],
+    topics: ["Fees", "Design milestones", "Invoice", "Utilization"],
   },
   {
     id: "relay",
@@ -91,12 +66,7 @@ export const profiles: Profile[] = [
     color: "governance",
     story:
       "Reconcile 120 equipment rentals, six refunds and the split between host payouts and platform fees.",
-    steps: [
-      ["Pricing", "market/services-pricing"],
-      ["Host agreement", "legal/partnerships/copper-yard"],
-      ["Fee invoice", "financials/subledger/invoices-issued/may-copper-yard"],
-      ["Settlement", "knowledge/meetings/2026-06-03-settlement"],
-    ],
+    topics: ["Pricing", "Host agreement", "Fee invoice", "Settlement"],
   },
   {
     id: "fieldwork",
@@ -106,12 +76,7 @@ export const profiles: Profile[] = [
     color: "sustainability",
     story:
       "Follow a $120,000 marsh restoration grant from board approval to restricted funds and field results.",
-    steps: [
-      ["Approval", "governance/resolutions/2025-12-marsh"],
-      ["Grant terms", "legal/contracts/springwater-award"],
-      ["Spending", "financials/actuals/2026-q1"],
-      ["Field results", "sustainability/disclosures/marsh-review"],
-    ],
+    topics: ["Approval", "Grant terms", "Spending", "Field results"],
   },
   {
     id: "swim",
@@ -121,12 +86,7 @@ export const profiles: Profile[] = [
     color: "metrics",
     story:
       "See how a swim school sets class limits, manages a rescheduled lesson and records a withdrawal of photo consent.",
-    steps: [
-      ["Class size", "governance/decisions/0001-cohort-cap"],
-      ["Tuition", "market/services-pricing"],
-      ["Rescheduling", "operations/incidents/2026-04-18-roster"],
-      ["Consent", "privacy/consents/guardian-17"],
-    ],
+    topics: ["Class size", "Tuition", "Rescheduling", "Consent"],
   },
 ];
 

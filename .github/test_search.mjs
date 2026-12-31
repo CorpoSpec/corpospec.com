@@ -57,6 +57,23 @@ try {
   }
   await page.goto(origin + "/example/acme/operations/services/api/#files");
   assert.match(await page.$eval(".shortcuts [aria-current]", el => el.textContent), /Service/);
+  // The tour uses a real line in the original file. Moving to a field by
+  // keyboard must leave the entire source intact for copying.
+  const source = await page.$eval("#example-source", el => el.textContent);
+  const line = await page.$eval(".guide .field span", el => Number(el.textContent.split(" ")[1]));
+  await page.focus(".guide .field");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.activeElement?.id === "evidence-line");
+  assert.equal(await page.$eval("#evidence-line", el => el.textContent), source.split("\n")[line - 1]);
+  assert.match(await page.$eval("#evidence-line", el => el.textContent), /sla_ref/);
+  assert.equal(await page.$eval("#example-source", el => el.textContent), source);
+  assert.equal(await page.$eval("[data-transition]", el => el.dataset.transition), "incoming");
+  await page.focus(".guide .forward");
+  await Promise.all([page.waitForNavigation(), page.keyboard.press("Enter")]);
+  assert.match(page.url(), /\/operations\/incidents\/2026-04-015-api-degradation\/#files$/);
+  await page.goto(origin + "/example/creator-acme/creator/videos/warehouse-lag/#files");
+  assert.equal(await page.$eval("[data-transition]", el => el.dataset.transition), "comparison");
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   // The relationship panel is server-rendered and shows each field on its
   // source record. A user can follow delivery back to the original order.
   const order = "/example/forge/market/orders/cedar-bend/#files";

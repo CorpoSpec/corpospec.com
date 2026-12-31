@@ -44,6 +44,11 @@ export function parseRecord(path: string, source: string) {
   return {
     header: yaml.split("\n", 1)[0].trimEnd(),
     value: document.toJS() as unknown,
+    line(keys: FieldPath, expected: string | number | boolean) {
+      const field = document.getIn(keys, true);
+      if (!isScalar(field) || !field.range || field.value !== expected) return;
+      return source.slice(0, start + field.range[0]).split("\n").length;
+    },
     offset(keys: FieldPath, ref: string) {
       // Aliases and folded or escaped strings can still appear in the panel.
       // Inline links require the literal ID at the field's own position.

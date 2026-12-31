@@ -12,6 +12,8 @@ import { GET as alias } from "../pages/llm.txt.ts";
 import { GET as full } from "../pages/llms-full.txt.ts";
 import { rawExampleUrl } from "./agents.ts";
 import { examples } from "./example.ts";
+import { evidenceTours } from "./evidence-tours.ts";
+import { resolveTour } from "./resolve-tour.ts";
 import { pillarSamples } from "./pillar-samples.ts";
 import { PILLARS, hasContext, latestVersion, listSlugs, listVersions, pillarForSlug, readPathIndex, readSchema } from "./schemas.ts";
 import { verifyForge } from "../../public/agents/verify-forge.mjs";
@@ -73,8 +75,27 @@ test("per-company indexes cover exactly the browser's public records and preserv
     assert.equal(files.length, entry.record_count);
     assert.deepEqual(files.map((file) => file.path), company.files.map((file) => file.path));
     assert.equal(entry.manifest_url, files.find((file) => file.path === "manifest.yaml").url);
-    for (const step of entry.tour) {
-      assert.ok(files.find((file) => file.path === step.path)?.schema_url);
+    const authored = evidenceTours[entry.id];
+    assert.equal(entry.question, authored.question);
+    assert.equal(entry.limit, authored.limit);
+    assert.equal(entry.answer, authored.answer);
+    assert.equal(entry.tour.length, authored.steps.length);
+    for (const [i, step] of entry.tour.entries()) {
+      const current = files.find(file => file.path === step.path);
+      assert.ok(current?.schema_url);
+      assert.equal(step.value, authored.steps[i].expect);
+      assert.equal(step.field, authored.steps[i].field);
+      assert.equal(step.reading, authored.steps[i].reading);
+      assert.ok(step.line > 0);
+      const next = entry.tour[i + 1];
+      if (!next) {
+        assert.equal(step.next, null);
+        continue;
+      }
+      const forward = current.references.find(edge => edge.path === next.path);
+      const reverse = files.find(file => file.path === next.path).references.find(edge => edge.path === step.path);
+      const direction = forward ? "outgoing" : reverse ? "incoming" : "comparison";
+      assert.deepEqual(step.next, { direction, fields: (forward ?? reverse)?.fields ?? [] });
     }
     for (const file of files) {
       const record = company.byPath.get(file.path.replace(/\.(yaml|md)$/, ""));
@@ -473,4 +494,17 @@ test("path lookups reject missing and mismatched releases without falling back",
   await assert.rejects(fetchRules("v999.0.0"), /unavailable/);
   await assert.rejects(fetchRules("v999.0.0"), /unavailable/);
   assert.deepEqual(requests, ["/schema-paths/v999.0.0.json", "/schema-paths/v999.0.0.json"]);
+});
+
+test("guided evidence rejects stale scalar values, aliases, duplicate files and noncanonical indexes", () => {
+  const company = examples.find(c => c.id === "acme");
+  const steps = evidenceTours.acme.steps;
+  const first = steps[0];
+  const last = steps.at(-1);
+  assert.throws(() => resolveTour([{ ...first, expect: String(first.expect) }], company), /Review/);
+  assert.throws(() => resolveTour([{ ...first, expect: 351 }], company), /Review/);
+  assert.throws(() => resolveTour([{ ...first, path: "entity/acme-corp" }], company), /Missing/);
+  assert.throws(() => resolveTour([first, first], company), /distinct/);
+  assert.throws(() => resolveTour([{ ...last, field: "period_history[03].credit_pct_owed" }], company), /Invalid/);
+  assert.throws(() => resolveTour([{ ...last, field: "period_history[99].credit_pct_owed" }], company), /Review/);
 });

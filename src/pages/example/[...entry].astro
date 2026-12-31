@@ -5,6 +5,7 @@ import type { ComponentProps } from "astro/types";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Icon from "../../components/Icon.astro";
 import ExampleTree from "../../components/ExampleTree.astro";
+import EvidenceTour from "../../components/EvidenceTour.astro";
 import RecordLinks from "../../components/RecordLinks.astro";
 import { examples, connections, type Folder } from "../../lib/example.ts";
 import { rawExampleUrl, exampleIndexUrl } from "../../lib/agents.ts";
@@ -29,6 +30,8 @@ const language = file.path.endsWith(".md") ? "markdown" : "yaml";
 const fileType = language === "markdown" ? "text/markdown" : "application/yaml";
 const FileHeading = isManifest ? "h3" : "h1";
 const links = connections(company, file);
+const position = company.tour.findIndex(step => step.sample.path === file.path);
+const focusLine = company.tour[position]?.line;
 
 // Keep the full tree on each company's index, including without JavaScript.
 // On large detail pages, render the selected branch and open others on demand.
@@ -47,6 +50,12 @@ const initialTree = lazy ? currentBranch(company.tree, file.path) : company.tree
 // The same ID can appear in prose or custom fields. Only link a token at
 // the source position of a typed value, preserving the original text.
 const linkReferences: ComponentProps<typeof Code>["transformers"] = [{
+  line(node, line) {
+    if (line === focusLine) {
+      node.properties.id = "evidence-line";
+      node.properties.tabIndex = -1;
+    }
+  },
   span(node, _line, _col, _element, token) {
     const text = node.children[0];
     if (text?.type !== "text") return;
@@ -109,7 +118,10 @@ const description = isCollection ? introduction
       <a href={`${example.href}#files`} aria-current={company.id === example.id ? "true" : undefined}
         style={`--tone: var(--pillar-${example.color})`}>
         <span class="emblem"><Icon name={example.icon} size={21} /></span>
-        <span><strong>{example.label}</strong><small>{example.industry}</small></span>
+        <span class="company-info">
+          <strong>{example.label}</strong><small>{example.industry}</small>
+          <span class="question">{example.question}</span>
+        </span>
         {example.id === company.id && <Icon name="check" size={16} />}
       </a>
     ))}
@@ -124,16 +136,7 @@ const description = isCollection ? introduction
       </div>
       <a href={isManifest ? "#companies" : "/example/#companies"}><Icon name="grid" size={15} /> All companies</a>
     </div>
-    {(isManifest || company.tour.some(({ sample }) => sample.path === file.path)) && <>
-      <p class="story">{company.story}</p>
-      <nav class="shortcuts" aria-label={`Follow the ${company.label} example`}>
-        {company.tour.map(({ label, sample }, index) => (
-          <a href={`${sample.href}#files`} aria-current={sample.path === file.path ? "page" : undefined}>
-            <span>{index + 1}</span> {label}
-          </a>
-        ))}
-      </nav>
-    </>}
+    <EvidenceTour company={company} position={position} overview={isManifest} />
 
     <div class="workspace">
       <a class="skip-link" href="#viewer">Skip to file contents</a>
@@ -365,7 +368,7 @@ const description = isCollection ? introduction
   .example-header .text-link { margin-top: 12px; }
   #files :global(svg) { flex-shrink: 0; }
   #files a { text-decoration: none; }
-  .company-bar, .toolbar, .context, .shortcuts {
+  .company-bar, .toolbar, .context {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -411,8 +414,7 @@ const description = isCollection ? introduction
   #files { padding: 30px 0 10px; scroll-margin-top: -22px; }
   .identity { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
   .identity h2, .identity .company-link { color: var(--ink); font-size: 24px; margin: 0; font-weight: 640; letter-spacing: -.04em; }
-  .story { color: var(--ink-soft); font-size: 15px; margin: 8px 0 0; }
-  .company-bar a, .actions button, .actions a, .context a, .shortcuts a {
+  .company-bar a, .actions button, .actions a, .context a {
     display: inline-flex;
     align-items: center;
     gap: 7px;
@@ -547,7 +549,7 @@ const description = isCollection ? introduction
   .actions a:hover, .actions button:hover { color: var(--accent); background: var(--paper-alt); }
   .context { padding: 13px 20px; font-size: 13px; color: var(--ink-soft); border-bottom: 1px solid var(--rule-soft); }
   .context a { flex-shrink: 0; }
-  .context a:hover, .shortcuts a:hover { text-decoration: underline; }
+  .context a:hover { text-decoration: underline; }
   .source { flex: 1; min-height: 0; }
   .workspace :global(#example-source) {
     padding: 20px 24px 20px 62px;
@@ -575,26 +577,30 @@ const description = isCollection ? introduction
     text-align: right;
   }
   :global(html[data-theme="dark"]) .source :global(.astro-code span) { color: var(--shiki-dark) !important; }
-  .shortcuts { justify-content: start; gap: 10px 22px; padding: 13px 0 20px; font-size: 14px; }
-  .shortcuts span {
-    display: grid;
-    place-items: center;
-    width: 22px;
-    height: 22px;
-    flex-shrink: 0;
-    font: 550 12px var(--font-mono);
-    color: var(--accent-ink);
+  .source :global(#evidence-line) {
     background: var(--accent-soft);
-    border-radius: 50%;
+    box-shadow: -4px 0 0 var(--accent-ink);
+    scroll-margin-block: 4em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
   }
-  .shortcuts a[aria-current] span { background: var(--accent-ink); color: var(--surface); }
-  .shortcuts a[aria-current] { color: var(--ink); }
+  /* Preserve readable syntax on the tinted line in both themes. */
+  .source :global(#evidence-line span) { color: var(--ink) !important; }
+  .source :global(#evidence-line a) { color: var(--accent-ink) !important; }
+  .source :global(#evidence-line::before) { color: var(--accent-ink); font-weight: 650; }
+  .company-info { flex: 1; min-width: 0; }
+  .question { display: block; font-size: 13px; margin-top: 8px; line-height: 1.4; }
+  .companies a { align-items: flex-start; }
   @media (max-width: 1000px) {
     .companies { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
   @media (max-width: 760px) {
     .companies { gap: 8px; }
+    .question { font-size: 12px; }
+    .companies .emblem { width: 28px; height: 28px; }
+    .companies .emblem :global(svg) { width: 17px; height: 17px; }
+
     .companies a { padding: 11px; gap: 8px; }
     .companies strong { font-size: 14px; }
     .companies small { font-size: 12px; }
@@ -602,7 +608,6 @@ const description = isCollection ? introduction
     .identity { display: grid; }
     .identity h2, .identity .company-link { font-size: 21px; }
     .company-bar a { font-size: 13px; }
-    .shortcuts { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; font-size: 13px; }
     .workspace { grid-template-columns: minmax(0, 1fr); }
     .sidebar { border-right: none; border-bottom: 1px solid var(--rule); }
     .sidebar > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; font-weight: 550; padding: 14px; }
@@ -614,7 +619,6 @@ const description = isCollection ? introduction
     .toolbar, .context { padding: 12px 14px; gap: 6px; }
     .toolbar .file-title { font-size: 13px; }
     .actions a, .actions button { min-width: 40px; min-height: 40px; justify-content: center; }
-    .shortcuts a { min-height: 32px; }
     .workspace :global(#example-source) { padding: 16px; font-size: 12px; }
     .source :global(.line)::before { display: none; }
   }

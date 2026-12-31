@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { indexRecords, parseRecord, type RecordSource } from "./record-links.ts";
+import { evidenceTours } from "./evidence-tours.ts";
+import { resolveTour } from "./resolve-tour.ts";
 import { exampleHref, profiles } from "./example-profiles.ts";
 import { latestVersion, readSchema } from "./schemas.ts";
 
@@ -97,12 +99,9 @@ function readExample(profile: (typeof profiles)[number]) {
 
   const tree = visit();
   const { byPath, links } = indexRecords(records);
-  const tour = profile.steps.map(([label, key]) => {
-    const sample = byPath.get(key);
-    if (!sample?.schema) throw new Error(`Missing guided example ${id}/${key}`);
-    return { label, sample };
-  });
-  return { ...profile, tour, href, version, files, tree, byPath, links };
+  const { question, answer, limit, steps } = evidenceTours[id];
+  const tour = resolveTour(steps, { byPath, links });
+  return { ...profile, question, answer, limit, tour, href, version, files, tree, byPath, links };
 }
 
 export const examples = profiles.map(readExample);

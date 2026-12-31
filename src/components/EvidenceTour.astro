@@ -1,0 +1,141 @@
+---
+import type { examples } from "../lib/example.ts";
+import Icon from "./Icon.astro";
+
+interface Props {
+  company: typeof examples[number];
+  position: number;
+  overview: boolean;
+}
+const { company, position, overview } = Astro.props;
+const { tour, question, answer, limit } = company;
+const current = tour[position];
+const previous = tour[position - 1];
+const next = tour[position + 1];
+const summary = overview || position === tour.length - 1;
+---
+{overview || current ? (
+  <section class="guide" aria-labelledby="tour-question">
+    <div class="heading">
+      <h3 id="tour-question">{question}</h3>
+      <span>{overview ? tour.length + " records" : "Step " + (position + 1) + " of " + tour.length}</span>
+    </div>
+    <nav class="shortcuts" aria-label={`Follow the ${company.label} example`}>
+      {tour.map(({ label, sample }, index) => (
+        <a href={sample.href + "#files"} aria-current={index === position ? "page" : undefined}>
+          <span>{index + 1}</span> {label}
+        </a>
+      ))}
+    </nav>
+    <div class="evidence">
+      {current && (
+        <div class="reading">
+          <a class="field" href="#evidence-line">
+            <Icon name="code" size={16} /><code>{current.field}</code><span>Line {current.line}</span>
+          </a>
+          <p>{current.reading}</p>
+        </div>
+      )}
+      {summary && (
+        <div class="finding">
+          <p>{answer}</p>
+          <p class="limit">{limit}</p>
+        </div>
+      )}
+      {current?.next && next && (
+        <div class="transition" data-transition={current.next.direction}>
+          {current.next.direction === "comparison" ? (
+            <p><strong>Compare separately</strong><br/>These records have no direct reference.</p>
+          ) : (
+            <p>
+              {current.next.direction === "outgoing" ? (
+                <><code>{current.next.fields.join(", ")}</code> points to “{next.label}”.</>
+              ) : (
+                <>In “{next.label}”, <code>{current.next.fields.join(", ")}</code> points here.</>
+              )}
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+    <div class="move">
+      {current && (
+        <a class="back" href={(previous?.sample.href ?? company.href) + "#files"}>
+          <Icon name="arrow-left" size={15}/>{previous?.label ?? "Overview"}
+        </a>
+      )}
+      {next ? (
+        <a class="forward" href={next.sample.href + "#files"}>
+          {overview ? "Start" : "Next"} · {next.label}<Icon name="arrow-right" size={15}/>
+        </a>
+      ) : (
+        <a class="forward" href={company.href + "#files"}>Review overview<Icon name="arrow-right" size={15}/></a>
+      )}
+    </div>
+  </section>
+) : (
+  <a class="return" href={company.href + "#files"}>
+    <Icon name="arrow-left" size={15} />{question}
+  </a>
+)}
+<style>
+  .guide {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    margin: 14px 0 20px;
+    padding: 18px 22px 14px;
+    overflow-wrap: anywhere;
+  }
+  .heading, .shortcuts, .move, .guide a, .return {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .heading, .shortcuts, .move { flex-wrap: wrap; }
+  .heading { justify-content: space-between; }
+  .heading h3 { margin: 0; font-size: 19px; line-height: 1.35; letter-spacing: -.025em; }
+  .heading span, .field span { color: var(--ink-soft); font: 12px var(--font-mono); }
+  .shortcuts { gap: 6px 20px; margin: 10px 0 13px; }
+  .guide a, .return { font-size: 14px; font-weight: 550; line-height: 1.4; min-height: 34px; }
+  .guide a:hover, .return:hover { text-decoration: underline; }
+  .guide :global(svg), .return :global(svg) { flex-shrink: 0; }
+  .shortcuts span {
+    display: grid;
+    place-items: center;
+    width: 23px;
+    height: 23px;
+    flex-shrink: 0;
+    font: 550 12px var(--font-mono);
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    border-radius: 50%;
+  }
+  .shortcuts [aria-current] span { background: var(--accent-ink); color: var(--surface); }
+  .shortcuts [aria-current] { color: var(--ink); }
+  .evidence { display: flex; padding: 13px 0 8px; border-top: 1px solid var(--rule-soft); }
+  .evidence > * { min-width: 0; flex: 1; }
+  .evidence > * + * { padding-left: 20px; margin-left: 20px; border-left: 1px solid var(--rule); }
+  .evidence p { font-size: 14px; line-height: 1.55; margin: 0; }
+  .evidence .limit, .transition { color: var(--ink-soft); }
+  .evidence .limit { margin-top: 4px; }
+  .evidence code { font-size: 13px; }
+  .field { width: fit-content; flex-wrap: wrap; }
+  .transition { align-self: center; }
+  .move { justify-content: space-between; margin-top: 5px; }
+  .move .forward { margin-left: auto; }
+  .return { margin: 8px 0 18px; width: fit-content; }
+  @media (max-width: 760px) {
+    .guide { padding: 14px; }
+    .heading { flex-direction: column-reverse; align-items: start; gap: 5px; }
+    .heading h3 { font-size: 17px; }
+    .shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 8px; }
+    .guide a, .return { font-size: 13px; gap: 5px; }
+    .shortcuts a { min-height: 36px; }
+    .evidence { display: block; padding: 8px 0; }
+    .evidence > * + * { margin: 8px 0 0; padding: 0; border: 0; }
+    .evidence p { font-size: 13px; }
+    .evidence code { font-size: 12px; }
+    .move { margin-top: 1px; }
+  }
+</style>
