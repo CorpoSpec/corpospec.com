@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/integration-binding.schema.json
+id: integrations/bindings/subscribers
+entity: entity/creator-acme
+integration: integrations/sources/youtube
+direction: import
+account: main
+dataset: channel.statistics
+key_fields: [channel.id]
+target_schema: metric-observation
+owner: people/team/sam-rivera

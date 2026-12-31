@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/entity.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/entity.schema.json
 id: entity/company-bell-reach
 type: cooperative
 legal_name: Bell Reach Growers Cooperative

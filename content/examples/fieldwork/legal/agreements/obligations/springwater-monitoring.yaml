@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/agreement-obligation.schema.json
+id: legal/agreements/obligations/springwater-monitoring
+entity: entity/fieldwork
+agreement: legal/contracts/springwater-award
+owner: people/team/iris
+requirement: Use the monitoring allocation for independent surveys of the Bell Reach marsh.
+effective_from: "2026-01-01"
+due_on: "2026-12-31"
+spending_limit: { minor: 2000000, currency: USD, scale: 2 }
+status: open
+evidence:
+  - financials/subledger/invoices-received/baseline-survey

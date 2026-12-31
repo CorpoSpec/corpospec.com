@@ -1,0 +1,102 @@
+{
+  "$defs": {
+    "IsoDate": {
+      "description": "ISO 8601 date (YYYY-MM-DD).",
+      "format": "date",
+      "type": "string"
+    },
+    "LeaveType": {
+      "description": "Statutory leave type.",
+      "oneOf": [
+        {
+          "enum": [
+            "vacation",
+            "sick",
+            "parental",
+            "sabbatical",
+            "bereavement",
+            "jury",
+            "military",
+            "study",
+            "religious",
+            "personal"
+          ],
+          "type": "string"
+        },
+        {
+          "const": "care",
+          "description": "PflegeZG care leave (DE).",
+          "type": "string"
+        }
+      ]
+    },
+    "PathRef": {
+      "description": "Path-based cross-reference relative to .corpospec/ root.\nPattern: `^[a-z0-9_-]+(/[a-z0-9_.-]+)+$`",
+      "pattern": "^[a-z0-9_-]+(/[a-z0-9_.-]+)+$",
+      "type": "string"
+    }
+  },
+  "$id": "https://corpospec.com/schemas/v0.19.0/leave-policy.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Leave entitlement. Omit annual_minutes for flexible leave without an accrual balance.",
+  "properties": {
+    "annual_minutes": {
+      "format": "uint32",
+      "maximum": 4294967295,
+      "minimum": 1,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "approval_required": {
+      "type": "boolean"
+    },
+    "effective_from": {
+      "$ref": "#/$defs/IsoDate"
+    },
+    "effective_through": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "entity": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "entity"
+      ]
+    },
+    "id": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "self"
+      ]
+    },
+    "leave_type": {
+      "$ref": "#/$defs/LeaveType"
+    },
+    "paid_bps": {
+      "format": "uint16",
+      "maximum": 10000,
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "id",
+    "entity",
+    "leave_type",
+    "paid_bps",
+    "approval_required",
+    "effective_from"
+  ],
+  "title": "LeavePolicy",
+  "type": "object",
+  "x-corpospec-pillar": "people"
+}

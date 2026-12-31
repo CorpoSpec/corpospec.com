@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/execution.schema.json
+id: operations/executions/ff-0507
+entity: entity/company
+kind: manufacture
+location: operations/locations/shop
+item: product/revisions/m42
+started_on: "2026-05-07"
+completed_on: "2026-05-08"
+operator: people/team/ivo-ternell
+procedure: operations/sops/sleeve-release
+accepted: { units: 396, scale: 0, unit: piece }
+recovered: { units: 10, scale: 0, unit: piece }
+rejected: { units: 4, scale: 0, unit: piece }
+evidence:
+  - operations/incidents/2026-05-07-reference-drift

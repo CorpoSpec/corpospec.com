@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/item-revision.schema.json
+id: product/revisions/blank
+entity: entity/company
+sku: BLANK
+revision: A
+name: Stainless blank
+kind: material
+unit: piece
+effective_from: "2026-01-01"

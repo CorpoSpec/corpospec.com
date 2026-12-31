@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/audit-evidence.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/audit-evidence.schema.json
 id: legal/security/audit-evidence/2026-ac1-mfa-config
 entity: entity/acme-corp
 audit_id: legal/security/audit-evidence/soc2-type2-2026

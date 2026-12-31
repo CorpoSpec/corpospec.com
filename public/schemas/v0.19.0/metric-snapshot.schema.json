@@ -1,0 +1,242 @@
+{
+  "$defs": {
+    "IsoDate": {
+      "description": "ISO 8601 date (YYYY-MM-DD).",
+      "format": "date",
+      "type": "string"
+    },
+    "MetricMonth": {
+      "additionalProperties": false,
+      "description": "A company-level batch recorded during a calendar month.",
+      "properties": {
+        "custom": {
+          "additionalProperties": {
+            "$ref": "#/$defs/SnapshotAnnotation"
+          },
+          "type": "object"
+        },
+        "id": {
+          "$ref": "#/$defs/PathRef",
+          "x-corpospec-ref": [
+            "self"
+          ]
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "period": {
+          "type": "string"
+        },
+        "provenance": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "provenance_note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/IsoDate"
+        },
+        "restated_on": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IsoDate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "restated_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "values": {
+          "items": {
+            "$ref": "#/$defs/MonthlyReading"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "period",
+        "recorded_at",
+        "values"
+      ],
+      "type": "object"
+    },
+    "MetricSample": {
+      "additionalProperties": false,
+      "description": "Legacy one-reading file. The path supplies identity where id was omitted.",
+      "properties": {
+        "as_of": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IsoDate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "basis": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "custom": {
+          "additionalProperties": {
+            "$ref": "#/$defs/SnapshotAnnotation"
+          },
+          "type": "object"
+        },
+        "date": {
+          "$ref": "#/$defs/IsoDate"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PathRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-corpospec-ref": [
+            "self"
+          ]
+        },
+        "metric": {
+          "$ref": "#/$defs/PathRef",
+          "x-corpospec-ref": [
+            "metric"
+          ]
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "$ref": "#/$defs/ReadingNumber"
+        }
+      },
+      "required": [
+        "metric",
+        "date",
+        "value"
+      ],
+      "type": "object"
+    },
+    "MonthlyReading": {
+      "additionalProperties": false,
+      "description": "A monthly row. Null means unavailable.",
+      "properties": {
+        "metric": {
+          "$ref": "#/$defs/PathRef",
+          "x-corpospec-ref": [
+            "metric"
+          ]
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "$ref": "#/$defs/ReadingValue"
+        }
+      },
+      "required": [
+        "metric",
+        "value"
+      ],
+      "type": "object"
+    },
+    "PathRef": {
+      "description": "Path-based cross-reference relative to .corpospec/ root.\nPattern: `^[a-z0-9_-]+(/[a-z0-9_.-]+)+$`",
+      "pattern": "^[a-z0-9_-]+(/[a-z0-9_.-]+)+$",
+      "type": "string"
+    },
+    "ReadingNumber": {
+      "anyOf": [
+        {
+          "format": "int64",
+          "type": "integer"
+        },
+        {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "format": "double",
+          "type": "number"
+        }
+      ],
+      "description": "Preserve integer inputs when round-tripping historical readings."
+    },
+    "ReadingValue": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReadingNumber"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Explicitly distinguish an unavailable reading from an omitted field or zero."
+    },
+    "SnapshotAnnotation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReadingNumber"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Company-specific scalar metadata, excluded from measurement checks."
+    }
+  },
+  "$id": "https://corpospec.com/schemas/v0.19.0/metric-snapshot.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/MetricSample"
+    },
+    {
+      "$ref": "#/$defs/MetricMonth"
+    }
+  ],
+  "description": "Historical report snapshots. Use MetricObservation for new dimensional data.",
+  "title": "MetricSnapshot",
+  "x-corpospec-pillar": "metrics"
+}

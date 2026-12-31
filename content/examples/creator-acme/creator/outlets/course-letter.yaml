@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/publication-outlet.schema.json
+id: creator/outlets/course-letter
+entity: entity/creator-acme
+name: Cohort field notes
+medium: email
+opened_on: "2026-05-01"

@@ -1,0 +1,242 @@
+{
+  "$defs": {
+    "IsoDate": {
+      "description": "ISO 8601 date (YYYY-MM-DD).",
+      "format": "date",
+      "type": "string"
+    },
+    "PathRef": {
+      "description": "Path-based cross-reference relative to .corpospec/ root.\nPattern: `^[a-z0-9_-]+(/[a-z0-9_.-]+)+$`",
+      "pattern": "^[a-z0-9_-]+(/[a-z0-9_.-]+)+$",
+      "type": "string"
+    },
+    "PublicationMeasurement": {
+      "additionalProperties": false,
+      "description": "Aggregate observations only. Keep recipient identifiers outside the record.",
+      "properties": {
+        "definition": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PathRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-corpospec-ref": [
+            "metric",
+            "kpi-definition"
+          ]
+        },
+        "evidence": {
+          "$ref": "#/$defs/PathRef",
+          "x-corpospec-ref": [
+            "artefact"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "period_end": {
+          "$ref": "#/$defs/IsoDate"
+        },
+        "period_start": {
+          "$ref": "#/$defs/IsoDate"
+        },
+        "value": {
+          "$ref": "#/$defs/Quantity"
+        }
+      },
+      "required": [
+        "name",
+        "period_start",
+        "period_end",
+        "value",
+        "evidence"
+      ],
+      "type": "object"
+    },
+    "Quantity": {
+      "additionalProperties": false,
+      "description": "Signed quantity of a resource, measurable output or service.\nFor example, 1250 units of kg at scale 3 denotes 1.250 kg.",
+      "properties": {
+        "scale": {
+          "format": "uint8",
+          "maximum": 9,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "unit": {
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        },
+        "units": {
+          "format": "int64",
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "units",
+        "scale",
+        "unit"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://corpospec.com/schemas/v0.19.0/publication.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "One placement of an editorial work. Multiple outlets can link to the same\nsource work while keeping the actual release dates and measurements separate.",
+  "properties": {
+    "brand_uses": {
+      "items": {
+        "$ref": "#/$defs/PathRef"
+      },
+      "type": "array",
+      "x-corpospec-ref": [
+        "brand-use"
+      ]
+    },
+    "contributors": {
+      "items": {
+        "$ref": "#/$defs/PathRef"
+      },
+      "type": "array",
+      "x-corpospec-ref": [
+        "person",
+        "vendor",
+        "entity"
+      ]
+    },
+    "entity": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "entity"
+      ]
+    },
+    "format": {
+      "description": "Open format vocabulary, for example essay, performance, lesson or issue.",
+      "type": "string"
+    },
+    "id": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "self"
+      ]
+    },
+    "invoice": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PathRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-corpospec-ref": [
+        "invoice-issued"
+      ]
+    },
+    "measurements": {
+      "items": {
+        "$ref": "#/$defs/PublicationMeasurement"
+      },
+      "type": "array"
+    },
+    "outlet": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "publication-outlet"
+      ]
+    },
+    "published_on": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "revenue_stream": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PathRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-corpospec-ref": [
+        "revenue-stream"
+      ]
+    },
+    "scheduled_for": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "No scheduled or actual release date means a draft."
+    },
+    "sponsorship": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PathRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-corpospec-ref": [
+        "sponsorship"
+      ]
+    },
+    "title": {
+      "type": "string"
+    },
+    "withdrawn_on": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "work": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PathRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-corpospec-ref": [
+        "knowledge-artefact",
+        "content-asset",
+        "video",
+        "digital-product"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "entity",
+    "outlet",
+    "title",
+    "format"
+  ],
+  "title": "Publication",
+  "type": "object",
+  "x-corpospec-pillar": "creator"
+}

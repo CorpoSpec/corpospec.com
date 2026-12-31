@@ -1,0 +1,119 @@
+{
+  "$defs": {
+    "ApprovalOutcome": {
+      "enum": [
+        "approved",
+        "rejected"
+      ],
+      "type": "string"
+    },
+    "IsoCurrency": {
+      "description": "ISO 4217 currency code.",
+      "pattern": "^[A-Z]{3}$",
+      "type": "string"
+    },
+    "IsoDate": {
+      "description": "ISO 8601 date (YYYY-MM-DD).",
+      "format": "date",
+      "type": "string"
+    },
+    "Money": {
+      "additionalProperties": false,
+      "description": "Signed amount in the stated currency. A minor value of 125 at scale 2\ndenotes 1.25. Equal currency codes alone do not imply equal scales.",
+      "properties": {
+        "currency": {
+          "$ref": "#/$defs/IsoCurrency"
+        },
+        "minor": {
+          "format": "int64",
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer"
+        },
+        "scale": {
+          "format": "uint8",
+          "maximum": 9,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "minor",
+        "currency",
+        "scale"
+      ],
+      "type": "object"
+    },
+    "PathRef": {
+      "description": "Path-based cross-reference relative to .corpospec/ root.\nPattern: `^[a-z0-9_-]+(/[a-z0-9_.-]+)+$`",
+      "pattern": "^[a-z0-9_-]+(/[a-z0-9_.-]+)+$",
+      "type": "string"
+    }
+  },
+  "$id": "https://corpospec.com/schemas/v0.19.0/approval-decision.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Historical decision about a specific batch or outflow. No instruction to execute.",
+  "properties": {
+    "amount": {
+      "$ref": "#/$defs/Money"
+    },
+    "decided_by": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "person"
+      ]
+    },
+    "decided_on": {
+      "$ref": "#/$defs/IsoDate"
+    },
+    "delegation": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "delegation"
+      ]
+    },
+    "entity": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "entity"
+      ]
+    },
+    "id": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "self"
+      ]
+    },
+    "outcome": {
+      "$ref": "#/$defs/ApprovalOutcome"
+    },
+    "requested_by": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "person"
+      ]
+    },
+    "subject": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "payroll-batch",
+        "settlement"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "entity",
+    "delegation",
+    "requested_by",
+    "decided_by",
+    "decided_on",
+    "subject",
+    "amount",
+    "outcome"
+  ],
+  "title": "ApprovalDecision",
+  "type": "object",
+  "x-corpospec-pillar": "governance"
+}

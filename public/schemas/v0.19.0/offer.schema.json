@@ -1,0 +1,164 @@
+{
+  "$defs": {
+    "IsoCurrency": {
+      "description": "ISO 4217 currency code.",
+      "pattern": "^[A-Z]{3}$",
+      "type": "string"
+    },
+    "IsoDate": {
+      "description": "ISO 8601 date (YYYY-MM-DD).",
+      "format": "date",
+      "type": "string"
+    },
+    "Money": {
+      "additionalProperties": false,
+      "description": "Signed amount in the stated currency. A minor value of 125 at scale 2\ndenotes 1.25. Equal currency codes alone do not imply equal scales.",
+      "properties": {
+        "currency": {
+          "$ref": "#/$defs/IsoCurrency"
+        },
+        "minor": {
+          "format": "int64",
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer"
+        },
+        "scale": {
+          "format": "uint8",
+          "maximum": 9,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "minor",
+        "currency",
+        "scale"
+      ],
+      "type": "object"
+    },
+    "PathRef": {
+      "description": "Path-based cross-reference relative to .corpospec/ root.\nPattern: `^[a-z0-9_-]+(/[a-z0-9_.-]+)+$`",
+      "pattern": "^[a-z0-9_-]+(/[a-z0-9_.-]+)+$",
+      "type": "string"
+    },
+    "Quantity": {
+      "additionalProperties": false,
+      "description": "Signed quantity of a resource, measurable output or service.\nFor example, 1250 units of kg at scale 3 denotes 1.250 kg.",
+      "properties": {
+        "scale": {
+          "format": "uint8",
+          "maximum": 9,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "unit": {
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        },
+        "units": {
+          "format": "int64",
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "units",
+        "scale",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "TradeSide": {
+      "description": "Direction relative to the entity making the commitment.",
+      "enum": [
+        "buy",
+        "sell"
+      ],
+      "type": "string"
+    }
+  },
+  "$id": "https://corpospec.com/schemas/v0.19.0/offer.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A dated net price per unit of a revision in one market.",
+  "properties": {
+    "channel": {
+      "type": "string"
+    },
+    "entity": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "entity"
+      ]
+    },
+    "id": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "self"
+      ]
+    },
+    "item": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "item-revision"
+      ]
+    },
+    "minimum": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Quantity"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "plan": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PathRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-corpospec-ref": [
+        "pricing-plan"
+      ]
+    },
+    "side": {
+      "$ref": "#/$defs/TradeSide"
+    },
+    "unit_price": {
+      "$ref": "#/$defs/Money"
+    },
+    "valid_from": {
+      "$ref": "#/$defs/IsoDate"
+    },
+    "valid_to": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "entity",
+    "item",
+    "side",
+    "channel",
+    "unit_price",
+    "valid_from"
+  ],
+  "title": "Offer",
+  "type": "object",
+  "x-corpospec-pillar": "market"
+}

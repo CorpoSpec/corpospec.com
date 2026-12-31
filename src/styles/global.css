@@ -111,7 +111,7 @@ a {
   text-decoration: none;
   text-underline-offset: 0.21em;
 }
-p a, article :is(ul,ol) li a {
+p a, article :is(ul,ol) li a, article dd a {
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
   text-decoration-thickness: 1px;

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/service-catalog-entry.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/service-catalog-entry.schema.json
 id: operations/services/class-register
 name: Class register
 description: >-

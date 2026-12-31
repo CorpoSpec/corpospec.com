@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/policy.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/policy.schema.json
 id: legal/policies/gdpr-ropa-marketing-leads
 name: "GDPR ROPA — Marketing Leads"
 description: >

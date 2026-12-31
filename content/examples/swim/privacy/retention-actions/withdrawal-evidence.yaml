@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/retention-action.schema.json
+id: privacy/retention-actions/withdrawal-evidence
+entity: entity/company
+schedule: privacy/retention/withdrawal-evidence
+asset: legal/security/assets/permission-ledger
+batch: receipt-042
+processing_record: privacy/processing-records/progress-notes
+consent: privacy/consents/guardian-17
+triggered_on: "2026-04-10"
+due_on: "2027-04-10"

@@ -1,9 +1,10 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/metric.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/metric.schema.json
 id: metrics/definitions/scrap-rate
 name: Sleeve scrap rate
 description: Share of starts rejected after all allowed rework.
 formula: 100 × final rejects / sleeves started
 unit: percentage
+calculation: scrap_rate
 direction: down
 frequency: weekly
 source:

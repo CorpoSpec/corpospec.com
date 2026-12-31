@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/vendor.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/vendor.schema.json
 id: vendors/siltline
 display_name: Siltline Earthworks
 legal_name: Siltline Earthworks LLC

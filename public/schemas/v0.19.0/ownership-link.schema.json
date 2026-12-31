@@ -1,0 +1,91 @@
+{
+  "$defs": {
+    "IsoDate": {
+      "description": "ISO 8601 date (YYYY-MM-DD).",
+      "format": "date",
+      "type": "string"
+    },
+    "PathRef": {
+      "description": "Path-based cross-reference relative to .corpospec/ root.\nPattern: `^[a-z0-9_-]+(/[a-z0-9_.-]+)+$`",
+      "pattern": "^[a-z0-9_-]+(/[a-z0-9_.-]+)+$",
+      "type": "string"
+    }
+  },
+  "$id": "https://corpospec.com/schemas/v0.19.0/ownership-link.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "One holder's aggregate direct rights in the subject entity over an inclusive interval.\nThe register can cover a subset of holders. Voting and economic rights may differ.",
+  "properties": {
+    "basis": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PathRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-corpospec-ref": [
+        "resolution",
+        "equity-transaction",
+        "share-register",
+        "bdr"
+      ]
+    },
+    "economic_bps": {
+      "format": "uint16",
+      "maximum": 10000,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "effective_from": {
+      "$ref": "#/$defs/IsoDate"
+    },
+    "effective_through": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "entity": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "entity"
+      ]
+    },
+    "holder": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "entity",
+        "person"
+      ]
+    },
+    "id": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "self"
+      ]
+    },
+    "voting_bps": {
+      "format": "uint16",
+      "maximum": 10000,
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "id",
+    "entity",
+    "holder",
+    "economic_bps",
+    "voting_bps",
+    "effective_from"
+  ],
+  "title": "OwnershipLink",
+  "type": "object",
+  "x-corpospec-pillar": "entity"
+}

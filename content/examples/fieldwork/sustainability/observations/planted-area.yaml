@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/impact-observation.schema.json
+id: sustainability/observations/planted-area
+entity: entity/fieldwork
+indicator: Planted area
+boundary: Southern marsh plots
+period_start: "2026-01-01"
+period_end: "2026-03-31"
+value: { units: 60, scale: 1, unit: acre }
+method: >-
+  Sum the non-overlapping planting polygons on the signed field map.
+  This measures planted area only. Survival requires a later survey.
+owner: people/team/iris
+evidence: evidence/survey/signed-south-map
+target:
+  direction: at_least
+  value: { units: 6, scale: 0, unit: acre }
+  due_on: "2026-03-31"
+disclosure: sustainability/disclosures/marsh-review

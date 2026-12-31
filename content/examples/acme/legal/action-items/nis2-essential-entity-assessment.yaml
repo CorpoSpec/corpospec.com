@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/legal-action-item.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/legal-action-item.schema.json
 id: legal/action-items/nis2-essential-entity-assessment
 item: "Assess NIS2 Directive applicability and register if required (Acme Corp GmbH)"
 status: pending

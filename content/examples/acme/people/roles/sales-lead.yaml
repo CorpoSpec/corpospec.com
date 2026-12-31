@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/role.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/role.schema.json
 id: people/roles/sales-lead
 title: "Sales Lead"
 abbreviation: "SL"

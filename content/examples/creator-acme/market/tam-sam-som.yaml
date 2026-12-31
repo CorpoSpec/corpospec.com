@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/market-sizing.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/market-sizing.schema.json
 id: market/tam-sam-som
 name: "Operator Education Market Sizing"
 description: "Addressable revenue across the creator-economy operator-education segment Creator Acme participates in."

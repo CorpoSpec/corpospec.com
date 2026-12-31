@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/business-continuity-plan.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/business-continuity-plan.schema.json
 id: operations/bcp/route-interruption
 entity: entity/company
 business_process: operations/processes/roast-to-order

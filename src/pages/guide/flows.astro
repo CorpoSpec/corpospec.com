@@ -1,9 +1,9 @@
 ---
+import { revision } from "../../lib/simulation-data.json";
 import DocsLayout from "../../layouts/DocsLayout.astro";
 import DocsCode from "../../layouts/DocsCode.astro";
 
 // Link the inputs and interpreter used for these results together.
-const revision = "5766a2cf4610cf799feb849760b232f2dcc3701b";
 const source = `https://github.com/CorpoSpec/corpospec/blob/${revision}`;
 const outcomes = [
   { label: "Regular hours", shipped: 6, inspection: 2, waiting: 4 },

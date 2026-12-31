@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/company-model.schema.json
+id: governance/model
+as_of: "2026-04-30"
+pillars:
+  - pillar: entity
+    mode: maintained
+    owner: people/roles/principal
+    rationale: Identify the practice responsible for design services.
+    requirements:
+      - { schema: entity, minimum: 1, fields: [legal_name, jurisdiction, functional_currency] }
+  - pillar: financials
+    mode: maintained
+    owner: people/roles/manager
+    rationale: Separate survey and design invoices from the survey contractor bill.
+    requirements:
+      - { schema: invoice-issued, minimum: 2, fields: [invoice_number, customer] }
+      - { schema: invoice-received, minimum: 1, fields: [lines.total_net] }
+      - { schema: bank-transaction, minimum: 1, fields: [reconciled_to] }
+  - pillar: people
+    mode: maintained
+    owner: people/roles/principal
+    rationale: Identify the architect, technical reviewer and practice management team.
+    requirements:
+      - { schema: person, minimum: 4, fields: [role] }
+      - { schema: role, minimum: 4, fields: [title, responsibilities] }
+  - pillar: product
+    mode: maintained
+    owner: people/roles/architect
+    rationale: Keep the Mill House scope and its milestones under one project owner.
+    requirements:
+      - { schema: roadmap-initiative, minimum: 1, fields: [owner, milestones.target_date] }
+  - pillar: market
+    mode: maintained
+    owner: people/roles/principal
+    rationale: Track the value and probability of each project opportunity separately from fees billed.
+    requirements:
+      - { schema: opportunity, minimum: 3, fields: [account, amount, probability, stage] }
+      - { schema: customer, minimum: 2, fields: [display_name] }
+      - { schema: services-pricing, minimum: 1, fields: [name] }
+  - pillar: operations
+    mode: maintained
+    owner: people/roles/reviewer
+    rationale: Check the survey contractor and document how drawings and milestone invoices are released.
+    requirements:
+      - { schema: vendor, minimum: 1, fields: [internal_owner, master_agreement] }
+      - { schema: vendor-risk-assessment, minimum: 1, fields: [assessed_at] }
+      - { schema: sop, minimum: 2, fields: [name] }
+  - pillar: metrics
+    mode: maintained
+    owner: people/roles/manager
+    rationale: Define utilization, first-pass review, weighted pipeline and billed fees.
+    requirements:
+      - { schema: metric, minimum: 4, fields: [name, description] }
+  - pillar: governance
+    mode: maintained
+    owner: people/roles/principal
+    rationale: Review practice objectives and the risks affecting delivery.
+    requirements:
+      - { schema: okr, minimum: 1, fields: [objectives.title] }
+      - { schema: risk-register, minimum: 1, fields: [risks.name, risks.mitigation] }
+  - pillar: knowledge
+    mode: maintained
+    owner: people/roles/reviewer
+    rationale: Keep the practice review after the design issue available to future project teams.
+    requirements:
+      - { schema: meeting-record, minimum: 1, fields: [held_on, title] }
+  - pillar: legal
+    mode: maintained
+    owner: people/roles/manager
+    rationale: Check contract end dates and distinguish survey use rights from ownership of joinery details.
+    requirements:
+      - { schema: contract, minimum: 2, fields: [counterparty, expiration_date, key_terms] }
+      - { schema: intellectual-property, minimum: 1, fields: [title, holder.assignee] }
+  - pillar: sustainability
+    mode: planned
+    rationale: Decide which project impacts the practice can measure from its drawings.
+  - pillar: integrations
+    mode: planned
+    rationale: Define how project milestones trigger billing updates.
+  - pillar: brand
+    mode: planned
+    rationale: Document which project images the studio can use in its portfolio.
+  - pillar: privacy
+    mode: planned
+    rationale: Record retention and deletion of site access notes after handover.
+  - pillar: creator
+    mode: not_applicable
+    rationale: Clients commission drawings for specific sites. The practice tracks usage rights under legal.

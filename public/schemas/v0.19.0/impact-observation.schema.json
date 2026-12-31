@@ -1,0 +1,212 @@
+{
+  "$defs": {
+    "ImpactTarget": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "$ref": "#/$defs/TargetDirection"
+        },
+        "due_on": {
+          "$ref": "#/$defs/IsoDate"
+        },
+        "value": {
+          "$ref": "#/$defs/Quantity"
+        }
+      },
+      "required": [
+        "direction",
+        "value",
+        "due_on"
+      ],
+      "type": "object"
+    },
+    "IsoDate": {
+      "description": "ISO 8601 date (YYYY-MM-DD).",
+      "format": "date",
+      "type": "string"
+    },
+    "PathRef": {
+      "description": "Path-based cross-reference relative to .corpospec/ root.\nPattern: `^[a-z0-9_-]+(/[a-z0-9_.-]+)+$`",
+      "pattern": "^[a-z0-9_-]+(/[a-z0-9_.-]+)+$",
+      "type": "string"
+    },
+    "Quantity": {
+      "additionalProperties": false,
+      "description": "Signed quantity of a resource, measurable output or service.\nFor example, 1250 units of kg at scale 3 denotes 1.250 kg.",
+      "properties": {
+        "scale": {
+          "format": "uint8",
+          "maximum": 9,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "unit": {
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        },
+        "units": {
+          "format": "int64",
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "units",
+        "scale",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "TargetDirection": {
+      "enum": [
+        "at_least",
+        "at_most"
+      ],
+      "type": "string"
+    }
+  },
+  "$id": "https://corpospec.com/schemas/v0.19.0/impact-observation.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A measured result in a declared boundary. Environmental, social and\neconomic indicators can be recorded without selecting a reporting regime.",
+  "properties": {
+    "baseline": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PathRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Comparable earlier observation, on the same measurement boundary.",
+      "x-corpospec-ref": [
+        "impact-observation"
+      ]
+    },
+    "boundary": {
+      "type": "string"
+    },
+    "disclosure": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PathRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-corpospec-ref": [
+        "sustainability-disclosure"
+      ]
+    },
+    "entity": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "entity"
+      ]
+    },
+    "evidence": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "artefact"
+      ]
+    },
+    "id": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "self"
+      ]
+    },
+    "indicator": {
+      "type": "string"
+    },
+    "method": {
+      "type": "string"
+    },
+    "metric": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PathRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-corpospec-ref": [
+        "metric",
+        "kpi-definition"
+      ]
+    },
+    "owner": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "person",
+        "role",
+        "entity"
+      ]
+    },
+    "period_end": {
+      "$ref": "#/$defs/IsoDate"
+    },
+    "period_start": {
+      "$ref": "#/$defs/IsoDate"
+    },
+    "product": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PathRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-corpospec-ref": [
+        "product"
+      ]
+    },
+    "supplier": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PathRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-corpospec-ref": [
+        "vendor"
+      ]
+    },
+    "target": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ImpactTarget"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "value": {
+      "$ref": "#/$defs/Quantity"
+    }
+  },
+  "required": [
+    "id",
+    "entity",
+    "indicator",
+    "boundary",
+    "period_start",
+    "period_end",
+    "value",
+    "method",
+    "owner",
+    "evidence"
+  ],
+  "title": "ImpactObservation",
+  "type": "object",
+  "x-corpospec-pillar": "sustainability"
+}

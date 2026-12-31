@@ -1,0 +1,103 @@
+{
+  "$defs": {
+    "IsoDate": {
+      "description": "ISO 8601 date (YYYY-MM-DD).",
+      "format": "date",
+      "type": "string"
+    },
+    "PathRef": {
+      "description": "Path-based cross-reference relative to .corpospec/ root.\nPattern: `^[a-z0-9_-]+(/[a-z0-9_.-]+)+$`",
+      "pattern": "^[a-z0-9_-]+(/[a-z0-9_.-]+)+$",
+      "type": "string"
+    },
+    "RunOutcome": {
+      "description": "Final disposition of a recorded exchange attempt.",
+      "enum": [
+        "succeeded",
+        "partial",
+        "failed"
+      ],
+      "type": "string"
+    }
+  },
+  "$id": "https://corpospec.com/schemas/v0.19.0/integration-run.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A batch receipt. Each accepted row maps to one distinct local record.",
+  "properties": {
+    "binding": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "integration-binding"
+      ]
+    },
+    "entity": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "entity"
+      ]
+    },
+    "finished_on": {
+      "$ref": "#/$defs/IsoDate"
+    },
+    "id": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "self"
+      ]
+    },
+    "outcome": {
+      "$ref": "#/$defs/RunOutcome"
+    },
+    "records": {
+      "items": {
+        "$ref": "#/$defs/PathRef"
+      },
+      "type": "array",
+      "x-corpospec-ref": [
+        "metric-observation",
+        "trade-order",
+        "execution",
+        "stock-movement",
+        "invoice-issued",
+        "invoice-received",
+        "bank-transaction",
+        "channel",
+        "audience-snapshot"
+      ]
+    },
+    "rejected": {
+      "format": "uint32",
+      "maximum": 4294967295,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "rows": {
+      "format": "uint32",
+      "maximum": 4294967295,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "run_key": {
+      "description": "Idempotency key unique within the binding.",
+      "type": "string"
+    },
+    "started_on": {
+      "$ref": "#/$defs/IsoDate"
+    }
+  },
+  "required": [
+    "id",
+    "entity",
+    "binding",
+    "run_key",
+    "started_on",
+    "finished_on",
+    "outcome",
+    "rows",
+    "rejected"
+  ],
+  "title": "IntegrationRun",
+  "type": "object",
+  "x-corpospec-pillar": "integrations"
+}

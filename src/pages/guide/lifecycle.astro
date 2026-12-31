@@ -1,9 +1,9 @@
 ---
+import { revision } from "../../lib/simulation-data.json";
 import DocsLayout from "../../layouts/DocsLayout.astro";
 import DocsCode from "../../layouts/DocsCode.astro";
 import SubscriptionChart from "../../components/SubscriptionChart.astro";
 
-const revision = "078b86a969df063f5c1544a43a19c7feaf4c5153";
 const source = `https://github.com/CorpoSpec/corpospec/blob/${revision}`;
 const plans = `${source}/examples/flows/lifecycle`;
 const stages = [
@@ -40,7 +40,7 @@ const sections = [
       completed its incident follow-up. Both checks depend on a current risk register.
     </p>
     <table>
-      <caption>Six of the plan’s ten stages, evaluated against the same 42 records</caption>
+      <caption>Six of the plan’s ten stages, evaluated against the same Relay Market records</caption>
       <thead>
         <tr><th scope="col">Stage</th><th scope="col">June 5, 2026</th><th scope="col">July 6, 2026</th></tr>
       </thead>
@@ -171,7 +171,7 @@ corpospec tui . --corpospec-dir examples/relay`}
     </p>
     <p>
       To find gaps across the eight examples, open the combined field inventory and select
-      <strong>Unused fields</strong>. The examples use 2,034 of 4,246 field paths across 103 of 165
+      <strong>Unused fields</strong>. The examples use 2,347 of 4,614 field paths across 129 of 191
       published record types. An unused field may apply to another kind of business.
     </p>
     <DocsCode

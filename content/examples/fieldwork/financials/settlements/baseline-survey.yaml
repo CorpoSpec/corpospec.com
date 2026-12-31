@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/settlement.schema.json
+id: financials/settlements/baseline-survey
+entity: entity/fieldwork
+account: financials/cash-accounts/restoration
+statement_reference: RS-118
+bank_transaction: financials/subledger/bank-transactions/baseline-survey
+value_date: "2026-03-06"
+direction: outflow
+amount: { minor: 600000, currency: USD, scale: 2 }
+approval: governance/approvals/baseline-survey
+obligation: legal/agreements/obligations/springwater-monitoring

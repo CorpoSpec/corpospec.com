@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/company-model.schema.json
+id: governance/model
+as_of: "2026-06-05"
+pillars:
+  - pillar: entity
+    mode: maintained
+    owner: people/roles/market-lead
+    rationale: Identify the operator of the booking and settlement services.
+    requirements:
+      - { schema: entity, minimum: 1, fields: [legal_name, business_type, functional_currency] }
+  - pillar: financials
+    mode: maintained
+    owner: people/roles/settlements
+    rationale: Match both depot fee invoices to the May bank entries.
+    requirements:
+      - { schema: invoice-issued, minimum: 2, fields: [customer, invoice_number] }
+      - { schema: bank-transaction, minimum: 2, fields: [counterparty, amount, reconciled_to] }
+  - pillar: people
+    mode: maintained
+    owner: people/roles/market-lead
+    rationale: Identify the people responsible for the platform, settlements and disputes.
+    requirements:
+      - { schema: person, minimum: 4, fields: [role] }
+      - { schema: role, minimum: 4, fields: [title, responsibilities] }
+  - pillar: product
+    mode: maintained
+    owner: people/roles/platform
+    rationale: Explain how renters use the booking service while depots retain custody.
+    requirements:
+      - { schema: product, minimum: 1, fields: [name, description] }
+  - pillar: market
+    mode: maintained
+    owner: people/roles/market-lead
+    rationale: Keep both depot accounts and the terms for day hire visible.
+    requirements:
+      - { schema: customer, minimum: 2, fields: [display_name] }
+      - { schema: pricing-plan, minimum: 1, fields: [billing_period, currency] }
+  - pillar: operations
+    mode: maintained
+    owner: people/roles/trust
+    rationale: Record both service owners and the response to duplicate return receipts.
+    requirements:
+      - { schema: service-catalog-entry, minimum: 2, fields: [name, owner] }
+      - { schema: incident, minimum: 1 }
+      - { schema: runbook, minimum: 1, fields: [name, owner] }
+      - { schema: sop, minimum: 3, fields: [name] }
+  - pillar: metrics
+    mode: maintained
+    owner: people/roles/settlements
+    rationale: Separate settled volume, platform fees, refunds and host payouts.
+    requirements:
+      - { schema: metric, minimum: 4, fields: [name, description] }
+  - pillar: governance
+    mode: maintained
+    owner: people/roles/market-lead
+    rationale: Keep the operating decision and its risk review available.
+    requirements:
+      - { schema: bdr, minimum: 1, fields: [date, status] }
+      - { schema: risk-register, minimum: 1, fields: [risks.name, risks.mitigation] }
+  - pillar: knowledge
+    mode: maintained
+    owner: people/roles/settlements
+    rationale: Retain the decisions taken when closing the May depot statements.
+    requirements:
+      - { schema: meeting-record, minimum: 1, fields: [held_on, resolutions.outcome] }
+  - pillar: legal
+    mode: maintained
+    owner: people/roles/trust
+    rationale: Retain agreements with both depots and the appeals, refund and payout policies.
+    requirements:
+      - { schema: partnership-agreement, minimum: 2, fields: [partner_name, contract_ref] }
+      - { schema: contract, minimum: 2, fields: [counterparty] }
+      - { schema: policy, minimum: 3, fields: [name] }
+  - pillar: sustainability
+    mode: planned
+    rationale: Define a method for measuring equipment reuse before reporting environmental effects.
+  - pillar: integrations
+    mode: planned
+    rationale: Document the source and duplicate handling rules for return receipts.
+  - pillar: brand
+    mode: planned
+    rationale: Record permitted uses of depot names and marks on listings.
+  - pillar: privacy
+    mode: planned
+    rationale: Define retention periods for dispute evidence and payout details.
+  - pillar: creator
+    mode: not_applicable
+    rationale: Equipment is listed for short-term rental. Editorial distribution is outside this review.

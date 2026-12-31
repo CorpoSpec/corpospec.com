@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/revenue-stream.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/revenue-stream.schema.json
 id: creator/revenue-streams/merch
 name: "Merch store revenue"
 kind: merch

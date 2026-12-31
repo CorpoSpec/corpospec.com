@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/location.schema.json
+id: operations/locations/pool
+entity: entity/company
+name: Saturday teaching lane
+kind: partner
+owner: people/team/lina-vale
