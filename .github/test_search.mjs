@@ -165,13 +165,17 @@ try {
   await page.waitForSelector("#trace[open] ol li a");
   await page.focus("#trace .choice:last-child input");
   await page.keyboard.type("entity/acme-corp");
-  await page.keyboard.press("Tab");
+  // Each committed choice uses history.replaceState. A mobile tap can
+  // resolve before Puppeteer observes the same-document navigation.
+  await Promise.all([page.waitForNavigation(), page.keyboard.press("Tab")]);
   assert.equal(await page.$eval("#trace ol li:last-child a", a => a.textContent), "entity/company.yaml");
   assert.equal(new URL(page.url()).searchParams.get("end"), "entity/company.yaml");
-  await page.tap("#trace [type=checkbox]");
-  await page.tap("#trace .swap");
+  await Promise.all([page.waitForNavigation(), page.tap("#trace [type=checkbox]")]);
+  assert.equal(new URL(page.url()).searchParams.get("links"), "both");
+  await Promise.all([page.waitForNavigation(), page.tap("#trace .swap")]);
   const shared = page.url();
   assert.equal(new URL(shared).searchParams.get("start"), "entity/company.yaml");
+  assert.equal(new URL(shared).searchParams.get("end"), "people/team/alex-chen.yaml");
   assert.equal(new URL(shared).searchParams.get("links"), "both");
   await page.evaluate(() => {
     Object.defineProperty(navigator, "clipboard", { value: { writeText: async () => { throw Error("Unavailable"); } } });
