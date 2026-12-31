@@ -63,6 +63,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD^' }}
         run: |
           pnpm verify --base "$BASE"
+          pnpm quickstart:check
           pnpm seo
 
       - name: Audit mobile and desktop performance, accessibility, SEO and agent discovery

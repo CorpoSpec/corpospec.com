@@ -80,9 +80,8 @@ def latest(root):
     newest = max(filter(TAG.fullmatch, tags), key=version, default=None)
     published = max((p.name for p in (root / "public/schemas").iterdir()
                      if p.is_dir() and TAG.fullmatch(p.name)), key=version)
-    if not newest:
-        print(f"No stable tags found in {REPO}. The latest published version is {published}.")
-        return published
+    if not newest or version(newest) < version(published):
+        raise ValueError(f"Missing upstream tag {published} in {REPO}")
     if version(newest) > version(published):
         raise ValueError(f"{newest} is newer than {published}. After tag checks pass, "
                          f"run pnpm schemas:stage {newest}")
@@ -115,6 +114,30 @@ def check_simulation_inputs(root, source):
             raise ValueError(f"Simulation input changed: {name}. Review the public checkout, "
                              "then run node .github/simulations.mjs ../corpospec --write")
     print(f"Verified {len(SIMULATION_INPUTS)} simulation inputs")
+    return snapshot.get("revision")
+
+
+def check_revision(source, tag, release, revision, compared):
+    """Keep the CLI used by the guides on the same release as their data."""
+    if not isinstance(revision, str) or not re.fullmatch("[0-9a-f]{40}", revision):
+        raise ValueError("Expected a full commit ID in simulation-data.json")
+    if revision != release:
+        # A reviewed correction between releases is valid only on the public
+        # main history for this version. Never fetch a revision named by a PR.
+        for earlier, later in ((release, revision), (revision, "origin/main")):
+            result = subprocess.run(["git", "merge-base", "--is-ancestor", earlier, later],
+                                    cwd=source, stderr=subprocess.PIPE)
+            if result.returncode:
+                raise ValueError(f"Guide revision {revision} is outside the public history for {tag}")
+    cargo = subprocess.check_output(["git", "show", revision + ":Cargo.toml"], cwd=source, text=True)
+    if "v" + tomllib.loads(cargo)["workspace"]["package"]["version"] != tag:
+        raise ValueError(f"Guide revision {revision} does not declare {tag}")
+    if revision != compared:
+        diff = subprocess.run(["git", "diff", "--quiet", "--no-ext-diff", revision, compared,
+                               "--", "schemas", "schema-paths.json", *SIMULATION_INPUTS], cwd=source)
+        if diff.returncode:
+            raise ValueError(f"Guide revision {revision} uses different schemas, path rules or simulation inputs")
+    print(f"Verified guide and simulation revision {revision} against {tag}")
 
 
 def check_examples(root):
@@ -123,15 +146,18 @@ def check_examples(root):
     with tempfile.TemporaryDirectory() as tmp:
         source = Path(tmp)
         # Example corrections can land between releases without a version bump.
-        subprocess.run(["git", "clone", "--quiet", "--depth=1", "--no-tags", "--branch=main",
+        subprocess.run(["git", "clone", "--quiet", "--single-branch", "--no-tags", "--branch=main",
                         f"https://{REPO}.git", tmp], check=True)
+        # Resolve annotated and lightweight tags even when main reports the same version.
+        subprocess.run(["git", "fetch", "--quiet", "--no-tags", "origin", f"refs/tags/{tag}"],
+                       cwd=source, check=True)
+        release = subprocess.check_output(["git", "rev-parse", "FETCH_HEAD^{commit}"],
+                                          cwd=source, text=True).strip()
         version = tomllib.loads((source / "Cargo.toml").read_text())["workspace"]["package"]["version"]
         if f"v{version}" != tag:
             # main may already be preparing the next release. Require the exact
             # published tag in that case. Never compare with an arbitrary branch.
-            subprocess.run(["git", "fetch", "--quiet", "--depth=1", "--no-tags", "origin",
-                            f"refs/tags/{tag}"], cwd=source, check=True)
-            subprocess.run(["git", "checkout", "--quiet", "--detach", "FETCH_HEAD"],
+            subprocess.run(["git", "checkout", "--quiet", "--detach", release],
                            cwd=source, check=True)
         commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=source, text=True).strip()
         print(f"Checking {tag} against {REPO} at {commit}", flush=True)
@@ -140,7 +166,8 @@ def check_examples(root):
         if {p.name: p.read_bytes() for p in expected.iterdir()} != {
                 p.name: p.read_bytes() for p in published.iterdir()}:
             raise ValueError(f"{tag} differs from the upstream schemas at {commit}")
-        check_simulation_inputs(root, source)
+        revision = check_simulation_inputs(root, source)
+        check_revision(source, tag, release, revision, commit)
         subprocess.run(["node", "--experimental-strip-types", ".github/examples.mjs", tmp],
                        cwd=root, check=True)
 

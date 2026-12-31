@@ -36,7 +36,10 @@ revision with Git, Node.js and Rust installed. The following command builds and 
 pnpm simulations:check ../corpospec
 ```
 
-When the CLI or examples change, review the upstream changes first. Run
+When the CLI or examples change, review the upstream changes first. Use the
+published tag or a reviewed commit on the public main branch after that tag
+that still declares the same version. The pinned checkout must match the schemas,
+path rules and four input files used by the freshness check. Run
 `pnpm simulations:check ../corpospec --write` against the new checkout. Inspect the diff,
 check the labels, units and assumptions in the pages and close guide, then rerun the
 command without `--write` and run `pnpm test`. Only the original Atlas share issue and
@@ -85,7 +88,11 @@ staging, review and publication to the maintainer.
 Commit both `public/schema-paths/$TAG.json` and the rolling copy at `public/schema-paths.json`.
 The sync checks that the previous release has a byte-identical snapshot before advancing the rolling copy.
 Keep existing snapshots unchanged. For releases without published rules, leave `paths_url` null.
-Pin the validator revision and release in [the quickstart](src/pages/guide/index.astro).
+Pin the release in [the quickstart](src/pages/guide/index.astro) and refresh the
+[simulation revision](#updating-simulations) used by the installation and checkout commands.
+After building the site, run `pnpm quickstart:check ../corpospec` on that clean,
+reviewed checkout. Check that the broken link fails and the repaired copy passes.
+CI compares the displayed code and copy buttons as text. It never executes a copied command.
 Check the [agent walkthrough](src/pages/agents/index.astro) against a real example
 and run `pnpm test`, `pnpm build`, `pnpm seo` and `pnpm lighthouse`. Keep the
 versioned schema directories immutable. Older HTML references remain available
