@@ -1,0 +1,65 @@
+// Check the production markup and keyboard interactions against the local static build.
+import assert from "node:assert/strict";
+import { launch } from "chrome-launcher";
+import { connect } from "puppeteer-core";
+
+const origin = process.argv[2];
+const chrome = await launch({ chromeFlags: ["--headless=new", "--disable-dev-shm-usage"] });
+try {
+  const browser = await connect({ browserURL: `http://127.0.0.1:${chrome.port}` });
+  const page = await browser.newPage();
+  const errors = [];
+  const requests = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("request", request => requests.push(request.url()));
+  await page.setViewport({ width: 320, height: 700, isMobile: true, hasTouch: true });
+  await page.goto(origin + "/");
+  await page.tap(".open-search");
+  const selected = "#search-results [aria-selected=true]";
+  const nav = await page.$$eval("#primary a", links => links.map(link => [link.textContent.trim(), link.pathname]));
+  for (const [query, expected] of [...nav, ...["funding", "loan", "fundraising", "founder"].map(q => [q, "/simulations/financing/"])]) {
+    await page.$eval("#search-modal input", (input, value) => {
+      input.value = value;
+      input.dispatchEvent(new Event("input"));
+    }, query);
+    assert.equal(await page.$eval(selected, link => link.pathname), expected, query);
+  }
+  const index = origin + "/example/record-search.json";
+  assert(!requests.includes(index));
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("/");
+  await page.keyboard.type("entity/acme-corp");
+  await page.waitForSelector(selected + '[href="/example/acme/entity/company/#files"]');
+  assert.deepEqual(requests.filter(url => url.includes("record-search")), [index]);
+  assert(!requests.some(url => url.includes("acme-corp")));
+  for (const selector of ["#search-modal", "#search-results", selected]) {
+    assert(await page.$eval(selector, el => el.scrollWidth <= el.clientWidth), selector);
+  }
+  assert(await page.evaluate(() => document.getElementById(document.activeElement.getAttribute("aria-activedescendant"))
+    ?.textContent.includes("entity/company.yaml")));
+  await Promise.all([page.waitForNavigation(), page.keyboard.press("Enter")]);
+  assert.equal(page.url(), origin + "/example/acme/entity/company/#files");
+  assert.equal(await page.$eval(".context code", el => el.textContent), "entity/acme-corp");
+  assert.equal(await page.$(".shortcuts"), null);
+
+  // The full tree and the on-demand tree both resolve the ID to the same file.
+  for (const path of ["/example/acme/entity/company/#files", "/example/"]) {
+    if (page.url() !== origin + path) await page.goto(origin + path);
+    await page.tap("#file-sidebar > summary");
+    await page.focus("#file-search");
+    await page.keyboard.type("entity/acme-corp");
+    await page.keyboard.press("ArrowDown");
+    await page.waitForSelector("#file-tree a:focus");
+    assert.equal(await page.evaluate(() => document.activeElement.pathname), "/example/acme/entity/company/");
+    assert.equal(await page.$eval("#file-count", node => node.innerText), "1 matching file");
+    assert.match(await page.$eval("#file-tree a:focus", link => link.innerText), /company\.yaml\s*ID entity\/acme-corp/);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  await page.goto(origin + "/example/acme/operations/services/api/#files");
+  assert.match(await page.$eval(".shortcuts [aria-current]", el => el.textContent), /Service/);
+  assert.deepEqual(errors, []);
+  await browser.disconnect();
+  console.log("Verified navigation, financing terms and record IDs in search.");
+} finally {
+  await chrome.kill();
+}

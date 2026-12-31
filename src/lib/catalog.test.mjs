@@ -8,6 +8,7 @@ import { join, resolve } from "node:path";
 import { load } from "js-yaml";
 import redirects from "./example-redirects.json" with { type: "json" };
 import { examples, samplesForSchema, relatedFiles } from "./example.ts";
+import { GET as recordSearch } from "../pages/example/record-search.json.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -196,6 +197,23 @@ test("example links resolve through record IDs and preserve previous routes", ()
   for (const [from, to] of Object.entries(redirects)) {
     assert.ok(!pages.includes(from), from);
     assert.ok(pages.includes(to), to);
+  }
+});
+
+test("the public record search finds declared IDs even when paths differ", async () => {
+  const rows = await recordSearch().json();
+  assert.deepEqual(rows.map(row => row.company), examples.map(example => example.id));
+  assert.equal(rows.find(row => row.company === "acme").aliases["entity/company.yaml"], "entity/acme-corp");
+  for (const { company, paths, aliases } of rows) {
+    const example = examples.find(item => item.id === company);
+    for (const path of paths) {
+      const stem = path.replace(/\.(yaml|md)$/, "");
+      const id = aliases[path] ?? stem;
+      assert.equal(example.byPath.get(id)?.path, path);
+    }
+    for (const [id, file] of example.byPath) {
+      if (id !== file.path.replace(/\.(yaml|md)$/, "")) assert.equal(aliases[file.path], id);
+    }
   }
 });
 

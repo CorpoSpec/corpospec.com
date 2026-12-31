@@ -15,8 +15,8 @@ const { version } = Astro.props;
       enterkeyhint="search"
       autocomplete="off"
       spellcheck="false"
-      placeholder="Search pages, schemas and fields…"
-      aria-label="Search pages, schemas and fields"
+      placeholder="Search docs or IDs…"
+      aria-label="Search pages, schemas, fields or record IDs"
       aria-expanded="true"
       aria-autocomplete="list"
       aria-controls="search-results"
@@ -31,6 +31,7 @@ const { version } = Astro.props;
 </dialog>
 <script>
   import { searchCatalog, normalize, type SearchRow } from "../lib/search.ts";
+  import type { RecordSearch } from "../lib/example-search.ts";
   const modal = document.querySelector<HTMLDialogElement>("#search-modal")!;
   const input = modal.querySelector("input")!;
   const results = document.getElementById("search-results")!;
@@ -44,8 +45,8 @@ const { version } = Astro.props;
     ["Trace production and delivery", "/guide/pillars/#trace", "forge item revision trade order execution stock movement yield swim lesson"],
     ["Run a value flow with the Rust CLI", "/guide/flows/"],
     ["Check company lifecycle evidence", "/guide/lifecycle/", "renewal marketplace fields retirement subscription handover"],
-    ["Cash flow simulation", "/simulations/", "simulations financial simulate spending forecast liquidity runway cashflow burn ACME"],
-    ["Financing simulation", "/simulations/financing/", "simulations Atlas finance shares dilution equity debt ownership"],
+    ["Cash flow simulation", "/simulations/", "simulations financial simulate spending forecast liquidity runway cashflow burn ACME how much cash balance what if expenses"],
+    ["Financing simulation", "/simulations/financing/", "simulations Atlas finance funding fundraising founders shares dilution equity debt ownership seed investment capital loan interest repayment"],
     ["Expansion simulation", "/simulations/expansion/", "simulations Atlas expand orders remittance reserve Germany"],
     ["Consolidation simulation", "/simulations/consolidation/", "simulations Atlas consolidate eliminations group accounts currency"],
     ["Close the quarter for Atlas", "/guide/close/", "group close cash finance financing expansion expand consolidate consolidation journal signed observations"],
@@ -56,13 +57,15 @@ const { version } = Astro.props;
     ["Adjust a period close", "/guide/group-reporting/#adjust", "adjustments accruals depreciation inventory deferred revenue Northstar"],
     ["Monitor signed events", "/guide/group-reporting/#monitor", "feed updates checkpoint creator correction stale payment evidence"],
     ["Specification", "/spec/"],
-    ["Schema directory", base],
+    ["Schema directory", base, "schemas"],
     ["Relationship explorer", base + "explore/"],
-    ["Version history", "/schemas/"],
-    ["Example companies", "/example/"],
-    ["AI agent guide", "/agents/", "llms.txt agents.json catalogs"],
+    ["Version history", "/schemas/", "all releases"],
+    ["Example companies", "/example/", "examples sample companies"],
+    ["AI agent guide", "/agents/", "AI agents llms.txt agents.json catalogs"],
     ["Try an agent prompt", "/agents/#review", "AI read only question forge example"],
     ["Check the answer against the files", "/agents/#trace", "agent process owner employer citations forge"],
+    ["Verify citations with Node.js", "/agents/#verify", "agent example script verify-forge.mjs digests checksums"],
+    ["Find a file’s schema", "/agents/#paths", "schema paths lookup registry validator WebMCP"],
     ["Use CorpoSpec with your own agent", "/agents/#integration", "AI RAG retrieval augmented generation access private tools"],
     ["PathRef syntax", "/spec/#pathref"],
     ["Validate a repository", "/guide/#validate"],
@@ -72,6 +75,9 @@ const { version } = Astro.props;
   ];
   let data: SearchRow[] | undefined;
   let companies: typeof import("../lib/example-profiles.ts") | undefined;
+  let records: RecordSearch | undefined;
+  let recordRequest: Promise<void> | undefined;
+  let recordError = false;
   let request: Promise<void> | undefined;
   let selected = -1;
   let error = false;
@@ -108,6 +114,7 @@ const { version } = Astro.props;
       row.append(hint);
       links.push(row);
       fragment.append(row);
+      return row;
     }
     for (const [name, path, aliases = ""] of pages) {
       const keywords = normalize(name + " " + aliases);
@@ -117,6 +124,19 @@ const { version } = Astro.props;
       for (const { id, label, industry, story, steps } of companies.profiles) {
         const keywords = normalize([label, industry, "example", story, ...steps.map(([name]) => name)].join(" "));
         if (words.every(word => keywords.includes(word))) add(label, companies.exampleHref(id) + "#files", industry);
+      }
+    }
+    if (q.includes("/") && records) {
+      const record = q.replace(/^\.corpospec\//, "");
+      for (const { company, label, version: release, paths, aliases } of records) {
+        for (const path of paths) {
+          const stem = path.replace(/\.(yaml|md)$/, "");
+          const id = aliases[path] ?? stem;
+          if (normalize(id) === record || normalize(path) === record) {
+            const detail = "ID " + id + (release === version ? "" : " · Example " + release);
+            add(`${label} · ${path}`, `/example/${company}/${stem}/#files`, detail).classList.add("record");
+          }
+        }
       }
     }
     if (q && data) {
@@ -132,12 +152,12 @@ const { version } = Astro.props;
     }
     results.replaceChildren(fragment);
     const count = links.length;
-    const message = q && error
+    const message = q && (error || (q.includes("/") && recordError))
       ? "Some results are unavailable. Reopen search to retry."
-      : q && request
+      : q && (request || (q.includes("/") && recordRequest))
         ? "Loading search results…"
         : count ? count + (count === 1 ? " result" : " results")
-        : "No results. Try a schema name or field such as employer.";
+        : "No results. Try a page, a field or a full record ID.";
     status.textContent = version + " · " + message;
     results.scrollTop = 0;
     const match = links.findIndex(link => link.href === previous);
@@ -147,6 +167,16 @@ const { version } = Astro.props;
   // Local pages work immediately. Opening the dialog or dismissing it without
   // typing requires neither the schema index nor the company profiles.
   function query() {
+    // Load the same static file for every ID. Search terms never leave the browser.
+    if (input.value.includes("/") && !records && !recordRequest && !recordError) {
+      recordRequest = fetch("/example/record-search.json").then(async response => {
+        if (!response.ok) throw Error();
+        records = await response.json();
+      }).catch(() => { recordError = true; }).finally(() => {
+        recordRequest = undefined;
+        if (modal.open) render();
+      });
+    }
     if (input.value.trim() && !request && !error && (!data || !companies)) {
       request = Promise.allSettled([
         data ?? fetch(base + "search.json").then(response => {
@@ -173,6 +203,7 @@ const { version } = Astro.props;
   }
   function openSearch() {
     error = false;
+    recordError = false;
     input.value = "";
     query();
     fit();
@@ -203,7 +234,7 @@ const { version } = Astro.props;
     if (event.key === "Enter") {
       event.preventDefault();
       const value = input.value;
-      if (!links.length && request) await request;
+      if (!links.length) await Promise.all([request, recordRequest]);
       if (modal.open && value === input.value) links[selected]?.click();
     }
   };
@@ -226,6 +257,7 @@ const { version } = Astro.props;
     margin: var(--offset) auto auto;
     width: min(600px, 94vw);
     max-height: calc(var(--visible-height, 100dvh) - var(--offset) - 16px);
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
     color: var(--ink);
     background: var(--surface);
@@ -285,6 +317,7 @@ const { version } = Astro.props;
     background: var(--accent-soft);
     color: var(--accent-ink);
   }
+  #search-results :global(a.record) { flex-direction: column; align-items: flex-start; gap: 4px; }
   #search-results :global(small),
   .caption {
     font: 11px var(--font-mono);
