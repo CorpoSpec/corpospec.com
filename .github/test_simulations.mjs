@@ -50,6 +50,44 @@ try {
   assert.equal(await text("#spending"), "$50,000");
   assert.equal(await page.$eval("[data-cash-warning]", el => el.hidden), false);
 
+  // Follow the selected cost and period through both copy buttons, without
+  // writing to the host clipboard.
+  const copied = selector => page.$eval(selector, button => {
+    let result;
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true, value: { writeText(value) { result = value; } },
+    });
+    button.click();
+    return result;
+  });
+  const guide = process.argv[2] + "/guide/close/";
+  await page.goto(base + "?extra=150000&months=9");
+  const simulated = await copied('[data-copy-target="command"]');
+  assert.match(simulated, /--extra-burn 150000[\s\S]*--horizon 9/);
+  await follow("#runway-link");
+  await follow("#runway-cli");
+  const commands = await copied("#runway [data-copy]");
+  assert.equal(commands, await page.$eval("#runway pre code", el => el.textContent));
+  assert(await page.$("#runway pre code .line"));
+  assert.equal(commands.match(/--extra-burn 150000\b/g)?.length, 2);
+  assert(commands.endsWith(simulated));
+  assert.match(await text("#runway-result"), /12\.28 months.*\$1,655,000/);
+  await fits();
+  await follow("#runway-forecast");
+  assert.equal(await text("#end-cash"), "$1,655,000");
+
+  // The CLI accepts finer adjustments than the precomputed forecast.
+  await page.goto(process.argv[2] + "/why/?extra=55000&months=9#runway");
+  await follow("#runway-cli");
+  assert.match(await copied("#runway [data-copy]"), /--extra-burn 55000[\s\S]*--horizon 9/);
+  assert.match(await text("#runway-result"), /15\.12 months.*\$2,510,000/);
+  assert(await page.$eval("#runway-forecast", el => el.hidden));
+  await follow("#runway-settings");
+  assert.match(await text("#formula"), /15\.12 months/);
+  await page.goto(guide + "?extra=bad#runway");
+  assert.match(await text("#runway-case"), /unsupported.*fixed example/);
+  assert.match(await copied("#runway [data-copy]"), /--extra-burn 50000[\s\S]*--horizon 3/);
+
   // A tap on the chart must leave a visible result after the finger lifts.
   await page.setViewport({ width: 375, height: 750, isMobile: true, hasTouch: true });
   await page.goto(base);
@@ -64,6 +102,9 @@ try {
 
   // All three Atlas comparisons also work when scripts are disabled.
   await page.setJavaScriptEnabled(false);
+  await page.goto(guide + "?extra=150000&months=9#runway");
+  assert.match(await text("#runway-case"), /fixed example.*\$50,000.*3 months/);
+  assert.match(await text("#runway-result"), /15\.31 months.*\$4,985,000/);
   for (const [route, choice, result] of [
     ["financing", "4000000", "60%"],
     ["expansion", "slow", "Hold."],
