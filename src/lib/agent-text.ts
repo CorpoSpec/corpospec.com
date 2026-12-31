@@ -90,14 +90,16 @@ Check the file first. The validator collects .yaml records outside the top-level
 
 Match a singleton to the full relative path without the final .yaml or .md. Match collection and prefix rules to the start of the relative path. Choose the longest matching path, keeping the first on ties.
 
-## Follow one reference
+## Choose the fields that answer the question
 
 Who owns the shaft sleeve process, and who employs that person?
 
-- [Production process](${forge("operations/processes/sleeve-lot.yaml")}) has owner people/team/ivo-ternell and status approved.
+- [Production process](${forge("operations/processes/sleeve-lot.yaml")}) has owner people/team/ivo-ternell and status approved. Its entity field points to entity/company.
 - [Process schema](${schema("process-map")}) names person as the allowed target in properties.owner.x-corpospec-ref.
 - [Owner record](${forge("people/team/ivo-ternell.yaml")}) has name.full Ivo Ternell, employer entity/company and status active.
 - [Employer record](${forge("entity/company.yaml")}) has id entity/company, legal_name Fallow Forge LLC and status active.
+
+Check files[].references[].fields before citing a link. The shortest path from the process to the company follows entity. That field identifies the company on the process. To establish employment, follow owner to the person and read employer there. If employer is absent or null, report the verified owner and leave the employer unknown.
 
 The Node.js example checks one chain of evidence using the public index and the manifest’s release. It requires an approved process, a person who is active or on leave and an active employer. These are example criteria. Confirm a record’s effective date and evidence before using it for a real decision.
 
