@@ -190,6 +190,12 @@
   margin-left: auto;
   color: var(--muted);
 }
+#explorer-link {
+  font: 16px var(--font-mono);
+  background: var(--paper);
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--rule);
+}
 #connections {
   flex: 1;
   display: flex;

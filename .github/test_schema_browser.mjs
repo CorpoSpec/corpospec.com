@@ -73,7 +73,22 @@ try {
   await page.waitForSelector('#outgoing a[href="#entity=entity"]');
   await page.tap('button[aria-controls="columns"]');
   assert.equal(await href('.field-links a[href$="#field-employer"]'), base + "person/#field-employer");
+  const sharedFields = base + "explore/?view=fields#entity=person";
+  assert.equal(await page.$eval("#share", button => button.dataset.copy), sharedFields);
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true });
+  });
+  await page.tap("#share");
+  await page.waitForSelector("#explorer-link", { visible: true });
+  assert(await page.$eval("#explorer-link", (el, url) =>
+    el.value === url && el.selectionStart === 0 && el.selectionEnd === url.length, sharedFields));
   await fits();
+  await page.goto("about:blank");
+  await page.goto(sharedFields);
+  await page.waitForSelector('.field-links a[href$="#field-employer"]', { visible: true });
+  await page.tap('button[aria-controls="connections"]');
+  assert.equal(await page.$eval("#share", button => button.dataset.copy), base + "explore/#entity=person");
+  assert.equal(page.url(), base + "explore/#entity=person");
   await page.setViewport({ width: 1440, height: 960, isMobile: false, hasTouch: false });
   await page.goto(base + "explore/#entity=entity");
   await page.waitForSelector('#open-reference[href$="/entity/"]');
@@ -81,6 +96,14 @@ try {
   assert.equal(await href('.field-links a[href$="#field-legal_name"]'), base + "entity/#field-legal_name");
   await page.click('#choices a[href="#entity=person"]');
   await page.waitForSelector('.field-links a[href$="#field-employer"]', { visible: true });
+  assert.equal(await href("#open-reference"), base + "person/");
+  assert.equal(page.url(), sharedFields);
+  await page.click('button[aria-controls="connections"]');
+  await page.goBack();
+  await page.waitForSelector('.field-links a[href$="#field-legal_name"]', { visible: true });
+  assert.equal(await href("#open-reference"), base + "entity/");
+  await page.goForward();
+  await page.waitForSelector('#outgoing a[href="#entity=entity"]', { visible: true });
   assert.equal(await href("#open-reference"), base + "person/");
   await fits();
   assert.deepEqual(errors, []);

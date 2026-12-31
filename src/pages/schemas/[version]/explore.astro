@@ -111,10 +111,12 @@ const data = JSON.stringify({ records, edges }).replaceAll("<", "\\u003c");
         <button aria-pressed="false" aria-controls="columns"
           ><Icon name="list" size={16} /> Fields <span>{first.fields.length}</span></button
         >
-        <button class="icon-btn" id="share" aria-label="Copy explorer link" title="Copy explorer link"
+        <button class="icon-btn" id="share" data-copy-fallback="explorer-link"
+          aria-label="Copy explorer link" title="Copy explorer link"
           ><Icon name="link" size={17} /></button
         >
       </div>
+      <input id="explorer-link" hidden readonly aria-label="Link to the selected schema and view" />
       <section id="connections" aria-label="Connections">
         <div class="diagram">
           <svg aria-hidden="true" id="wires">

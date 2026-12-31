@@ -20,6 +20,7 @@ const info = ui.querySelector<HTMLElement>(".info")!;
 const title = info.querySelector("h2")!;
 const reference = ui.querySelector<HTMLAnchorElement>("#open-reference")!;
 const share = ui.querySelector<HTMLButtonElement>("#share")!;
+const shareLink = ui.querySelector<HTMLInputElement>("#explorer-link")!;
 const warning = ui.querySelector<HTMLElement>("#selection-warning")!;
 const center = ui.querySelector<HTMLAnchorElement>(".center")!;
 const loop = ui.querySelector<HTMLElement>(".recursive")!;
@@ -168,8 +169,10 @@ function showSide(direction: "incoming" | "outgoing", links: Connection[]) {
   show();
 }
 
+let displayedSlug: string | null;
 function showRecord() {
   const slug = selected();
+  displayedSlug = slug;
   const row = slug && bySlug.get(slug);
   const fallback = records.find((item) =>
     group.value ? item.pillar === group.value : item.slug === "person",
@@ -181,7 +184,6 @@ function showRecord() {
     : "This schema is unavailable in this version. Showing " + current.title + " instead.";
   const url = base + current.slug + "/";
   reference.href = url;
-  share.dataset.copy = location.origin + base + "explore/#entity=" + current.slug;
   info.querySelector("#group")!.textContent = groups.get(current.pillar)!.text + " / " + current.slug;
   title.textContent = current.title;
   info.querySelector("p")!.textContent = current.summary ? current.summary + "." : "";
@@ -207,10 +209,10 @@ function showRecord() {
     : "References another " + current.title + " record" + (self ? " via " + self : "");
   tabs[1].querySelector("span")!.textContent = String(current.fields.length);
   pendingFields = current;
-  renderFields();
   activeChoice?.removeAttribute("aria-current");
   activeChoice = choiceLink(current);
   activeChoice.setAttribute("aria-current", "true");
+  showView();
   if (activeChoice.isConnected) {
     choices.scrollTop = activeChoice.offsetTop - (choices.clientHeight - activeChoice.offsetHeight) / 2;
   }
@@ -238,17 +240,33 @@ function renderFields() {
   );
 }
 
-tabs.forEach(
-  (tab) =>
-    (tab.onclick = () => {
-      for (const button of tabs) {
-        button.setAttribute("aria-pressed", String(button === tab));
-        document.getElementById(button.getAttribute("aria-controls")!)!.hidden = button !== tab;
-      }
-      renderFields();
-      scheduleDraw();
-    }),
-);
+function showView() {
+  if (!activeChoice) return;
+  const fields = new URLSearchParams(location.search).get("view") === "fields";
+  for (const button of tabs) {
+    const id = button.getAttribute("aria-controls")!;
+    const visible = id === (fields ? "columns" : "connections");
+    button.setAttribute("aria-pressed", String(visible));
+    document.getElementById(id)!.hidden = !visible;
+  }
+  // Share the displayed record and view, excluding filters and unrelated query parameters.
+  shareLink.value = location.origin + base + "explore/" + (fields ? "?view=fields" : "") + activeChoice.hash;
+  shareLink.hidden = true;
+  share.dataset.copy = shareLink.value;
+  renderFields();
+  scheduleDraw();
+}
+
+for (const tab of tabs) {
+  tab.onclick = () => {
+    // Schema links change only the hash. Keep the view when navigating between them.
+    const url = new URL(location.href);
+    if (tab.getAttribute("aria-controls") === "columns") url.searchParams.set("view", "fields");
+    else url.searchParams.delete("view");
+    history.replaceState(history.state, "", url);
+    showView();
+  };
+}
 ui.addEventListener("click", (event) => {
   if (!(event.target instanceof Element) || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
     return;
@@ -257,7 +275,12 @@ ui.addEventListener("click", (event) => {
   if (mobile.matches) info.scrollIntoView({ block: "start" });
   if (!choices.contains(anchor) || mobile.matches) title.focus({ preventScroll: true });
 });
-window.addEventListener("hashchange", showRecord);
+// Back and Forward can restore both the query and the fragment. In that case
+// the browser can fire popstate without a hashchange.
+window.addEventListener("popstate", showRecord);
+window.addEventListener("hashchange", () => {
+  if (selected() !== displayedSlug) showRecord();
+});
 renderChoices();
 showRecord();
 document.fonts.ready.then(scheduleDraw);
