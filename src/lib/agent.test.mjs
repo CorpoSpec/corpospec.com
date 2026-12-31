@@ -95,6 +95,35 @@ test("per-company indexes cover exactly the browser's public records and preserv
   assert.deepEqual(seen, new Set(routes.keys()));
 });
 
+test("the public index lets clients trace links and locate external evidence by field", async () => {
+  const { examples } = await catalog().json();
+  for (const company of examples) {
+    const { files } = await fetchExample(company.index_url).json();
+    const records = new Map(files.map(file => [file.path, file]));
+    for (const file of files) {
+      assert.ok(Array.isArray(file.references));
+      assert.ok(Array.isArray(file.artifact_fields));
+      for (const link of file.local_references) {
+        assert.equal(records.get(link.path)?.schema, null);
+        assert.ok(link.fields.length > 0);
+      }
+      assert.equal(new Set(file.references.map(link => link.path)).size, file.references.length);
+      for (const link of file.references) {
+        assert.ok(records.get(link.path)?.schema);
+        assert.notEqual(file.path, link.path);
+        assert.ok(link.fields.length > 0);
+        assert.deepEqual(Object.keys(link).sort(), ["fields", "path"]);
+      }
+    }
+    if (company.id === "forge") {
+      const order = records.get("market/orders/cedar-bend.yaml");
+      assert.deepEqual(order.references.find(link => link.path === "market/offers/m42.yaml").fields, ["lines[0].offer"]);
+      const source = records.get("operations/executions/sleeves.yaml");
+      assert.deepEqual(source.references.find(link => link.path === order.path).fields, ["order"]);
+    }
+  }
+});
+
 test("the pillar guide links one typed company record per pillar", () => {
   const expected = PILLARS.map(({ id }) => id).filter((id) => id !== "root");
   assert.deepEqual(pillarSamples.map(([id]) => id).sort(), expected.sort());

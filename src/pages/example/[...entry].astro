@@ -5,7 +5,8 @@ import type { ComponentProps } from "astro/types";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Icon from "../../components/Icon.astro";
 import ExampleTree from "../../components/ExampleTree.astro";
-import { examples, relatedFiles, type Folder } from "../../lib/example.ts";
+import RecordLinks from "../../components/RecordLinks.astro";
+import { examples, connections, type Folder } from "../../lib/example.ts";
 import { rawExampleUrl, exampleIndexUrl } from "../../lib/agents.ts";
 import { recordSearch } from "../../lib/example-search.ts";
 
@@ -27,8 +28,8 @@ const isCollection = file.href === "/example/";
 const language = file.path.endsWith(".md") ? "markdown" : "yaml";
 const fileType = language === "markdown" ? "text/markdown" : "application/yaml";
 const FileHeading = isManifest ? "h3" : "h1";
-const RelatedHeading = isManifest ? "h3" : "h2";
-const related = relatedFiles(company, file);
+const links = connections(company, file);
+const destinations = new Set(links.outgoing.map(link => link.file.path));
 
 // Keep the full tree on each company's index, including without JavaScript.
 // On large detail pages, render the selected branch and open others on demand.
@@ -51,7 +52,7 @@ const linkReferences: ComponentProps<typeof Code>["transformers"] = [{
     if (text?.type !== "text") return;
     const ref = text.value.trim().replace(/^["']|["']$/g, "");
     const target = company.byPath.get(ref);
-    if (!target || target === file) return;
+    if (!target || !destinations.has(target.path)) return;
     node.tagName = "a";
     node.properties = { href: `${target.href}#files`, title: `Open ${target.path}` };
   },
@@ -198,6 +199,7 @@ const description = isCollection ? introduction
             <a href="/simulations/">Project operating cash <Icon name="arrow-right" size={14} /></a>
           )}
         </div>
+        <RecordLinks links={links} />
         <div class="source">
           {/* Astro strips one trailing newline. Preserve it for copying. */}
           <Code
@@ -211,14 +213,6 @@ const description = isCollection ? introduction
             wrap
           />
         </div>
-        {related.length > 0 && (
-          <nav class="related" aria-label="Related files">
-            <RelatedHeading>Related files</RelatedHeading>
-            {related.map(target => (
-              <a href={`${target.href}#files`}><Icon name="file" size={14} />{target.path}</a>
-            ))}
-          </nav>
-        )}
       </article>
     </div>
 
@@ -418,7 +412,7 @@ const description = isCollection ? introduction
   .identity { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
   .identity h2, .identity .company-link { color: var(--ink); font-size: 24px; margin: 0; font-weight: 640; letter-spacing: -.04em; }
   .story { color: var(--ink-soft); font-size: 15px; margin: 8px 0 0; }
-  .company-bar a, .actions button, .actions a, .context a, .shortcuts a, .related a {
+  .company-bar a, .actions button, .actions a, .context a, .shortcuts a {
     display: inline-flex;
     align-items: center;
     gap: 7px;
@@ -553,7 +547,7 @@ const description = isCollection ? introduction
   .actions a:hover, .actions button:hover { color: var(--accent); background: var(--paper-alt); }
   .context { padding: 13px 20px; font-size: 13px; color: var(--ink-soft); border-bottom: 1px solid var(--rule-soft); }
   .context a { flex-shrink: 0; }
-  .context a:hover, .related a:hover, .shortcuts a:hover { text-decoration: underline; }
+  .context a:hover, .shortcuts a:hover { text-decoration: underline; }
   .source { flex: 1; min-height: 0; }
   .workspace :global(#example-source) {
     padding: 20px 24px 20px 62px;
@@ -581,9 +575,6 @@ const description = isCollection ? introduction
     text-align: right;
   }
   :global(html[data-theme="dark"]) .source :global(.astro-code span) { color: var(--shiki-dark) !important; }
-  .related { display: grid; gap: 7px; padding: 16px 20px; border-top: 1px solid var(--rule); }
-  .related :is(h2,h3) { margin: 0; font-size: 14px; }
-  .related a { font: 12px/1.5 var(--font-mono); overflow-wrap: anywhere; justify-self: start; }
   .shortcuts { justify-content: start; gap: 10px 22px; padding: 13px 0 20px; font-size: 14px; }
   .shortcuts span {
     display: grid;
@@ -620,7 +611,7 @@ const description = isCollection ? introduction
     .search { padding-top: 0; }
     .search input { font-size: 16px; }
     #file-tree { height: min(350px, 45vh); }
-    .toolbar, .context, .related { padding: 12px 14px; gap: 6px; }
+    .toolbar, .context { padding: 12px 14px; gap: 6px; }
     .toolbar .file-title { font-size: 13px; }
     .actions a, .actions button { min-width: 40px; min-height: 40px; justify-content: center; }
     .shortcuts a { min-height: 32px; }

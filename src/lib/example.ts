@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
-import { load } from "js-yaml";
+import { indexRecords, parseRecord, type RecordSource } from "./record-links.ts";
 import { exampleHref, profiles } from "./example-profiles.ts";
 import { latestVersion, readSchema } from "./schemas.ts";
 
 const version = latestVersion();
 
-interface ExampleFile {
+export interface ExampleFile {
   name: string;
   path: string;
   href: string;
@@ -28,7 +28,9 @@ function readExample(profile: (typeof profiles)[number]) {
   if (!fs.lstatSync(root).isDirectory() || !fs.lstatSync(manifestPath).isFile()) {
     throw new Error(`Missing example repository or manifest for ${id}`);
   }
-  const manifest = load(fs.readFileSync(manifestPath, "utf8"));
+  const manifestSource = fs.readFileSync(manifestPath, "utf8");
+  const manifestRecord = parseRecord("manifest.yaml", manifestSource);
+  const manifest = manifestRecord?.value;
   if (
     !manifest ||
     typeof manifest !== "object" ||
@@ -40,7 +42,7 @@ function readExample(profile: (typeof profiles)[number]) {
     throw new Error(`Refresh both example manifest versions for ${id} to ${version}`);
   }
   const files: ExampleFile[] = [];
-  const byPath = new Map<string, ExampleFile>();
+  const records: RecordSource[] = [];
 
   function visit(relative = ""): Folder {
     const dir = path.join(root, relative);
@@ -61,24 +63,20 @@ function readExample(profile: (typeof profiles)[number]) {
       if (!entry.isFile() || !/\.(?:yaml|md)$/.test(file)) continue;
 
       const key = file.replace(/\.[^.]+$/, "");
-      if (byPath.has(key)) throw new Error(`Duplicate example URL for ${id}/${key}`);
-      const source = fs.readFileSync(path.join(dir, entry.name), "utf8");
-      const decision = relative === "governance/decisions" && file.endsWith(".md");
-      const yaml = decision ? source.match(/^---\r?\n([\s\S]*?)^---\s*$/m)?.[1] : source;
-      if (!yaml) throw new Error(`Missing record or decision metadata in ${id}/${file}`);
-      const header = yaml.split("\n", 1)[0].trimEnd();
+      const source = file === "manifest.yaml" ? manifestSource : fs.readFileSync(path.join(dir, entry.name), "utf8");
+      const parsed = file === "manifest.yaml" ? manifestRecord : parseRecord(file, source);
+      const header = parsed?.header ?? "";
       const slug = header.match(
         /^# yaml-language-server: \$schema=https:\/\/corpospec\.com\/schemas\/v[\d.]+\/([\w-]+)\.schema\.json$/,
       )?.[1];
-      if (file.endsWith(".yaml") || decision) {
-        const schema = slug && readSchema(version, slug);
+      const schema = slug ? readSchema(version, slug) : undefined;
+      if (parsed) {
+        const decision = file.endsWith(".md");
         const supplemental = !decision && header.startsWith("# Company-specific record.");
         if (decision && slug !== "bdr") throw new Error(`Expected decision metadata in ${id}/${file}`);
         if (!supplemental && (!schema || header !== "# yaml-language-server: $schema=" + schema.$id)) {
           throw new Error(`Expected a published ${version} schema in ${id}/${file}`);
         }
-        // Reject malformed YAML and duplicate keys, including in company extensions.
-        load(yaml, { filename: file });
       }
       const record: ExampleFile = {
         name: entry.name,
@@ -89,36 +87,33 @@ function readExample(profile: (typeof profiles)[number]) {
       };
       files.push(record);
       folder.files.push(record);
-      byPath.set(key, record);
+      records.push({ file: record, value: parsed?.value, schema: schema ?? undefined });
     }
     return folder;
   }
 
   const tree = visit();
-  // Some records live at a different path than their declared id.
-  for (const file of files) {
-    const key = file.source.match(/^id:\s*["']?([\w/-]+)["']?\s*$/m)?.[1];
-    if (key && byPath.has(key) && byPath.get(key) !== file)
-      throw new Error(`Ambiguous record ID ${id}/${key}`);
-    if (key) byPath.set(key, file);
-  }
+  const { byPath, links } = indexRecords(records);
   const tour = profile.steps.map(([label, key]) => {
     const sample = byPath.get(key);
     if (!sample?.schema) throw new Error(`Missing guided example ${id}/${key}`);
     return { label, sample };
   });
-  return { ...profile, tour, href, version, files, tree, byPath };
+  return { ...profile, tour, href, version, files, tree, byPath, links };
 }
 
 export const examples = profiles.map(readExample);
 
+export function connections(company: (typeof examples)[number], file: ExampleFile) {
+  // Static route props can be cloned separately from the index.
+  const links = company.links.get(file.path);
+  const canonical = company.byPath.get(file.path.replace(/\.(yaml|md)$/, ""));
+  if (!links || canonical?.href !== file.href) throw new Error("Expected a file from the selected example company.");
+  return links;
+}
+
 export function relatedFiles(company: (typeof examples)[number], file: ExampleFile): ExampleFile[] {
-  const related = new Set<ExampleFile>();
-  for (const ref of file.source.matchAll(/[\w-]+(?:\/[\w-]+)+/g)) {
-    const target = company.byPath.get(ref[0]);
-    if (target && target !== file) related.add(target);
-  }
-  return [...related];
+  return connections(company, file).outgoing.map(link => link.file);
 }
 
 // Show one record per company. Prefer the primary entity and the guided

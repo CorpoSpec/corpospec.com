@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { load, JSON_SCHEMA } from "js-yaml";
-import { examples } from "./example.ts";
+import { connections, examples } from "./example.ts";
 import { hasContext, latestVersion, listSlugs, listVersions, readPathIndex } from "./schemas.ts";
 import { pathIndexUrl } from "./path-rules.ts";
 
@@ -56,6 +56,15 @@ export function exampleIndex(company: Company) {
     files: company.files.map((file) => ({
       path: file.path,
       id: recordId(file),
+      references: connections(company, file).outgoing.map(link => ({
+        path: link.file.path,
+        fields: link.fields,
+      })),
+      local_references: connections(company, file).local.map(link => ({
+        path: link.file.path,
+        fields: link.fields,
+      })),
+      artifact_fields: connections(company, file).artifacts.map(artifact => artifact.field),
       schema: file.schema?.slug ?? null,
       schema_url: file.schema
         ? absolute(`/schemas/${file.schema.version}/${file.schema.slug}.schema.json`)

@@ -57,6 +57,35 @@ try {
   }
   await page.goto(origin + "/example/acme/operations/services/api/#files");
   assert.match(await page.$eval(".shortcuts [aria-current]", el => el.textContent), /Service/);
+  // The relationship panel is server-rendered and shows each field on its
+  // source record. A user can follow delivery back to the original order.
+  const order = "/example/forge/market/orders/cedar-bend/#files";
+  const shipment = "/example/forge/operations/executions/sleeves/#files";
+  const ref = (direction, path) => '#record-links [data-direction="' + direction + '"] a[href="' + path + '"]';
+  await page.goto(origin + order);
+  await page.focus("#record-links > summary");
+  await page.keyboard.press("Enter");
+  await page.waitForSelector("#record-links[open] [data-direction=outgoing]");
+  assert.match(await page.$eval(ref("outgoing", "/example/forge/market/offers/m42/#files"),
+    a => a.innerText), /lines\[0\]\.offer/);
+  const incoming = ref("incoming", shipment);
+  assert.match(await page.$eval(incoming, a => a.innerText), /order/);
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.focus(incoming);
+  await Promise.all([page.waitForNavigation(), page.keyboard.press("Enter")]);
+  assert.equal(page.url(), origin + shipment);
+  await page.tap("#record-links > summary");
+  assert.match(await page.$eval(ref("outgoing", order), a => a.innerText), /order/);
+
+  await page.goto(origin + "/example/acme/entity/company/#files");
+  await page.tap("#record-links > summary");
+  await page.focus("#record-links input[type=search]");
+  await page.keyboard.type("never-a-real-file");
+  await page.waitForSelector("#record-links [data-empty]:not([hidden])");
+  assert(!requests.some(url => url.includes("never-a-real-file")));
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("#record-links [data-empty][hidden]");
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.deepEqual(errors, []);
   await browser.disconnect();
   console.log("Verified navigation, financing terms and record IDs in search.");

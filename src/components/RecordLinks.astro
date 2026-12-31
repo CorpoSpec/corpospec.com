@@ -1,0 +1,194 @@
+---
+import type { connections } from "../lib/example.ts";
+import Icon from "./Icon.astro";
+
+interface Props {
+  links: ReturnType<typeof connections>;
+}
+const { outgoing, incoming, local, artifacts } = Astro.props.links;
+const groups = [
+  { key: "outgoing", title: "References", description: "Fields in this record point to these files.", rows: outgoing, icon: "arrow-up-right" },
+  { key: "incoming", title: "Referenced by", description: "Fields in these files point here.", rows: incoming, icon: "arrow-left" },
+  { key: "local", title: "Company files", description: "These local files have no published schema.", rows: local, icon: "file" },
+].filter(group => group.rows.length);
+const total = outgoing.length + incoming.length + local.length + artifacts.length;
+---
+
+{total > 0 && (
+  <details id="record-links">
+    <summary>
+      <span class="title"><Icon name="branch" size={16}/> Record links</span>
+      <span class="counts">
+        {groups.map(group => <span>{group.title} <b>{group.rows.length}</b></span>)}
+        {artifacts.length > 0 && <span>Other evidence <b>{artifacts.length}</b></span>}
+      </span>
+      <Icon name="chevron-down" size={16} />
+    </summary>
+    {total > 8 && (
+      <div class="filter js-only">
+        <label>
+          <Icon name="search" size={16} />
+          <input type="search" autocomplete="off" spellcheck="false"
+            placeholder="Filter by file or field" aria-label="Filter record links by file or field" />
+        </label>
+        <span role="status" data-results></span>
+      </div>
+    )}
+    <div class="links">
+      {groups.map(group => (
+        <section data-direction={group.key} aria-label={group.title}>
+          <div class="caption"><strong>{group.title}</strong> <span>{group.description}</span></div>
+          <ul>
+            {group.rows.map(({ file, fields }) => (
+              <li>
+                <a href={file.href + "#files"}>
+                  <Icon name={group.icon} size={16} />
+                  <span class="path">{file.path}</span>
+                  <span class="fields">{fields.map(field => <code>{field}</code>)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      {artifacts.length > 0 && (
+        <section data-direction="artifacts" aria-label="Other evidence">
+          <div class="caption">
+            <strong>Other evidence</strong>
+            These fields name supporting material. Check the original source to verify it.
+          </div>
+          <ul>
+            {artifacts.map(({ field, reference }) => (
+              <li>
+                <div class="artifact">
+                  <Icon name="file" size={16} />
+                  <span class="path">{reference}</span>
+                  <span class="fields"><code>{field}</code></span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <p data-empty hidden>No matching links. Clear the filter to see all records.</p>
+    </div>
+  </details>
+)}
+
+<script>
+  import { normalize } from "../lib/search.ts";
+  const root = document.querySelector<HTMLDetailsElement>("#record-links");
+  const input = root?.querySelector<HTMLInputElement>("input");
+  if (root && input) {
+    const groups = Array.from(root.querySelectorAll<HTMLElement>("[data-direction]"), section => ({
+      section,
+      rows: Array.from(section.querySelectorAll("li"), row => ({
+        row,
+        text: normalize(Array.from(row.querySelectorAll(".path, code"), item => item.textContent).join(" ")),
+      })),
+    }));
+    const filter = () => {
+      const terms = normalize(input.value).split(/\s+/).filter(Boolean);
+      let count = 0;
+      for (const { section, rows } of groups) {
+        const before = count;
+        for (const { row, text } of rows) {
+          row.hidden = !terms.every(term => text.includes(term));
+          if (!row.hidden) count++;
+        }
+        section.hidden = count === before;
+      }
+      root.querySelector<HTMLElement>("[data-empty]")!.hidden = count !== 0;
+      root.querySelector<HTMLElement>("[data-results]")!.textContent =
+        terms.length ? (count === 1 ? "1 match" : count + " matches") : "";
+    };
+    input.addEventListener("input", filter);
+    input.addEventListener("keydown", event => {
+      if (event.key === "Escape" && input.value) {
+        event.preventDefault();
+        event.stopPropagation();
+        input.value = "";
+        filter();
+      }
+    });
+    filter();
+  }
+</script>
+
+<style>
+  #record-links {
+    min-width: 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 13px;
+    color: var(--ink-soft);
+    background: var(--paper);
+  }
+  summary, .title, .counts, .counts span, .filter, label { display: flex; align-items: center; }
+  summary {
+    padding: 11px 20px;
+    gap: 12px 24px;
+    list-style: none;
+    cursor: pointer;
+    min-height: 46px;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover, details[open] summary { background: var(--paper-alt); }
+  summary > :global(svg) { margin-left: auto; flex: none; }
+  details[open] summary > :global(svg) { transform: rotate(180deg); }
+  .title { color: var(--ink); font-weight: 600; gap: 8px; }
+  .title :global(svg) { color: var(--accent); }
+  .counts { flex-wrap: wrap; gap: 5px 16px; }
+  .counts span { gap: 6px; font-size: 12px; }
+  b {
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    font: 600 12px/1.6 var(--font-mono);
+    border-radius: 6px;
+    padding-inline: 5px;
+  }
+  .filter { padding: 12px 20px 2px; gap: 12px; flex-wrap: wrap; }
+  label {
+    gap: 8px;
+    flex: 1;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    border-radius: 7px;
+    padding: 0 10px;
+  }
+  label:focus-within { outline: 2px solid var(--accent); }
+  input {
+    width: 100%; min-width: 0; height: 36px; border: 0;
+    outline: none; color: var(--ink); font: inherit; background: transparent;
+  }
+  input::placeholder { color: var(--muted); }
+  .links { max-height: min(440px, 52vh); overflow: auto; padding: 0 20px 12px; }
+  .caption { margin: 14px 0 5px; font-size: 13px; line-height: 1.5; }
+  .caption strong { color: var(--ink); font-weight: 600; margin-right: 6px; }
+  .caption span { display: inline-block; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { border-top: 1px solid var(--rule-soft); }
+  li a, .artifact {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) fit-content(45%);
+    align-items: center;
+    gap: 6px 10px;
+    padding: 9px 5px;
+    overflow-wrap: anywhere;
+    font: 500 12px/1.55 var(--font-mono);
+  }
+  li a { color: var(--accent-ink); text-decoration: none; }
+  li a .path { text-decoration: underline; text-underline-offset: 3px; }
+  a:hover, a:focus-visible { background: var(--accent-soft); }
+  a:hover .path { text-decoration: underline; }
+  .fields { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+  code { font: inherit; font-size: 12px; padding: 1px 5px; background: var(--paper-alt); color: var(--ink-soft); }
+  summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  @media (max-width: 960px) {
+    summary { display: grid; grid-template-columns: minmax(0, 1fr) 16px; gap: 5px; padding: 12px 14px; }
+    .counts { grid-column: 1/-1; grid-row: 2; gap: 4px 12px; }
+    .filter, .links { padding-inline: 14px; }
+    input { font-size: 16px; }
+    li a, .artifact { grid-template-columns: auto minmax(0, 1fr); min-height: 44px; }
+    .fields { grid-column: 2; justify-content: flex-start; }
+  }
+</style>

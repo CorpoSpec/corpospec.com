@@ -7,7 +7,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { load } from "js-yaml";
 import redirects from "./example-redirects.json" with { type: "json" };
-import { examples, samplesForSchema, relatedFiles } from "./example.ts";
+import { examples, samplesForSchema, relatedFiles, connections } from "./example.ts";
+import { indexRecords, parseRecord } from "./record-links.ts";
 import { GET as recordSearch } from "../pages/example/record-search.json.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -198,6 +199,164 @@ test("example links resolve through record IDs and preserve previous routes", ()
     assert.ok(!pages.includes(from), from);
     assert.ok(pages.includes(to), to);
   }
+});
+
+test("company links carry exact source fields through nested records, arrays and decision metadata", () => {
+  const graph = (id, path) => {
+    const company = examples.find(example => example.id === id);
+    return connections(company, company.byPath.get(path));
+  };
+  const fields = (edges, path) => edges.find(link => link.file.path === path)?.fields;
+  const order = graph("forge", "market/orders/cedar-bend");
+  assert.deepEqual(fields(order.outgoing, "market/offers/m42.yaml"), ["lines[0].offer"]);
+  assert.deepEqual(fields(order.outgoing, "market/offers/wr80.yaml"), ["lines[1].offer"]);
+  const lot = graph("forge", "operations/executions/ff-0507");
+  assert.deepEqual(fields(lot.incoming, "metrics/observations/ff-0507.yaml"), ["evidence[0]"]);
+  assert.deepEqual(fields(lot.outgoing, "operations/incidents/2026-05-07-reference-drift.yaml"), ["evidence[0]"]);
+  const person = graph("acme", "people/team/alex-chen");
+  assert.deepEqual(fields(person.outgoing, "entity/company.yaml"), ["employer"]);
+  assert.deepEqual(fields(person.incoming, "entity/company.yaml"), ["founders[0]"]);
+  const decision = graph("acme", "governance/decisions/0032-run-latency-check");
+  // decision_makers is an unannotated list of strings in v0.19.0.
+  if (latestVersion() === "v0.19.0") assert.equal(fields(decision.outgoing, "people/team/sarah-kim.yaml"), undefined);
+  assert.deepEqual(fields(decision.outgoing, "governance/decisions/0029-incident-response.md"), ["related[0]"]);
+  assert.equal(fields(decision.outgoing, "operations/incidents/2026-04-015-api-degradation.yaml"), undefined);
+  assert.deepEqual(graph("acme", "brand/uses/launch-wordmark").artifacts, [
+    { field: "evidence", reference: "brand/logos/acme-wordmark.svg" },
+  ]);
+});
+
+test("every company has reciprocal links to local typed records, grouped once per destination", () => {
+  for (const company of examples) {
+    let edges = 0;
+    for (const file of company.files) {
+      const { outgoing, incoming, artifacts, local } = connections(company, file);
+      assert.deepEqual(relatedFiles(company, file), outgoing.map(edge => edge.file));
+      if (!file.schema) assert.deepEqual([outgoing, incoming, artifacts, local], [[], [], [], []]);
+      for (const edge of local) {
+        assert.ok(!edge.file.schema && company.files.includes(edge.file));
+        assert.ok(edge.fields.length);
+      }
+      for (const [links, inverse] of [[outgoing, "incoming"], [incoming, "outgoing"]]) {
+        assert.equal(new Set(links.map(link => link.file)).size, links.length);
+        for (const edge of links) {
+          assert.notEqual(edge.file, file);
+          assert.ok(edge.file.schema && company.files.includes(edge.file));
+          assert.ok(edge.fields.length);
+          assert.deepEqual([...new Set(edge.fields)], edge.fields);
+          const reverse = connections(company, edge.file)[inverse].find(other => other.file === file);
+          assert.deepEqual(reverse.fields, edge.fields);
+        }
+      }
+      edges += outgoing.length;
+    }
+    assert.ok(edges > 0, company.id);
+  }
+});
+
+test("the flexible leave policy remains a company file without a typed reverse link", () => {
+  const company = examples.find(example => example.id === "acme");
+  const policy = company.byPath.get("people/policies/flexible-leave");
+  assert.equal(policy.schema, undefined);
+  for (const employee of ["alex-chen", "erin-foster", "raj-patel"]) {
+    const leave = company.byPath.get(`people/leave/${employee}-2026`);
+    const links = connections(company, leave);
+    assert.deepEqual(links.local, [{ file: policy, fields: ["policy"] }]);
+    assert.ok(!links.outgoing.some(link => link.file === policy));
+    assert.ok(!links.artifacts.some(item => item.field === "policy"));
+  }
+  assert.deepEqual(connections(company, policy).incoming, []);
+});
+
+test("static page props resolve by company and path even when cloned separately", () => {
+  const [company, other] = examples;
+  const file = company.byPath.get("entity/company");
+  assert.deepEqual(connections(structuredClone(company), structuredClone(file)), connections(company, file));
+  assert.throws(() => connections(other, file), /selected example company/);
+});
+
+test("only typed values in the active schema branch create links", () => {
+  const row = (path, slug, body, schema = {}) => ({
+    file: { path, schema: { slug, version: "fixture" } },
+    value: parseRecord(path, body).value,
+    schema,
+  });
+  const company = row("entity/company.yaml", "entity", '"id": "entity/with.dot" # alias');
+  const person = row("people/team/owner.yaml", "person", "id: people/team/owner");
+  const local = { file: { path: "company/local.yaml" }, value: { id: "company/alias" } };
+  const entity = { "x-corpospec-ref": ["entity"] };
+  const subject = row("example/subject.yaml", "sample", `
+id: example/subject
+owner: people/team/owner
+reference: entity/with.dot
+myself: example/subject
+remote: other:entity/company
+optional:
+proof: entity/company
+evidence: [entity/company, evidence/file, company/alias]
+policy: [company/alias, company/local]
+people: entity/company
+map:
+  west.zone: { target: entity/with.dot }
+  east: { target: entity/company }
+memo: entity/company
+custom: { identity: people/team/owner }
+`, {
+    properties: {
+      id: { "x-corpospec-ref": ["self"] },
+      owner: entity, // existing path, wrong target type
+      reference: { allOf: [entity, entity] },
+      myself: { "x-corpospec-ref": ["sample"] },
+      remote: entity, optional: entity,
+      proof: { "x-corpospec-ref": ["artefact"] },
+      evidence: { type: "array", items: { type: "string" }, "x-corpospec-ref": ["entity", "artefact"] },
+      policy: { type: "array", items: { type: "string" }, "x-corpospec-ref": ["policy-doc"] },
+      people: { type: "array", items: { type: "string" }, "x-corpospec-ref": ["entity"] },
+      map: { additionalProperties: { $ref: "#/$defs/Container" } },
+      memo: { type: "string" },
+    },
+    $defs: { Container: { properties: { target: entity } } },
+  });
+  const sponsor = (kind) => row("creator/sponsorships/demo.yaml", "sponsorship",
+    `sponsor: { kind: ${kind}, name: External, entity_id: entity/with.dot }`, readSchema("v0.19.0", "sponsorship"));
+  const external = sponsor("external");
+  const { links, byPath } = indexRecords([subject, person, external, company, local]);
+  assert.equal(byPath.get("entity/with.dot"), company.file);
+  assert.deepEqual(links.get(external.file.path).outgoing, []);
+  assert.deepEqual(links.get(subject.file.path).outgoing, [{
+    file: company.file, fields: ["reference", "evidence[0]", 'map["west.zone"].target', "map.east.target"],
+  }]);
+  assert.deepEqual(links.get(subject.file.path).artifacts, [
+    { field: "proof", reference: "entity/company" },
+    { field: "evidence[1]", reference: "evidence/file" },
+    { field: "evidence[2]", reference: "company/alias" },
+  ]);
+  assert.deepEqual(links.get(subject.file.path).local, [
+    { file: local.file, fields: ["policy[0]", "policy[1]"] },
+  ]);
+  const internal = sponsor("entity_ref");
+  assert.deepEqual(indexRecords([company, internal]).links.get(internal.file.path).outgoing, [
+    { file: company.file, fields: ["sponsor.entity_id"] },
+  ]);
+});
+
+test("aliases come from the root of one document and cannot shadow other aliases or paths", () => {
+  const record = (path, content) => ({ file: { path }, value: parseRecord(path, content)?.value });
+  const first = record("a/a.yaml", "id: a/alias");
+  const duplicate = record("b/b.yaml", "{id: a/alias}");
+  const shadow = record("a/alias.yaml", "id: other/alias");
+  for (const other of [duplicate, shadow]) {
+    assert.throws(() => indexRecords([first, other]), /Ambiguous/);
+    assert.throws(() => indexRecords([other, first]), /Ambiguous/);
+  }
+  const note = record("governance/journal/note.md", "id: a/alias");
+  const decision = record("governance/decisions/test.md", "---\r\nid: a/real\r\n---\r\nid: a/alias\n");
+  const child = record("b/b.yaml", "child:\n  id: a/alias");
+  const { byPath } = indexRecords([first, note, decision, child]);
+  assert.equal(byPath.get("a/alias"), first.file);
+  assert.equal(byPath.get("a/real"), decision.file);
+  assert.throws(() => parseRecord("bad.yaml", "id: a/b\nid: c/d"), /duplicated mapping key/);
+  assert.throws(() => parseRecord("governance/decisions/test.md", "Body\n---\nid: a/fake\n---"), /metadata/);
 });
 
 test("the public record search finds declared IDs even when paths differ", async () => {
