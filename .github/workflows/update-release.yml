@@ -129,7 +129,9 @@ jobs:
           token: ${{ steps.app.outputs.token || github.token }}
           base: main
           branch: automation/corpospec-release-${{ github.run_id }}-${{ github.run_attempt }}
-          sign-commits: true
+          # Push one Git pack. API signing uploads one blob per file, which
+          # exceeds the workflow token quota for a full example refresh.
+          sign-commits: false
           draft: ${{ needs.prepare.outputs.review == 'yes' }}
           title: "chore: publish CorpoSpec ${{ needs.prepare.outputs.tag }}"
           commit-message: "chore: publish CorpoSpec ${{ needs.prepare.outputs.tag }}"
