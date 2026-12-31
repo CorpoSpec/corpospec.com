@@ -3,10 +3,13 @@ import DocsLayout from "../../layouts/DocsLayout.astro";
 import DocsCode from "../../layouts/DocsCode.astro";
 import Icon from "../../components/Icon.astro";
 import { examples } from "../../lib/example.ts";
-import { pillarMeta } from "../../lib/schemas.ts";
+import { latestVersion, pillarMeta } from "../../lib/schemas.ts";
 import { comparisons } from "../../lib/pillar-plans.ts";
 import { pillarSamples } from "../../lib/pillar-samples.ts";
+import { companies, operations, revision } from "../../lib/guide-reports.json";
 
+const release = latestVersion();
+const total = companies.forge.requirements;
 const sections = [
   { id: "trace", label: "Trace one order" },
   { id: "scope", label: "Choose a scope" },
@@ -114,7 +117,7 @@ const directory = pillarSamples.map(([id, companyId, key, question]) => {
     <p>
       Each of the four execution records needs all three fields. A zero quantity counts as a value.
       For a path through an array, such as <code>lines.net.currency</code> on an order,
-      check every line. Use the <a href="/schemas/v0.19.0/company-model/">company model schema</a>
+      check every line. Use the <a href={`/schemas/${release}/company-model/`}>company model schema</a>
       to write the other entries.
     </p>
     <p>
@@ -131,14 +134,15 @@ const directory = pillarSamples.map(([id, companyId, key, question]) => {
     <h2>Run the review</h2>
     <p>
       With Git, Rust and a Unix shell, start in a new directory. Build the CLI from the
-      <a href="https://github.com/CorpoSpec/corpospec/tree/v0.19.0">v0.19.0 release</a>
+      <a href={`https://github.com/CorpoSpec/corpospec/tree/${revision}`}>reviewed {release} revision</a>
       and use the fictional companies in the same checkout.
     </p>
     <DocsCode
       lang="bash"
       label="Build the matching CLI"
-      code={`git clone --branch v0.19.0 --depth 1 https://github.com/CorpoSpec/corpospec.git
+      code={`git clone https://github.com/CorpoSpec/corpospec.git
 cd corpospec
+git checkout --detach ${revision}
 cargo build --locked -p corpospec-cli --target-dir target
 export PATH="$PWD/target/debug:$PATH"`}
     />
@@ -150,9 +154,9 @@ corpospec report pillars . --corpospec-dir examples/forge --format json`}
     />
     <p>
       Open <code>review.html</code>. Choose a fresh filename each time.
-      <strong>All 19 requirements pass.</strong> Under Operations, nine of the 18 available
-      record types are in use. The bar shows how many types the company uses.
-      The two checks below it show whether the company met its commitments.
+      <strong>All {total} requirements pass.</strong> Under Operations, the plant uses
+      {operations.types_used} of {operations.types_available} record types.
+      The {operations.checks} checks below the bar show whether the company met its commitments.
       Planned pillars can remain open while the checks pass.
     </p>
     <p>
@@ -176,7 +180,7 @@ corpospec report pillars . --corpospec-dir examples/forge --format json`}
         <option value="4">4 · Original</option>
         <option value="5">5 · Revised</option>
       </select>
-      <output for="minimum" id="verdict" aria-live="polite">19 of 19 requirements met</output>
+      <output for="minimum" id="verdict" aria-live="polite" data-total={total}>{total} of {total} requirements met</output>
     </div>
     <DocsCode
       lang="bash"
@@ -310,9 +314,10 @@ corpospec report pillars "$review" --corpospec-dir swim --format json`}
   const minimum = document.querySelector<HTMLSelectElement>("#minimum");
   const verdict = document.querySelector<HTMLOutputElement>("#verdict");
   if (minimum && verdict) {
+    const total = Number(verdict.dataset.total);
     const compare = () => {
       const revised = minimum.value === "5";
-      verdict.value = revised ? "18 of 19 met · 1 execution short" : "19 of 19 requirements met";
+      verdict.value = revised ? `${total - 1} of ${total} met · 1 execution short` : `${total} of ${total} requirements met`;
       verdict.classList.toggle("short", revised);
     };
     minimum.addEventListener("change", compare);

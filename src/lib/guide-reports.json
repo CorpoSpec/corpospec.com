@@ -1,0 +1,49 @@
+{
+  "revision": "8f6b05dc5ebad98ac35a9c769ca67dd84cbbc9ab",
+  "examples_sha256": "56b60ddcc04161429c690ee993453b6aa630e6ab55a596dc7ce29b4026ce48b0",
+  "usage": {
+    "schemas": 191,
+    "schemas_used": 129,
+    "fields": 4614,
+    "fields_used": 2347
+  },
+  "companies": {
+    "acme": {
+      "requirements": 27,
+      "records": 335
+    },
+    "creator-acme": {
+      "requirements": 23,
+      "records": 68
+    },
+    "forge": {
+      "requirements": 19,
+      "records": 70
+    },
+    "roastery": {
+      "requirements": 22,
+      "records": 50
+    },
+    "studio": {
+      "requirements": 19,
+      "records": 44
+    },
+    "relay": {
+      "requirements": 19,
+      "records": 41
+    },
+    "fieldwork": {
+      "requirements": 19,
+      "records": 52
+    },
+    "swim": {
+      "requirements": 22,
+      "records": 51
+    }
+  },
+  "operations": {
+    "types_used": 9,
+    "types_available": 18,
+    "checks": 2
+  }
+}

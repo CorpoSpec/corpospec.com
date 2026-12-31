@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { guideReports } from "./guide-reports.mjs";
 
 const [, , checkout, option] = process.argv;
 if (!checkout || (option !== undefined && option !== "--write") || process.argv.length > 4) {
@@ -135,7 +136,12 @@ const data = {
   format_version: 1, repository: "https://github.com/CorpoSpec/corpospec", revision,
   sources, units, financing, expansion, consolidation, cashFlow,
 };
-const json = JSON.stringify(data, null, 2) + "\n";
-if (option === "--write") fs.writeFileSync(output, json);
-else if (fs.readFileSync(output, "utf8") !== json) throw new Error("Simulation data differs from the reference CLI.");
-console.log(`${option ? "Updated" : "Verified"} simulations at ${revision}`);
+const reports = guideReports(cli, revision, cwd);
+for (const [file, contents] of [[output, data], [new URL("guide-reports.json", output), reports]]) {
+  const json = JSON.stringify(contents, null, 2) + "\n";
+  if (option === "--write") fs.writeFileSync(file, json);
+  else if (fs.readFileSync(file, "utf8") !== json) {
+    throw new Error(`${path.basename(file.pathname)} differs from the reference CLI.`);
+  }
+}
+console.log(`${option ? "Updated" : "Verified"} simulations and guide reports at ${revision}`);
