@@ -16,6 +16,8 @@ try {
   await page.goto(origin + "/");
   await page.tap(".open-search");
   const selected = "#search-results [aria-selected=true]";
+  const tourIndex = origin + "/example/tour-search.json";
+  assert(!requests.includes(tourIndex));
   const nav = await page.$$eval("#primary a", links => links.map(link => [link.textContent.trim(), link.pathname]));
   for (const [query, expected] of [...nav, ...["funding", "loan", "fundraising", "founder"].map(q => [q, "/simulations/financing/"])]) {
     await page.$eval("#search-modal input", (input, value) => {
@@ -25,6 +27,15 @@ try {
     assert.equal(await page.$eval(selected, link => link.pathname), expected, query);
   }
   const index = origin + "/example/record-search.json";
+  // The prompt, the guide and the company card share the same question.
+  await page.$eval("#search-modal input", input => {
+    input.value = "PipelineCo";
+    input.dispatchEvent(new Event("input"));
+  });
+  await page.waitForSelector(selected + '[href="/example/creator-acme/#files"]');
+  assert.deepEqual(requests.filter(url => url.includes("tour-search")), [tourIndex]);
+  assert(!requests.some(url => url.toLowerCase().includes("pipelineco")));
+  assert(await page.$eval("#search-results", el => el.scrollWidth <= el.clientWidth));
   assert(!requests.includes(index));
   await page.keyboard.press("Escape");
   await page.keyboard.press("/");
@@ -131,6 +142,18 @@ try {
     return heading.parentElement.open && box.top >= document.querySelector(".contents").getBoundingClientRect().bottom
       && box.bottom < innerHeight;
   }), "The verification link should reveal the disclosure and its heading");
+  await page.goto(origin + "/guide/#next");
+  const question = await page.$eval('.examples a[href="/example/studio/#files"] span', el => el.textContent);
+  await page.tap(".open-search");
+  await page.keyboard.type(question);
+  await page.waitForSelector(selected + '[href="/example/studio/#files"]');
+  await Promise.all([page.waitForNavigation(), page.keyboard.press("Enter")]);
+  assert.equal(await page.$eval("#tour-question", el => el.textContent), question);
+  await page.tap(".open-search");
+  await page.keyboard.type("April credit");
+  await page.waitForSelector(selected + '[href^="/example/acme/operations/slas/"]');
+  await Promise.all([page.waitForNavigation(), page.keyboard.press("Enter")]);
+  assert.match(await page.$eval(".shortcuts [aria-current]", el => el.textContent), /April credit/);
   assert.deepEqual(errors, []);
   await browser.disconnect();
   console.log("Verified navigation, financing terms and record IDs in search.");

@@ -134,7 +134,8 @@ test("Forge counts recovered pieces once, follows the lot and separates the two 
   assert.ok(delivery.evidence.includes(invoice.id));
   assert.deepEqual(invoice.lines.map(l => [l.quantity, l.unit_price]), [[shipment.quantity.units, 68], [120, 42]]);
   const receipt = paid(invoice, bank, "USD", "2026-05-29");
-  answer("forge", run.accepted.units, started, shipment.quantity.units, invoice.lines[0].total_net, receipt);
+  answer("forge", run.accepted.units, started, `${run.recovered.units} after rework`,
+    shipment.quantity.units, invoice.lines[0].total_net, receipt);
 });
 
 test("Harbor Roast ties wholesale cash and the two forms of closing coffee to September records", () => {
@@ -197,7 +198,8 @@ test("Lantern recognizes two accepted phases and keeps the outstanding design bi
   assert.equal(accounts.income_statement.revenue, earned);
   assert.equal(accounts.balance_sheet.assets.accounts_receivable, earned - receipts);
   assert.equal(contract.value.amount - earned, 33600);
-  answer("studio", earned, contract.value.amount, receipts, design.total_gross);
+  answer("studio", earned, contract.value.amount, `${receipts.toLocaleString("en-US")} for the survey`,
+    `${design.total_gross.toLocaleString("en-US")} design invoice remained unpaid`);
 });
 
 test("Relay balances May rentals per host before adding the two June fee deposits", () => {
@@ -258,7 +260,7 @@ test("Fieldwork matches the survey outflow to the grant limit and checks the pla
   assert.equal(plot.value.units / 10 ** plot.value.scale, plot.target.value.units);
   assert.equal(disclosure.assurance_level, "none");
   assert.match(disclosure.material_topics[0].rationale, /six acres.*Twelve baseline transects/);
-  answer("fieldwork", spent, "six planted acres");
+  answer("fieldwork", spent, obligation.spending_limit.minor / 100, "six planted acres");
 });
 
 test("Tidepool separates paid club places from attendance across the whole school", () => {

@@ -15,3 +15,12 @@ export const recordSearch = examples.map(company => {
 });
 
 export type RecordSearch = typeof recordSearch;
+
+// Keep the compact question index separate from the much larger record list.
+// Include just the navigation labels and destinations for each reviewed tour.
+export const tourSearch = examples.map(({ label, industry, story, topics, href, question, tour }) => ({
+  label, industry, href, question,
+  aliases: [story, ...topics].join(" "),
+  steps: tour.map(({ label, sample }) => ({ label, href: sample.href })),
+}));
+export type TourSearch = typeof tourSearch;

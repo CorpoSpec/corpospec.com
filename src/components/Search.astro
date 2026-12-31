@@ -16,7 +16,7 @@ const { version } = Astro.props;
       autocomplete="off"
       spellcheck="false"
       placeholder="Search docs or IDs…"
-      aria-label="Search pages, schemas, fields or record IDs"
+      aria-label="Search pages, example questions, schemas, fields or record IDs"
       aria-expanded="true"
       aria-autocomplete="list"
       aria-controls="search-results"
@@ -30,8 +30,8 @@ const { version } = Astro.props;
   </div>
 </dialog>
 <script>
-  import { searchCatalog, normalize, type SearchRow } from "../lib/search.ts";
-  import type { RecordSearch } from "../lib/example-search.ts";
+  import { searchCatalog, searchTours, normalize, type SearchRow } from "../lib/search.ts";
+  import type { RecordSearch, TourSearch } from "../lib/example-search.ts";
   const modal = document.querySelector<HTMLDialogElement>("#search-modal")!;
   const input = modal.querySelector("input")!;
   const results = document.getElementById("search-results")!;
@@ -74,7 +74,7 @@ const { version } = Astro.props;
     ["Compare cash runway", "/why/#runway", "financial scenarios cash flow restricted cash monthly burn"],
   ];
   let data: SearchRow[] | undefined;
-  let companies: typeof import("../lib/example-profiles.ts") | undefined;
+  let companies: TourSearch | undefined;
   let records: RecordSearch | undefined;
   let recordRequest: Promise<void> | undefined;
   let recordError = false;
@@ -121,9 +121,8 @@ const { version } = Astro.props;
       if (words.every(word => keywords.includes(word))) add(name, path, "Page");
     }
     if (q && companies) {
-      for (const { id, label, industry, story, topics } of companies.profiles) {
-        const keywords = normalize([label, industry, "example", story, ...topics].join(" "));
-        if (words.every(word => keywords.includes(word))) add(label, companies.exampleHref(id) + "#files", industry);
+      for (const { title, href, detail } of searchTours(companies, q)) {
+        add(title, href + "#files", detail).classList.add("tour");
       }
     }
     if (q.includes("/") && records) {
@@ -157,7 +156,7 @@ const { version } = Astro.props;
       : q && (request || (q.includes("/") && recordRequest))
         ? "Loading search results…"
         : count ? count + (count === 1 ? " result" : " results")
-        : "No results. Try a page, a field or a full record ID.";
+        : "No results. Try a question, a field or a full record ID.";
     status.textContent = version + " · " + message;
     results.scrollTop = 0;
     const match = links.findIndex(link => link.href === previous);
@@ -183,7 +182,10 @@ const { version } = Astro.props;
           if (!response.ok) throw Error();
           return response.json() as Promise<SearchRow[]>;
         }),
-        companies ?? import("../lib/example-profiles.ts"),
+        companies ?? fetch("/example/tour-search.json").then(response => {
+          if (!response.ok) throw Error();
+          return response.json() as Promise<TourSearch>;
+        }),
       ]).then(([schemas, profiles]) => {
         if (schemas.status === "fulfilled") data = schemas.value;
         if (profiles.status === "fulfilled") companies = profiles.value;
@@ -317,7 +319,7 @@ const { version } = Astro.props;
     background: var(--accent-soft);
     color: var(--accent-ink);
   }
-  #search-results :global(a.record) { flex-direction: column; align-items: flex-start; gap: 4px; }
+  #search-results :global(a:is(.record, .tour)) { flex-direction: column; align-items: flex-start; gap: 4px; }
   #search-results :global(small),
   .caption {
     font: 11px var(--font-mono);

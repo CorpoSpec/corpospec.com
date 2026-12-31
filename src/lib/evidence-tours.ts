@@ -107,7 +107,7 @@ export const evidenceTours: Record<string, EvidenceTour> = {
   },
   forge: {
     question: "How many sleeves passed inspection, and what did the customer pay?",
-    answer: "396 of 400 sleeves passed after rework. The shipment of 360 sleeves earned USD 24,480 of a USD 29,520 payment.",
+    answer: "396 of 400 sleeves passed inspection, including 10 after rework. The customer paid USD 29,520 in total. The 360 sleeves accounted for USD 24,480.",
     limit: "The lot records imply 36 sleeves remained after shipment. A physical count would confirm that quantity.",
     steps: [
       {
@@ -204,8 +204,8 @@ export const evidenceTours: Record<string, EvidenceTour> = {
     ],
   },
   studio: {
-    question: "How much of the Mill House design fee was earned and collected by March 31?",
-    answer: "Lantern earned USD 62,400 of the USD 96,000 fee. It collected USD 24,000 and closed the quarter with USD 38,400 receivable.",
+    question: "How much of the Mill House commission had Lantern earned and collected by March 31?",
+    answer: "Lantern earned USD 62,400 of the USD 96,000 commission. It collected USD 24,000 for the survey. The USD 38,400 design invoice remained unpaid.",
     limit: "The USD 33,600 tender phase was still pending. Check later bank records to see whether Granite Loom paid the design invoice.",
     steps: [
       {
@@ -302,8 +302,8 @@ export const evidenceTours: Record<string, EvidenceTour> = {
     ],
   },
   fieldwork: {
-    question: "What did the marsh grant fund, and what result did the field team measure?",
-    answer: "The trust spent USD 6,000 on baseline surveys. Separately, the field team recorded six planted acres, meeting the March target.",
+    question: "How much of the marsh grant went to surveys, and how much land was planted?",
+    answer: "The trust spent USD 6,000 of its USD 20,000 survey budget. The field team recorded six planted acres, meeting the March target.",
     limit: "The disclosure is a draft without assurance. The field map is outside this example. Survival requires a later survey.",
     steps: [
       {
