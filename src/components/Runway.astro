@@ -39,9 +39,10 @@ const rows = [
   That leaves {dollars(available)} for operations. In March, ACME spent {dollars(burn)} more than it took in.
 </p>
 <p>
-  At that rate, counting restricted funds overstates operating runway by
+  Runway is how long the cash will last at a given rate of spending.
+  Counting restricted funds adds
   <strong>{((total - available) / burn).toFixed(2)} months</strong>.
-  How much runway would ACME have if it hired more people?
+  ACME can’t use that money for day-to-day expenses.
 </p>
 
 <figure data-runway data-available={available} data-burn={burn} data-scale={allMonths}>
@@ -58,7 +59,7 @@ const rows = [
     ))}
   </div>
   <div class="assumption">
-    <label for="extra-spend">Monthly cost of new hires <b data-extra>{dollars(extra)}</b></label>
+    <label for="extra-spend">Extra monthly cost <b data-extra>{dollars(extra)}</b></label>
     <input id="extra-spend" class="js-only" type="range" min="0" max="150000" step="5000"
       value={extra} aria-valuetext={dollars(extra)} aria-describedby="formula" />
     <div id="formula" aria-live="polite" aria-atomic="true">
@@ -67,9 +68,8 @@ const rows = [
   </div>
 </figure>
 <p>
-  This calculator uses ACME’s own fields for operating cash and monthly net spending.
-  It assumes no new funding and holds other cash flows steady. Changing the hiring cost
-  leaves the original accounts intact.
+  The calculator divides available cash by the amount ACME spends above what it collects each month.
+  Changing the cost affects spending alone. The calculation assumes no new funding and keeps other cash flows steady.
 </p>
 
 <script>

@@ -26,59 +26,59 @@ export interface PillarMeta {
 }
 
 export const PILLARS: PillarMeta[] = [
-  { id: "root", label: "Root", blurb: "Repository-level metadata", color: "var(--pillar-root)" },
+  { id: "root", label: "Root", blurb: "Files that identify the company and its data format", color: "var(--pillar-root)" },
   {
     id: "entity",
     label: "Entity",
-    blurb: "Legal identity, jurisdiction, voting and economic rights",
+    blurb: "Legal names, ownership and voting rights",
     color: "var(--pillar-entity)",
   },
   {
     id: "people",
     label: "People",
-    blurb: "Roles, capacity, leave, pay and assignments",
+    blurb: "Team members, roles, assignments, pay and leave",
     color: "var(--pillar-people)",
   },
   {
     id: "governance",
     label: "Governance",
-    blurb: "Scope, decisions, delegation, approvals, objectives and risk",
+    blurb: "Decisions, approvals and who can act for the company",
     color: "var(--pillar-governance)",
   },
   {
     id: "financials",
     label: "Financials",
-    blurb: "Accounts, settlements, statements and forecasts",
+    blurb: "Accounts, invoices, payments and cash forecasts",
     color: "var(--pillar-financials)",
   },
   {
     id: "metrics",
     label: "Metrics",
-    blurb: "Definitions, observations, snapshots and cohorts",
+    blurb: "How the team defines and measures results",
     color: "var(--pillar-metrics)",
   },
   {
     id: "product",
     label: "Product",
-    blurb: "Revisions, components, features and product lifecycle",
+    blurb: "Features, components and product versions",
     color: "var(--pillar-product)",
   },
   {
     id: "market",
     label: "Market",
-    blurb: "Markets, customers, offers and orders",
+    blurb: "Customers, offers, orders, pricing and campaigns",
     color: "var(--pillar-market)",
   },
   {
     id: "brand",
     label: "Brand",
-    blurb: "Identity, voice, assets and permissions",
+    blurb: "Voice, logos, colors and permission to use them",
     color: "var(--pillar-brand)",
   },
   {
     id: "integrations",
     label: "Integrations",
-    blurb: "Data contracts, bindings and run receipts",
+    blurb: "Which systems share data and when they last ran",
     color: "var(--pillar-integrations)",
   },
   {
@@ -90,31 +90,31 @@ export const PILLARS: PillarMeta[] = [
   {
     id: "creator",
     label: "Creator",
-    blurb: "Outlets, publications, audience and revenue",
+    blurb: "Channels, publications, audiences and revenue",
     color: "var(--pillar-creator)",
   },
   {
     id: "privacy",
     label: "Privacy",
-    blurb: "Processing, consent, requests, holds and retention actions",
+    blurb: "Consent, data requests and how long to keep records",
     color: "var(--pillar-privacy)",
   },
   {
     id: "operations",
     label: "Operations",
-    blurb: "Procedures, locations, fulfilment, inventory and incidents",
+    blurb: "Procedures, locations, inventory and deliveries",
     color: "var(--pillar-operations)",
   },
   {
     id: "knowledge",
     label: "Knowledge",
-    blurb: "Terms, meeting records and internal documents",
+    blurb: "Shared terms, meeting notes and internal guides",
     color: "var(--pillar-knowledge)",
   },
   {
     id: "sustainability",
     label: "Sustainability",
-    blurb: "Measured impact, emissions, disclosures and supply chains",
+    blurb: "Environmental impact, emissions and supply chains",
     color: "var(--pillar-sustainability)",
   },
 ];

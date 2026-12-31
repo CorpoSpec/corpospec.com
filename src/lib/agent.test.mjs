@@ -151,9 +151,18 @@ test("the text guides point to working resources and demonstrate a real typed re
   const { files } = await fetchExample(forge.index_url).json();
   const process = files.find((item) => item.path === "operations/processes/sleeve-lot.yaml");
   const data = load(await fetchExample(process.url).text());
+  assert.match(data.name, /shaft sleeve/i);
   const owner = files.find((item) => item.id === data.owner);
   const person = load(await fetchExample(owner.url).text());
   const employer = files.find((item) => item.id === person.employer);
+  const company = load(await fetchExample(employer.url).text());
+  assert.ok(long.includes("owner " + data.owner));
+  assert.ok(long.includes("name.full " + person.name.full));
+  assert.ok(long.includes("employer " + person.employer));
+  assert.ok(long.includes("legal_name " + company.legal_name));
+  const makers = readSchema(forge.version, "bdr").properties.decision_makers;
+  assert.equal(makers.items.type, "string");
+  assert.equal(makers["x-corpospec-ref"], undefined);
   const annotation = readSchema(forge.version, process.schema).properties.owner["x-corpospec-ref"];
   assert.ok(annotation.includes(owner.schema));
   assert.equal(employer.schema, "entity");

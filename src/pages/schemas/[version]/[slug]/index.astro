@@ -5,7 +5,7 @@ import BaseLayout from "../../../../layouts/BaseLayout.astro";
 import VersionPicker from "../../../../components/VersionPicker.astro";
 import FieldList from "../../../../components/FieldList.astro";
 import Icon from "../../../../components/Icon.astro";
-import { constraints, displayName, summary } from "../../../../lib/catalog.ts";
+import { constraints, displayName, schemaSummary, summary } from "../../../../lib/catalog.ts";
 import { samplesForSchema } from "../../../../lib/example.ts";
 import {
   listSlugs,
@@ -32,7 +32,7 @@ const { paths } = Astro.props;
 const schema = readSchema(version, slug)!;
 const pillar = pillarMeta(pillarForSlug(version, slug));
 const title = displayName(schema.title ?? slug);
-const description = summary(schema.description);
+const description = schemaSummary(slug, schema);
 const defs = Object.entries(schema.$defs ?? {});
 // Keep company-specific extension layouts in the original published document.
 const customLayout = new Set(["EntityCustom", "IpBoundaries"]);

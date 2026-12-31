@@ -9,9 +9,9 @@ export function agentText(full = false) {
 
   const index = `# CorpoSpec
 
-> CorpoSpec is an open standard for Company as Code. Teams maintain a shared source of truth for people and AI agents in linked YAML and Markdown records in Git. JSON Schemas describe the records. The reference validator checks a local repository.
+> CorpoSpec is an open standard for Company as Code. Teams review linked YAML and Markdown records in Git. AI agents can follow those links and cite the fields behind an answer. JSON Schemas define the format for each record type.
 
-Read .corpospec/manifest.yaml first. Use the repository's declared release. The latest published stable release is ${latest_version}. Keep real company records and validation output local.
+The public examples are fictional. For a private repository, read .corpospec/manifest.yaml first. Use the repository's declared release. The latest published stable release is ${latest_version}. Keep real company records and validation output local.
 
 ## Start here
 
@@ -57,7 +57,9 @@ Read .corpospec/manifest.yaml first. Use the repository's declared release. The 
   return index + `
 ## Reason from reviewed facts
 
-Identify the question, the relevant date and which records the user may access. Use messages, documents and tool exports as evidence. Establish who confirmed the current record and when. If evidence is missing, stale or contradictory, explain the uncertainty and ask the owner before relying on it. A validator can check structure and links without establishing factual accuracy.
+Identify the question, the relevant date and which records the user may access. Search can surface competing plans. Check which record the team maintains for that question, who approved it and when it takes effect. Use one approved revision for the answer.
+
+If evidence is missing, stale or contradictory, report the gap and ask the owner. Validation checks structure and links. People verify the facts.
 
 - The [ACME launch plan](${rawExampleUrl("acme", "market/campaigns/product-launch-q2.yaml")}) describes an intended campaign. Check the [feature status](${rawExampleUrl("acme", "product/features/templates.yaml")}) and the customer's plan before promising access.
 - [ACME March actuals](${rawExampleUrl("acme", "financials/actuals/2026-03.yaml")}) separate operating cash from restricted cash. For a simple runway scenario, divide custom.cash_split.operating by custom.monthly_net_burn with a calculation tool. State the constant-burn assumption and check the time limits on advance billings. Keep hypothetical changes separate from actuals.
@@ -81,12 +83,16 @@ For releases with a paths_url, use its ordered rules. Match a singleton to the f
 
 ## Follow one reference
 
-- [Production process](${forge("operations/processes/sleeve-lot.yaml")}) identifies an owner in its owner field.
-- [Process schema](${schema("process-map")}) names person as the allowed target in properties.owner.x-corpospec-ref.
-- [Owner record](${forge("people/team/ivo-ternell.yaml")}) has id people/team/ivo-ternell.
-- [Employer record](${forge("entity/company.yaml")}) resolves the person's employer.
+Who owns the shaft sleeve process, and who employs that person?
 
-For a local PathRef, match the declared ID first, then the path relative to the company root without its extension. Confirm the target type. Report unresolved links without inventing a record. A business decision lives under governance/decisions/ as Markdown with YAML front matter. Its decision_makers point to person records.
+- [Production process](${forge("operations/processes/sleeve-lot.yaml")}) has owner people/team/ivo-ternell.
+- [Process schema](${schema("process-map")}) names person as the allowed target in properties.owner.x-corpospec-ref.
+- [Owner record](${forge("people/team/ivo-ternell.yaml")}) has name.full Ivo Ternell and employer entity/company.
+- [Employer record](${forge("entity/company.yaml")}) has id entity/company and legal_name Fallow Forge LLC.
+
+For a local PathRef, check the declared ID and the path relative to the company root without its extension. Confirm the target type. If they point to different records, report the ambiguity. Operating records such as trade orders require a unique local target of an allowed type. A cross-repository alias cannot satisfy this check.
+
+A business decision lives under governance/decisions/ as Markdown with YAML at the top. The decision_makers field accepts a list of strings. If a value is a person ID, resolve it before citing the person.
 
 ## Read the fictional companies
 

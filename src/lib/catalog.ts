@@ -20,6 +20,27 @@ export function summary(value?: string) {
   return sentence.replace(/[.:]$/, "").replaceAll("`", "").trim();
 }
 
+// Explain the records used in the walkthroughs. Use the published description
+// for other types and for releases that lack any of the fields mentioned.
+const introductions: Record<string, [string[], string]> = {
+  manifest: [["company_id", "corpospec_version", "pillars"], "Identify the company, its CorpoSpec version and the business areas it records"],
+  entity: [["legal_name", "jurisdiction", "functional_currency"], "Record the company’s legal name, jurisdiction and accounting currency"],
+  person: [["name", "email", "employer", "role"], "Record a person’s name and email and link them to their employer and role"],
+  role: [["title", "unit", "reports_to"], "Describe a job title, where it sits in the company and which role it reports to"],
+  bdr: [["status", "date", "decision_makers", "risk_level"], "Record a decision’s status, date, decision makers and risk level at the top of a Markdown file"],
+  "process-map": [["owner", "nodes", "flows", "next_review_due"], "Show who owns a process, how its steps connect and when the next review is due"],
+  campaign: [["objective", "start_date", "end_date", "budget", "status"], "Track a marketing campaign’s goal, dates, budget and status"],
+  "product-feature": [["name", "status"], "Name a feature and track its release status"],
+  "financial-model": [["period", "income_statement", "balance_sheet", "cash_flow"], "Report income, the balance sheet and cash flow for one period"],
+};
+
+export function schemaSummary(slug: string, schema: JsonSchema) {
+  const intro = introductions[slug];
+  return intro && intro[0].every(key => Object.hasOwn(schema.properties ?? {}, key))
+    ? intro[1]
+    : summary(schema.description);
+}
+
 export function catalog(version: string): SearchRow[] {
   return listSlugs(version).map((slug) => {
     const schema = readSchema(version, slug)!;
@@ -27,7 +48,7 @@ export function catalog(version: string): SearchRow[] {
       slug,
       title: displayName(schema.title || slug),
       pillar: pillarForSlug(version, slug),
-      summary: summary(schema.description),
+      summary: schemaSummary(slug, schema),
       fields: Object.keys(schema.properties ?? {}),
       required: schema.required?.length ?? 0,
     };

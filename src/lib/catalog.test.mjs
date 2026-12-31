@@ -19,12 +19,21 @@ import {
   edgesForVersion,
   compareVersionsDesc,
 } from "./schemas.ts";
-import { catalog, columns, constraints, diffReleases, summary } from "./catalog.ts";
+import { catalog, columns, constraints, diffReleases, schemaSummary, summary } from "./catalog.ts";
 import { dollars, estimateRunway } from "./runway.ts";
 
 test("the decisions on the homepage and why page agree with the public records", () => {
   const acme = examples.find(company => company.id === "acme");
   const record = key => load(acme.byPath.get(key).source);
+  const company = record("entity/company");
+  const alex = record("people/team/alex-chen");
+  assert.equal(company.id, "entity/acme-corp");
+  assert.equal(alex.id, "people/team/alex-chen");
+  assert.equal(alex.role, "people/roles/ceo");
+  assert.ok(company.founders.includes(alex.id));
+  assert.equal(alex.name.full, "Alex Chen");
+  assert.equal(alex.employer, company.id);
+  assert.equal(record(alex.role).title, "Chief Executive Officer");
   const templates = record("product/features/templates");
   assert.equal(templates.name, "AI Templates");
   assert.equal(templates.status, "in-progress");
@@ -75,10 +84,32 @@ test("runway calculations require available cash and a positive monthly outflow"
   }
 });
 
+test("the order in the reference links to the local M42 offer", () => {
+  const forge = examples.find(company => company.id === "forge");
+  const order = forge.byPath.get("market/orders/cedar-bend");
+  const ref = load(order.source).lines[0].offer;
+  assert.equal(order.schema.slug, "trade-order");
+  assert.equal(ref, "market/offers/m42");
+  const offer = forge.byPath.get(ref);
+  assert.equal(offer.path, ref + ".yaml");
+  assert.equal(load(offer.source).id, ref);
+  const line = readSchema(forge.version, order.schema.slug).$defs.TradeLine;
+  assert.ok(line.properties.offer["x-corpospec-ref"].includes(offer.schema.slug));
+});
+
 test("reader summaries omit implementation history", () => {
   assert.equal(summary("A repository manifest (BDRs 0123, 0124)."), "A repository manifest");
   assert.equal(summary("An external contact per BDR 0123."), "An external contact");
   assert.equal(summary("A currency code (ISO 4217)."), "A currency code (ISO 4217)");
+});
+
+test("walkthrough summaries describe only fields present in that release", () => {
+  const people = catalog(latestVersion()).find(row => row.slug === "person");
+  assert.match(people.summary, /employer and role/);
+  assert.equal(people.summary, schemaSummary("person", readSchema(latestVersion(), "person")));
+  const older = { properties: { name: {}, email: {} }, description: "A contact. See the guide." };
+  assert.equal(schemaSummary("person", older), "A contact");
+  assert.equal(schemaSummary("new-type", older), "A contact");
 });
 
 test("sort versions numerically, stable before prerelease", () => {

@@ -12,8 +12,9 @@
 }
 .sim-head, .sim .pair, .sim-command div { justify-content: space-between }
 .sim-head h1 { font-size: clamp(32px, 4vw, 48px) }
+.sim-intro { margin-top: 10px; color: var(--ink-soft); font-size: 15px; text-wrap: pretty }
 .sim-nav {
-  margin: 24px 0 28px;
+  margin: 16px 0 28px;
   gap: clamp(16px, 3vw, 40px);
   border-bottom: 1px solid var(--rule);
 }

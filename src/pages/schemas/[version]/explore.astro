@@ -32,7 +32,7 @@ const data = JSON.stringify({ records, edges }).replaceAll("<", "\\u003c");
   title={`Schema explorer · CorpoSpec ${version}`}
   active="explore"
   version={version}
-  description="Trace field references between CorpoSpec records. Choose a schema to see what it links to and which records refer back to it."
+  description="Explore how CorpoSpec record types can link to each other. Choose a schema to see which fields point to other types and which types can refer back."
 >
   <header class="explore-heading">
     <h1>Schema explorer</h1>
@@ -40,7 +40,7 @@ const data = JSON.stringify({ records, edges }).replaceAll("<", "\\u003c");
     <a class="text-link" href={base}
       ><Icon name="list" size={17} /> Schema directory <Icon name="arrow-right" size={16} /></a
     >
-    <p>Choose a schema, then follow a connection to see how records fit together.</p>
+    <p>Choose a record type to see which others it can link to. For actual links, <a href="/example/">open a fictional company</a>.</p>
   </header>
   {
     !hasPublishedEdges(version) && (

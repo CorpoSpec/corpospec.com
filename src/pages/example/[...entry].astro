@@ -57,7 +57,7 @@ const linkReferences: ComponentProps<typeof Code>["transformers"] = [{
 
 const { schema } = file;
 const total = examples.reduce((sum, example) => sum + example.files.length, 0);
-const introduction = `Explore ${total} files across ${examples.length} fictional companies. Choose a company to follow a case from one record to the next.`;
+const introduction = `Did a sponsor pay? What slowed down an app? Choose one of ${examples.length} fictional companies and follow the numbered links to check the evidence.`;
 
 // Keep enough of a long path to distinguish files such as an invoice and
 // its bank transaction, which often share a filename.
@@ -74,7 +74,7 @@ const title = isCollection ? "Example companies · CorpoSpec"
   : titlePath + suffix;
 const profile = `${company.label} (${company.industry})`;
 const description = isCollection ? introduction
-  : isManifest ? `Explore ${company.files.length} files from ${profile}. Start with manifest.yaml to see the CorpoSpec version and pillars this example uses.`
+  : isManifest ? `Explore ${company.files.length} files from ${profile}. Start with manifest.yaml to see the CorpoSpec version and business areas this example covers.`
   : schema?.slug === "bdr" ? `Read ${file.path} from ${profile}. This Markdown decision uses the BDR schema for its YAML front matter.`
   : schema ? `Explore ${file.path} from ${profile}. This YAML example uses the ${schema.slug} schema.`
   : `Explore ${file.path} from ${profile}. This company-specific ${language === "markdown" ? "Markdown" : "YAML"} file has no published schema.`;
@@ -91,7 +91,7 @@ const description = isCollection ? introduction
   </Fragment>
   {isManifest && <>
   <header class="example-header" id="companies">
-    <div class="eyebrow">{isCollection ? "Reference repositories" : "Example companies"}</div>
+    <div class="eyebrow">{isCollection ? `${total} public files` : "Example companies"}</div>
     <h1>{isCollection ? "Example companies" : company.label}</h1>
     <p class="lead">
       {isCollection ? introduction : `Explore the ${company.industry.toLowerCase()} records of ${company.label} or choose another fictional company.`}
@@ -176,10 +176,10 @@ const description = isCollection ? introduction
         <div class="context">
           <span>
             {isManifest
-              ? "The manifest identifies the company, pins a version and lists its pillars."
+              ? "The manifest identifies the company, the CorpoSpec version it uses and the business areas it covers."
               : !schema
                 ? "This company-specific file has no published schema."
-                : schema.slug === "bdr" ? "The decision metadata lives in the YAML front matter."
+                : schema.slug === "bdr" ? "The YAML at the top lists the status, date and decision makers. Check the status before treating a proposal as approved."
                 : `This file uses the ${schema.slug} schema.`}
           </span>
           {schema && (
