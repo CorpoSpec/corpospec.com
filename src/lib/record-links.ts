@@ -23,7 +23,7 @@ interface Connections {
   incoming: Link[];
   /** Named schema target, but only a company-specific local record exists. */
   local: Link[];
-  artifacts: { field: string; reference: string }[];
+  artifacts: { field: string; reference: string; file?: ExampleFile }[];
 }
 
 // Only decisions have published Markdown metadata. Never inspect a journal
@@ -152,6 +152,7 @@ function walkRecord(root: SchemaFile, value: unknown, visit: Visit) {
 // another ID, regardless of which directory the build traversed first.
 export function indexRecords(records: RecordSource[]) {
   const byPath = new Map<string, ExampleFile>();
+  const files = new Map(records.map(({ file }) => [file.path, file]));
   const links = new Map<string, Connections>();
   for (const { file, value } of records) {
     links.set(file.path, { inline: new Map(), outgoing: [], incoming: [], local: [], artifacts: [] });
@@ -194,7 +195,12 @@ export function indexRecords(records: RecordSource[]) {
         source.local.push({ file: target, fields });
       }
     }
-    source.artifacts = [...opaque].map(([field, reference]) => ({ field, reference }));
+    // Evidence can be an opaque string. Only link an exact indexed filename
+    // in this company. Never infer an extension, resolve an ID or follow a URL.
+    source.artifacts = [...opaque].map(([field, reference]) => {
+      const match = files.get(reference);
+      return match && match !== file ? { field, reference, file: match } : { field, reference };
+    });
   }
   return { byPath, links };
 }

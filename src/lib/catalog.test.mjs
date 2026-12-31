@@ -226,6 +226,10 @@ test("company links carry exact source fields through nested records, arrays and
   assert.deepEqual(graph("acme", "brand/uses/launch-wordmark").artifacts, [
     { field: "evidence", reference: "brand/logos/acme-wordmark.svg" },
   ]);
+  const roadmap = graph("acme", "product/roadmap/run-creation-reliability");
+  const release = "operations/releases/server-1-8-0.yaml";
+  assert.equal(roadmap.artifacts.find(a => a.field === "milestones[1].evidence_ref").file.path, release);
+  assert.equal(fields(roadmap.outgoing, release), undefined);
 });
 
 test("every company has reciprocal links to local typed records, grouped once per destination", () => {
@@ -233,6 +237,10 @@ test("every company has reciprocal links to local typed records, grouped once pe
     let edges = 0;
     for (const file of company.files) {
       const { outgoing, incoming, artifacts, local } = connections(company, file);
+      for (const artifact of artifacts) {
+        const match = company.files.find(other => other !== file && other.path === artifact.reference);
+        assert.equal(artifact.file, match, artifact.field);
+      }
       assert.deepEqual(relatedFiles(company, file), outgoing.map(edge => edge.file));
       if (!file.schema) assert.deepEqual([outgoing, incoming, artifacts, local], [[], [], [], []]);
       for (const edge of local) {

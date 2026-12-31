@@ -114,6 +114,21 @@ try {
   assert.deepEqual(await page.$$eval(ref("outgoing", parent) + " code", fields =>
     fields.map(field => field.textContent)), ["parent_organization"]);
 
+  // Supporting material is separate from typed references. Only a literal
+  // filename in this company's public index can become a link.
+  await page.goto(origin + "/example/acme/product/roadmap/run-creation-reliability/#files");
+  await page.tap("#record-links > summary");
+  const release = "/example/acme/operations/releases/server-1-8-0/#files";
+  assert.equal(await page.$(ref("outgoing", release)), null);
+  const evidence = ref("artifacts", release);
+  assert.equal(await page.$eval(evidence + " code", el => el.textContent), "milestones[1].evidence_ref");
+  await page.focus(evidence);
+  await Promise.all([page.waitForNavigation(), page.keyboard.press("Enter")]);
+  assert.equal(page.url(), origin + release);
+  await page.goto(origin + "/example/acme/brand/uses/launch-wordmark/#files");
+  assert.equal(await page.$('[data-direction="artifacts"] a'), null);
+  assert.match(await page.$eval('[data-direction="artifacts"] .path', el => el.textContent), /acme-wordmark\.svg$/);
+
   await page.goto(origin + "/example/acme/entity/company/#files");
   await page.tap("#record-links > summary");
   await page.focus("#record-links input[type=search]");
