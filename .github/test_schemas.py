@@ -3,6 +3,7 @@ import hashlib
 import io
 import json
 import shutil
+import subprocess
 import tarfile
 import tempfile
 import unittest
@@ -64,9 +65,11 @@ class ReleaseTest(unittest.TestCase):
     def test_latest_uses_only_stable_versions_in_numeric_order(self, output):
         self.target.mkdir()
         output.return_value = "abc refs/tags/v2.0.0-rc1\n"
-        with patch("builtins.print") as message:
+        with self.assertRaisesRegex(ValueError, "Missing upstream tag"):
             schemas.latest(self.root)
-            self.assertIn("No stable tags", message.call_args.args[0])
+        output.return_value = "abc refs/tags/v1.2.2\n"
+        with self.assertRaisesRegex(ValueError, "Missing upstream tag"):
+            schemas.latest(self.root)
         output.return_value = "abc refs/tags/v1.2.3\ndef refs/tags/v2.0.0-rc1\n"
         schemas.latest(self.root)
         output.return_value += "abc refs/tags/v1.9.0\ndef refs/tags/v1.10.0\n"
@@ -82,7 +85,7 @@ class ReleaseTest(unittest.TestCase):
             hashes[name] = hashlib.sha256(path.read_bytes()).hexdigest()
         snapshot = self.root / "src/lib/simulation-data.json"
         snapshot.parent.mkdir(parents=True, exist_ok=True)
-        snapshot.write_text(json.dumps({"sources": hashes}))
+        snapshot.write_text(json.dumps({"sources": hashes, "revision": "a" * 40}))
         return snapshot
 
     def test_simulations_reject_changed_missing_or_unlisted_inputs(self):
@@ -128,7 +131,8 @@ class ReleaseTest(unittest.TestCase):
                 (source / "schemas/entity.schema.json").write_text("{}")
 
     @patch("schemas.latest", return_value=TAG)
-    @patch("schemas.subprocess.check_output", return_value="commit")
+    @patch("schemas.subprocess.check_output", side_effect=lambda cmd, **_: (
+        '[workspace.package]\nversion = "1.2.3"\n' if cmd[1] == "show" else "a" * 40))
     def test_examples_follow_same_version_corrections_and_fall_back_to_the_release(self, output, latest):
         self.target.mkdir()
         for name, data in FILES.items():
@@ -140,7 +144,8 @@ class ReleaseTest(unittest.TestCase):
                 schemas.check_examples(self.root)
                 commands = [call.args[0] for call in run.call_args_list]
                 fetches = [cmd[-1] for cmd in commands if cmd[:2] == ["git", "fetch"]]
-                self.assertEqual(fetches, [] if self.main_version == "1.2.3" else ["refs/tags/v1.2.3"])
+                self.assertEqual(fetches, ["refs/tags/v1.2.3"])
+                self.assertEqual(any(cmd[1] == "checkout" for cmd in commands), self.main_version != "1.2.3")
                 self.assertEqual(commands[-1][:-1], ["node", "--experimental-strip-types", ".github/examples.mjs"])
                 self.assertEqual(run.call_args.kwargs["cwd"], self.root)
                 self.assertTrue(all(call.kwargs["check"] for call in run.call_args_list))
@@ -150,6 +155,40 @@ class ReleaseTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "differs from the upstream schemas"):
                 schemas.check_examples(self.root)
             self.assertFalse(any(call.args[0][0] == "node" for call in run.call_args_list))
+
+    def test_guide_revision_must_belong_to_the_published_release(self):
+        # Use a local repository so real ancestry and tree checks run offline.
+        def git(*args):
+            return subprocess.check_output(["git", *args], cwd=self.root, text=True,
+                                           stderr=subprocess.DEVNULL).strip()
+
+        def commit(name, text):
+            (self.root / name).write_text(text)
+            git("add", name)
+            git("-c", "user.name=Website tests", "-c", "user.email=tests@example.com",
+                "commit", "--no-gpg-sign", "-qm", "fixture")
+            return git("rev-parse", "HEAD")
+
+        git("init", "--quiet", "--initial-branch=main")
+        previous = commit("Cargo.toml", '[workspace.package]\nversion = "1.2.2"')
+        release = commit("Cargo.toml", '[workspace.package]\nversion = "1.2.3"')
+        fix = commit("notes", "Reviewed correction")
+        changed = commit("schema-paths.json", "{}")
+        newer = commit("Cargo.toml", '[workspace.package]\nversion = "1.3.0"')
+        unrelated = commit("notes", "Not on main")
+        git("update-ref", "refs/remotes/origin/main", newer)
+        def check(pin, compared=fix):
+            schemas.check_revision(self.root, TAG, release, pin, compared)
+
+        check(release)
+        check(fix)
+        for pin in (previous, unrelated, "0" * 40, "not-a-commit", None):
+            with self.subTest(pin=pin), self.assertRaises(ValueError):
+                check(pin)
+        with self.assertRaisesRegex(ValueError, "does not declare"):
+            check(newer)
+        with self.assertRaisesRegex(ValueError, "different schemas"):
+            check(fix, changed)
 
     def test_exact_files_and_no_overwrite(self):
         self.bundle()

@@ -69,7 +69,9 @@ done
 ```
 
 `pnpm examples:check` compares this site with the public standard online. The
-same check runs daily, on pull requests and before deployment.
+same check runs daily, on pull requests and before deployment. It verifies
+that the guide and simulation revision belongs to the published release and
+uses the same schemas, path rules and calculation inputs.
 `pnpm test` checks example versions, published schema links, guided cases and
 redirects. ACME's company-specific records are explicitly marked. They have no
 published schema. Completeness suggestions cover optional additional records.
@@ -97,11 +99,18 @@ pnpm check
 pnpm test
 pnpm build
 pnpm verify
+pnpm quickstart:check
 pnpm seo
 pnpm lighthouse
 ```
 
-The build checks the guide against the latest required fields. `pnpm verify` checks internal links, anchors, generated pages, search indexes and
+The build checks the guide’s required fields, decision makers and employer link.
+`pnpm quickstart:check` compares each displayed snippet with its copy button, the setup script
+and the pinned installation command. To test the four records with a reviewed checkout,
+run `pnpm quickstart:check ../corpospec` after building the site. This builds the validator,
+checks the records, breaks the employer link and checks the repair in a temporary directory.
+
+`pnpm verify` checks internal links, anchors, generated pages, search indexes and
 exact copies of the published files in `dist/`. `pnpm seo` checks the sitemap, canonical URLs, crawl paths,
 structured data, social cards and inline styles across the build. `pnpm lighthouse`
 starts a temporary loopback server. A disposable Chrome profile checks that both

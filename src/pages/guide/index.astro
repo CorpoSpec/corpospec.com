@@ -97,18 +97,26 @@ Each file will identify the decision makers by ID.`,
   },
 ] as const;
 
-// Fail the build when a release changes the root fields used in the walkthrough.
-// Full validation, including PathRefs, belongs to the public validator.
-for (const file of files) {
-  const definition=readSchema(latest,file.slug);
-  if (!definition?.properties) throw new Error("Missing guide schema for "+file.path);
-  const record=load(file.lang==="markdown"?file.code.split("---")[1]:file.code);
-  if (!record || typeof record!=="object") throw new Error("Invalid guide file "+file.path);
-  const missing=definition.required?.filter(key=>!Object.hasOwn(record,key))??[];
-  const unknown=Object.keys(record).filter(key=>!Object.hasOwn(definition.properties!,key));
+// The decision makers are plain strings. The guide promises that readers can
+// follow one of them to a person and then to an employer, so check that too.
+const records = files.map(file => {
+  const definition = readSchema(latest, file.slug);
+  if (!definition?.properties) throw new Error("Missing guide schema for " + file.path);
+  const record = load(file.lang === "markdown" ? file.code.split("---")[1] : file.code);
+  if (!record || typeof record !== "object") throw new Error("Invalid guide file " + file.path);
+  const missing = definition.required?.filter(key => !Object.hasOwn(record, key)) ?? [];
+  const unknown = Object.keys(record).filter(key => !Object.hasOwn(definition.properties!, key));
   if (missing.length || unknown.length) {
-    throw new Error("Update "+file.path+" for "+latest+" ("+[...missing,...unknown].join(", ")+")");
+    throw new Error(`Update ${file.path} for ${latest} (${[...missing, ...unknown].join(", ")})`);
   }
+  return record as Record<string, unknown>;
+});
+const [manifest, company, person, decision] = records;
+if (manifest.corpospec_version !== version || company.id !== "entity/" + manifest.company_id ||
+    person.employer !== company.id || !Array.isArray(decision.decision_makers) ||
+    !decision.decision_makers.includes(person.id) || decision.status !== "accepted" ||
+    person.status !== "active" || company.status !== "active") {
+  throw new Error("Check the quickstart version, decision makers, employer link and record statuses.");
 }
 
 const sections = [

@@ -13,6 +13,7 @@
     "lighthouse": "python3 -B .github/lighthouse.py",
     "seo": "python3 -B .github/test_seo.py",
     "verify": "python3 -B .github/schemas.py verify",
+    "quickstart:check": "python3 -B .github/quickstart.py",
     "examples:check": "python3 -B .github/schemas.py examples",
     "examples:sync": "node --experimental-strip-types .github/examples.mjs",
     "simulations:check": "node .github/simulations.mjs",
