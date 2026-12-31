@@ -234,7 +234,15 @@ const nav = [
           await navigator.clipboard.writeText(value);
           toast.textContent = "Copied to clipboard";
         } catch {
-          toast.textContent = "Copy unavailable. Select the text to copy it.";
+          const fallback = button.dataset.copyFallback && document.getElementById(button.dataset.copyFallback);
+          if (fallback instanceof HTMLInputElement) {
+            fallback.hidden = false;
+            fallback.focus();
+            fallback.select();
+            toast.textContent = "Copy unavailable. Copy the selected link manually.";
+          } else {
+            toast.textContent = "Copy unavailable. Select the text to copy it.";
+          }
         }
         clearTimeout(timeout);
         timeout = window.setTimeout(() => (toast.textContent = ""), 2400);
