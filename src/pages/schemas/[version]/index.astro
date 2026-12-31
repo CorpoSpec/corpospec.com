@@ -145,7 +145,7 @@ const pillars = groups.filter(({ pillar }) => pillar.id !== "root");
     const rows = index ??= readRows();
     const query = normalize(input.value);
     const active = query || scope.value;
-    const matches = searchCatalog(scope.value ? rows.filter(row => row.pillar === scope.value) : rows, query);
+    const matches = searchCatalog(scope.value ? rows.filter(row => row.pillar === scope.value) : rows, input.value);
     const visible = new Set(matches);
     count.textContent = active ? `${matches.length} of ${rows.length} schemas` : "";
     reset.hidden = !active;

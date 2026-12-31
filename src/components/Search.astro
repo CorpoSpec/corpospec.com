@@ -81,6 +81,7 @@ const { version } = Astro.props;
   let recordError = false;
   let request: Promise<void> | undefined;
   let selected = -1;
+  let chosen: string | undefined;
   let error = false;
   const links: HTMLAnchorElement[] = [];
 
@@ -98,7 +99,6 @@ const { version } = Astro.props;
     const q = normalize(input.value);
     const words = q.split(" ");
     const fragment = document.createDocumentFragment();
-    const previous = links[selected]?.href;
     input.removeAttribute("aria-activedescendant");
     links.length = 0;
     selected = -1;
@@ -117,15 +117,15 @@ const { version } = Astro.props;
       fragment.append(row);
       return row;
     }
-    for (const [name, path, aliases = ""] of pages) {
-      const keywords = normalize(name + " " + aliases);
-      if (words.every(word => keywords.includes(word))) add(name, path, "Page");
-    }
-    // Keep literal schema matches ahead of tours that mention the same words.
-    const schemas = q && data ? searchCatalog(data, q).slice(0, 40) : [];
+    // A guide to production also matches "product". Show the schema first.
+    const schemas = q && data ? searchCatalog(data, input.value).slice(0, 40) : [];
     const exact = (item: SearchRow) => normalize(item.slug) === q || normalize(item.title) === q;
     for (const item of schemas) {
       if (exact(item)) add(item.title, base + item.slug + "/", item.pillar);
+    }
+    for (const [name, path, aliases = ""] of pages) {
+      const keywords = normalize(name + " " + aliases);
+      if (words.every(word => keywords.includes(word))) add(name, path, "Page");
     }
     if (q && companies) {
       for (const { title, href, detail } of searchTours(companies, q)) {
@@ -165,7 +165,9 @@ const { version } = Astro.props;
         : "No results. Try a question, a field or a full record ID.";
     status.textContent = version + " · " + message;
     results.scrollTop = 0;
-    const match = links.findIndex(link => link.href === previous);
+    // Preserve an explicit selection when an index arrives, but let a
+    // provisional first result yield to a better match.
+    const match = links.findIndex(link => link.href === chosen);
     highlight(Math.max(match, 0), match > 0);
   }
 
@@ -200,7 +202,7 @@ const { version } = Astro.props;
         if (modal.open) render();
       });
     }
-    selected = -1;
+    chosen = undefined;
     render();
   }
 
@@ -228,9 +230,12 @@ const { version } = Astro.props;
   modal.onclick = event => {
     if (event.target === modal || (event.target instanceof Element && event.target.closest("a"))) modal.close();
   };
-  results.onpointerover = event => {
+  results.onpointermove = event => {
     const row = event.target instanceof Element && event.target.closest("a");
-    if (row && event.pointerType === "mouse") highlight(links.indexOf(row), false);
+    if (row && row.href !== chosen && event.pointerType === "mouse") {
+      highlight(links.indexOf(row), false);
+      chosen = row.href;
+    }
   };
   input.oninput = query;
   input.onkeydown = async event => {
@@ -238,11 +243,15 @@ const { version } = Astro.props;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       highlight(selected + (event.key === "ArrowDown" ? 1 : -1));
+      chosen = links[selected]?.href;
     }
     if (event.key === "Enter") {
       event.preventDefault();
       const value = input.value;
-      if (!links.length) await Promise.all([request, recordRequest]);
+      if (!chosen && value.trim()) {
+        await (value.includes("/") ? recordRequest : request);
+        if (chosen) return; // The reader moved to a different result while waiting.
+      }
       if (modal.open && value === input.value) links[selected]?.click();
     }
   };

@@ -179,6 +179,41 @@ try {
     await Promise.all([page.waitForNavigation(), page.keyboard.press("Enter")]);
     assert.equal(page.url(), origin + "/schemas/" + version + "/" + slug + "/");
   }
+  // Hold just the schema index. The partial result matches "production".
+  // Enter waits for a better match unless a reader chose that guide.
+  for (const manual of [false, true]) {
+    await page.goto(origin + "/schemas/v0.19.0/");
+    const schema = "/schemas/v0.19.0/product/";
+    const guide = "/guide/pillars/#trace";
+    const url = origin + "/schemas/v0.19.0/search.json";
+    await page.setCacheEnabled(false);
+    await page.setRequestInterception(true);
+    const pending = page.waitForRequest(url);
+    const hold = req => {
+      if (req.url() !== url && !req.isInterceptResolutionHandled()) void req.continue();
+    };
+    page.on("request", hold);
+    await page.tap(".open-search");
+    await page.keyboard.type("product");
+    await page.waitForSelector(selected + '[href="' + guide + '"]');
+    const indexRequest = await pending;
+    if (manual) {
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowUp");
+      await indexRequest.continue();
+      await page.waitForSelector('#search-results a[href="' + schema + '"]');
+      assert.equal(await page.$eval(selected, a => a.getAttribute("href")), guide);
+      await Promise.all([page.waitForNavigation(), page.keyboard.press("Enter")]);
+    } else {
+      const navigation = page.waitForNavigation();
+      await page.keyboard.press("Enter");
+      await indexRequest.continue();
+      await navigation;
+    }
+    assert.equal(page.url(), origin + (manual ? guide : schema));
+    page.off("request", hold);
+    await page.setRequestInterception(false);
+  }
   assert.deepEqual(errors, []);
   await browser.disconnect();
   console.log("Verified navigation, financing terms and record IDs in search.");

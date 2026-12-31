@@ -148,6 +148,12 @@ test("every release exposes every slug and its root fields exactly once", () => 
   }
 });
 
+test("exact slugs and titles take priority even when punctuation changes the target", () => {
+  const rows = catalog("v0.19.0");
+  assert.equal(searchCatalog(rows, "Security Control")[0].slug, "control");
+  assert.equal(searchCatalog(rows, " SECURITY-CONTROL ")[0].slug, "security-control");
+});
+
 test("field matching and typed references lead to real records", () => {
   const data = catalog("v0.18.2");
   assert.equal(searchCatalog(data, "person")[0].slug, "person");
