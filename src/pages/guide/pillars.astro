@@ -309,10 +309,20 @@ corpospec report pillars "$review" --corpospec-dir swim --format json`}
       Review the other six before migrating a copy of your records.
     </p>
     <p>
-      <a href="/schemas/v0.21.0/entity/#changes">Entity</a> and
-      <a href="/schemas/v0.21.0/role/#changes">role</a> accept
-      <code>custom.relationship_to_operating_entity</code> and <code>custom.ip_boundaries.employer_work</code>.
-      Upgrade all writers before moving a value from its deprecated key. Keep only one spelling per value.
+      An <a href="/schemas/v0.21.0/entity/#changes">entity</a> can describe its relationship to the
+      operator in <code>custom.relationship_to_operating_entity</code>. A
+      <a href="/schemas/v0.21.0/role/#changes">role</a> can describe the work an employer receives
+      in <code>custom.ip_boundaries.employer_work</code>.
+    </p>
+    <p>
+      Older editors can drop these fields when saving. Keep the old spelling until every writer
+      supports v0.21.0. Then move the value to the new key and validate the copy. Two non-null
+      values for the same field fail validation even when their text matches.
+    </p>
+    <p>
+      Check the saved record directly. The field register and PDF templates omit both spellings
+      of these descriptions. To verify ownership, inspect the ownership record. To check which
+      work the employer receives, read the signed agreement. A role may link only to a template.
     </p>
     <p>
       A <a href="/schemas/v0.21.0/jurisdiction-de/#changes">German registration</a> can cite its
