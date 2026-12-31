@@ -15,7 +15,7 @@ export function normalize(value: string) {
 }
 
 /** Rank literal slug and title matches before fields and descriptions. */
-export function searchCatalog<T extends SearchRow>(items: T[], value: string): T[] {
+export function searchCatalog<T extends Omit<SearchRow, "required">>(items: T[], value: string): T[] {
   const q = normalize(value);
   if (!q) return items;
   const words = q.split(" ");

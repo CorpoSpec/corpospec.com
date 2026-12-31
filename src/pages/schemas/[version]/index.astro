@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
+import SchemaRows from "../../../components/SchemaRows.astro";
 import VersionPicker from "../../../components/VersionPicker.astro";
 import Icon from "../../../components/Icon.astro";
 import { catalog } from "../../../lib/catalog.ts";
@@ -101,18 +102,7 @@ const pillars = groups.filter(({ pillar }) => pillar.id !== "root");
               </h2>
               <p>{pillar.blurb}</p>
             </header>
-            <ul>
-              {rows.map(row => (
-                <li data-fields={row.fields.join(" ")} data-required={row.required}>
-                  <div class="name">
-                    <a href={base + row.slug + "/"}>{row.title}</a>
-                    <span class="mono">{row.slug}</span>
-                  </div>
-                  <div class="description">{row.summary}</div>
-                  <span class="metadata" title={`${row.required} required`}>{row.fields.length} {row.fields.length === 1 ? "field" : "fields"}</span>
-                </li>
-              ))}
-            </ul>
+            <SchemaRows rows={rows} base={base} />
           </section>
         ))}
       </div>
@@ -146,7 +136,6 @@ const pillars = groups.filter(({ pillar }) => pillar.id !== "root");
         title: link.textContent!,
         summary: description.textContent!,
         fields: item.dataset.fields?.split(" ").filter(Boolean) ?? [],
-        required: Number(item.dataset.required),
       };
     });
   }
@@ -260,7 +249,7 @@ const pillars = groups.filter(({ pillar }) => pillar.id !== "root");
     padding: clamp(36px, 5vw, 64px) 0 42px;
   }
   .title, .resources, .resources div, .resources div a, .filters, .query, .scope, .status,
-  #reset, #pillars a, section header, .metadata { display: flex; align-items: center; }
+  #reset, #pillars a, section header { display: flex; align-items: center; }
   .title { flex-wrap: wrap; gap: 14px 20px; margin: 12px 0; }
   .lead { max-width: 62ch; }
   .resources { flex-shrink: 0; flex-direction: column; align-items: end; gap: 16px; }
@@ -368,48 +357,11 @@ const pillars = groups.filter(({ pillar }) => pillar.id !== "root");
     color: color-mix(in srgb, var(--tone) 82%, var(--ink));
   }
   :global([data-theme=dark]) .icon { color: color-mix(in srgb, var(--tone) 55%, var(--ink)); }
-  ul { border-radius: var(--radius); border: 1px solid var(--rule); background: var(--surface); padding: 0; list-style: none; overflow: hidden; }
-  li {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(150px, 25%) minmax(0, 1fr) 92px;
-    gap: clamp(16px, 3vw, 38px);
-    align-items: center;
-    padding: 16px 20px;
-    overflow-wrap: anywhere;
-  }
-  li:not([hidden]) ~ li { border-top: 1px solid var(--rule-soft); }
-  .name { display: grid; gap: 4px; }
-  .name a { color: var(--ink); font-size: 15px; font-weight: 620; line-height: 1.38; letter-spacing: -.025em; }
-  .name a::after { content: ""; position: absolute; inset: 0; }
-  .name a:focus-visible { outline-offset: 2px; }
-  .name a:hover { text-decoration: none; }
-  .name .mono { color: var(--muted); font-size: 12px; line-height: 1.45; }
-  .description { color: var(--ink-soft); font-size: 14px; line-height: 1.52; }
-  .description :global(.field) { position: relative; display: block; width: fit-content; margin-top: 5px; font: 12px/1.5 var(--font-mono); text-decoration: underline dotted; }
-  .description :global(.field:hover) { text-decoration: underline; }
-  .metadata { justify-content: end; gap: 12px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
-  .metadata::after {
-    content: "";
-    width: 7px;
-    height: 7px;
-    margin-inline: 3px 6px;
-    border: solid currentColor;
-    border-width: 1.25px 1.25px 0 0;
-    transform: rotate(45deg);
-  }
-  li:is(:hover, :focus-within) { background: color-mix(in srgb, var(--accent-soft) 46%, var(--surface)); }
-  li:is(:hover, :focus-within) .name a, li:is(:hover, :focus-within) .metadata::after { color: var(--accent-ink); }
-
   @media (max-width: 960px) {
     .directory { grid-template-columns: 190px minmax(0, 1fr); gap: 24px; }
     #pillars a { padding-inline: 8px; }
     .intro { flex-direction: column; align-items: start; }
     .resources { flex-direction: row; align-items: center; gap: 20px; }
-    li { grid-template-columns: minmax(0, 1fr) auto; gap: 7px 12px; padding: 15px; }
-    .name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 10px; }
-    .description { grid-row: 2; grid-column: 1 / -1; }
-    .metadata { gap: 6px; }
   }
   @media (max-width: 760px) {
     .intro { padding-bottom: 32px; }
@@ -436,7 +388,5 @@ const pillars = groups.filter(({ pillar }) => pillar.id !== "root");
     .scope select { width: 100%; height: 40px; }
     :global(.js) section { scroll-margin-top: 110px; }
     section:not([hidden]) ~ section { margin-top: 32px; }
-    .name { display: grid; }
-    .metadata { align-self: start; font-size: 12px; }
   }
 </style>
