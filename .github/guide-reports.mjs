@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import path from "node:path";
+import { load } from "js-yaml";
 import { records, recordDigest } from "./example-records.mjs";
 import { profiles } from "../src/lib/example-profiles.ts";
 
@@ -14,6 +15,7 @@ export function guideReports(cli, revision, checkout) {
   assert.equal(fields.invalid, 0);
 
   const companies = {};
+  const qualifying = {};
   let operations;
   for (const { id } of profiles) {
     const report = cli("report", "pillars", ".", "--corpospec-dir", "examples/" + id, "--check");
@@ -21,6 +23,24 @@ export function guideReports(cli, revision, checkout) {
     assert.equal(report.validation_errors, 0, id);
     assert.equal(report.invalid_records, 0, id);
     assert.equal(report.requirements_met, true, id);
+    // Keep only aggregate counts, in declaration order. The browser never
+    // needs to implement field presence, collection or reference rules.
+    const model = files.get(path.join(id, "governance", "model.yaml")).toString();
+    const plans = load(model).pillars;
+    assert.equal(plans.length, Object.keys(report.pillars).length, id);
+    qualifying[id] = Object.fromEntries(plans.map(({ pillar, requirements = [] }) => {
+      const checks = report.pillars[pillar].checks;
+      assert.equal(checks.length, requirements.length, id + "/" + pillar);
+      return [pillar, checks.map((check, i) => {
+        const rule = requirements[i];
+        assert.equal(check.schema, rule.schema);
+        assert.equal(check.minimum, rule.minimum);
+        assert.equal(check.entity_scoped, Boolean(rule.entity));
+        assert.deepEqual(check.fields, rule.fields ?? []);
+        assert.ok(Number.isSafeInteger(check.qualifying) && check.qualifying >= check.minimum);
+        return check.qualifying;
+      })];
+    }));
     const pillars = Object.values(report.pillars);
     const requirements = pillars.flatMap(pillar => pillar.checks);
     assert.ok(requirements.every(check => check.passed === true), id);
@@ -35,11 +55,10 @@ export function guideReports(cli, revision, checkout) {
       assert.equal(executions[0].entity_scoped, false);
       assert.equal(executions[0].minimum, 4, "Review the original execution minimum in the pillar guide");
       assert.equal(executions[0].qualifying, 4, "Review the stricter execution example in the pillar guide");
-      const model = files.get(path.join(id, "governance", "model.yaml")).toString();
       assert.equal(model.match(/schema: execution, minimum: 4/g)?.length, 1, "Review the sed example");
       operations = { types_used, types_available, checks: checks.length };
     }
   }
   assert.ok(operations, "Missing Forge operations report");
-  return { revision, examples_sha256: recordDigest(files), usage: fields.usage, companies, operations };
+  return { revision, examples_sha256: recordDigest(files), usage: fields.usage, companies, operations, qualifying };
 }

@@ -32,7 +32,34 @@ try {
   await page.select("#minimum", "4");
   assert.equal(await text("#verdict"), `${total} of ${total} requirements met`);
   await fits();
+  // A candidate can have the right type and still lack required fields.
+  const review = "#review-financials-studio";
+  const bank = review + ' [data-rule="bank-transaction"]';
+  await page.click('#compare .reading a[href="' + review + '"]');
+  await page.waitForSelector(review + "[open]", { visible: true });
+  assert.equal(await page.$eval("#compare-pillar", select => select.value), "financials");
+  assert.match(await text(bank + " .count"), /^2 qualifying · 1 required$/);
+  await page.focus(bank + " .sources summary");
+  await page.keyboard.press("Enter");
+  await page.waitForSelector(bank + " .paths a", { visible: true });
+  assert.equal(await count(bank + " .paths a"), 4);
+  await fits();
+  await page.select("#compare-pillar", "operations");
+  assert.equal(new URL(page.url()).hash, "#compare");
+  await page.goto(origin + "/guide/pillars/#review-operations-forge");
+  await page.reload();
+  await page.waitForSelector("#review-operations-forge[open]", { visible: true });
+  assert.equal(await count('[data-comparison]:not([hidden])'), 1);
+  await fits();
+
   await page.setJavaScriptEnabled(false);
+  await page.goto(origin + "/guide/pillars/");
+  await page.reload();
+  assert.equal(await count('[data-comparison]:not([hidden])'), 15);
+  assert.equal(await count("[data-rule]"), Object.values(reports.companies).reduce((n, item) => n + item.requirements, 0));
+  await page.click(review + " > summary");
+  await page.waitForSelector(bank, { visible: true });
+  await fits();
   await page.goto(origin + "/guide/lifecycle/");
   const counts = `${usage.fields_used.toLocaleString("en-US")} of ${usage.fields.toLocaleString("en-US")}`;
   assert.ok((await text("#fields")).includes(`${counts} field paths across ${usage.schemas_used} of ${usage.schemas}`));

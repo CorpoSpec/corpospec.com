@@ -714,3 +714,86 @@ test("the guides agree with the CLI reports for each example company", async () 
   assert.ok(entries.some((r) => r.key === "roastery" && r.pillar === "operations" && r.mode === "outsourced"));
   assert.ok(entries.every((r) => r.mode !== "maintained" || (r.requirements > 0 && r.records > 0)));
 });
+
+test("the pillar guide cites each declaration, its typed references and all candidate files", async () => {
+  const { comparisons, requirementFieldHref } = await import("./pillar-plans.ts");
+  const { qualifying } = JSON.parse(readFileSync(new URL("./guide-reports.json", import.meta.url), "utf8"));
+  const entries = comparisons.flatMap(group => group.companies);
+  const rules = entries.flatMap(row => row.rules);
+  assert.equal(entries.length, 120);
+  assert.equal(rules.length, 170);
+  assert.equal(rules.flatMap(rule => rule.fields).length, 323);
+  assert.equal(entries.filter(row => !row.rules.length).length, 34);
+  const citation = (file, name = file.name) => ({ name, href: file.href + "#files", schema: file.schema.slug });
+  for (const company of examples) {
+    const model = company.byPath.get("governance/model");
+    const { pillars } = load(model.source);
+    for (const row of entries.filter(entry => entry.key === company.id)) {
+      const { owner, provider, requirements = [] } = pillars.find(plan => plan.pillar === row.pillar);
+      const counts = qualifying[company.id][row.pillar];
+      assert.equal(row.href, model.href + "#files");
+      assert.deepEqual(row.owner, owner ? citation(company.byPath.get(owner)) : null);
+      assert.deepEqual(row.provider, provider ? citation(company.byPath.get(provider)) : null);
+      assert.equal(row.rules.length, requirements.length);
+      assert.equal(counts.length, requirements.length);
+      for (const [i, { schema, minimum, fields = [], entity = null }] of requirements.entries()) {
+        const definition = readSchema(company.version, schema);
+        assert.equal(definition["x-corpospec-pillar"], row.pillar);
+        const prefix = schema === "metric-snapshot" ? "MetricSample." : "";
+        const anchors = columns(prefix ? definition.$defs.MetricSample : definition).map(({ name }) => name);
+        for (const path of fields) {
+          const first = path.split(".")[0];
+          assert.ok(anchors.includes(first), path);
+          assert.equal(requirementFieldHref(row.rules[i], path), row.rules[i].schemaHref + "#field-" + prefix + first);
+        }
+        const matching = company.files.filter(file => {
+          if (file.schema?.slug !== schema) return false;
+          if (!entity) return true;
+          const record = load(file.source);
+          return record[schema === "entity" ? "id" : "entity"] === entity;
+        });
+        const unique = new Set(matching.map(file => file.name)).size === matching.length;
+        const candidates = matching.map(file => citation(file, unique ? file.name : file.path));
+        assert.deepEqual(row.rules[i], {
+          schema, minimum, fields, entity, schemaHref: `/schemas/${company.version}/${schema}/`, candidates,
+        });
+        assert.ok(Number.isSafeInteger(counts[i]) && minimum <= counts[i] && counts[i] <= candidates.length);
+        if (company.id === "studio" && schema === "bank-transaction") {
+          assert.deepEqual([counts[i], candidates.length], [2, 4], "Keep nonqualifying candidates visible");
+        }
+      }
+    }
+  }
+});
+
+test("pillar citations use exact entity IDs and only published field paths", async () => {
+  const { inspectRequirement, requirementFieldHref } = await import("./pillar-plans.ts");
+  const acme = examples.find(company => company.id === "acme");
+  const rule = { schema: "entity", minimum: 1, entity: "entity/acme-corp" };
+  const parent = inspectRequirement(acme, rule);
+  assert.deepEqual(parent.candidates.map(c => c.name), ["company.yaml"]);
+  assert.throws(() => requirementFieldHref(parent, "legal_name"), /declared requirement field/);
+  // The parent holds the subsidiary. The ownership record's literal scope is the subsidiary.
+  assert.deepEqual(inspectRequirement(acme, { ...rule, schema: "ownership-link" }).candidates, []);
+  for (const entity of ["entity/company", "people/roles/ceo", "entity/unknown"]) {
+    assert.throws(() => inspectRequirement(acme, { ...rule, entity }), /declared entity ID/);
+  }
+  assert.throws(() => inspectRequirement(acme, { ...rule, schema: "../entity" }), /published schema/);
+  for (const path of ["lines.0.net", "lines.net.unknown", "lines..net", "toString"]) {
+    assert.throws(() => inspectRequirement(acme, { schema: "trade-order", minimum: 1, fields: [path] }),
+      /published fields/);
+  }
+});
+
+test("duplicate candidate filenames retain the correct path and link", async () => {
+  const { inspectRequirement } = await import("./pillar-plans.ts");
+  const acme = examples.find(company => company.id === "acme");
+  const files = ["north", "south"].map(branch => ({
+    ...acme.byPath.get("entity/company"), name: "company.yaml", path: `entity/${branch}/company.yaml`,
+    href: `/example/acme/entity/${branch}/company/`,
+  }));
+  const rule = inspectRequirement({ ...acme, files }, { schema: "entity", minimum: 1 });
+  assert.deepEqual(rule.candidates, files.map(file => ({
+    name: file.path, schema: "entity", href: file.href + "#files",
+  })));
+});
