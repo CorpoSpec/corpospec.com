@@ -139,6 +139,32 @@ try {
   await page.waitForSelector("#record-links [data-empty][hidden]");
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 
+  // Open a record away from the tour. The employer ID differs from the
+  // literal filename used for sharing. Both must open the same company.
+  await page.goto(origin + "/example/acme/people/team/alex-chen/#files");
+  await Promise.all([page.waitForNavigation(), page.tap(".trace-start")]);
+  await page.waitForSelector("#trace[open] ol li a");
+  await page.focus("#trace .choice:last-child input");
+  await page.keyboard.type("entity/acme-corp");
+  await page.keyboard.press("Tab");
+  assert.equal(await page.$eval("#trace ol li:last-child a", a => a.textContent), "entity/company.yaml");
+  assert.equal(new URL(page.url()).searchParams.get("end"), "entity/company.yaml");
+  await page.tap("#trace [type=checkbox]");
+  await page.tap("#trace .swap");
+  const shared = page.url();
+  assert.equal(new URL(shared).searchParams.get("start"), "entity/company.yaml");
+  assert.equal(new URL(shared).searchParams.get("links"), "both");
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: async () => { throw Error("Unavailable"); } } });
+  });
+  await page.tap("#trace .copy");
+  await page.waitForSelector("#trace-link:focus");
+  assert.equal(await page.$eval("#trace-link", el => el.value.slice(el.selectionStart, el.selectionEnd)), shared);
+  await page.reload();
+  await page.waitForSelector("#trace[open] ol li a");
+  assert.equal(await page.$eval("#trace ol li:first-child a", a => a.textContent), "entity/company.yaml");
+  assert(await page.$eval("#trace [type=checkbox]", el => el.checked));
+
   // Reverse tabbing into the previous section must clear both sticky bars.
   await page.goto(origin + "/guide/#validate");
   await page.evaluate(() => document.fonts.ready);

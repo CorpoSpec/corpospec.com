@@ -12,12 +12,14 @@ export function activateRoute(box: HTMLDetailsElement) {
   }));
   const both = box.querySelector<HTMLInputElement>("[type=checkbox]")!;
   const copy = box.querySelector<HTMLButtonElement>(".copy")!;
+  const fallback = box.querySelector<HTMLInputElement>("#trace-link")!;
   const swap = box.querySelector<HTMLButtonElement>(".swap")!;
   const result = box.querySelector("ol")!;
   const outcome = box.querySelector<HTMLElement>(".outcome")!;
 
+  const aliases: Record<string, string> = JSON.parse(document.getElementById("file-tree")?.dataset.aliases ?? "{}");
   const optionNames = files.map(([path, , slug]) => {
-    const name = path.split("/").pop()!.replace(/\.(yaml|md)$/, "");
+    const name = aliases[path] ?? path.split("/").pop()!.replace(/\.(yaml|md)$/, "");
     return name + " · " + (slug ?? "local file");
   });
   const seen = new Set<string>();
@@ -28,11 +30,14 @@ export function activateRoute(box: HTMLDetailsElement) {
   }
   function populate(index: number, selected: number) {
     const { select, filter, count } = choices[index];
-    const query = filter.value.trim().toLowerCase().split(/\s+/);
+    const query = filter.value.trim().toLowerCase().replace(/^\.corpospec\//, "");
+    const terms = query.split(/\s+/);
     const list = document.createDocumentFragment();
     for (const [i, [path, , slug]] of files.entries()) {
-      const key = (path + " " + (slug ?? "local")).toLowerCase();
-      if (!query.every(term => key.includes(term))) continue;
+      const id = aliases[path] ?? path.replace(/\.(yaml|md)$/, "");
+      const key = (path + " " + id + " " + (slug ?? "local")).toLowerCase();
+      if (!terms.every(term => key.includes(term))) continue;
+      if (query === path.toLowerCase() || query === id.toLowerCase()) selected = i;
       const name = optionNames[i];
       list.append(new Option(repeated.has(name) ? name + " · " + path : name, String(i)));
     }
@@ -56,6 +61,8 @@ export function activateRoute(box: HTMLDetailsElement) {
     copy.dataset.copy = ready
       ? location.origin + box.dataset.base + routeQuery(files[start][0], files[end][0], both.checked)
       : "";
+    fallback.value = copy.dataset.copy;
+    fallback.hidden = true;
     if (!ready) {
       outcome.textContent = "Select a file at each end to show a path.";
       return;
@@ -131,7 +138,15 @@ export function activateRoute(box: HTMLDetailsElement) {
   both.addEventListener("change", show);
   swap.addEventListener("click", () => choose(Number(choices[1].select.value), Number(choices[0].select.value), both.checked));
   box.querySelector(".reset")!.addEventListener("click", () => choose(...defaults, false));
-  const initial = initialRoute(files, defaults, location.search);
+  // Save committed choices only. Filter input stays local and never enters a URL.
+  const remember = () => {
+    const url = copy.dataset.copy;
+    if (url && url !== location.href) history.replaceState(history.state, "", url);
+  };
+  box.addEventListener("change", remember);
+  swap.addEventListener("click", remember);
+  box.querySelector(".reset")!.addEventListener("click", remember);
+  const initial = initialRoute(files, defaults, location.search, links);
   if (initial) choose(initial.start, initial.end, initial.both);
   else {
     choose(-1, -1, false);

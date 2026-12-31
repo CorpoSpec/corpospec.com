@@ -50,7 +50,7 @@ export function routeQuery(start: string, end: string, both: boolean) {
   return "?" + new URLSearchParams({ start, end, links: both ? "both" : "out" }) + "#trace";
 }
 
-export function initialRoute(files: RecordNode[], defaults: [number, number], search: string) {
+export function initialRoute(files: RecordNode[], defaults: [number, number], search: string, links = graph(files)) {
   const params = new URLSearchParams(search);
   const position = (key: string, fallback: number) => {
     if (!params.has(key)) return fallback;
@@ -58,8 +58,14 @@ export function initialRoute(files: RecordNode[], defaults: [number, number], se
     return files.findIndex(([path]) => path === params.get(key));
   };
   const start = position("start", defaults[0]);
-  const end = position("end", defaults[1]);
+  let end = position("end", defaults[1]);
   const mode = params.get("links") ?? "out";
   if (start < 0 || end < 0 || !["out","both"].includes(mode) || params.getAll("links").length > 1) return null;
-  return { start, end, both: mode === "both" };
+  // Only suggest a destination when a record shortcut omits it. Keep the
+  // company's tour when reachable, otherwise follow a direct reference.
+  const both = mode === "both";
+  if (params.has("start") && !params.has("end") && !route(links, start, end, both)?.length) {
+    end = links[start].find(hop => !hop.reverse)?.target ?? end;
+  }
+  return { start, end, both };
 }

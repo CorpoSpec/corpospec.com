@@ -30,6 +30,9 @@ test("shared paths are exact company-local filenames", () => {
   const parse = q => initialRoute(records, defaults, q);
   assert.deepEqual(parse(""), { start: 0, end: 2, both: false });
   assert.deepEqual(parse("?start=b.yaml"), { start: 1, end: 2, both: false });
+  assert.deepEqual(parse("?start=c.yaml"), { start: 2, end: 0, both: false });
+  assert.deepEqual(parse("?start=c.yaml&end=b.yaml"), { start: 2, end: 1, both: false });
+  assert.deepEqual(parse("?start=c.yaml&end=c.yaml"), { start: 2, end: 2, both: false });
   assert.deepEqual(parse(routeQuery("c.yaml", "a.yaml", true).split("#")[0]), { start: 2, end: 0, both: true });
   for (const q of ["?links=unknown", "?start=unknown", "?end=", "?end=b.yaml&end=a.yaml", "?start=../a.yaml"]) {
     assert.equal(parse(q), null, q);
@@ -51,6 +54,13 @@ for (const company of examples) {
       assert.equal(files[i][0], file.path);
       assert.equal(files[i][1], new URL(file.browse_url).pathname);
       assert.equal(files[i][2], file.schema);
+      if (file.references.length) {
+        const query = "?start=" + encodeURIComponent(file.path);
+        const selection = initialRoute(files, defaults, query, adjacency);
+        assert.equal(selection.start, i);
+        assert.equal(selection.both, false);
+        assert.ok(route(adjacency, i, selection.end, false)?.length, file.path);
+      }
       assert.deepEqual(files[i][3], file.references.map(r => [position.get(r.path), r.fields]));
       for (const r of file.references) expected[i].push(position.get(r.path));
     }
