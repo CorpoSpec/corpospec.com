@@ -1,0 +1,58 @@
+---
+import { schemaChanges } from "../lib/schema-changes.ts";
+import type { SchemaFile } from "../lib/schemas.ts";
+interface Props {
+  previous: string;
+  old: SchemaFile | null;
+  schema: SchemaFile;
+  slug: string;
+  raw: string;
+}
+const {previous, old, schema, slug, raw} = Astro.props;
+const prior = "/schemas/" + previous + "/" + slug;
+const changes = old ? schemaChanges(old, schema) : [];
+---
+<section id="changes">
+  <h2>Changes since {previous}</h2>
+  {!old ? (
+    <p>This record type was absent from the <a href={"/schemas/" + previous + "/"}>previous catalog</a>.
+      Check its required fields and relationships before adopting it.</p>
+  ) : (
+    <>
+      <p>Compare the <a href={prior + "/"}>previous reference</a> with this version.
+        Check the <a href={prior + ".schema.json"}>previous JSON</a> and <a href={raw}>current JSON</a>
+        for complete rules, including alternatives. A validator can also check relationships between records.</p>
+      {changes.length ? (
+        <ul>
+          {changes.map(({kind, name, status, before, after, rules}) => {
+            const prefix = kind === "Field" ? "#field-" : "#def-";
+            const href = kind === "Document" ? null :
+              (status === "Removed" ? prior + "/" : "") + prefix + name;
+            return (
+              <li>
+                <span class="status">{status}</span>
+                <div>
+                  <span>{kind} </span>
+                  {href ? <a href={href} class="mono">{name}</a> : <code>{name}</code>}
+                  {before !== after && <p>{before} → {after}</p>}
+                  {!!rules.length && <p>Changed keywords · {rules.join(", ")}</p>}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : <p>The schema differs only in how it is serialized.</p>}
+    </>
+  )}
+</section>
+<style>
+  p { color:var(--ink-soft); line-height:1.75; margin:10px 0 20px; font-size:15px; max-width:76ch; }
+  ul { background:var(--surface); border:1px solid var(--rule); border-radius:var(--radius);
+    list-style:none; margin:0; padding:0; }
+  li { display:grid; grid-template-columns:6rem minmax(0,1fr); gap:.45rem; padding:1rem 1.15rem;
+    font-size:15px; line-height:1.6; overflow-wrap:anywhere; }
+  li+li { border-top:1px solid var(--rule); }
+  .status { font-weight:600; }
+  li p { margin:2px 0 0; font-size:14px; }
+  @media(max-width:34rem){li{grid-template-columns:1fr;gap:.1rem}}
+</style>

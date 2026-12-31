@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/contract.schema.json
+id: legal/contracts/templates/us-platform-operations
+type: employment
+title: Platform operations offer terms for the January intake
+counterparty: people/team/devon-hayes
+status: active
+effective_date: "2026-01-15"
+governing_law: US
+contract_subtype: employee
+working_hours_per_week: 40
+notice_period_days: 14
+compensation:
+  base_salary:
+    amount: 156000
+    currency: USD
+    frequency: annual
+  benefits:
+    - type: training
+      description: One approved course up to USD 600 per year after the first month.
+key_terms:
+  - Pay the base salary in twelve equal monthly instalments.
+  - A second engineer must verify the first deployment and rollback.
+related_decisions:
+  - governance/decisions/0006-hiring-plan
+  - governance/decisions/0007-remote-work

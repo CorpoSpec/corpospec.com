@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/stock-movement.schema.json
+id: operations/stock-movements/fill-cafe-0915
+entity: entity/company
+date: "2026-09-15"
+sequence: 3
+kind: consume
+item: product/revisions/roasted
+lot: PB-0915
+quantity: { units: 60, scale: 0, unit: kg }
+from: operations/locations/roastery
+execution: operations/executions/pack-cafe-0915

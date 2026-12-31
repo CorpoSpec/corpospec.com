@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/company-model.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/company-model.schema.json
 id: governance/model
 as_of: "2026-06-05"
 pillars:
@@ -11,9 +11,9 @@ pillars:
   - pillar: financials
     mode: maintained
     owner: people/roles/settlements
-    rationale: Match both depot fee invoices to the May bank entries.
+    rationale: Match both May fee invoices to the June 2 commission receipts.
     requirements:
-      - { schema: invoice-issued, minimum: 2, fields: [customer, invoice_number] }
+      - { schema: invoice-issued, minimum: 2, fields: [customer, invoice_number, lines.quantity, lines.unit_price, payments.bank_transaction] }
       - { schema: bank-transaction, minimum: 2, fields: [counterparty, amount, reconciled_to] }
   - pillar: people
     mode: maintained
@@ -28,19 +28,24 @@ pillars:
     rationale: Explain how renters use the booking service while depots retain custody.
     requirements:
       - { schema: product, minimum: 1, fields: [name, description] }
+      - { schema: item-revision, minimum: 1, fields: [product, kind, unit, effective_from] }
   - pillar: market
     mode: maintained
     owner: people/roles/market-lead
-    rationale: Keep both depot accounts and the terms for day hire visible.
+    rationale: Trace each host agreement through the commission rate to its monthly fee invoice.
     requirements:
-      - { schema: customer, minimum: 2, fields: [display_name] }
-      - { schema: pricing-plan, minimum: 1, fields: [billing_period, currency] }
+      - { schema: customer, minimum: 2, fields: [display_name, pricing_plan_ref, master_subscription_agreement] }
+      - { schema: pricing-plan, minimum: 1, fields: [billing_period, currency, pricing_dimension, brackets.unit_price] }
+      - { schema: offer, minimum: 1, fields: [item, plan, unit_price.minor, minimum.units] }
+      - { schema: trade-order, minimum: 2, fields: [party, lines.offer, lines.quantity.units, invoice] }
   - pillar: operations
     mode: maintained
     owner: people/roles/trust
-    rationale: Record both service owners and the response to duplicate return receipts.
+    rationale: Record settlement by host, the responsible people and the response to duplicate receipts.
     requirements:
       - { schema: service-catalog-entry, minimum: 2, fields: [name, owner] }
+      - { schema: location, minimum: 1, fields: [kind, owner] }
+      - { schema: execution, minimum: 2, fields: [location, operator, order, line, procedure, accepted.units, evidence] }
       - { schema: incident, minimum: 1 }
       - { schema: runbook, minimum: 1, fields: [name, owner] }
       - { schema: sop, minimum: 3, fields: [name] }
@@ -49,7 +54,8 @@ pillars:
     owner: people/roles/settlements
     rationale: Separate settled volume, platform fees, refunds and host payouts.
     requirements:
-      - { schema: metric, minimum: 4, fields: [name, description] }
+      - { schema: metric, minimum: 8, fields: [name, description, formula] }
+      - { schema: metric-observation, minimum: 10, fields: [metric, start, end, recorded_on, value.units, value.unit, evidence] }
   - pillar: governance
     mode: maintained
     owner: people/roles/market-lead

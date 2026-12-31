@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/insurance-policy.schema.json
+id: legal/insurance/design-cover
+insured: entity/studio
+kind: tech_errors_omissions
+status: active
+carrier: Mock Quay Design Mutual
+carrier_jurisdiction: US
+policy_number: EXAMPLE-DESIGN-26
+currency: USD
+coverage_limit: 1000000
+aggregate_limit: 2000000
+deductible: 2500
+premium_cadence: annual
+premium_per_period: 4800
+effective_from: "2026-01-01"
+expires_at: "2026-12-31"
+renewal_owner: people/team/sol
+coverage_territory: United States
+claims:
+  - claim_number: EXAMPLE-DESIGN-26-01
+    date_of_loss: "2026-02-09"
+    reported_on: "2026-02-12"
+    description: >-
+      The carrier closed the panel cutting claim on March 6 after the
+      contractor withdrew the demand. Neither party received a payment.
+    claim_amount: 8400
+    payout: 0
+    settled: true
+    related_ref: legal/litigation/print-claim
+confidentiality: restricted

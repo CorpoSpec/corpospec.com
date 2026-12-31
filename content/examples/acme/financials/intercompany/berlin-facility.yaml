@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/intercompany.schema.json
+id: financials/intercompany/berlin-facility
+from: entity/acme-corp
+to: entity/acme-eu-gmbh
+kind: loan
+agreement: legal/contracts/berlin-facility
+effective_from: "2026-07-01"
+arms_length_method: cup
+annual_value: {amount: 100000, currency: EUR}
+description: >-
+  The parent funded the Berlin team in a single draw after the second quarter.
+  The annual value measures principal advanced. The borrower schedules a separate
+  EUR 4,000 interest payment at maturity. The rate and comparison method are
+  illustrative assumptions for this example.

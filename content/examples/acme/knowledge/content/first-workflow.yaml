@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/content-asset.schema.json
+id: knowledge/content/first-workflow
+entity: entity/acme-corp
+title: Turn a request into an approved workflow
+kind: tutorial
+status: scheduled
+author: people/team/raj-patel
+approver: people/team/sarah-kim
+brand_voice_ref: brand/voice
+campaign_ref: market/campaigns/product-launch-q2
+primary_channel: owned_website
+secondary_channels: [linked_in]
+target_audience: Operations leads moving request approvals out of chat
+scheduled_for: "2026-05-04"
+summary: Connect a form to a team inbox, choose a reviewer and check the first run in the history.
+topic_tags: [approvals, templates]
+url: https://acme-corp.example.com/guides/first-workflow
+gated: false
+confidentiality: public
+performance:
+  views: 0
+  unique_visitors: 0
+  conversions: 0
+  social_shares: 0
+  avg_dwell_seconds: 0
+  backlinks: 0

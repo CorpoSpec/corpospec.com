@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/impact-observation.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/impact-observation.schema.json
 id: sustainability/observations/planted-area
 entity: entity/fieldwork
 indicator: Planted area

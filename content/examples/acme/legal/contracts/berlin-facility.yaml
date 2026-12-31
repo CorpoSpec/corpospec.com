@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/contract.schema.json
+id: legal/contracts/berlin-facility
+type: loan
+title: Berlin customer onboarding facility
+counterparty: entity/acme-eu-gmbh
+status: active
+effective_date: "2026-07-01"
+expiration_date: "2027-07-01"
+governing_law: DE
+auto_renewal: false
+value: {amount: 100000, currency: EUR, frequency: one-time}
+key_terms:
+  - Acme Corp, Inc. advances EUR 100,000 to Acme Corp GmbH on July 1, 2026.
+  - The subsidiary uses the proceeds to support customer onboarding in Berlin.
+  - Principal and one year of simple interest at 4% fall due together on July 1, 2027.
+  - The loan is unsecured. The borrower may repay early without a penalty.

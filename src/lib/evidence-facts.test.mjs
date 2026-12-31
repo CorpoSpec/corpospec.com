@@ -134,6 +134,15 @@ test("Forge counts recovered pieces once, follows the lot and separates the two 
   assert.ok(delivery.evidence.includes(invoice.id));
   assert.deepEqual(invoice.lines.map(l => [l.quantity, l.unit_price]), [[shipment.quantity.units, 68], [120, 42]]);
   const receipt = paid(invoice, bank, "USD", "2026-05-29");
+  const returned = read("forge", "operations/returns/cedar-bend");
+  assert.equal(returned.shipment, shipment.id);
+  assert.equal(returned.lot, shipment.lot);
+  assert.equal(returned.item, shipment.item);
+  assert.deepEqual(returned.events.map(event => [event.kind, event.quantity.units]),
+    [["receive", 5], ["release", 4], ["write_off", 1]]);
+  assert.equal(returned.claim.kind, "credit");
+  assert.deepEqual(returned.claim.amount, { currency: "USD", scale: 2, minor: invoice.lines[0].unit_price * 100 });
+  assert.match(evidenceTours.forge.limit, /USD 68 credit request/);
   answer("forge", run.accepted.units, started, `${run.recovered.units} after rework`,
     shipment.quantity.units, invoice.lines[0].total_net, receipt);
 });
@@ -152,9 +161,30 @@ test("Harbor Roast ties wholesale cash and the two forms of closing coffee to Se
   assert.equal(purchase.currency, "USD");
   const [green] = purchase.lines;
   const retail = read("roastery", "commercial/plans/pier-retail");
-  // These production and retail quantities are only stated in the stock note.
+  // Check the note independently against the production and delivery records.
   const [roasted, output] = stock.note.match(/Roasting (\d+) kg yielded (\d+) kg/).slice(1).map(Number);
   const [packed, grams, sold] = stock.note.match(/and (\d+) retail bags of (\d+) g.*?and (\d+) retail sales/).slice(1).map(Number);
+  const production = ["0901", "0908", "0915", "0922"];
+  const movement = (kind, day) => read("roastery", "operations/stock-movements/" + kind + "-" + day);
+  const sum = (rows, units) => rows.reduce((total, row) => total + units(row), 0);
+  const charges = production.map(day => movement("charge", day));
+  assert.equal(sum(charges, row => row.quantity.units), roasted);
+  assert.equal(sum(charges, row => read("roastery", row.execution).accepted.units), output);
+  assert.equal(sum(production, day => movement("pack-retail", day).quantity.units), packed);
+  const bag = read("roastery", "product/revisions/pier-bag");
+  assert.deepEqual(bag.components[0].quantity, { units: grams / 100, scale: 1, unit: "kg" });
+  const retailOrder = read("roastery", "market/orders/september-retail");
+  const shipments = ["0907", "0914", "0921", "0930"].map(day => movement("retail", day));
+  for (const row of shipments) {
+    const delivery = read("roastery", row.execution);
+    assert.equal(row.kind, "ship");
+    assert.equal(row.item, bag.id);
+    assert.equal(delivery.order, retailOrder.id);
+    assert.deepEqual(delivery.accepted, row.quantity);
+  }
+  assert.equal(sum(shipments, row => row.quantity.units), sold);
+  assert.equal(retailOrder.lines[0].quantity.units, sold);
+  assert.deepEqual(retailOrder.net, { minor: sold * retail.base_price_per_period * 100, scale: 2, currency: "USD" });
   const remaining = green.quantity - roasted;
   const bags = packed - sold;
   const conversion = Number(stock.note.match(/conversion of USD (\d+)/)[1]);
@@ -215,6 +245,12 @@ test("Relay balances May rentals per host before adding the two June fee deposit
     assert.ok(line.description.includes(`${captures} captures less ${returns} full refunds`));
     assert.equal(bill.issued_at, "2026-05-31");
     assert.equal(line.quantity, captures - returns);
+    const delivery = read("relay", "operations/executions/" + bill.id.split("/").at(-1));
+    const order = read("relay", delivery.order);
+    assert.equal(order.invoice, bill.id);
+    assert.equal(order.party, bill.customer);
+    assert.deepEqual(order.lines[0].quantity, delivery.accepted);
+    assert.equal(delivery.accepted.units, line.quantity);
     assert.equal(hostRate, base * host.revenue_share_pct / 100);
     assert.equal(line.unit_price, base - hostRate);
     const payout = line.quantity * hostRate;
@@ -288,6 +324,14 @@ test("Tidepool separates paid club places from attendance across the whole schoo
   assert.match(review.resolutions[0].motion, /twelve classes delivered/);
   const [junior, adult, booked] = review.agenda[2].match(/\d+/g).map(Number);
   assert.deepEqual([junior, adult, booked], [35, 29, (6 + 5) * 6]);
+  const series = ["junior", "adult"].map(group => read("swim", "operations/service-series/spring-" + group));
+  const cancelled = series[0].sessions.find(day => day.cancellation?.incident === incident.id);
+  assert.ok(cancelled);
+  assert.equal(series[0].sessions.find(day => day.replaces === cancelled.key).delivery.recorded_on, delivery.completed_on);
+  assert.equal(series[0].bookings.find(slot => slot.invoice === invoice.id).execution, delivery.id);
+  const visits = series.map(group => group.sessions.filter(day => day.delivery).map(day => day.delivery));
+  assert.deepEqual(visits.map(days => days.reduce((sum, day) => sum + day.attended, 0)), [junior, adult]);
+  assert.equal(visits.flat().reduce((sum, day) => sum + day.register.length, 0), booked);
   assert.ok(evidenceTours.swim.limit.includes(`${junior + adult} attendances across ${booked} booked`));
   answer("swim", fees, "five", "May 16");
 });

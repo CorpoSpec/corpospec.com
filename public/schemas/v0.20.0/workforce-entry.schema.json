@@ -1,0 +1,232 @@
+{
+  "$defs": {
+    "HiringRoute": {
+      "description": "How the funded position was filled. A direct appointment is explicit.",
+      "enum": [
+        "requisition",
+        "direct"
+      ],
+      "type": "string"
+    },
+    "IsoDate": {
+      "description": "ISO 8601 date (YYYY-MM-DD).",
+      "format": "date",
+      "type": "string"
+    },
+    "OnboardingTaskExecution": {
+      "additionalProperties": false,
+      "description": "Per-person executed task.",
+      "properties": {
+        "completed_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IsoDate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "due_date": {
+          "$ref": "#/$defs/IsoDate"
+        },
+        "evidence_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PathRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "PathRef to supporting evidence (signed acknowledgement, training\ncompletion certificate).",
+          "x-corpospec-ref": [
+            "artefact"
+          ]
+        },
+        "key": {
+          "type": "string"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "owner": {
+          "$ref": "#/$defs/PathRef",
+          "x-corpospec-ref": [
+            "person"
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/OnboardingTaskStatus"
+        }
+      },
+      "required": [
+        "key",
+        "owner",
+        "due_date",
+        "status"
+      ],
+      "type": "object"
+    },
+    "OnboardingTaskStatus": {
+      "description": "Task lifecycle.",
+      "enum": [
+        "not_started",
+        "in_progress",
+        "completed",
+        "skipped",
+        "blocked"
+      ],
+      "type": "string"
+    },
+    "PathRef": {
+      "description": "Path-based cross-reference relative to .corpospec/ root.\nPattern: `^[a-z0-9_-]+(/[a-z0-9_.-]+)+$`",
+      "pattern": "^[a-z0-9_-]+(/[a-z0-9_.-]+)+$",
+      "type": "string"
+    },
+    "PiiClass": {
+      "description": "Personal-data classification on every record carrying personal data, per\nBDR 0070 / BDR 0069 / BDR 0078. Used by `corpospec-report` to gate\nrendering and by the privacy pillar's RoPA records to determine\nsafeguards.",
+      "oneOf": [
+        {
+          "const": "none",
+          "description": "No personal data.",
+          "type": "string"
+        },
+        {
+          "const": "public_personal",
+          "description": "Public personal data (already disclosed by the subject, e.g. CEO name).",
+          "type": "string"
+        },
+        {
+          "const": "internal",
+          "description": "Internal-only personal data (employee directory).",
+          "type": "string"
+        },
+        {
+          "const": "personal",
+          "description": "Personal data per GDPR Art. 4(1).",
+          "type": "string"
+        },
+        {
+          "const": "special_category",
+          "description": "Special-category data per GDPR Art. 9 (health, biometric, genetic,\nreligion, ethnicity, sex life, political opinion, trade union).",
+          "type": "string"
+        },
+        {
+          "const": "criminal_data",
+          "description": "Criminal data per GDPR Art. 10.",
+          "type": "string"
+        },
+        {
+          "const": "sensitive",
+          "description": "CCPA / CPRA \"sensitive personal information\".",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "$id": "https://corpospec.com/schemas/v0.20.0/workforce-entry.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A funded appointment and its onboarding record. The linked contract\nidentifies the person, start day and role. A signed offer, a funded\nposition and completion of mandatory tasks are separate assertions.",
+  "properties": {
+    "approved_by": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "person"
+      ]
+    },
+    "approved_on": {
+      "$ref": "#/$defs/IsoDate"
+    },
+    "assignment": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "work-assignment"
+      ]
+    },
+    "contract": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "employment-contract"
+      ]
+    },
+    "entity": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "entity"
+      ]
+    },
+    "funding_ref": {
+      "$ref": "#/$defs/PathRef",
+      "description": "Seat funding authorization in the private evidence register. Never a pay statement.",
+      "x-corpospec-ref": [
+        "artefact"
+      ]
+    },
+    "id": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "self"
+      ]
+    },
+    "pii_class": {
+      "$ref": "#/$defs/PiiClass"
+    },
+    "plan": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "onboarding-plan"
+      ]
+    },
+    "requisition": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PathRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Required for the requisition route. Omit for a direct appointment.",
+      "x-corpospec-ref": [
+        "job-requisition"
+      ]
+    },
+    "route": {
+      "$ref": "#/$defs/HiringRoute"
+    },
+    "seat": {
+      "description": "One-based position within this requisition. Use 1 for a direct hire.",
+      "format": "uint32",
+      "minimum": 1,
+      "type": "integer"
+    },
+    "tasks": {
+      "description": "Unrecorded mandatory tasks remain outstanding. Completion requires\na date and a separate private evidence pointer.",
+      "items": {
+        "$ref": "#/$defs/OnboardingTaskExecution"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "entity",
+    "route",
+    "seat",
+    "approved_on",
+    "approved_by",
+    "funding_ref",
+    "contract",
+    "assignment",
+    "plan",
+    "pii_class"
+  ],
+  "title": "WorkforceEntry",
+  "type": "object",
+  "x-corpospec-pillar": "people"
+}

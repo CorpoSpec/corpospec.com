@@ -1,0 +1,296 @@
+{
+  "$defs": {
+    "IsoDate": {
+      "description": "ISO 8601 date (YYYY-MM-DD).",
+      "format": "date",
+      "type": "string"
+    },
+    "PathRef": {
+      "description": "Path-based cross-reference relative to .corpospec/ root.\nPattern: `^[a-z0-9_-]+(/[a-z0-9_.-]+)+$`",
+      "pattern": "^[a-z0-9_-]+(/[a-z0-9_.-]+)+$",
+      "type": "string"
+    },
+    "SeriesBooking": {
+      "additionalProperties": false,
+      "description": "A positive integral invoice quantity reserves that many places.",
+      "properties": {
+        "customer": {
+          "$ref": "#/$defs/PathRef",
+          "x-corpospec-ref": [
+            "customer"
+          ]
+        },
+        "execution": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PathRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Optional aggregate fulfilment of this booking after all sessions.",
+          "x-corpospec-ref": [
+            "execution"
+          ]
+        },
+        "invoice": {
+          "$ref": "#/$defs/PathRef",
+          "x-corpospec-ref": [
+            "invoice-issued"
+          ]
+        },
+        "line": {
+          "description": "One-based line number on the issued invoice.",
+          "format": "uint32",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "customer",
+        "invoice",
+        "line"
+      ],
+      "type": "object"
+    },
+    "SeriesLimits": {
+      "additionalProperties": false,
+      "description": "Explicit mapping to two named usage limits of the selected plan.",
+      "properties": {
+        "capacity_dimension": {
+          "type": "string"
+        },
+        "plan": {
+          "$ref": "#/$defs/PathRef",
+          "x-corpospec-ref": [
+            "pricing-plan"
+          ]
+        },
+        "sessions_dimension": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "plan",
+        "capacity_dimension",
+        "sessions_dimension"
+      ],
+      "type": "object"
+    },
+    "ServiceSession": {
+      "additionalProperties": false,
+      "description": "One half-open interval. A cancelled slot remains in the schedule. Its\nreplacement has a new key and names the cancelled predecessor.",
+      "properties": {
+        "cancellation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SessionCancellation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "delivery": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SessionDelivery"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ends_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "key": {
+          "format": "uint32",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "operator": {
+          "$ref": "#/$defs/PathRef",
+          "x-corpospec-ref": [
+            "person"
+          ]
+        },
+        "replaces": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "scheduled_on": {
+          "$ref": "#/$defs/IsoDate"
+        },
+        "starts_at": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "scheduled_on",
+        "starts_at",
+        "ends_at",
+        "operator"
+      ],
+      "type": "object"
+    },
+    "SessionCancellation": {
+      "additionalProperties": false,
+      "properties": {
+        "cancelled_on": {
+          "$ref": "#/$defs/IsoDate"
+        },
+        "evidence": {
+          "$ref": "#/$defs/PathRef",
+          "x-corpospec-ref": [
+            "artefact"
+          ]
+        },
+        "incident": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PathRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-corpospec-ref": [
+            "incident"
+          ]
+        }
+      },
+      "required": [
+        "cancelled_on",
+        "evidence"
+      ],
+      "type": "object"
+    },
+    "SessionDelivery": {
+      "additionalProperties": false,
+      "properties": {
+        "attended": {
+          "description": "Aggregate count only, with no attributed personal attendance.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "evidence": {
+          "$ref": "#/$defs/PathRef",
+          "x-corpospec-ref": [
+            "artefact"
+          ]
+        },
+        "recorded_on": {
+          "$ref": "#/$defs/IsoDate"
+        },
+        "register": {
+          "description": "Anonymous place numbers, one per booked place including absences.",
+          "items": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "recorded_on",
+        "register",
+        "attended",
+        "evidence"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://corpospec.com/schemas/v0.20.0/service-series.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Each seat carries the same number of visits. One invoice line belongs to\none series in its entirety. The capacity applies to each occurrence.",
+  "properties": {
+    "booked_on": {
+      "$ref": "#/$defs/IsoDate",
+      "description": "The fixed roster and its bookings are established together on this day."
+    },
+    "bookings": {
+      "items": {
+        "$ref": "#/$defs/SeriesBooking"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "capacity": {
+      "format": "uint32",
+      "minimum": 1,
+      "type": "integer"
+    },
+    "entity": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "entity"
+      ]
+    },
+    "id": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "self"
+      ]
+    },
+    "limits": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SeriesLimits"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "location": {
+      "$ref": "#/$defs/PathRef",
+      "description": "One exclusive resource such as a lane, room, machine or virtual channel.",
+      "x-corpospec-ref": [
+        "location"
+      ]
+    },
+    "product": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "product"
+      ]
+    },
+    "sessions": {
+      "items": {
+        "$ref": "#/$defs/ServiceSession"
+      },
+      "type": "array"
+    },
+    "sessions_per_place": {
+      "format": "uint32",
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "id",
+    "entity",
+    "product",
+    "location",
+    "booked_on",
+    "capacity",
+    "sessions_per_place",
+    "bookings"
+  ],
+  "title": "ServiceSeries",
+  "type": "object",
+  "x-corpospec-pillar": "operations"
+}

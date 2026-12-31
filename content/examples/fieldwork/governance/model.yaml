@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/company-model.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/company-model.schema.json
 id: governance/model
 as_of: "2026-05-01"
 pillars:
@@ -23,6 +23,7 @@ pillars:
     requirements:
       - { schema: person, minimum: 4, fields: [role] }
       - { schema: training-module, minimum: 1, fields: [description, duration_minutes] }
+      - { schema: training-completion, minimum: 2, fields: [person, module, completed_on, certificate_ref] }
   - pillar: product
     mode: maintained
     owner: people/roles/director

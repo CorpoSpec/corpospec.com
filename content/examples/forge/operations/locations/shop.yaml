@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/location.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/location.schema.json
 id: operations/locations/shop
 entity: entity/company
 name: Turning and inspection

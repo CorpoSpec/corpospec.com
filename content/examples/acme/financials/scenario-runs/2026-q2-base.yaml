@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/scenario.schema.json
+id: financials/scenario-runs/2026-q2-base
+entity: entity/acme-corp
+kind: base
+status: under_review
+name: Second-quarter plan
+description: >-
+  The operating plan assumes customers continue to pay in advance.
+  The company adds one employee each month and raises recurring revenue
+  to USD 570,000 per month by June.
+  Runway uses available cash divided by June operating burn.
+currency: USD
+period_start: "2026-04-01"
+period_cadence: monthly
+period_count: 3
+drivers:
+  - key: net_advances
+    description: Monthly increase in deferred revenue from prepaid subscriptions.
+    value: 200000
+    unit: USD/month
+  - key: headcount
+    description: Employees at the start of April and at each month end.
+    value: 47
+    unit: people
+    time_series: [48, 49, 50]
+lines:
+  - {key: revenue, values: [500000, 525000, 555000]}
+  - {key: customer_collections, values: [700000, 725000, 755000]}
+  - {key: payments, values: [1060000, 1090000, 1121000]}
+  - {key: operating_cash_flow, values: [-360000, -365000, -366000]}
+  - {key: deferred_revenue, values: [1100000, 1300000, 1500000]}
+  - {key: closing_cash, values: [6940000, 6575000, 6209000]}
+  - {key: available_cash, values: [5840000, 5475000, 5109000]}
+probability: 0.8
+runway_months_at_end: 13.96
+ending_cash: 6209000
+owner: people/roles/cfo
+created_at: "2026-04-03"
+model_ref: financials/forecasts/2026-q2
+confidentiality: internal

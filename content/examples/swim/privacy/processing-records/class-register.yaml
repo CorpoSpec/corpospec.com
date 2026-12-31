@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/gdpr-processing-record.schema.json
+id: privacy/processing-records/class-register
+entity: entity/company
+activity_name: Saturday attendance and handback
+role: controller
+purpose: >-
+  Confirm each place against the current list, record attendance and tell the
+  desk whether a junior learner's collector has been authorised.
+data_categories:
+  - Place number and roster revision
+  - Attendance status
+  - Collector authorisation flag
+data_subject_categories:
+  - Learners
+  - Authorised collectors
+lawful_basis: contract
+special_category_basis: not_applicable
+recipients:
+  - name: Harbourfen Registers Limited
+    role: processor
+    jurisdiction: IE
+    dpa_ref: privacy/dpas/class-register
+    transfer_mechanism: none_applicable
+security_measures:
+  - measure: Restrict the deck copy to place numbers, attendance and collection flags.
+    control_ref: legal/policies/admission
+  - measure: Stop admission and issue a new list if the desk and instructor counts disagree.
+    control_ref: operations/runbooks/roster-mismatch
+retention_policy: >-
+  Shred paper copies after handback. Remove individual register rows ninety days
+  after the last lesson. Keep only group totals for the term report.
+confidentiality: restricted
+created_at: "2025-02-17"
+last_reviewed: "2026-05-18"
+next_review_due: "2027-01-12"

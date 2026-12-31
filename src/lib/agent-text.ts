@@ -44,6 +44,7 @@ The public examples are fictional. For a private repository, read .corpospec/man
 
 ## Examples and tools
 
+- [Reproduce company reports and investigate missing evidence](${docs.reviews})
 - [Fallow Forge file index with checksums](${exampleIndexUrl("forge")})
 - [Fallow Forge manifest](${forge("manifest.yaml")})
 - [Node.js source for checking the three citations](${docs.verification_example})

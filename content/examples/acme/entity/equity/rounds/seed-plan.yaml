@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/round.schema.json
+id: entity/equity/rounds/seed-plan
+entity: entity/acme-corp
+name: Seed financing plan at incorporation
+stage: preparation
+instrument_type: post-money SAFE
+target_amount: { amount: 2500000, currency: USD }
+cap_range:
+  low: { amount: 15000000, currency: USD }
+  anchor: { amount: 15000000, currency: USD }
+  high: { amount: 15000000, currency: USD }
+related_decisions: [governance/decisions/0002-initial-funding]
+note: >-
+  Historical planning case adopted on 15 June 2025. The decision records
+  a target. It provides no evidence of signatures or cash received.

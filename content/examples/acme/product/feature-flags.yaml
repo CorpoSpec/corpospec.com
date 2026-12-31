@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/product-feature-flags.schema.json
+id: product/feature-flags
+product: product/overview
+flags:
+  - name: dark_mode_enabled
+    description: Follow the browser theme unless the user has selected a theme.
+    consumers: [app]
+    default_value: false
+    current_value: true
+    effective_date: "2026-02-01"
+    backend: { kind: other, description: GrowthBook }
+  - name: template_import_enabled
+    description: Pause imports during a catalogue migration. Existing workflows keep running.
+    consumers: [app, worker]
+    default_value: false
+    current_value: true
+    effective_date: "2025-12-15"
+    kill_switch_for: [product/features/templates]
+    backend: { kind: env-var, name: TEMPLATE_IMPORT_ENABLED }

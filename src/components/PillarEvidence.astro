@@ -14,7 +14,7 @@ if (figures.length !== rules.length) throw new Error("Refresh the CLI counts for
 const address = "review-" + pillar + "-" + key;
 ---
 
-<details class="evidence" id={address} data-review={key}>
+<details class="pillar-evidence" id={address} data-review={key}>
   <summary>
     {rules.length ? "Inspect requirements" : "Inspect scope"}
     <span class="sr-only"> for {company} · {pillar}</span>
@@ -34,7 +34,7 @@ const address = "review-" + pillar + "-" + key;
       {entity && <div class="context">Entity <code>{entity}</code></div>}
       <div class="fields">
         {fields.length ? <span>Check every record for</span> : <span>Schema and scope only</span>}
-        {fields.map(field => <a class="mono" href={requirementFieldHref(rules[i], field)}>{field}</a>)}
+        {fields.map(field => <a class="mono" href={requirementFieldHref(rules[i], field)}>{field === "start" || field === "end" ? schema + "." + field : field}</a>)}
       </div>
       {candidates.length > 0 && (
         <details class="sources">
@@ -51,37 +51,38 @@ const address = "review-" + pillar + "-" + key;
   ))}
 </details>
 
-<style>
-  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .evidence { margin-top: 6px; font-size: 14px; scroll-margin-top: 100px; }
-  .evidence[open] { margin-bottom: 4px; }
-  .evidence:target { padding-inline-start: 14px; border-inline-start: 3px solid var(--ink); }
-  summary { cursor: pointer; color: var(--ink); padding: 9px 0; font-weight: 600; }
-  summary::marker { color: var(--ink-soft); }
-  summary:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .rule { margin-top: 10px; padding: 14px; background: var(--paper-alt); border-radius: var(--radius); }
-  .heading, .scope-links, .fields { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 14px; }
-  .heading { justify-content: space-between; }
-  .heading a { font-weight: 600; }
-  .count { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
-  .count strong { font-size: 16px; color: var(--ink); }
-  .context { margin: 4px 0; }
-  .scope-links, .fields, .none, .context { color: var(--ink-soft); font-size: 13px; }
-  .scope-links { margin: 1px 0 8px; }
-  .permalink { margin-left: auto; }
-  .fields { margin-top: 6px; gap: 3px 12px; }
-  .fields a, .paths a { font-size: 13px; }
-  .sources { margin: 12px 0 -7px; border-top: 1px solid var(--rule); }
-  .sources summary { font-size: 13px; font-weight: 500; }
-  .paths { display: grid; gap: 3px; padding-bottom: 8px; }
-  .paths a { justify-self: start; padding: 3px 0; }
-  .evidence a { min-width: 0; overflow-wrap: anywhere; }
+<!-- Scope once at the panel root to avoid thousands of repeated attributes in the comparison. -->
+<style is:global>
+  .pillar-evidence .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .pillar-evidence { margin-top: 6px; font-size: 14px; scroll-margin-top: 100px; }
+  .pillar-evidence[open] { margin-bottom: 4px; }
+  .pillar-evidence:target { padding-inline-start: 14px; border-inline-start: 3px solid var(--ink); }
+  .pillar-evidence summary { cursor: pointer; color: var(--ink); padding: 9px 0; font-weight: 600; }
+  .pillar-evidence summary::marker { color: var(--ink-soft); }
+  .pillar-evidence summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .pillar-evidence .rule { margin-top: 10px; padding: 14px; background: var(--paper-alt); border-radius: var(--radius); }
+  .pillar-evidence .heading, .pillar-evidence .scope-links, .pillar-evidence .fields { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 14px; }
+  .pillar-evidence .heading { justify-content: space-between; }
+  .pillar-evidence .heading a { font-weight: 600; }
+  .pillar-evidence .count { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .pillar-evidence .count strong { font-size: 16px; color: var(--ink); }
+  .pillar-evidence .context { margin: 4px 0; }
+  .pillar-evidence .scope-links, .pillar-evidence .fields, .pillar-evidence .none, .pillar-evidence .context { color: var(--ink-soft); font-size: 13px; }
+  .pillar-evidence .scope-links { margin: 1px 0 8px; }
+  .pillar-evidence .permalink { margin-left: auto; }
+  .pillar-evidence .fields { margin-top: 6px; gap: 3px 12px; }
+  .pillar-evidence .fields a, .pillar-evidence .paths a { font-size: 13px; }
+  .pillar-evidence .sources { margin: 12px 0 -7px; border-top: 1px solid var(--rule); }
+  .pillar-evidence .sources summary { font-size: 13px; font-weight: 500; }
+  .pillar-evidence .paths { display: grid; gap: 3px; padding-bottom: 8px; }
+  .pillar-evidence .paths a { justify-self: start; padding: 3px 0; }
+  .pillar-evidence a { min-width: 0; overflow-wrap: anywhere; }
   @media (max-width: 650px) {
-    .heading, .scope-links { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
-    .permalink { margin-left: 0; justify-self: start; }
-    .fields { gap: 6px 12px; }
-    .fields span { width: 100%; }
-    .rule { padding: 12px; }
-    .paths a, summary { padding-block: 11px; }
+    .pillar-evidence .heading, .pillar-evidence .scope-links { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .pillar-evidence .permalink { margin-left: 0; justify-self: start; }
+    .pillar-evidence .fields { gap: 6px 12px; }
+    .pillar-evidence .fields span { width: 100%; }
+    .pillar-evidence .rule { padding: 12px; }
+    .pillar-evidence .paths a, .pillar-evidence summary { padding-block: 11px; }
   }
 </style>

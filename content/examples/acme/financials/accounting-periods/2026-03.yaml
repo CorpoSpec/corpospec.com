@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/accounting-period.schema.json
+id: financials/accounting-periods/2026-03
+entity: entity/acme-corp
+kind: month
+fiscal_year: "2026"
+start: "2026-03-01"
+end: "2026-03-31"
+status: hard_close
+closed_at: "2026-04-03"
+closed_by: people/team/lisa-park
+adjusting_entries: [financials/journal/2026-03/05-use-tax]
+note: >-
+  The parent records the consolidated monthly close in USD. The opening
+  entry brings forward February balances into the new group chart. The
+  remaining entries summarize March activity after internal eliminations.

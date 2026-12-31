@@ -1,5 +1,6 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/legal-action-item.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/legal-action-item.schema.json
 id: legal/action-items/us-delaware-franchise-tax
+entity: entity/acme-corp
 item: "File Delaware Annual Report and pay franchise tax for FY2025"
 status: done
 priority: high
@@ -11,5 +12,4 @@ note: >
   via Delaware Division of Corporations online portal. Confirmation number: DE-2026-0228-AC.
 custom:
   jurisdiction: "US"
-  entity: entity/acme-corp
   dependencies: []

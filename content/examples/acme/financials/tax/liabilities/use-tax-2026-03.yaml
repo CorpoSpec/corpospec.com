@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/tax-liability.schema.json
+id: financials/tax/liabilities/use-tax-2026-03
+# The parent accrued the tax in March and settled it on filing in April.
+entity: entity/acme-corp
+jurisdiction: US
+tax_kind: us_sales_and_use_tax
+bucket: current
+period_start: "2026-03-01"
+period_end: "2026-03-31"
+status: settled
+currency: USD
+accrued_amount: 2000
+prepayments: 0
+paid_amount: 2000
+outstanding_balance: 0
+effective_rate_pct: 10
+recognised_on: "2026-03-31"
+tax_return_ref: financials/tax/returns/use-tax-2026-03
+journal_ref: financials/journal/2026-03/05-use-tax
+owner: people/team/lisa-park

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/business-continuity-plan.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/business-continuity-plan.schema.json
 id: operations/bcp/customer-comms-outage
 entity: entity/acme-corp
 business_process: operations/processes/incident-response-drill
@@ -21,8 +21,9 @@ dependencies:
     backup_available: true
     backup_arrangement: >
       Status page hosted on independent infrastructure (Statuspage.io on AWS
-      us-west-2); updateable even when primary API is down. Manual status
-      update procedure documented in operations/sops/handle-data-breach.
+      us-west-2). The page remains editable when the primary API is down.
+      Use the customer communications procedure for the initial notice.
+      Escalate possible data exposure under operations/sops/handle-data-breach.
   - kind: system
     ref_path: legal/security/assets/staff-comms
     backup_available: true
@@ -30,7 +31,7 @@ dependencies:
       Slack unavailable: personal SMS tree activated. Customer email via
       direct Gmail accounts for enterprise tier. Statuspage.io subscriber
       alerts bypass Slack dependency entirely.
-runbook_ref: null
+runbook_ref: operations/runbooks/customer-comms
 tests:
   - kind: tabletop
     conducted_on: '2026-04-08'
@@ -39,7 +40,7 @@ tests:
     findings:
       - SMS tree contact list was missing two new enterprise AEs hired in Q1 — updated
       - No documented template for partial-outage customer update vs. full-outage — gap addressed
-    report_ref: null
+    report_ref: operations/bcp/2026-04-08-tabletop.md
 status: approved
 effective_from: '2026-01-01'
 next_review_due: '2027-01-01'

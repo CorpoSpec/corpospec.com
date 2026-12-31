@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/offer.schema.json
+id: market/offers/day-hire
+entity: entity/company
+item: product/revisions/day-hire
+side: sell
+channel: marketplace
+# The provider retains the host share and remits this fee for each settled hire.
+unit_price: { minor: 1500, scale: 2, currency: USD }
+minimum: { units: 1, scale: 0, unit: hire }
+valid_from: "2026-03-01"
+plan: commercial/plans/day-hire

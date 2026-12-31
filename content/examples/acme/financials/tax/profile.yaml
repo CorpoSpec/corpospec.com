@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/tax-profile.schema.json
+id: financials/tax/profile
+entity: entity/acme-corp
+tax_residency: US
+# Illustrative group rate register. Each employer has its own assessment base.
+contribution_schedules:
+  - employer: entity/acme-corp
+    jurisdiction: US
+    assessment_currency: USD
+    effective_year: 2026
+    rules:
+      - financials/tax/statutory/us-fica-social-security-2026
+      - financials/tax/statutory/us-fica-medicare-2026
+      - financials/tax/statutory/us-ca-sui-2026
+  - employer: entity/acme-eu-gmbh
+    jurisdiction: DE
+    assessment_currency: EUR
+    effective_year: 2026
+    rules:
+      - financials/tax/statutory/de-rv-2026
+      - financials/tax/statutory/de-kv-2026
+place_of_effective_management: US
+note: >-
+  The parent tracks its own purchases separately from the German subsidiary.
+  In the March exercise, USD 5,000 of the USD 25,000 purchase register falls
+  outside the example base. The team applies 10% to the remaining USD 20,000
+  and includes the resulting USD 2,000 in general expenses and payables.
+  The scope, rate, filing dates and retention period are fictional inputs.

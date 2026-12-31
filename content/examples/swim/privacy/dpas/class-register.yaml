@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/dpa.schema.json
+id: privacy/dpas/class-register
+controller: entity/company
+processor_name: Harbourfen Registers Limited
+processor_jurisdiction: IE
+processing_record_ref: privacy/processing-records/class-register
+subject_matter: Hosted class lists for the pool desk and assigned instructors.
+duration: During the register subscription and the agreed deletion period.
+nature_and_purpose: >-
+  Store the current list, issue a dated copy to the duty desk and record
+  attendance and collection. Billing details and progress photographs stay
+  outside the register.
+data_categories:
+  - Place number and roster revision
+  - Attendance status
+  - Collector authorisation flag
+subject_categories:
+  - Learners
+  - Authorised collectors
+art28_obligations_present: true
+audit_rights: >-
+  The school can inspect the register access log and ask the provider to
+  demonstrate removal of closed-term records from the recovery copy.
+subprocessor_authorisation: specific
+subprocessors:
+  - name: Fen Quay Storage Limited
+    jurisdiction: IE
+    onboarded_at: "2025-03-01"
+    purpose: Encrypted recovery copies of the class register.
+    flow_down_dpa_ref: privacy/dpas/register-recovery
+status: active
+signed_on: "2025-02-21"
+effective_from: "2025-03-01"
+signed_document: evidence/register/class-register-processor.pdf
+retention_until: "2031-12-31"
+confidentiality: restricted

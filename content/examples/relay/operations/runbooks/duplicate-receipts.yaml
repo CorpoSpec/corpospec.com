@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/runbook.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/runbook.schema.json
 id: operations/runbooks/duplicate-receipts
 name: Reconcile repeated return events
 entity: entity/company

@@ -101,7 +101,7 @@ const editorLine = `# yaml-language-server: $schema=https://corpospec.com/schema
                       <ul>
                         {slugs.map(slug => (
                           <li>
-                            <a class="slug" href={`/schemas/${label === "Removed" ? previous : version}/${slug}/`}>{slug}</a>
+                            <a class="slug" href={`/schemas/${label === "Removed" ? previous : version}/${slug}/${label === "Changed" ? "#changes" : ""}`}>{slug}</a>
                             {label === "Changed" ? (
                               <span class="pair">
                                 <a href={`/schemas/${previous}/${slug}/`} aria-label={`${slug} in ${previous}`}>{previous}</a>
@@ -135,8 +135,8 @@ const editorLine = `# yaml-language-server: $schema=https://corpospec.com/schema
           It also excludes the separate JSON-LD context.
         </p>
         <p>
-          A change can be as small as a description edit. Open both versions
-          to assess compatibility with your records.
+          Open a changed schema to compare its fields, definitions and document rules.
+          See how a formerly local file changes in the <a href="/guide/pillars/#upgrade-020">v0.20.0 migration</a>.
         </p>
         <a class="text-link" href="/spec/#validation">
           Check version compatibility <Icon name="arrow-right" size={15} />

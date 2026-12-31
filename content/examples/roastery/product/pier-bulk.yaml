@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/product.schema.json
+id: product/pier-bulk
+name: Pier Blend before packing
+description: >-
+  The roasting team releases this intermediate blend by weight. Each weekly lot
+  supplies both café and retail bags. Only the two packed sizes go on sale.
+design_principles:
+  - name: Roast mass balance
+    description: >-
+      One started kilogram represents one kilogram of green coffee. Weigh
+      the cooled release and record the mass lost during roasting separately.
+      No lost mass enters stock or returns for rework.

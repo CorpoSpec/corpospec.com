@@ -1,5 +1,7 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/legal-action-item.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/legal-action-item.schema.json
 id: legal/action-items/de-transparenzregister
+entity: entity/acme-eu-gmbh
+depends_on: [legal/action-items/de-gmbh-anmeldung]
 item: "Register Acme Corp GmbH UBO in German Transparenzregister"
 status: done
 priority: high
@@ -11,7 +13,6 @@ note: >
   with the incorporation papers.
 custom:
   jurisdiction: "DE"
-  entity: entity/acme-eu-gmbh
   dependencies:
     - "The Berlin registry issued the registration number on 18 September 2025."
     - "Counsel checked the ownership chain against the September share register."

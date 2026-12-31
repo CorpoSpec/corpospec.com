@@ -1,49 +1,49 @@
 {
-  "revision": "8f6b05dc5ebad98ac35a9c769ca67dd84cbbc9ab",
-  "examples_sha256": "56b60ddcc04161429c690ee993453b6aa630e6ab55a596dc7ce29b4026ce48b0",
+  "revision": "915aec0289adc4b5be35cb7a1024322a439766f1",
+  "examples_sha256": "9d14adf52612c40892c63ea932d7f11de134fc027defbef027db8630d0c81a10",
   "usage": {
-    "schemas": 191,
-    "schemas_used": 129,
-    "fields": 4614,
-    "fields_used": 2347
+    "schemas": 198,
+    "schemas_used": 198,
+    "fields": 4822,
+    "fields_used": 3668
   },
   "companies": {
     "acme": {
-      "requirements": 27,
-      "records": 335
+      "requirements": 45,
+      "records": 452
     },
     "creator-acme": {
-      "requirements": 23,
-      "records": 68
+      "requirements": 27,
+      "records": 75
     },
     "forge": {
-      "requirements": 19,
-      "records": 70
+      "requirements": 21,
+      "records": 78
     },
     "roastery": {
       "requirements": 22,
-      "records": 50
+      "records": 137
     },
     "studio": {
-      "requirements": 19,
-      "records": 44
+      "requirements": 20,
+      "records": 47
     },
     "relay": {
-      "requirements": 19,
-      "records": 41
+      "requirements": 25,
+      "records": 62
     },
     "fieldwork": {
-      "requirements": 19,
-      "records": 52
+      "requirements": 20,
+      "records": 59
     },
     "swim": {
-      "requirements": 22,
-      "records": 51
+      "requirements": 27,
+      "records": 65
     }
   },
   "operations": {
-    "types_used": 9,
-    "types_available": 18,
+    "types_used": 10,
+    "types_available": 20,
     "checks": 2
   },
   "qualifying": {
@@ -54,25 +54,39 @@
       ],
       "financials": [
         8,
+        3,
+        5,
+        1,
         1
       ],
       "people": [
+        2,
+        1,
+        1,
+        1,
         1,
         1,
         1
       ],
       "product": [
         3,
+        1,
+        1,
         1
       ],
       "market": [
         1,
+        3,
         3
       ],
       "operations": [
         1,
         1,
-        1
+        2,
+        1,
+        1,
+        1,
+        2
       ],
       "metrics": [
         18,
@@ -81,23 +95,27 @@
       "governance": [
         1,
         1,
-        32
+        33
       ],
       "knowledge": [
+        1,
         1,
         1
       ],
       "legal": [
-        18,
+        24,
         2,
         6
       ],
       "sustainability": [],
       "integrations": [
-        14
+        15,
+        1,
+        6
       ],
       "brand": [
         1,
+        2,
         1
       ],
       "privacy": [],
@@ -120,11 +138,13 @@
       ],
       "market": [
         1,
+        1,
         1
       ],
       "operations": [],
       "metrics": [
-        2,
+        3,
+        1,
         1
       ],
       "governance": [
@@ -149,8 +169,10 @@
         1,
         6,
         2,
+        2,
         1,
-        1,
+        4,
+        3,
         6
       ]
     },
@@ -168,7 +190,9 @@
         4
       ],
       "product": [
-        3
+        3,
+        2,
+        2
       ],
       "market": [
         2,
@@ -179,8 +203,8 @@
         7
       ],
       "metrics": [
-        2,
-        1
+        3,
+        2
       ],
       "governance": [
         1,
@@ -220,7 +244,7 @@
       ],
       "market": [
         2,
-        1
+        2
       ],
       "operations": [
         1,
@@ -236,7 +260,7 @@
         1
       ],
       "knowledge": [
-        1
+        2
       ],
       "legal": [
         1
@@ -269,6 +293,7 @@
       ],
       "market": [
         3,
+        1,
         2,
         1
       ],
@@ -310,20 +335,26 @@
         4
       ],
       "product": [
+        1,
         1
       ],
       "market": [
         2,
-        1
+        1,
+        1,
+        2
       ],
       "operations": [
+        2,
+        1,
         2,
         1,
         1,
         3
       ],
       "metrics": [
-        4
+        8,
+        10
       ],
       "governance": [
         1,
@@ -354,7 +385,8 @@
       ],
       "people": [
         4,
-        1
+        1,
+        2
       ],
       "product": [
         2
@@ -399,9 +431,11 @@
       ],
       "people": [
         4,
-        1
+        1,
+        4
       ],
       "product": [
+        1,
         1
       ],
       "market": [
@@ -412,6 +446,7 @@
       "operations": [
         1,
         1,
+        2,
         1
       ],
       "metrics": [
@@ -433,11 +468,64 @@
       "brand": [],
       "privacy": [
         1,
+        2,
+        2,
         1,
         1,
         1
       ],
       "creator": []
+    }
+  },
+  "cases_sha256": "3c67aa7b621ced1f1f827dc72d44fa0b97a0d3ab43c33b1ad8572ce8aa6d7870",
+  "measures": {
+    "acme": {
+      "start": "2026-03-01",
+      "end": "2026-03-31",
+      "as_of": "2026-04-03",
+      "checks": 12
+    },
+    "creator-acme": {
+      "start": "2026-10-01",
+      "end": "2026-10-31",
+      "as_of": "2026-10-31",
+      "checks": 12
+    },
+    "forge": {
+      "start": "2026-05-01",
+      "end": "2026-05-31",
+      "as_of": "2026-06-04",
+      "checks": 9
+    },
+    "roastery": {
+      "start": "2026-09-01",
+      "end": "2026-09-30",
+      "as_of": "2026-10-05",
+      "checks": 10
+    },
+    "studio": {
+      "start": "2026-01-01",
+      "end": "2026-03-31",
+      "as_of": "2026-04-06",
+      "checks": 9
+    },
+    "relay": {
+      "start": "2026-05-01",
+      "end": "2026-05-31",
+      "as_of": "2026-06-03",
+      "checks": 15
+    },
+    "fieldwork": {
+      "start": "2026-01-01",
+      "end": "2026-03-31",
+      "as_of": "2026-04-07",
+      "checks": 14
+    },
+    "swim": {
+      "start": "2026-03-01",
+      "end": "2026-05-16",
+      "as_of": "2026-05-18",
+      "checks": 8
     }
   }
 }

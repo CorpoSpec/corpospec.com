@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/product-lifecycle.schema.json
+id: product/lifecycle/spring
+product: product/overview
+mode: time-bound
+milestones:
+  - name: First Saturday
+    date: "2026-04-04"
+    description: Check the guardian register and confirm which coach is on the pool deck.
+  - name: Sixth Saturday
+    date: "2026-05-09"
+    description: Review attendance with each sponsoring club.
+  - name: Reserve date
+    date: "2026-05-16"
+    description: Release unused lane time when every group has completed six sessions.
+wind_down_checklist:
+  - Confirm delivered places with the club.
+  - Resolve any disputed attendance before reconciling receipts.
+  - Close the spring register and apply its retention schedule.

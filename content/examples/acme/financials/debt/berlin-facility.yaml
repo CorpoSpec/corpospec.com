@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/debt.schema.json
+id: financials/debt/berlin-facility
+entity: entity/acme-eu-gmbh
+name: Berlin customer onboarding facility
+instrument_type: shareholder_loan
+principal: {amount: 100000, currency: EUR}
+outstanding: {amount: 100000, currency: EUR}
+currency: EUR
+lender: entity/acme-corp
+origination_date: "2026-07-01"
+maturity_date: "2027-07-01"
+interest_rate: {type: fixed, base: 0.04}
+payment_schedule:
+  frequency: bullet
+  payments:
+    - {due_date: "2027-07-01", principal: 100000, interest: 4000}
+subordination: {rank: senior}
+prepayment_terms: {allowed: true, penalty_bps: 0, lockout_period_months: 0}
+governing_law: DE
+agreement_ref: legal/contracts/berlin-facility
+status: outstanding

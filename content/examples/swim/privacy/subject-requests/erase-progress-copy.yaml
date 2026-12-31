@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/gdpr-subject-request.schema.json
+id: privacy/subject-requests/erase-progress-copy
+entity: entity/company
+subject_pseudonym: G17
+subject_ref: commercial/customers/guardian-17
+kind: art_17_erasure
+received_at: "2026-04-10"
+identity_verified_at: "2026-04-10"
+deadline: "2026-05-10"
+extended: false
+scoped_processing_records:
+  - privacy/processing-records/progress-notes
+status: fulfilled
+outcome:
+  status: fulfilled
+  responded_on: "2026-04-10"
+  narrative: >-
+    The guardian requested deletion of the private progress image. The
+    registrar confirmed removal from the instructor workspace on 10 April.
+    The withdrawal receipt remains on its separate schedule.
+  response_ref: evidence/requests/erase-progress-confirmation.pdf
+retention_until: "2027-04-10"
+pii_class: personal

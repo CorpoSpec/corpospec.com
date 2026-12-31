@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/journal.schema.json
+id: financials/journal/2026-03/04-payments
+entity: entity/acme-corp
+posted_at: "2026-04-01"
+effective_date: "2026-03-31"
+period: financials/accounting-periods/2026-03
+currency: USD
+source: bank_import
+description: Reconcile operating disbursements and the change in trade payables.
+lines:
+  - account: financials/chart-of-accounts
+    account_code: "5000"
+    debit: 95000
+  - account: financials/chart-of-accounts
+    account_code: "6100"
+    debit: 475000
+  - account: financials/chart-of-accounts
+    account_code: "6200"
+    debit: 290000
+  - account: financials/chart-of-accounts
+    account_code: "6300"
+    debit: 168000
+  - account: financials/chart-of-accounts
+    account_code: "2000"
+    debit: 2000
+    description: Net reduction in amounts owed to suppliers.
+  - account: financials/chart-of-accounts
+    account_code: "1000"
+    credit: 1030000
+posted_by: people/team/lisa-park
+approved_by: people/team/alex-chen
+status: posted
+content_hash: sha256:fce08f9f3518c0eb8b5a70be748629dbc8cd3d8a18a5c01254078d85089e767a

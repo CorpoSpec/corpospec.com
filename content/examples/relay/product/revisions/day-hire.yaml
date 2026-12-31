@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/item-revision.schema.json
+id: product/revisions/day-hire
+entity: entity/company
+product: product/overview
+sku: day-hire
+revision: pilot-2026-03
+name: Reservation and split settlement for one completed hire
+kind: service
+unit: hire
+effective_from: "2026-03-01"

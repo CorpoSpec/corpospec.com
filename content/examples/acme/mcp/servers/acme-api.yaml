@@ -1,6 +1,7 @@
-# Company-specific record. No published CorpoSpec schema applies to this file.
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/mcp-server.schema.json
 id: mcp/servers/acme-api
-kind: mcp_server
+entity: entity/acme-corp
+owner: people/team/raj-patel
 name: "Acme Workflow MCP Server"
 version: "1.0"
 status: production
@@ -24,8 +25,9 @@ authentication:
 
 rate_limits:
   default_rpm: 120
-  engineering_rpm: 600
-  leadership_rpm: 120
+  scopes_rpm:
+    engineering: 600
+    leadership: 120
   burst_multiplier: 2
 
 audit_logging:
@@ -53,7 +55,7 @@ tools:
 observability:
   health_endpoint: "GET /health"
   health_response: '{"status":"ok","version":"<semver>"}'
-  sentry_dsn_env: "MCP_SENTRY_DSN"
+  error_reporting_env: "MCP_SENTRY_DSN"
   metrics_port: 9090
   tracing: "OpenTelemetry (Jaeger exporter)"
 

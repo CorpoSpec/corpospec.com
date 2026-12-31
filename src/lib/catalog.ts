@@ -6,6 +6,7 @@ export function displayName(value: string) {
     .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
     .replace(/([A-Z])([A-Z][a-z])/g, "$1 $2")
     .replace(/\bApi\b/g, "API")
+    .replace(/\bMcp\b/g, "MCP")
     .replace(/\bAb Experiment\b/g, "A/B Experiment");
 }
 
@@ -32,6 +33,13 @@ const introductions: Record<string, [string[], string]> = {
   campaign: [["objective", "start_date", "end_date", "budget", "status"], "Track a marketing campaign’s goal, dates, budget and status"],
   "product-feature": [["name", "status"], "Name a feature and track its release status"],
   "financial-model": [["period", "income_statement", "balance_sheet", "cash_flow"], "Report income, the balance sheet and cash flow for one period"],
+  "customer-return": [["shipment", "lot", "quantity", "events"], "Track a returned lot from authorization and receipt to inspection and disposition"],
+  "mcp-server": [["owner", "tools", "authentication"], "Record who owns an MCP server, how it authenticates requests and which tools it lists"],
+  "performance-review-cycle": [["period_start", "period_end", "calibration_deadline"], "Set the review period and deadlines for feedback and calibration"],
+  "service-series": [["bookings", "sessions_per_place", "capacity"], "Compare bookings and capacity with delivered sessions, replacements and attendance"],
+  subscription: [["customer", "contract", "events"], "Follow a customer’s recurring service from the agreement through dated changes in access"],
+  "training-completion": [["person", "module", "status", "due_date"], "Record an individual training assignment, deadline and completion status"],
+  "workforce-entry": [["seat", "funding_ref", "assignment", "plan"], "Link a funded position to a work assignment and an onboarding plan"],
 };
 
 export function schemaSummary(slug: string, schema: JsonSchema) {

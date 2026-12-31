@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/stock-class.schema.json
+id: entity/equity/stock-classes/member-units
+entity: entity/company
+name: Harbor Roast membership units
+type: common
+authorized_shares: 100
+votes_per_share: 1
+status: active
+notes: The owner holds all 100 units. Each unit participates equally in distributions.
+custom:
+  jurisdiction: US
+  holders_at_formation:
+    - shareholder: entity/shareholders/nia-coveley
+      shares: 100
+      percentage: 100

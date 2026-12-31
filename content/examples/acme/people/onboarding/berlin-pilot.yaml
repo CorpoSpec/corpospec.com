@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/onboarding-plan.schema.json
+id: people/onboarding/berlin-pilot
+entity: entity/acme-eu-gmbh
+name: Berlin pilot integration testing
+applies_to_roles:
+  - people/roles/solutions-engineer
+effective_from: "2026-03-23"
+tasks:
+  - key: equipment
+    category: access_setup
+    title: Check out the loaned test devices and verify the sandbox account.
+    default_owner: people/team/lena-voss
+    due_offset_days: 0
+    mandatory: true
+  - key: sample-import
+    category: role_specific
+    title: Test a sample import and document recovery from duplicate rows.
+    default_owner: people/team/lena-voss
+    due_offset_days: 7
+    mandatory: true
+  - key: introduction
+    category: relationships
+    title: Join the weekly engineering exchange.
+    default_owner: people/team/lena-voss
+    due_offset_days: 10
+    mandatory: false

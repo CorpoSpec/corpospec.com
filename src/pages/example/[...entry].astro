@@ -138,6 +138,7 @@ const description = isCollection ? introduction
       <div class="identity">
         {isManifest ? <h2>{company.label}</h2> : <a class="company-link" href={`${company.href}#files`}>{company.label}</a>}
         <span class="snapshot">{company.version} <span>·</span> {company.files.length} files</span>
+        {isManifest && <a href={`/guide/reviews/#${company.id}`}>Check the evidence</a>}
       </div>
       <a href={isManifest ? "#companies" : "/example/#companies"}><Icon name="grid" size={15} /> All companies</a>
     </div>

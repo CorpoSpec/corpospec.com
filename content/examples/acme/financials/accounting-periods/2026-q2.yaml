@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/accounting-period.schema.json
+id: financials/accounting-periods/2026-q2
+entity: entity/acme-corp
+kind: quarter
+fiscal_year: "2026"
+start: "2026-04-01"
+end: "2026-06-30"
+status: open
+next_close_target: "2026-07-06"
+note: The second-quarter plan holds the monthly releases of prepaid subscriptions.

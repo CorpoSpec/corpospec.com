@@ -1,5 +1,9 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/brand-foundation.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/brand-foundation.schema.json
 id: brand/foundation
+colors_ref: brand/colors
+typography_ref: brand/typography
+logo_ref: brand/logo
+voice_ref: brand/voice
 name: "Creator Acme"
 purpose: "Help operators ship better software by breaking down the systems, frameworks, and trade-offs that actually matter."
 values:

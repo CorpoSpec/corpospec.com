@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/skill-profile.schema.json
+id: people/skill-profiles/platform-operations
+person: people/team/devon-hayes
+last_reviewed: "2026-04-10"
+proficiencies:
+  - skill: people/skills/aws
+    level: proficient
+    attested_by: people/team/taylor-brooks
+    attested_on: "2026-04-10"
+    evidence_ref: evidence/rehearsals/platform-restore-2026-04-09

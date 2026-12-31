@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/benefit-plan.schema.json
+id: people/benefits/engineering-study
+entity: entity/acme-corp
+name: Engineering study allowance
+category: education_stipend
+jurisdiction: US
+carrier: Acme Corp, Inc. learning office
+funding: employer_paid
+employer_cap_per_period: 600
+period_currency: USD
+statutory_basis: Voluntary company allowance for one course per calendar year.
+waiting_period_months: 1
+effective_from: "2025-10-01"
+bdr_reference: governance/decisions/0006-hiring-plan

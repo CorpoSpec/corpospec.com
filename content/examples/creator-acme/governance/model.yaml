@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/company-model.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/company-model.schema.json
 id: governance/model
 as_of: "2026-11-01"
 pillars:
@@ -35,16 +35,18 @@ pillars:
     requirements:
       - { schema: icp, minimum: 1 }
       - { schema: customer, minimum: 1, fields: [display_name, account_owner] }
+      - { schema: customer-health, minimum: 1, fields: [components.weight, components.score, renewal_date] }
   - pillar: operations
     mode: planned
     rationale: Document the production handoff from editorial review to publication.
   - pillar: metrics
     mode: maintained
     owner: people/roles/community-lead
-    rationale: Record the subscriber observation and its supporting source.
+    rationale: Distinguish the subscriber reading from the cumulative views on each sponsored video.
     requirements:
-      - { schema: metric, minimum: 2, fields: [name] }
+      - { schema: metric, minimum: 3, fields: [name, unit] }
       - { schema: metric-observation, minimum: 1, fields: [metric, value.units, evidence] }
+      - { schema: metric-snapshot, minimum: 1, fields: [period, recorded_at, provenance, values.metric, values.value, values.unit] }
   - pillar: governance
     mode: maintained
     owner: people/roles/creator-founder
@@ -89,6 +91,8 @@ pillars:
       - { schema: channel, minimum: 1 }
       - { schema: video, minimum: 1, fields: [channel] }
       - { schema: sponsorship, minimum: 2, fields: [associated_videos, associated_revenue_stream, deal_value.currency] }
-      - { schema: publication-outlet, minimum: 1, fields: [name, medium] }
-      - { schema: publication, minimum: 1, fields: [outlet, work, measurements.value.units, revenue_stream] }
+      - { schema: publication-outlet, minimum: 2, fields: [name, medium] }
+      - { schema: publication-outlet, entity: entity/creator-acme, minimum: 1, fields: [channel, platform] }
+      - { schema: publication, minimum: 4, fields: [outlet, work, published_on, measurements.value.units, revenue_stream] }
+      - { schema: publication, entity: entity/creator-acme, minimum: 3, fields: [sponsorship, invoice, measurements.definition] }
       - { schema: revenue-stream, minimum: 1, fields: [kind, currency] }

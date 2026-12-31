@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/tax-return.schema.json
+id: financials/tax/returns/use-tax-2026-03
+# Illustrative purchase register and dates for the parent company's March close.
+entity: entity/acme-corp
+jurisdiction: US
+tax_kind: us_sales_and_use_tax
+period_start: "2026-03-01"
+period_end: "2026-03-31"
+status: settled
+currency: USD
+gross_base: 25000
+deductions: 5000
+taxable_base: 20000
+effective_rate_pct: 10
+tax_due: 2000
+tax_paid: 2000
+balance_outstanding: 0
+statutory_due_date: "2026-04-30"
+filed_on: "2026-04-15"
+filing_id: "EXAMPLE-USE-2026-03"
+internal_owner: people/team/lisa-park
+retention_until: "2036-12-31"

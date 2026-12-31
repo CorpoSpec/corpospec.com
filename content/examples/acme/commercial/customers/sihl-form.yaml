@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/customer.schema.json
+id: commercial/customers/sihl-form
+display_name: Sihl Form
+legal_name: Sihl Form AG
+kind: b2b
+tier: business
+status: churned
+jurisdiction: CH
+billing_address:
+  city: Zürich
+  country: CH
+account_owner: people/team/erin-foster
+success_owner: people/team/quinn-murphy
+onboarded_at: "2026-03-01"
+churned_at: "2026-04-01"
+pii_class: internal
+mrr_currency: EUR
+mrr_amount: 0
+pricing_plan_ref: commercial/plans/berlin-pilot
+master_subscription_agreement: legal/contracts/agreements/sihl-form

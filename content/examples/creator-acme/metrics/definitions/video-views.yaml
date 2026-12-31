@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/metric.schema.json
+id: metrics/definitions/video-views
+name: Cumulative views on sponsored videos
+description: >-
+  Each publication reports the platform counter for one video at the sample time.
+  The campaign total counts each distinct video once. It includes repeat plays
+  and does not measure unique viewers or ad impressions.
+formula: Sum video.statistics.view_count over distinct campaign videos at the same sample time.
+unit: count
+direction: up
+frequency: monthly
+source:
+  system: custom
+  integration: integrations/sources/youtube
+  query: Read statistics.view_count for each associated video at the same provenance.synced_at.
+tags:
+  - creator
+  - audience
+  - sponsorship

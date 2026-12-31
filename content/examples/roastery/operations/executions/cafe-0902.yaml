@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/execution.schema.json
+id: operations/executions/cafe-0902
+entity: entity/company
+kind: deliver
+location: operations/locations/route
+item: product/revisions/pier-kilo
+order: market/orders/september-cafe
+line: cafe
+started_on: "2026-09-02"
+completed_on: "2026-09-02"
+operator: people/team/remy-quillan
+procedure: operations/sops/order-handoff
+accepted: { units: 60, scale: 0, unit: count }
+evidence:
+  - financials/subledger/invoices-issued/hr-0923

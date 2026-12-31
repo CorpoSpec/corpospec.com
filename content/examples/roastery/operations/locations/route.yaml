@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/location.schema.json
+id: operations/locations/route
+entity: entity/company
+name: Café route rack
+kind: bin
+owner: people/team/remy-quillan
+parent: operations/locations/roastery

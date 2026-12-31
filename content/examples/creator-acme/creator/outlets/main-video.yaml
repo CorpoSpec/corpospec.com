@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/publication-outlet.schema.json
+id: creator/outlets/main-video
+entity: entity/creator-acme
+name: Creator Acme main channel
+medium: video
+platform: youtube
+channel: creator/channels/main-channel
+opened_on: "2025-04-20"

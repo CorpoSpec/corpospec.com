@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/metric.schema.json
+id: metrics/definitions/workflow-runs
+name: Successful workflow runs per customer
+description: >-
+  Count completed customer workflows in the Acme Platform API run history.
+  Exclude internal tests and failed attempts. Count each successful run once,
+  even if a client retrieves its result more than once.
+formula: Count distinct successful run IDs by customer and UTC completion month.
+unit: count
+direction: up
+frequency: monthly
+source:
+  system: postgres
+  integration: integrations/sources/workflow-runs
+  query: >-
+    SELECT customer, month_end, successful_runs
+    FROM workflow_api.monthly_usage
+    WHERE customer = $1 AND month_end = $2
+tags: [adoption, workflow-api, berlin-pilot]

@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/pricing-plan.schema.json
+id: commercial/plans/berlin-pilot
+entity: entity/acme-corp
+display_name: Berlin pilot
+description: >-
+  The Berlin team quotes one Acme Platform workspace in EUR for the three
+  pilot markets. Acme Corp, Inc. reports in USD. Completed workflows measure
+  adoption and do not change the monthly fee.
+version: 1.0.0
+tier: business
+currency: EUR
+billing_period: monthly
+pricing_dimension: flat
+base_price_per_period: 1000
+features:
+  - Workflow automation and run history
+  - German-language onboarding
+usage_limits:
+  - dimension: workspaces
+    hard_limit: 1
+status: active
+effective_from: "2026-02-20"
+publicly_listed: false
+lock_in_months: 1
+cancellation_notice: P3D

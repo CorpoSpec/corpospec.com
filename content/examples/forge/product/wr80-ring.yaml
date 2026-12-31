@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/product.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/product.schema.json
 id: product/wr80-ring
 name: WR80 wear ring
 stage: mature

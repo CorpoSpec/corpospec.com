@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/works-council.schema.json
+id: people/works-council/berlin
+# Election roster after the pilot expanded. The March entity snapshot predates this event.
+entity: entity/acme-eu-gmbh
+regime: de_betriebsrat
+elected_on: "2026-08-03"
+headcount_at_election: 6
+seats: 1
+term_years: 4
+chair: people/team/lena-voss
+members:
+  - people/team/lena-voss
+charter_document: evidence/representation/berlin-election-2026.pdf

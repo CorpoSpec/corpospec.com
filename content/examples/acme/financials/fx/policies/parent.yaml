@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/fx-policy.schema.json
+id: financials/fx/policies/parent
+entity: entity/acme-corp
+hedge_threshold_pct_of_revenue: 10
+instruments_allowed: [natural_hedge_only]
+tenor_max_months: 12
+counterparty_credit_min: "A-"
+approval_authority: [people/roles/cfo]
+revaluation_cadence: monthly
+effective_from: "2026-03-01"
+note: >-
+  At each month end, compare the USD value of open foreign principal with
+  revenue in the latest quarter of actuals on file. Above 10%, the CFO must
+  arrange matching obligations in the same currency within a year. The
+  credit floor applies to external counterparties.

@@ -7,6 +7,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { load } from "js-yaml";
 import { records, recordDigest } from "../../.github/example-records.mjs";
+import { reviewDigest, reviewReports } from "../../.github/guide-reports.mjs";
+import { argumentsFor, measuresFor, reviews } from "./review-cases.ts";
 import redirects from "./example-redirects.json" with { type: "json" };
 import { examples, samplesForSchema, relatedFiles, connections } from "./example.ts";
 import { indexRecords, parseRecord } from "./record-links.ts";
@@ -23,6 +25,7 @@ import {
   edgesForVersion,
   compareVersionsDesc,
 } from "./schemas.ts";
+import { alternatives, schemaChanges } from "./schema-changes.ts";
 import { catalog, columns, constraints, diffReleases, schemaSummary, summary } from "./catalog.ts";
 import { dollars, estimateRunway } from "./runway.ts";
 
@@ -225,8 +228,8 @@ test("company links carry exact source fields through nested records, arrays and
   assert.deepEqual(fields(person.outgoing, "entity/company.yaml"), ["employer"]);
   assert.deepEqual(fields(person.incoming, "entity/company.yaml"), ["founders[0]"]);
   const decision = graph("acme", "governance/decisions/0032-run-latency-check");
-  // decision_makers is an unannotated list of strings in v0.19.0.
-  if (latestVersion() === "v0.19.0") assert.equal(fields(decision.outgoing, "people/team/sarah-kim.yaml"), undefined);
+  // The decision_makers strings have no typed reference annotation.
+  assert.equal(fields(decision.outgoing, "people/team/sarah-kim.yaml"), undefined);
   assert.deepEqual(fields(decision.outgoing, "governance/decisions/0029-incident-response.md"), ["related[0]"]);
   assert.equal(fields(decision.outgoing, "operations/incidents/2026-04-015-api-degradation.yaml"), undefined);
   assert.deepEqual(graph("acme", "brand/uses/launch-wordmark").artifacts, [
@@ -678,6 +681,26 @@ test("v0.19.0 adds typed evidence", () => {
   }
 });
 
+test("v0.20.0 preserves the catalog and connects seven new record types to examples", () => {
+  const release = "v0.20.0";
+  const delta = diffReleases(release, "v0.19.0");
+  assert.deepEqual(delta.removed, []);
+  assert.deepEqual(delta.added, ["customer-return", "mcp-server", "performance-review-cycle",
+    "service-series", "subscription", "training-completion", "workforce-entry"]);
+  assert.equal(delta.changed.length, 34);
+  const rows = catalog(release);
+  assert.equal(rows.length, 198);
+  const edges = edgesForVersion(release);
+  for (const slug of delta.added) {
+    const first = searchCatalog(rows, slug)[0];
+    assert.equal(first.slug, slug);
+    assert.ok(first.summary.length > 35, slug);
+    assert.ok(edges.some(edge => edge.from === slug), slug);
+    assert.ok(samplesForSchema(slug).length, slug);
+  }
+  assert.equal(rows.find(row => row.slug === "mcp-server").title, "MCP Server");
+});
+
 test("the guide digest detects renamed or edited files regardless of traversal order", () => {
   const files = [["one.yaml", "value: one"], ["two.md", "notes"]];
   const digest = recordDigest(files);
@@ -696,6 +719,9 @@ test("the guides agree with the CLI reports for each example company", async () 
   const { usage } = reports;
   assert.equal(usage.schemas, listSlugs(latestVersion()).length);
   const typed = examples.flatMap(company => company.files.flatMap(file => file.schema ? [file.schema.slug] : []));
+  assert.equal(examples.flatMap(company => company.files).length, 1036);
+  assert.equal(typed.length, 991);
+  assert.deepEqual(usage, { schemas: 198, schemas_used: 198, fields: 4822, fields_used: 3668 });
   assert.equal(usage.schemas_used, new Set(typed).size);
   assert.ok(usage.fields_used > 0 && usage.fields_used <= usage.fields);
   assert.equal(comparisons.length, 15);
@@ -721,8 +747,9 @@ test("the pillar guide cites each declaration, its typed references and all cand
   const entries = comparisons.flatMap(group => group.companies);
   const rules = entries.flatMap(row => row.rules);
   assert.equal(entries.length, 120);
-  assert.equal(rules.length, 170);
-  assert.equal(rules.flatMap(rule => rule.fields).length, 323);
+  assert.equal(rules.length, 207);
+  assert.equal(rules.flatMap(rule => rule.fields).length, 474);
+  assert.equal(rules.flatMap(rule => rule.candidates).length, 499);
   assert.equal(entries.filter(row => !row.rules.length).length, 34);
   const citation = (file, name = file.name) => ({ name, href: file.href + "#files", schema: file.schema.slug });
   for (const company of examples) {
@@ -739,8 +766,9 @@ test("the pillar guide cites each declaration, its typed references and all cand
       for (const [i, { schema, minimum, fields = [], entity = null }] of requirements.entries()) {
         const definition = readSchema(company.version, schema);
         assert.equal(definition["x-corpospec-pillar"], row.pillar);
-        const prefix = schema === "metric-snapshot" ? "MetricSample." : "";
-        const anchors = columns(prefix ? definition.$defs.MetricSample : definition).map(({ name }) => name);
+        const variant = schema === "metric-snapshot" && (fields.includes("period") ? "MetricMonth" : "MetricSample");
+        const prefix = variant ? variant + "." : "";
+        const anchors = columns(variant ? definition.$defs[variant] : definition).map(({ name }) => name);
         for (const path of fields) {
           const first = path.split(".")[0];
           assert.ok(anchors.includes(first), path);
@@ -796,4 +824,66 @@ test("duplicate candidate filenames retain the correct path and link", async () 
   assert.deepEqual(rule.candidates, files.map(file => ({
     name: file.path, schema: "entity", href: file.href + "#files",
   })));
+});
+
+test("the report guide uses one measured plan per company and links every question to a typed file", () => {
+  const { cases_sha256, measures } = JSON.parse(readFileSync(new URL("./guide-reports.json", import.meta.url)));
+  assert.equal(cases_sha256, reviewDigest(), "Refresh the reviewed commands and results together");
+  assert.deepEqual(Object.keys(measures), examples.map(company => company.id));
+  assert.equal(Object.values(measures).reduce((sum, plan) => sum + plan.checks, 0), 89);
+  assert.equal(reviews.filter(row => row.expect.passed === false).length, 8);
+  assert.equal(reviews.length, 27);
+  assert.equal(new Set(reviews.map(row => row.report)).size, 17);
+  const commands = new Set();
+  for (const company of examples) {
+    const plan = measures[company.id];
+    assert.ok(plan.start <= plan.end && plan.end <= plan.as_of && plan.checks > 0);
+    commands.add(measuresFor(company.id).join(" "));
+    assert.ok(reviews.some(row => row.company === company.id));
+  }
+  for (const row of reviews) {
+    const args = argumentsFor(row.company, row.report, row.options);
+    const company = examples.find(company => company.id === row.company);
+    assert.ok(company.byPath.get(row.record)?.schema, row.record);
+    assert.ok(Object.keys(row.expect).length > 1);
+    assert.ok(args.every(token => /^[a-z0-9][a-z0-9./-]*$|^--[a-z-]+$|^\.$/.test(token)));
+    if (typeof row.expect.passed === "boolean") assert.equal(args.includes("--check"), row.expect.passed);
+    commands.add(args.join(" "));
+  }
+  assert.equal(commands.size, reviews.length + examples.length);
+  const dispute = reviews.filter(row => row.company === "fieldwork" && row.report === "confirmations");
+  assert.deepEqual(dispute.map(row => row.expect["readings.0.state"]), ["contradicted", "confirmed"]);
+  assert.ok(dispute.every(row => row.expect.source_checks === true));
+});
+
+test("guide generation fails when a hold disappears or a cited output field goes missing", () => {
+  const first = reviews[0];
+  assert.equal(first.expect.passed, false);
+  for (const change of [{ passed: true }, { observed_days: undefined }]) {
+    assert.throws(() => reviewReports(() => ({ ...first.expect, ...change })),
+      error => error.message.includes(first.question));
+  }
+});
+
+test("release comparisons separate field requirements, definitions and document constraints", () => {
+  const prior = readSchema("v0.19.0", "stakeholder");
+  const current = readSchema("v0.20.0", "stakeholder");
+  const rows = schemaChanges(prior, current);
+  assert.ok(rows.some(row => row.name === "person" && row.before === "Required" && row.rules.includes("required")));
+  assert.ok(rows.some(row => row.name === "oneOf" && row.kind === "Document"));
+  assert.ok(rows.some(row => row.name === "organization" && row.status === "Added"));
+  assert.deepEqual(alternatives(current), {
+    exclusive: true, sets: [["person"], ["organization"], ["organization_name"]],
+  });
+  assert.equal(alternatives(prior), null);
+  assert.equal(alternatives({properties:{a:{}}, anyOf:[{required:["a"]}, {const:false}]}), null);
+  assert.equal(alternatives({properties:{a:{}}, oneOf:[{required:["missing"]}]}), null);
+  assert.deepEqual(schemaChanges(prior, {...prior, $id:"replacement"}), []);
+  const drop = schemaChanges({properties: {x:{}}, $defs: {Y: {enum:["sensitive-value"]}}}, {});
+  assert.deepEqual(drop.map(row => [row.status, row.kind]), [["Removed","Field"], ["Removed","Definition"]]);
+  assert.ok(!JSON.stringify(drop).includes("sensitive-value"));
+  for (const slug of diffReleases("v0.20.0", "v0.19.0").changed) {
+    const changes = schemaChanges(readSchema("v0.19.0", slug), readSchema("v0.20.0", slug));
+    assert.ok(changes.length, slug);
+  }
 });

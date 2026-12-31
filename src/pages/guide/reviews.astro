@@ -1,0 +1,114 @@
+---
+import DocsLayout from "../../layouts/DocsLayout.astro";
+import DocsCode from "../../layouts/DocsCode.astro";
+import { examples } from "../../lib/example.ts";
+import { measures, revision } from "../../lib/guide-reports.json";
+import { argumentsFor, measuresFor, reviews } from "../../lib/review-cases.ts";
+
+const source = `https://github.com/CorpoSpec/corpospec/blob/${revision}`;
+const sections = [{ id: "run", label: "Run the checks" }, ...examples.map(({ id, label }) => ({ id, label }))];
+const total = Object.values(measures).reduce((sum, plan) => sum + plan.checks, 0);
+function command(args: string[]) {
+  return ["corpospec", ...args, "--format", "json"].join(" ").replaceAll(" --", " \\\n  --");
+}
+
+const companies = examples.map(company => {
+  const cases = reviews.filter(row => row.company === company.id).map(row => {
+    const file = company.byPath.get(row.record);
+    if (!file?.schema) throw new Error("Missing typed record for " + row.question);
+    const held = row.expect.passed === false;
+    const outcome = held ? "Review" : row.options.includes("--check") ? "Met" : "Inspect";
+    return { ...row, href: file.href + "#files", file: file.name, held, outcome,
+      code: command(argumentsFor(company.id, row.report, row.options)) };
+  });
+  const plan = measures[company.id as keyof typeof measures];
+  if (!plan || !cases.length) throw new Error("Missing report checks for " + company.id);
+  return { company, plan, cases };
+});
+---
+
+<DocsLayout
+  title="Which records support a decision?"
+  description="Run dated checks across eight fictional companies. Compare two cutoffs, a disputed field survey and a late invoice with the records behind each result."
+  active="guide"
+  guidePage="reviews"
+  sections={sections}
+>
+  <section id="run">
+    <h2>Run the checks</h2>
+    <p>
+      Start with <a href="#fieldwork">Fieldwork Trust</a>. Its plan checks grant spending and planted area.
+      One signed observation still disagrees. Open both checks to compare the evidence files.
+    </p>
+    <p>
+      Use the <a href="/guide/pillars/#check">CLI setup instructions</a> and run each command from the
+      <a href={`https://github.com/CorpoSpec/corpospec/tree/${revision}`}>same reviewed checkout</a>.
+      Each company has a plan for comparing measures. The eight plans pass {total} checks in total.
+      The {reviews.length} additional reviews below ask separate questions about the records.
+    </p>
+    <p>
+      <strong>Met</strong> means the named check passed. <strong>Review</strong> marks an unmet check.
+      Those commands omit <code>--check</code> so you can inspect the result.
+      Add it to require a nonzero exit on failure. <strong>Inspect</strong> opens a descriptive register.
+    </p>
+    <p>
+      The examples use fictional sources and trust policies. For real decisions, establish the source,
+      scope and independence of the evidence. Keep reports and signed statements private.
+    </p>
+  </section>
+
+  {companies.map(({ company, plan, cases }) => (
+    <section id={company.id}>
+      <h2>{company.label}</h2>
+      <p>
+        <a href={company.href + "#files"}>{company.industry} records</a> · {plan.start} to {plan.end}
+      </p>
+      <details class="plan">
+        <summary>Measures · {plan.checks} checks passed as of {plan.as_of}</summary>
+        <p>
+          Inspect the <a href={`${source}/examples/flows/measures/${company.id}.json`}>measure plan</a>
+          for the period, source fields and comparisons. A later review date can include evidence received after period end.
+        </p>
+        <DocsCode label={company.label + " measures"} lang="bash" code={command(measuresFor(company.id))} />
+      </details>
+      {cases.map(({ question, reading, report, outcome, held, href, file, code }, i) => (
+        <details data-report={report} open={company.id === "fieldwork" && i === 0}>
+          <summary>{question}<span class:list={["outcome", { held }]}>{outcome}</span></summary>
+          <p>{reading}</p>
+          <p><a href={href}>{file}</a> · <code>report {report}</code></p>
+          <DocsCode label={`${company.label} · ${report} · ${i + 1}`} lang="bash" code={code} />
+        </details>
+      ))}
+    </section>
+  ))}
+</DocsLayout>
+
+<style>
+  details {
+    border-bottom: 1px solid var(--rule);
+    padding-inline: clamp(8px, 2vw, 18px);
+  }
+  .plan {
+    background: var(--surface);
+    border-top: 1px solid var(--rule);
+    font-size: .94rem;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 580;
+    padding-block: 16px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  summary::marker { color: var(--accent-ink); }
+  summary:hover, details[open] summary { color: var(--accent-ink); }
+  .outcome {
+    display: inline-block;
+    margin-left: .7em;
+    font: 500 .78rem var(--font-mono);
+    color: var(--ink-soft);
+    border-bottom: 2px solid var(--rule);
+  }
+  .held { color: var(--ink); border-color: var(--accent); }
+  details p { margin: 0 0 12px; color: var(--ink-soft); line-height: 1.65; overflow-wrap: anywhere; }
+</style>

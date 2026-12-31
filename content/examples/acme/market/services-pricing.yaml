@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/services-pricing.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/services-pricing.schema.json
 id: market/services-pricing
 name: "Acme Professional Services"
 description: >

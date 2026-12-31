@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/offer.schema.json
+id: market/offers/cafe
+entity: entity/company
+item: product/revisions/pier-kilo
+side: sell
+channel: cafe-route
+unit_price: { minor: 3200, scale: 2, currency: USD }
+minimum: { units: 12, scale: 0, unit: count }
+valid_from: "2026-04-01"
+plan: commercial/plans/cafe-kilo

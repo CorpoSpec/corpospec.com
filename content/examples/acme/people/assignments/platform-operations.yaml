@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/work-assignment.schema.json
+id: people/assignments/platform-operations
+entity: entity/acme-corp
+person: people/team/devon-hayes
+role: people/roles/devops-engineer
+manager: people/team/taylor-brooks
+allocation_bps: 10000
+effective_from: "2026-01-15"

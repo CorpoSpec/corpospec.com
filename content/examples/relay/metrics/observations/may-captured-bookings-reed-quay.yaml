@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/metric-observation.schema.json
+id: metrics/observations/may-captured-bookings-reed-quay
+entity: entity/company
+metric: metrics/definitions/captured-bookings
+start: "2026-05-01"
+end: "2026-05-31"
+recorded_on: "2026-06-03"
+value: { units: 40, scale: 0, unit: count }
+dimensions:
+  - { name: depot, value: reed-quay }
+evidence:
+  - knowledge/meetings/2026-06-03-settlement
+  - financials/subledger/invoices-issued/may-reed-quay

@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/product-identifier.schema.json
+product: product/wr80-ring
+kind: sku
+value: WR80
+issued_by: Production planning
+valid_from: "2026-01-01"

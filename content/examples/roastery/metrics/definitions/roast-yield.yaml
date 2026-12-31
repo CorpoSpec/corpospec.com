@@ -1,9 +1,10 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/metric.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/metric.schema.json
 id: metrics/definitions/roast-yield
 name: Packed yield
 description: Finished kilograms available for sale as a share of green kilograms roasted.
 formula: 100 × released roasted kilograms / green kilograms roasted
 unit: percentage
+calculation: acceptance_rate
 direction: up
 frequency: weekly
 source:

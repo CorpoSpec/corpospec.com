@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/metric.schema.json
+id: metrics/definitions/refunded-base
+name: Rental base returned to renters
+description: >-
+  Positive amount refunded by the provider on fully reversed hires across both
+  depots. Each reversal removes USD 100 from gross rental captures.
+unit: currency
+direction: down
+frequency: monthly
+formula: sum(fully_refunded_bookings) * 100
+related_metrics:
+  - metrics/definitions/fully-refunded-bookings

@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/stock-movement.schema.json
+id: operations/stock-movements/shelf-0922
+entity: entity/company
+date: "2026-09-22"
+sequence: 8
+kind: transfer
+item: product/revisions/pier-bag
+lot: PB-0922
+quantity: { units: 310, scale: 0, unit: count }
+from: operations/locations/roastery
+to: operations/locations/shelf

@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/dpa.schema.json
+id: privacy/dpas/register-recovery
+controller: entity/company
+delegating_processor: vendors/harbourfen-registers
+processor_name: Fen Quay Storage Limited
+processor_jurisdiction: IE
+processing_record_ref: privacy/processing-records/class-register
+subject_matter: Encrypted recovery copies of the class register.
+duration: While the hosted register is in use, plus the backup expiry period.
+nature_and_purpose: >-
+  Harbourfen sends one encrypted copy after each class and holds the keys.
+  Fen Quay expires each copy after seven days. Harbourfen must remove an
+  expired learner row from any restored copy before the desk can use it.
+data_categories:
+  - Place number and roster revision
+  - Attendance status
+  - Collector authorisation flag
+subject_categories:
+  - Learners
+  - Authorised collectors
+art28_obligations_present: true
+audit_rights: >-
+  Harbourfen can inspect restore logs and request a deletion test on behalf
+  of the school.
+subprocessor_authorisation: none
+subprocessors: []
+status: active
+signed_on: "2025-02-25"
+effective_from: "2025-03-01"
+signed_document: evidence/register/register-recovery.pdf
+retention_until: "2031-12-31"
+confidentiality: restricted

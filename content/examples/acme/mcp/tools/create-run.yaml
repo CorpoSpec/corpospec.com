@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/mcp-tool.schema.json
+id: mcp/tools/create-run
+server: mcp/servers/acme-api
+name: create_run
+description: Queue one run of a published workflow after confirming who can receive its output.
+side_effects: [mutating, external_call, billable]
+risk_tier: high
+status: stable
+required_permissions: ["runs:create"]
+human_in_loop: always_approve
+audit_logged: true
+max_runtime_seconds: 30
+owner: people/team/raj-patel
+governing_bdr: governance/decisions/0018-security-framework
+created_at: "2026-03-02"

@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/performance-review-cycle.schema.json
+id: people/review-cycles/q1-2026
+entity: entity/acme-corp
+name: First quarter 2026 engineering review
+cadence: quarterly
+period_start: "2026-01-01"
+period_end: "2026-03-31"
+self_review_deadline: "2026-04-03"
+manager_review_deadline: "2026-04-10"
+calibration_deadline: "2026-04-14"
+status: closed

@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/stock-movement.schema.json
+id: operations/stock-movements/fill-retail-0901
+entity: entity/company
+date: "2026-09-01"
+sequence: 7
+kind: consume
+item: product/revisions/roasted
+lot: PB-0901
+quantity: { units: 93, scale: 0, unit: kg }
+from: operations/locations/roastery
+execution: operations/executions/pack-retail-0901

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/company-model.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/company-model.schema.json
 id: governance/model
 as_of: "2026-06-01"
 pillars:
@@ -22,12 +22,14 @@ pillars:
     requirements:
       - { schema: person, minimum: 4, fields: [role] }
       - { schema: training-module, minimum: 1, fields: [description] }
+      - { schema: training-completion, minimum: 4, fields: [person, module, completed_on, certificate_ref] }
   - pillar: product
     mode: maintained
     owner: people/roles/junior-coach
     rationale: Define the revision and unit used for the junior lessons.
     requirements:
       - { schema: item-revision, minimum: 1, fields: [revision, unit, product] }
+      - { schema: product-lifecycle, minimum: 1, fields: [product, milestones.date, wind_down_checklist] }
   - pillar: market
     mode: maintained
     owner: people/roles/registrar
@@ -43,6 +45,7 @@ pillars:
     requirements:
       - { schema: location, minimum: 1, fields: [name, owner] }
       - { schema: execution, minimum: 1, fields: [location, operator, order, accepted.units, evidence] }
+      - { schema: service-series, minimum: 2, fields: [location, product, bookings.invoice, sessions.starts_at, sessions.operator] }
       - { schema: runbook, minimum: 1, fields: [owner, name] }
   - pillar: metrics
     mode: maintained
@@ -86,6 +89,8 @@ pillars:
     requirements:
       - { schema: consent-record, minimum: 1, fields: [withdrawn_at, state] }
       - { schema: gdpr-processing-record, minimum: 1, fields: [activity_name] }
+      - { schema: dpa, minimum: 2, fields: [processor_name, controller, effective_from] }
+      - { schema: gdpr-subject-request, minimum: 1, fields: [received_at, outcome.responded_on, outcome.response_ref] }
       - { schema: retention-schedule, minimum: 1, fields: [disposition] }
       - { schema: retention-action, minimum: 1, fields: [consent, processing_record, schedule, due_on] }
   - pillar: creator

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/metric.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/metric.schema.json
 id: metrics/definitions/settled-volume
 name: Settled rental volume
 description: >-
@@ -8,3 +8,6 @@ unit: currency
 direction: up
 frequency: monthly
 formula: captured_base_usd - refunded_base_usd
+related_metrics:
+  - metrics/definitions/captured-base
+  - metrics/definitions/refunded-base

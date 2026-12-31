@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/item-revision.schema.json
+id: product/revisions/pier-bag
+entity: entity/company
+sku: PIER-0300
+revision: A
+name: Pier Blend retail bag, 300 g
+kind: good
+product: product/pier-bag
+unit: count
+effective_from: "2026-04-01"
+components:
+  - item: product/revisions/roasted
+    quantity: { units: 3, scale: 1, unit: kg }

@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/customer.schema.json
+id: commercial/customers/september-counter
+# One reconciliation key for all September retail sales. The date opens the
+# reporting period. No individual shopper or subscription is recorded.
+kind: b2c
+display_name: September counter and pickup sales (aggregate)
+jurisdiction: US
+billing_address: { country: US }
+status: active
+tier: starter
+onboarded_at: "2026-09-01"
+account_owner: people/team/ada-wrenlow
+pricing_plan_ref: commercial/plans/pier-retail
+mrr_amount: 0
+mrr_currency: USD
+pii_class: none

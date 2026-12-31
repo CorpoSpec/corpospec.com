@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/dividend-distribution.schema.json
+id: entity/equity/dividends/2026-10-interim
+entity: entity/company
+kind: interim_dividend
+# Snapshot at the record date. Payment is scheduled and remains unconfirmed.
+status: approved
+currency: USD
+share_class: entity/equity/stock-classes/member-units
+per_unit_amount: 20
+total_gross: 2000
+total_withholding: 0
+total_net: 2000
+declared_on: "2026-10-12"
+record_date: "2026-10-13"
+payment_date: "2026-10-20"
+source_fiscal_year: 2026
+approving_resolution: governance/resolutions/001-interim-distribution
+lines:
+  - recipient: entity/shareholders/nia-coveley
+    units_held: 100
+    gross_amount: 2000
+    withholding_tax: 0
+    net_amount: 2000
+    paid: false
+confidentiality: restricted

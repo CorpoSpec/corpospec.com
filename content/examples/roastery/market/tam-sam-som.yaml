@@ -1,8 +1,11 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/market-sizing.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/market-sizing.schema.json
 id: market/tam-sam-som
 name: Annual house blend sales in the delivery area
 currency: USD
 as_of: "2026-09-30"
+icps:
+  - market/icp/local-household
+  - market/icp/independent-cafe
 description: >-
   Illustrative demand model using USD 16 per retail bag and USD 32 per wholesale kilogram.
   Retail households and wholesale cafés are counted as separate buyers.

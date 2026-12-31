@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/offer.schema.json
+id: market/offers/green
+entity: entity/company
+item: product/revisions/green
+side: buy
+channel: importer
+unit_price: { minor: 950, scale: 2, currency: USD }
+minimum: { units: 60, scale: 0, unit: kg }
+valid_from: "2026-04-01"

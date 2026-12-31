@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/journal.schema.json
+id: financials/journal/2026-03/03-berlin
+entity: entity/acme-corp
+posted_at: "2026-04-01"
+effective_date: "2026-03-31"
+period: financials/accounting-periods/2026-03
+currency: USD
+source: accrual_release
+description: Recognize the Berlin team's first month of subscription sales.
+lines:
+  - account: financials/chart-of-accounts
+    account_code: "2100"
+    debit: 3300
+    original_currency: EUR
+    original_amount: 3000
+    fx_rate: 1.1
+    dimension: {segment: financials/segments/berlin-pilot, product: product/overview}
+    description: Release the prepaid fees from three customers.
+  - account: financials/chart-of-accounts
+    account_code: "4000"
+    credit: 3300
+    original_currency: EUR
+    original_amount: 3000
+    fx_rate: 1.1
+    dimension: {segment: financials/segments/berlin-pilot, product: product/overview}
+    description: Recognize subscriptions at USD 1.10 per euro.
+posted_by: people/team/lisa-park
+approved_by: people/team/alex-chen
+status: posted
+content_hash: sha256:29cc7a4cfed382c40989e82a6330db122242bb8ac08c802db5fbf2bd7101e0ed

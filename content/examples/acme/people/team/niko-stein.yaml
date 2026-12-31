@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/person.schema.json
+id: people/team/niko-stein
+type: Person
+name:
+  given: Niko
+  family: Stein
+  full: Niko Stein
+email: niko.stein@acme-corp.example.com
+role: people/roles/solutions-engineer
+unit: engineering
+employer: entity/acme-eu-gmbh
+start_date: "2026-04-01"
+end_date: "2026-09-30"
+status: departed
+bio: >-
+  Niko tested pilot integrations in Berlin and handed the German-language
+  troubleshooting notes to Lena Voss at the end of the assignment.

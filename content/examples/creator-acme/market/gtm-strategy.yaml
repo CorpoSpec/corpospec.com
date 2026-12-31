@@ -1,8 +1,12 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/gtm-strategy.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/gtm-strategy.schema.json
 id: market/gtm-strategy
 name: "Audience-First Go-to-Market"
 description: "Editorial-led growth via the weekly long-form deep-dive on YouTube, with conversion through cohort intake and channel memberships."
 as_of: "2026-04-01"
+market_sizing: market/tam-sam-som
+competitive_landscape:
+  - market/competitors/fireship
+  - market/competitors/lenny
 model: content-led
 primary_channels:
   - youtube

@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/metric.schema.json
+id: metrics/definitions/captured-base
+name: Gross rental captures
+description: >-
+  Base rental amounts captured by the provider across both depots before refunds.
+  The Rivermark pilot charges USD 100 per booking.
+unit: currency
+direction: neutral
+frequency: monthly
+formula: sum(captured_bookings) * 100
+related_metrics:
+  - metrics/definitions/captured-bookings

@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/resolution.schema.json
+id: governance/resolutions/002-disclosure
+entity: entity/acme-corp
+date: "2026-03-06"
+procedure: written-circular
+decision_makers:
+  - people/team/alex-chen
+  - people/team/sarah-kim
+  - people/team/jordan-park
+items:
+  - number: 1
+    subject: Adopt the monthly disclosure committee charter
+    outcome: approved
+    notes: >-
+      Alex Chen chairs the committee. Sarah Kim holds the second voting seat.
+      Both must approve the figures before the chair sends an investor update.
+      Morgan Lee may attend as an observer. The committee cannot approve financing.
+  - number: 2
+    subject: Distinguish available and restricted cash
+    outcome: approved
+    notes: >-
+      Compare each monthly update to the close and report both cash balances.
+      State the burn assumption and round the headline runway down to full months.
+      If a figure differs, return the update to finance for reconciliation.
+related_decisions:
+  - governance/decisions/0014-investor-reporting
+  - governance/decisions/0024-metrics-framework

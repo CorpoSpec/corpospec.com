@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/location.schema.json
+id: operations/locations/settlement-queue
+entity: entity/company
+name: Rivermark host settlement queue
+kind: virtual
+owner: people/team/teo-rill

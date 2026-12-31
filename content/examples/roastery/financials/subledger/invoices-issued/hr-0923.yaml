@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/invoice-issued.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/invoice-issued.schema.json
 id: financials/subledger/invoices-issued/hr-0923
 entity: entity/company
 customer: commercial/customers/alder-steps

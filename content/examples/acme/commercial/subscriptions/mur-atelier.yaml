@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/subscription.schema.json
+id: commercial/subscriptions/mur-atelier
+entity: entity/acme-corp
+customer: commercial/customers/mur-atelier
+contract: legal/contracts/agreements/mur-atelier
+product: product/overview
+activity_metric: metrics/definitions/workflow-runs
+events:
+  - effective_on: "2026-03-01"
+    recorded_on: "2026-02-20"
+    action: activate
+    evidence: legal/contracts/agreements/mur-atelier
+    terms:
+      plan: commercial/plans/berlin-pilot
+      basis: list
+      units: 1
+      unit_price: {minor: 100000, scale: 2, currency: EUR}
+      renew_on: "2026-05-01"
+  - effective_on: "2026-04-01"
+    recorded_on: "2026-03-26"
+    action: pause
+    evidence: legal/contracts/agreements/mur-atelier
+periods:
+  - start: "2026-03-01"
+    end: "2026-03-31"
+    recorded_on: "2026-04-01"
+    observation: metrics/observations/mur-atelier-march
+    invoice: financials/subledger/invoices-issued/mur-atelier-march
+    invoice_line: 1
+    recognition: financials/accruals/berlin-pilot

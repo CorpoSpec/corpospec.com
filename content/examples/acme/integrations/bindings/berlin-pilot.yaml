@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/integration-binding.schema.json
+id: integrations/bindings/berlin-pilot
+entity: entity/acme-corp
+integration: integrations/sources/workflow-runs
+direction: import
+account: berlin-pilot
+dataset: workflow_api.monthly_usage
+key_fields: [customer, month_end]
+target_schema: metric-observation
+owner: people/team/harper-santos

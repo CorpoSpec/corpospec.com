@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/use-of-funds.schema.json
+id: entity/equity/use-of-funds/series-b-plan
+entity: entity/acme-corp
+round_ref: entity/equity/rounds/series-b-plan
+total_funds: { amount: 25000000, currency: USD }
+currency: USD
+runway_months: 24
+categories:
+  - category: gtm
+    pct: 48
+    amount: { amount: 12000000, currency: USD }
+    hires:
+      - role: people/roles/account-executive
+        headcount: 10
+        annual_comp_total: { amount: 2000000, currency: USD }
+        expected_start: "2027-01-04"
+    note: The ten hires are a subset of the sales and marketing budget.
+  - category: product
+    pct: 28
+    amount: { amount: 7000000, currency: USD }
+    milestones:
+      - label: Review European data hosting with pilot customers
+        achieve_by: "2027-03-31"
+  - category: other
+    custom_label: Operations and assurance
+    pct: 12
+    amount: { amount: 3000000, currency: USD }
+    note: Fund audit preparation and the legal and administrative team.
+  - category: reserves
+    pct: 12
+    amount: { amount: 3000000, currency: USD }
+    note: Retain a working capital buffer for delayed customer collections.
+kpis_to_next_round:
+  - metric_ref: metrics/definitions/arr
+    target: 12000000
+    achieve_by: "2028-03-31"
+assumptions:
+  - name: Closing condition
+    description: Make hiring commitments only after the funds arrive.
+    value: Full funding by 30 September 2026
+  - name: Monthly draw
+    description: The base case uses the three operating budgets over two years.
+    value: USD 22 million over 24 months before drawing the reserve
+sensitivity_scenarios:
+  - name: Faster hiring
+    description: A 20 percent increase in monthly draw uses the operating budgets in 20 months.
+    runway_delta_months: -4
+note: All amounts are projections measured from the proposed close.

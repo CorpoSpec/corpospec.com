@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/metric-observation.schema.json
+id: metrics/observations/reserve-bags
+entity: entity/company
+metric: metrics/definitions/reserve-bags
+start: "2026-09-30"
+end: "2026-09-30"
+recorded_on: "2026-09-30"
+value: { units: 40, scale: 0, unit: count }
+dimensions:
+  - { name: item, value: product/revisions/pier-bag }
+  - { name: location, value: operations/locations/shelf }
+  - { name: lot, value: PB-0922 }
+evidence:
+  - operations/stock-movements/shelf-0922
+  - operations/stock-movements/retail-0930

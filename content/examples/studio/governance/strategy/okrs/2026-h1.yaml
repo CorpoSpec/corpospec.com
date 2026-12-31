@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/okr.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/okr.schema.json
 id: governance/strategy/okrs/2026-h1
 label: First half delivery and capacity
 owner: people/team/ellen

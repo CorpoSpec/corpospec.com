@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/metric.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/metric.schema.json
 id: metrics/definitions/refund-rate
 name: Full refund rate
 description: >-
@@ -10,3 +10,5 @@ frequency: monthly
 formula: 100 * fully_refunded_bookings / captured_bookings
 related_metrics:
   - metrics/definitions/settled-volume
+  - metrics/definitions/captured-bookings
+  - metrics/definitions/fully-refunded-bookings

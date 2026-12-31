@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/access-review.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/access-review.schema.json
 id: legal/security/access-reviews/prod-db-2026-q2
 entity: entity/acme-corp
 system: legal/security/assets/postgres-prod

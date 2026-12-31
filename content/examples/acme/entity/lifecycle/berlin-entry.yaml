@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/entity-lifecycle.schema.json
+id: entity/lifecycle/berlin-entry
+entity: entity/acme-eu-gmbh
+event: registry_entry
+effective_date: "2025-09-18"
+recorded_date: "2025-09-19"
+registry_reference: HRB ACME-EXAMPLE
+note: >-
+  Registration in Berlin took effect on 18 September. The US parent owns
+  the entire nominal capital of EUR 25,000. It paid EUR 12,500 before filing.
+# SHA-256 of compact UTF-8 JSON with sorted object keys, excluding content_hash.
+content_hash: sha256:722b1b098cfb5c594b3985765e875682abb4b8faafd0b59288ecb899fa902950

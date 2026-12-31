@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/employment-contract.schema.json
+id: people/contracts/berlin-pilot
+entity: entity/acme-eu-gmbh
+person: people/team/niko-stein
+role: people/roles/solutions-engineer
+template_ref: legal/contracts/templates/berlin-pilot
+kind: arbeitnehmer
+term: fixed_term
+signed_date: "2026-03-24"
+start_date: "2026-04-01"
+end_date: "2026-09-30"
+weekly_hours: 32
+work_location:
+  kind: hybrid
+  address: { city: Berlin, country: DE }
+  remote_country: DE
+notice_period_employer: P1M
+notice_period_employee: P1M
+working_time_account: true
+status: terminated
+signed_documents:
+  - evidence/employment/berlin-pilot-2026.pdf
+retention_until: "2032-12-31"
+pii_class: personal

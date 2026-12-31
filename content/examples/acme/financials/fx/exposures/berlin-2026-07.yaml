@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/fx-exposure.schema.json
+id: financials/fx/exposures/berlin-2026-07
+entity: entity/acme-corp
+as_of: "2026-07-31"
+currency_pair: {from: EUR, to: USD}
+gross_exposure: {amount: 100000, currency: EUR}
+net_exposure: {amount: 100000, currency: EUR}
+hedged_amount: {amount: 0, currency: EUR}
+unhedged_amount: {amount: 100000, currency: EUR}
+pl_to_date: {amount: -2000, currency: USD}
+ifrs9_classification: no_designation
+note: >-
+  The parent carries the Berlin loan principal in euros. Its USD value fell
+  from 112,000 on July 1 to 110,000 on July 31. The USD 2,000 loss is unrealized.
+  The closing exposure is 8.40% of USD 1,310,000 in first-quarter revenue,
+  the latest quarterly actuals on file. This measure excludes future interest.

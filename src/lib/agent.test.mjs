@@ -183,6 +183,8 @@ test("the text guides point to working resources and demonstrate a real typed re
   for (const guide of [short, long]) assert.ok(guide.includes(index.docs.pillars));
   assert.equal(index.docs.lifecycle, site + "/guide/lifecycle/");
   assert.ok(short.includes(index.docs.lifecycle));
+  assert.equal(index.docs.reviews, site + "/guide/reviews/");
+  for (const guide of [short, long]) assert.ok(guide.includes(index.docs.reviews));
   assert.equal(index.docs.close, site + "/guide/close/");
   for (const guide of [short, long]) assert.ok(guide.includes(index.docs.close));
   assert.equal(index.docs.group_reporting, site + "/guide/group-reporting/");
@@ -427,7 +429,7 @@ test("the published path index agrees with the release and the examples", () => 
 });
 
 test("the lookup only offers schemas for files the validator collects", () => {
-  for (const version of ["v0.18.2", "v0.19.0"]) {
+  for (const version of ["v0.18.2", "v0.19.0", "v0.20.0"]) {
     const { rules } = readPathIndex(version);
     assert.equal(lookupRecord(rules, ".corpospec/governance/decisions/001-review.md").slug, "bdr");
     assert.equal(lookupRecord(rules, "people/team/sample.yaml").slug, "person");
@@ -443,6 +445,20 @@ test("published snapshots resolve paths using their own release", () => {
   const file = "product/revisions/v2.yaml";
   assert.equal(matchPath(readPathIndex("v0.18.2").rules, file).slug, "product");
   assert.equal(matchPath(readPathIndex("v0.19.0").rules, file).slug, "item-revision");
+  const previous = readPathIndex("v0.19.0").rules;
+  const current = readPathIndex("v0.20.0").rules;
+  for (const [path, slug] of [
+    ["commercial/subscriptions/havel-druck.yaml", "subscription"],
+    ["operations/returns/cedar-bend.yaml", "customer-return"],
+    ["operations/service-series/spring-junior.yaml", "service-series"],
+    ["people/training-completions/admission-rehearsal-junior.yaml", "training-completion"],
+    ["people/hiring/entries/platform-operations.yaml", "workforce-entry"],
+    ["people/review-cycles/q1-2026.yaml", "performance-review-cycle"],
+    ["mcp/servers/acme-api.yaml", "mcp-server"],
+  ]) {
+    assert.equal(lookupRecord(previous, path), undefined, path);
+    assert.equal(lookupRecord(current, path).slug, slug);
+  }
   assert.equal(readPathIndex("v0.13.1"), null);
   assert.equal(readPathIndex("v999.0.0"), null);
   assert.equal(readPathIndex("../v0.19.0"), null);

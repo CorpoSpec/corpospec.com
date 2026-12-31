@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/accrual-schedule.schema.json
+id: financials/accruals/berlin-pilot
+entity: entity/acme-corp
+kind: deferred_revenue
+total_amount: {amount: 3300, currency: USD}
+recognition_pattern: straight_line
+start: "2026-03-01"
+end: "2026-03-31"
+release_periods:
+  - period: financials/accounting-periods/2026-03
+    amount: 3300
+    gl_entry: financials/journal/2026-03/03-berlin
+current_balance: 0
+status: released
+note: >-
+  The three pilot customers prepaid EUR 1,000 each. On delivery of the
+  March service, the group recognizes EUR 3,000 at USD 1.10 per euro.

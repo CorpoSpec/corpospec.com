@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/product-aso.schema.json
+# Store copy for the mobile proposal. Decision 0022 keeps distribution web-first.
+id: product/aso
+product: product/overview
+app_store:
+  name: Acme Workflows
+  subtitle: Review work on the move
+  category: Productivity
+  full_description: Check the last run, read the steps and approve a pending request from your phone.
+  keywords: [workflows, approvals, operations]
+  territories: [US, DE]
+play_store:
+  name: Acme Workflows
+  short_description: See which runs need your approval and why.
+  category: Productivity
+  full_description: Compare the input and result of a workflow step before you approve a request.
+  territories: [US, DE]

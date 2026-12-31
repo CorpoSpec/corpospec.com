@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/stock-movement.schema.json
+id: operations/stock-movements/charge-0901
+entity: entity/company
+date: "2026-09-01"
+sequence: 2
+kind: consume
+item: product/revisions/green
+lot: CL-0901
+quantity: { units: 180, scale: 0, unit: kg }
+from: operations/locations/roastery
+execution: operations/executions/roast-0901

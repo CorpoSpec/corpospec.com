@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/cash-position.schema.json
+id: financials/cash-positions/2026-03-31
+entity: entity/acme-corp
+as_of: "2026-03-31"
+reporting_currency: USD
+balances:
+  - account_ref: financials/bank-accounts
+    account_key: operating
+    ledger_currency: USD
+    ledger_balance: 4200000
+    reporting_currency: USD
+    fx_rate: 1
+    reporting_balance: 4200000
+    classification: operating
+  - account_ref: financials/bank-accounts
+    account_key: tax-reserve
+    ledger_currency: USD
+    ledger_balance: 1100000
+    reporting_currency: USD
+    fx_rate: 1
+    reporting_balance: 1100000
+    classification: tax_reserve
+  - account_ref: financials/bank-accounts
+    account_key: savings
+    ledger_currency: USD
+    ledger_balance: 1500000
+    reporting_currency: USD
+    fx_rate: 1
+    reporting_balance: 1500000
+    classification: operating
+  - account_ref: financials/bank-accounts
+    account_key: backup
+    ledger_currency: USD
+    ledger_balance: 450000
+    reporting_currency: USD
+    fx_rate: 1
+    reporting_balance: 450000
+    classification: operating
+  - account_ref: financials/bank-accounts
+    account_key: travel
+    ledger_currency: USD
+    ledger_balance: 50000
+    reporting_currency: USD
+    fx_rate: 1
+    reporting_balance: 50000
+    classification: operating
+total_by_currency:
+  - {currency: USD, amount: 7300000}
+total_reporting_currency: {currency: USD, amount: 7300000}
+restricted_cash_total: {currency: USD, amount: 1100000}
+runway_months_at_position: 17.46
+trial_balance: financials/trial-balances/2026-03
+journal_entries:
+  - financials/journal/2026-03/01-opening
+  - financials/journal/2026-03/02-receipts
+  - financials/journal/2026-03/04-payments
+generated_at: "2026-04-03"
+note: >-
+  The parent holds the group cash in five USD accounts. It can draw on the
+  savings account on demand. Excluding the tax reserve leaves USD 6,200,000,
+  or 17.46 months at March's monthly operating burn of USD 355,000.
+content_hash: sha256:994ff984c8d5b7c397a3e35440ac72820e6fe8df9e8c69eecf396c6162e6ba73

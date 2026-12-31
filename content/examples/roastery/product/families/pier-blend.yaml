@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/product-family.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/product-family.schema.json
 id: product/families/pier-blend
 name: Pier Blend
 governing_entity: entity/company

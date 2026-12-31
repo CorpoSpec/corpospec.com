@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/metric-observation.schema.json
+id: metrics/observations/roast-yield-0901
+entity: entity/company
+metric: metrics/definitions/roast-yield
+start: "2026-09-01"
+end: "2026-09-07"
+recorded_on: "2026-09-30"
+value: { units: 85, scale: 0, unit: percentage }
+calculation: acceptance_rate
+dimensions:
+  - { name: lot, value: PB-0901 }
+evidence:
+  - operations/executions/roast-0901

@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/share-register.schema.json
+id: entity/equity/share-registers/2025-09-18
+entity: entity/acme-corp
+as_of: "2025-09-18"
+entries:
+  - holder: entity/equity/stakeholders/alex-chen
+    stock_class: entity/equity/stock-classes/common-a
+    quantity: 6000000
+    acquired_date: "2025-06-15"
+    acquired_via: entity/equity/transactions/2025-06-15-alex-chen
+    serial_numbers: [CA-001]
+  - holder: entity/equity/stakeholders/sarah-kim
+    stock_class: entity/equity/stock-classes/common-a
+    quantity: 4000000
+    acquired_date: "2025-06-15"
+    acquired_via: entity/equity/transactions/2025-06-15-sarah-kim
+    serial_numbers: [CA-002]
+note: >-
+  Issued shares in the US parent on the day of the Berlin registration.
+  The director grant in October and the January financing both came later.

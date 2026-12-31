@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/gdpr-dpia.schema.json
+id: privacy/dpia/private-progress
+entity: entity/company
+processing_record: privacy/processing-records/progress-notes
+triggers: [vulnerable_subjects]
+processing_description: >-
+  An instructor takes one optional photograph and sends it to the verified
+  guardian through the private progress channel.
+necessity_proportionality: >-
+  Offer a written progress note to every family. The image is optional and
+  should show only the consenting learner. Keep it outside the class register.
+stakeholder_consultation: >-
+  The registrar and instructors rehearsed withdrawal and checked that a family
+  could still attend when it declined photography. After the April withdrawal
+  the school reopened its assessment to review the deletion receipt. Sign-off
+  on the revised assessment is pending.
+identified_risks:
+  - description: An instructor sends a progress image to the wrong account.
+    likelihood: medium
+    impact: high
+    inherent_risk: high
+    mitigations:
+      - Verify the account through the registrar before sending.
+      - Stop delivery when more than one learner appears in the frame.
+    residual_risk: low
+  - description: A local copy remains available after withdrawal.
+    likelihood: medium
+    impact: high
+    inherent_risk: high
+    mitigations:
+      - Check the live permission ledger before capture.
+      - Confirm removal from the instructor workspace and keep a limited withdrawal receipt.
+    residual_risk: low
+art36_required: false
+status: under_revision
+created_at: "2026-02-17"
+last_reviewed: "2026-04-10"
+next_review_due: "2027-01-12"

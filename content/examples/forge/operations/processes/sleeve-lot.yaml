@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/process-map.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/process-map.schema.json
 id: operations/processes/sleeve-lot
 entity: entity/company
 name: Machine and release a shaft sleeve lot

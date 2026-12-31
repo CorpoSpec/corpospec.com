@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/consolidation.schema.json
+id: financials/consolidations/acme
+parent: entity/acme-corp
+reporting_framework: us_gaap
+consolidated_currency: USD
+fiscal_year_end: "12-31"
+members:
+  - entity: entity/acme-eu-gmbh
+    method: full
+    inclusion_date: "2025-09-18"
+    minority_interest_pct: 0
+    note: The parent has held all votes and economic rights since incorporation.
+audited: false
+note: >-
+  The parent prepares monthly management accounts in USD. March sales include
+  the first three customers served by Berlin. From July, eliminate both sides
+  of the Berlin loan and the related internal interest when combining the books.
+  The annual audit engagement covers a separate year-end review.

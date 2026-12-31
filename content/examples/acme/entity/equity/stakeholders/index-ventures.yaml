@@ -1,6 +1,6 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/stakeholder.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/stakeholder.schema.json
 id: entity/equity/stakeholders/index-ventures
-person: people/team/sarah-kim
+organization_name: Index Ventures
 type: investor
 relationship_status: active
 stock_holdings:

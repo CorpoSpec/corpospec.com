@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/execution.schema.json
+id: operations/executions/roast-0901
+entity: entity/company
+kind: manufacture
+location: operations/locations/roastery
+item: product/revisions/roasted
+started_on: "2026-09-01"
+completed_on: "2026-09-01"
+operator: people/team/theo-fennick
+procedure: operations/sops/pack-out
+accepted: { units: 153, scale: 0, unit: kg }
+# Process mass lost from the 180 kg charge during roasting.
+rejected: { units: 27, scale: 0, unit: kg }
+evidence:
+  - knowledge/meetings/2026-09-30-stock

@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/journal.schema.json
+id: financials/journal/2026-03/05-use-tax
+entity: entity/acme-corp
+posted_at: "2026-04-02"
+effective_date: "2026-03-31"
+period: financials/accounting-periods/2026-03
+currency: USD
+source: adjustment
+description: Accrue the parent's March use tax for settlement in April.
+lines:
+  - account: financials/chart-of-accounts
+    account_code: "6300"
+    debit: 2000
+  - account: financials/chart-of-accounts
+    account_code: "2010"
+    credit: 2000
+posted_by: people/team/lisa-park
+approved_by: people/team/alex-chen
+status: posted
+content_hash: sha256:ea5cca8cee6cf2ea1fbf03ac06c3f7173e01ce31eab707a0bf1f520db201a163

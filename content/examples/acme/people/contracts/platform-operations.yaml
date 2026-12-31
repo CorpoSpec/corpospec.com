@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/employment-contract.schema.json
+id: people/contracts/platform-operations
+entity: entity/acme-corp
+person: people/team/devon-hayes
+role: people/roles/devops-engineer
+template_ref: legal/contracts/templates/us-platform-operations
+kind: employee
+term: indefinite
+signed_date: "2026-01-08"
+start_date: "2026-01-15"
+probation_end: "2026-04-14"
+weekly_hours: 40
+work_location:
+  kind: remote
+  remote_country: US
+notice_period_employer: P14D
+notice_period_employee: P14D
+working_time_account: false
+status: active
+signed_documents:
+  - evidence/employment/platform-operations-2026.pdf
+retention_until: "2034-01-15"
+pii_class: personal

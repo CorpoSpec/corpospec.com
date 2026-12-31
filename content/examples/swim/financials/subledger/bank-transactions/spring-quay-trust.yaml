@@ -1,6 +1,7 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/bank-transaction.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/bank-transaction.schema.json
 id: financials/subledger/bank-transactions/spring-quay-trust
 bank_account: financials/bank-accounts
+account_key: lessons
 currency: EUR
 amount: 600
 booking_date: "2026-03-13"

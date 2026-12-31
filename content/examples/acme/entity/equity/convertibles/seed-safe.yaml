@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/convertible-instrument-doc.schema.json
+id: entity/equity/convertibles/seed-safe
+entity: entity/acme-corp
+name: Seed SAFE working terms
+instrument_type: SAFE
+target_amount: { amount: 2500000, currency: USD }
+currency: USD
+valuation_basis: post_money
+valuation_cap_range:
+  low: { amount: 15000000, currency: USD }
+  anchor: { amount: 15000000, currency: USD }
+  high: { amount: 15000000, currency: USD }
+conversion_trigger: Issue of preferred shares in the next priced equity financing.
+governing_law: US
+jurisdiction: US
+round_ref: entity/equity/rounds/seed-plan
+status: draft
+note: >-
+  Keep the original cap fixed in the seed planning case.
+  The January accounts describe a separate note conversion.

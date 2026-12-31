@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/work-assignment.schema.json
+id: people/assignments/berlin-pilot
+entity: entity/acme-eu-gmbh
+person: people/team/niko-stein
+role: people/roles/solutions-engineer
+# All 32 contracted hours go to this assignment.
+allocation_bps: 10000
+effective_from: "2026-04-01"
+effective_through: "2026-09-30"

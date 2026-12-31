@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/customer.schema.json
+id: commercial/customers/mur-atelier
+display_name: Mur Atelier
+legal_name: Mur Atelier GmbH
+kind: b2b
+tier: business
+status: paused
+jurisdiction: AT
+billing_address:
+  city: Graz
+  country: AT
+account_owner: people/team/erin-foster
+success_owner: people/team/quinn-murphy
+onboarded_at: "2026-03-01"
+pii_class: internal
+mrr_currency: EUR
+mrr_amount: 0
+pricing_plan_ref: commercial/plans/berlin-pilot
+master_subscription_agreement: legal/contracts/agreements/mur-atelier

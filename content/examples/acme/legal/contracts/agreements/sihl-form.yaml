@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/contract.schema.json
+id: legal/contracts/agreements/sihl-form
+type: customer-agreement
+title: Sihl Form master subscription agreement
+counterparty: commercial/customers/sihl-form
+status: terminated
+effective_date: "2026-02-20"
+expiration_date: "2026-03-31"
+value: { amount: 1000, currency: EUR, frequency: monthly }
+auto_renewal: false
+renewal_term_months: 1
+notice_period_days: 3
+key_terms:
+  - Acme Corp, Inc. provides one Acme Platform workspace from March 1 through March 31, 2026.
+  - Sihl Form prepays the March fee of EUR 1,000 by February 27. Usage carries no surcharge.
+  - Agree each additional calendar month in writing. Give three days’ notice to pause or cancel.
+amendments:
+  - date: "2026-03-27"
+    description: >-
+      Sihl Form cancelled at the end of the pilot. Keep access through March 31
+      and end both the agreement and recurring charges as April 1 begins.

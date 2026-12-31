@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/financial-model.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/financial-model.schema.json
 id: financials/actuals/2026-10
 period:
   type: duration
@@ -16,6 +16,18 @@ income_statement:
     general_and_administrative: 35600
   operating_income: 35500
   net_income: 35500
+# The October cash-basis statement includes each stream in full, in US cents.
+revenue_breakdown:
+  - stream: creator/revenue-streams/course-revenue
+    amount: { minor: 6125000, scale: 2, currency: USD }
+  - stream: creator/revenue-streams/pipeline-campaign
+    amount: { minor: 1850000, scale: 2, currency: USD }
+  - stream: creator/revenue-streams/ads
+    amount: { minor: 738930, scale: 2, currency: USD }
+  - stream: creator/revenue-streams/memberships
+    amount: { minor: 397000, scale: 2, currency: USD }
+  - stream: creator/revenue-streams/merch
+    amount: { minor: 149070, scale: 2, currency: USD }
 balance_sheet:
   assets:
     cash_and_equivalents: 289000
@@ -42,9 +54,3 @@ custom:
     operating_payments: 227233.90
     closing_cash: 253500
   campaign_receipt: financials/subledger/bank-transactions/pipelineco-q3
-  receipts:
-    - creator/revenue-streams/course-revenue
-    - creator/revenue-streams/pipeline-campaign
-    - creator/revenue-streams/ads
-    - creator/revenue-streams/memberships
-    - creator/revenue-streams/merch

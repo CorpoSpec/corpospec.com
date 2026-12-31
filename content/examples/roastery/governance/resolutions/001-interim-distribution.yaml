@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/resolution.schema.json
+id: governance/resolutions/001-interim-distribution
+entity: entity/company
+date: "2026-10-12"
+procedure: written-circular
+decision_makers: [people/team/nia-coveley]
+items:
+  - number: 1
+    subject: Approve an interim distribution of USD 20 per membership unit
+    outcome: approved
+    notes: >-
+      The September close shows USD 7,000 in net income and USD 25,000 in cash.
+      Distribute USD 2,000 to the owner on 20 October, after the stock and trade
+      reviews. Preserve the holiday order allocation. The September cash balance
+      excludes this later distribution.
+related_decisions: [governance/decisions/0002-holiday-reserve]

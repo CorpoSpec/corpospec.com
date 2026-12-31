@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/coa.schema.json
+id: financials/chart-of-accounts
+entity: entity/acme-corp
+basis: us_gaap
+version: "2026-03-group"
+currency: USD
+effective_from: "2026-03-01"
+accounts:
+  - code: "1000"
+    name: Operating cash
+    cash_classification: operating
+    account_type: asset
+    normal_balance: debit
+    currency_scope: functional_only
+    status: active
+    opened: "2026-03-01"
+    note: Cash available to run the business, including on-demand savings.
+  - code: "1010"
+    name: Restricted cash
+    cash_classification: tax_reserve
+    account_type: asset
+    normal_balance: debit
+    currency_scope: functional_only
+    status: active
+    opened: "2026-03-01"
+    note: The tax reserve is outside the operating budget.
+  - code: "1100"
+    name: Trade receivables
+    account_type: asset
+    normal_balance: debit
+    currency_scope: functional_only
+    status: active
+    opened: "2026-03-01"
+  - code: "2000"
+    name: Trade payables
+    account_type: liability
+    normal_balance: credit
+    currency_scope: functional_only
+    status: active
+    opened: "2026-03-01"
+    note: The March balance sheet combines accounts 2000 and 2010 in accounts payable.
+  - code: "2010"
+    name: Use tax payable
+    account_type: liability
+    normal_balance: credit
+    currency_scope: functional_only
+    status: active
+    opened: "2026-03-01"
+  - code: "2100"
+    name: Deferred subscription revenue
+    account_type: liability
+    normal_balance: credit
+    currency_scope: any
+    status: active
+    opened: "2026-03-01"
+  - code: "3000"
+    name: Opening equity
+    account_type: equity
+    normal_balance: credit
+    currency_scope: functional_only
+    status: active
+    opened: "2026-03-01"
+    note: Group equity at the February close, before the March operating loss.
+  - code: "4000"
+    name: Subscription revenue
+    account_type: income
+    normal_balance: credit
+    currency_scope: any
+    status: active
+    opened: "2026-03-01"
+  - code: "5000"
+    name: Hosting and support
+    account_type: expense
+    normal_balance: debit
+    currency_scope: functional_only
+    status: active
+    opened: "2026-03-01"
+  - code: "6100"
+    name: Research and development
+    account_type: expense
+    normal_balance: debit
+    currency_scope: functional_only
+    status: active
+    opened: "2026-03-01"
+  - code: "6200"
+    name: Sales and marketing
+    account_type: expense
+    normal_balance: debit
+    currency_scope: functional_only
+    status: active
+    opened: "2026-03-01"
+  - code: "6300"
+    name: General and administrative
+    account_type: expense
+    normal_balance: debit
+    currency_scope: functional_only
+    status: active
+    opened: "2026-03-01"

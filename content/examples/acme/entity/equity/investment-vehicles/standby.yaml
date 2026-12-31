@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/investment-vehicle.schema.json
+id: entity/equity/investment-vehicles/standby
+# The prospective investor reserved capital internally. The company received no funds.
+name: Park standby vehicle
+kind: spv
+status: closed
+jurisdiction: US
+currency: USD
+lp_commitments:
+  - lp: people/team/jordan-park
+    committed_amount: 1000000
+    commitment_pct: 100
+    called_amount: 0
+    distributed_amount: 0
+    side_letter_summary: Release the commitment if the standby proposal expires unsigned.
+vintage_year: 2026
+committed_capital: 1000000
+called_capital: 0
+distributed_capital: 0
+nav: 0
+carry_rate_pct: 0
+hurdle_rate_pct: 0
+gp_catch_up: false
+waterfall: none
+management_fee_pct: 0
+management_fee_basis: called_capital
+investment_period_years: 1
+fund_term_years: 5
+extensions_available: 0
+portfolio: []
+ilpa_aligned: false
+launched_on: "2026-04-17"
+confidentiality: restricted

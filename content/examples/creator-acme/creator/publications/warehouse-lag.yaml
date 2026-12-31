@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/publication.schema.json
+id: creator/publications/warehouse-lag
+entity: entity/creator-acme
+outlet: creator/outlets/main-video
+title: When the sales dashboard is six hours late
+format: video
+work: creator/videos/warehouse-lag
+sponsorship: creator/sponsorships/2026-q3-pipeline-deal
+revenue_stream: creator/revenue-streams/pipeline-campaign
+invoice: financials/subledger/invoices-issued/pipelineco-q3
+published_on: "2026-07-08"
+measurements:
+  - name: Cumulative video views
+    definition: metrics/definitions/video-views
+    period_start: "2026-07-08"
+    period_end: "2026-10-01"
+    value: { units: 34128, scale: 0, unit: count }
+    evidence: creator/videos/warehouse-lag.yaml

@@ -1,5 +1,7 @@
 ---
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import SchemaChanges from "../../../../components/SchemaChanges.astro";
+import { alternatives } from "../../../../lib/schema-changes.ts";
 import VersionPicker from "../../../../components/VersionPicker.astro";
 import FieldList from "../../../../components/FieldList.astro";
 import RelationshipRows from "../../../../components/RelationshipRows.astro";
@@ -20,17 +22,22 @@ import {
 } from "../../../../lib/schemas.ts";
 
 export function getStaticPaths() {
-  return listVersions().flatMap((version) => {
+  const versions = listVersions();
+  return versions.flatMap((version, index) => {
+    const previous = versions[index + 1];
     const registry = readPathIndex(version);
     return listSlugs(version).map((slug) => ({
       params: { version, slug },
-      props: { paths: registry?.rules.filter(r => r.slug === slug) ?? [] },
+      props: { previous, paths: registry?.rules.filter(r => r.slug === slug) ?? [] },
     }));
   });
 }
 const { version, slug } = Astro.params as { version: string; slug: string };
-const { paths } = Astro.props;
+const { paths, previous } = Astro.props;
 const schema = readSchema(version, slug)!;
+const old = previous ? readSchema(previous, slug) : null;
+const changed = previous && (!old || JSON.stringify({...old, $id: undefined}) !== JSON.stringify({...schema, $id: undefined}));
+const choice = alternatives(schema);
 const pillar = pillarMeta(pillarForSlug(version, slug));
 const title = displayName(schema.title ?? slug);
 const description = schemaSummary(slug, schema);
@@ -108,6 +115,7 @@ function fieldLink(from: string, field: string) {
             </a>
           )
         }
+        {changed && <a href="#changes">Changes since {previous}</a>}
         <a href="#yaml">Use in YAML</a>
       </nav>
       {
@@ -144,12 +152,22 @@ function fieldLink(from: string, field: string) {
             <>
               <p>
                 {required === 0
-                  ? "All top-level fields are optional."
+                  ? "The schema lists no top-level fields as always required."
                   : required === 1
                     ? "Include the required field. You can omit optional fields."
                     : "Include all " + required + " required fields. You can omit optional fields."}{" "}
                 Use <code>null</code> only where the type allows it.
               </p>
+              {choice && (
+                <p class="choice">
+                  <strong>{choice.exclusive ? "Match exactly one alternative." : "Match at least one alternative."}</strong>{" "}
+                  The alternatives require{" "}
+                  {choice.sets.map((keys, i) => <Fragment>{i > 0 && " or "}{keys.map((key, j) => (
+                    <Fragment>{j > 0 && " and "}<a href={"#field-" + key}><code>{key}</code></a></Fragment>
+                  ))}</Fragment>)}.
+                  Check the <a href={raw}>JSON rules</a> for allowed values.
+                </p>
+              )}
               <div class="panel">
                 <div class="filter js-only" role="search" aria-label="Filter this schema">
                   <label>
@@ -159,7 +177,7 @@ function fieldLink(from: string, field: string) {
                     </>
                   </label>
                   <label>
-                    <input type="checkbox" /> Required only
+                    <input type="checkbox" /> {choice ? "Always required" : "Required only"}
                   </label>
                   <small role="status">{fieldCount} fields</small>
                 </div>
@@ -268,6 +286,7 @@ function fieldLink(from: string, field: string) {
           </section>
         )
       }
+      {changed && previous && <SchemaChanges previous={previous} old={old} schema={schema} raw={raw} slug={slug} />}
       <section id="yaml">
         <h2>Use in YAML</h2>
         {paths.length > 0 && (
@@ -478,7 +497,8 @@ function fieldLink(from: string, field: string) {
   aside > * + * {
     margin-top: 22px;
   }
-  section + section {
+  .choice { padding: .8rem 1rem; border-inline-start: 3px solid var(--accent); background: var(--surface); overflow-wrap: anywhere; }
+  section + section, .reference > :global(#changes), :global(#changes) + section {
     margin-top: 48px;
   }
   section > p {

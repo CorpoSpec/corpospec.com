@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/training-completion.schema.json
+id: people/training-completions/admission-rehearsal-lead
+person: people/team/lina-vale
+module: people/training/admission-rehearsal
+status: completed
+assigned_on: "2026-03-02"
+due_date: "2026-03-31"
+completed_on: "2026-03-19"
+expires_on: "2026-09-19"
+certificate_ref: evidence/training/admission-rehearsal-2026/line-4
+pii_class: personal

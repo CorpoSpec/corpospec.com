@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/incident.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/incident.schema.json
 id: operations/incidents/2026-04-015-api-degradation
 entity: entity/acme-corp
 title: Workflow run creation slowed for high-volume tenants
@@ -24,32 +24,32 @@ root_cause: >-
 contributing_factors:
   - The load test used small tenant histories and missed the additional sort cost.
 timeline:
-  - at: "2026-04-15"
+  - at: "2026-04-15T09:20:00Z"
     actor: people/team/raj-patel
     note: >-
-      09:20 UTC. Declared a partial degradation after the latency alert and confirmed timeouts
+      Declared a partial degradation after the latency alert and confirmed timeouts
       on large accounts.
-  - at: "2026-04-15"
+  - at: "2026-04-15T09:31:00Z"
     actor: people/team/erin-foster
     note: >-
-      09:31 UTC. Posted the affected route on the status page and contacted the enterprise
+      Posted the affected route on the status page and contacted the enterprise
       accounts.
-  - at: "2026-04-15"
+  - at: "2026-04-15T09:40:00Z"
     actor: people/team/sarah-kim
     note: >-
-      09:40 UTC. Authorized emergency change CR-2026-04-001 for the tenant and creation time
+      Authorized emergency change CR-2026-04-001 for the tenant and creation time
       index.
-  - at: "2026-04-15"
+  - at: "2026-04-15T09:45:00Z"
     actor: people/team/raj-patel
-    note: 09:45 UTC. Completed the index build with the service online.
-  - at: "2026-04-15"
+    note: Completed the index build with the service online.
+  - at: "2026-04-15T09:55:00Z"
     actor: people/team/raj-patel
     note: >-
-      09:55 UTC. Verified two consecutive five-minute windows below the 350 ms recovery
+      Verified two consecutive five-minute windows below the 350 ms recovery
       target.
-  - at: "2026-04-15"
+  - at: "2026-04-15T10:00:00Z"
     actor: people/team/erin-foster
-    note: 10:00 UTC. Posted the recovery notice and confirmed that customers could start new runs.
+    note: Posted the recovery notice and confirmed that customers could start new runs.
 corrective_actions:
   - description: Add a representative high-volume tenant to the run creation regression test.
     owner: people/team/raj-patel
@@ -63,6 +63,9 @@ corrective_actions:
     due_date: "2026-05-05"
     completed: true
     completed_on: "2026-05-04"
+    # Action A3
+    tracker_ref: knowledge/meetings/2026-04-29-run-creation.yaml
+postmortem_ref: governance/decisions/0032-run-latency-check.md
 sla_credit_triggered: true
 sla_credit_pct: 10
 status_page_updated: true

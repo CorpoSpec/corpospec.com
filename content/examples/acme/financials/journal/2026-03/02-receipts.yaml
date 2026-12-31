@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/journal.schema.json
+id: financials/journal/2026-03/02-receipts
+entity: entity/acme-corp
+posted_at: "2026-04-01"
+effective_date: "2026-03-31"
+period: financials/accounting-periods/2026-03
+currency: USD
+source: bank_import
+description: Reconcile March customer receipts to earned fees and advances.
+lines:
+  - account: financials/chart-of-accounts
+    account_code: "1000"
+    debit: 675000
+    description: March collections after conversion to USD.
+  - account: financials/chart-of-accounts
+    account_code: "4000"
+    credit: 471700
+    dimension: {product: product/overview}
+    description: March service outside the Berlin pilot.
+  - account: financials/chart-of-accounts
+    account_code: "2100"
+    credit: 200000
+    description: Net advance payments for future service.
+  - account: financials/chart-of-accounts
+    account_code: "2100"
+    credit: 3300
+    dimension: {segment: financials/segments/berlin-pilot, product: product/overview}
+    description: March pilot fees pending recognition.
+posted_by: people/team/lisa-park
+approved_by: people/team/alex-chen
+status: posted
+content_hash: sha256:c1c5eeec21348e07ac6b4db9bc737c4b6fd232ffcce6bdd8a46b93ab378e68d2

@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/product-lifecycle.schema.json
+id: product/lifecycle/wr80
+product: product/wr80-ring
+mode: perpetual
+milestones:
+  - name: Release revision A
+    date: "2026-01-01"
+  - name: Review buffer stock
+    date: "2026-05-31"
+    description: All 120 rings from opening stock shipped. Check the next repair schedule before replenishing.
+wind_down_checklist:
+  - Confirm the last replacement order with the repair depot.
+  - Mark the drawing as withdrawn and segregate unused stock.

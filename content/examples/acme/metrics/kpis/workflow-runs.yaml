@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/kpi-definition.schema.json
+id: metrics/kpis/workflow-runs
+entity: entity/acme-corp
+key: successful_runs_per_workspace
+name: Berlin pilot workspace adoption
+domain: product
+status: active
+description: >-
+  Review each pilot customer's Acme Platform workflow history with the
+  success team. Each customer has one workspace. Reach out when fewer than
+  five successful runs appear in a full service month.
+formula: Count distinct successful run IDs by customer and UTC completion month.
+unit: count
+polarity: higher_is_better
+cadence: monthly
+target_value: 20
+thresholds:
+  green_threshold: 20
+  red_threshold: 5
+data_source: dashboards/workflow-api/berlin-pilot
+owner: people/team/quinn-murphy
+effective_from: "2026-03-01"

@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/regulatory-filing.schema.json
+id: legal/regulatory-filings/berlin-registration
+# The filing calendar and supporting references are synthetic.
+entity: entity/acme-eu-gmbh
+jurisdiction: DE
+registry: de_handelsregister
+kind: incorporation
+owner: people/team/alex-chen
+filed_on: "2025-08-21"
+statutory_deadline: "2025-09-30"
+effective_on: "2025-09-18"
+status: approved
+accession_number: HRB ACME-EXAMPLE
+artefact_ref: evidence/registrations/berlin-application.pdf
+acknowledgement_ref: evidence/registrations/berlin-entry.pdf
+retention_until: "2035-09-30"

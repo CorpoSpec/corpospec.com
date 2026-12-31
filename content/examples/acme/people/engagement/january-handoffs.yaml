@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/engagement-survey.schema.json
+id: people/engagement/january-handoffs
+entity: entity/acme-corp
+name: January recommendation survey after the handoff pilot
+kind: enps
+open_at: "2026-01-26"
+close_at: "2026-01-30"
+population_size: 38
+response_count: 30
+anonymity_floor: 5
+# Eighteen promoters, six passive respondents and six detractors.
+# Each rollup uses the population standard deviation on a scale from 0 to 10.
+enps: 40
+cohort_results:
+  - cohort: Engineering
+    size: 24
+    response_count: 20
+    enps: 50
+    question_rollups:
+      - key: enps
+        text: How likely are you to recommend working here?
+        n: 20
+        mean: 9
+        median: 10
+        stddev: 1.483
+  - cohort: Commercial and administration
+    size: 14
+    response_count: 10
+    enps: 20
+    question_rollups:
+      - key: enps
+        text: How likely are you to recommend working here?
+        n: 10
+        mean: 8.4
+        median: 9
+        stddev: 1.744
+status: analysed
+retention_until: "2028-01-30"

@@ -1,5 +1,8 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/legal-action-item.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/legal-action-item.schema.json
 id: legal/action-items/de-gmbh-anmeldung
+entity: entity/acme-eu-gmbh
+owner: people/team/alex-chen
+filing: legal/regulatory-filings/berlin-registration
 item: "File Acme Corp GmbH Anmeldung at Amtsgericht Charlottenburg"
 status: done
 priority: high
@@ -10,7 +13,6 @@ note: >
   team confirmed registration before its first employee started in October.
 custom:
   jurisdiction: "DE"
-  entity: entity/acme-eu-gmbh
   dependencies:
     - "Acme Corp, Inc. signed the articles on 15 August 2025."
     - "The parent paid in EUR 12,500 of the EUR 25,000 share capital on 18 August 2025."

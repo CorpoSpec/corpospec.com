@@ -1,0 +1,107 @@
+{
+  "$defs": {
+    "IsoDate": {
+      "description": "ISO 8601 date (YYYY-MM-DD).",
+      "format": "date",
+      "type": "string"
+    },
+    "PathRef": {
+      "description": "Path-based cross-reference relative to .corpospec/ root.\nPattern: `^[a-z0-9_-]+(/[a-z0-9_.-]+)+$`",
+      "pattern": "^[a-z0-9_-]+(/[a-z0-9_.-]+)+$",
+      "type": "string"
+    },
+    "ReviewCadence": {
+      "description": "Cycle cadence.",
+      "enum": [
+        "annual",
+        "semester",
+        "quarterly",
+        "continuous",
+        "ad_hoc"
+      ],
+      "type": "string"
+    },
+    "ReviewCycleStatus": {
+      "description": "Cycle lifecycle.",
+      "enum": [
+        "planned",
+        "open",
+        "calibration_in_progress",
+        "closed",
+        "cancelled"
+      ],
+      "type": "string"
+    }
+  },
+  "$id": "https://corpospec.com/schemas/v0.20.0/performance-review-cycle.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Review cycle (per-entity, per-period).",
+  "properties": {
+    "cadence": {
+      "$ref": "#/$defs/ReviewCadence"
+    },
+    "calibration_deadline": {
+      "$ref": "#/$defs/IsoDate"
+    },
+    "comp_pool_ref": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PathRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "PathRef to the comp-pool decision the calibration feeds.",
+      "x-corpospec-ref": [
+        "compensation-history"
+      ]
+    },
+    "entity": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "entity"
+      ]
+    },
+    "id": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "self"
+      ]
+    },
+    "manager_review_deadline": {
+      "$ref": "#/$defs/IsoDate"
+    },
+    "name": {
+      "type": "string"
+    },
+    "period_end": {
+      "$ref": "#/$defs/IsoDate"
+    },
+    "period_start": {
+      "$ref": "#/$defs/IsoDate"
+    },
+    "self_review_deadline": {
+      "$ref": "#/$defs/IsoDate"
+    },
+    "status": {
+      "$ref": "#/$defs/ReviewCycleStatus"
+    }
+  },
+  "required": [
+    "id",
+    "entity",
+    "name",
+    "cadence",
+    "period_start",
+    "period_end",
+    "self_review_deadline",
+    "manager_review_deadline",
+    "calibration_deadline",
+    "status"
+  ],
+  "title": "ReviewCycle",
+  "type": "object",
+  "x-corpospec-pillar": "people"
+}
