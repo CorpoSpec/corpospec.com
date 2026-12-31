@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/stock-movement.schema.json
+id: operations/stock-movements/work
+entity: entity/company
+date: "2026-05-07"
+sequence: 1
+kind: consume
+item: product/revisions/blank
+lot: SB-5A
+quantity: { units: 400, scale: 0, unit: piece }
+from: operations/locations/shop
+execution: operations/executions/ff-0507

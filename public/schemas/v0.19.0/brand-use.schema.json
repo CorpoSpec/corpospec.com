@@ -1,0 +1,167 @@
+{
+  "$defs": {
+    "IsoCountry": {
+      "description": "ISO 3166-1 alpha-2 country code.",
+      "pattern": "^[A-Z]{2}$",
+      "type": "string"
+    },
+    "IsoDate": {
+      "description": "ISO 8601 date (YYYY-MM-DD).",
+      "format": "date",
+      "type": "string"
+    },
+    "PathRef": {
+      "description": "Path-based cross-reference relative to .corpospec/ root.\nPattern: `^[a-z0-9_-]+(/[a-z0-9_.-]+)+$`",
+      "pattern": "^[a-z0-9_-]+(/[a-z0-9_.-]+)+$",
+      "type": "string"
+    }
+  },
+  "$id": "https://corpospec.com/schemas/v0.19.0/brand-use.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Permission for one entity to use one asset revision on a named medium.\nAn internal asset can be approved without a registered trademark or licence.",
+  "properties": {
+    "approved_by": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "person",
+        "role",
+        "entity"
+      ]
+    },
+    "approved_on": {
+      "$ref": "#/$defs/IsoDate"
+    },
+    "asset": {
+      "type": "string"
+    },
+    "brand": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PathRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-corpospec-ref": [
+        "brand-portfolio",
+        "brand-foundation"
+      ]
+    },
+    "campaign": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PathRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-corpospec-ref": [
+        "campaign"
+      ]
+    },
+    "catalog": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PathRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "When set, asset must be a unique slug in this catalogue.",
+      "x-corpospec-ref": [
+        "brand-asset-catalog"
+      ]
+    },
+    "entity": {
+      "$ref": "#/$defs/PathRef",
+      "description": "Entity authorised to use this asset.",
+      "x-corpospec-ref": [
+        "entity"
+      ]
+    },
+    "evidence": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "artefact"
+      ]
+    },
+    "id": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "self"
+      ]
+    },
+    "medium": {
+      "type": "string"
+    },
+    "purpose": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "string"
+    },
+    "rights_record": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PathRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-corpospec-ref": [
+        "contract",
+        "intellectual-property"
+      ]
+    },
+    "territories": {
+      "description": "Empty means no geographic restriction recorded for this use.",
+      "items": {
+        "$ref": "#/$defs/IsoCountry"
+      },
+      "type": "array"
+    },
+    "valid_from": {
+      "$ref": "#/$defs/IsoDate"
+    },
+    "valid_until": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "withdrawn_on": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "entity",
+    "asset",
+    "revision",
+    "medium",
+    "purpose",
+    "approved_by",
+    "evidence",
+    "approved_on",
+    "valid_from"
+  ],
+  "title": "BrandUse",
+  "type": "object",
+  "x-corpospec-pillar": "brand"
+}

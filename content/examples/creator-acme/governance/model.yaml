@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/company-model.schema.json
+id: governance/model
+as_of: "2026-11-01"
+pillars:
+  - pillar: entity
+    mode: maintained
+    owner: people/roles/creator-founder
+    rationale: Identify the company receiving sponsorship and course revenue.
+    requirements:
+      - { schema: entity, minimum: 1, fields: [legal_name, functional_currency] }
+  - pillar: financials
+    mode: maintained
+    owner: people/roles/operations-lead
+    rationale: Trace the sponsor invoice and the matching bank entry.
+    requirements:
+      - { schema: invoice-issued, minimum: 1, fields: [customer, currency, invoice_number] }
+      - { schema: bank-transaction, minimum: 1, fields: [counterparty, amount, reconciled_to] }
+  - pillar: people
+    mode: maintained
+    owner: people/roles/creator-founder
+    rationale: Make editorial, production, community and finance responsibilities visible.
+    requirements:
+      - { schema: role, minimum: 4, fields: [title, responsibilities] }
+      - { schema: person, minimum: 4, fields: [role] }
+  - pillar: product
+    mode: maintained
+    owner: people/roles/creator-founder
+    rationale: Explain the offer to early-stage operators and its distribution channels.
+    requirements:
+      - { schema: product, minimum: 1, fields: [name, description, distribution] }
+  - pillar: market
+    mode: maintained
+    owner: people/roles/operations-lead
+    rationale: Connect the target audience to a paying sponsor account.
+    requirements:
+      - { schema: icp, minimum: 1 }
+      - { schema: customer, minimum: 1, fields: [display_name, account_owner] }
+  - pillar: operations
+    mode: planned
+    rationale: Document the production handoff from editorial review to publication.
+  - pillar: metrics
+    mode: maintained
+    owner: people/roles/community-lead
+    rationale: Record the subscriber observation and its supporting source.
+    requirements:
+      - { schema: metric, minimum: 2, fields: [name] }
+      - { schema: metric-observation, minimum: 1, fields: [metric, value.units, evidence] }
+  - pillar: governance
+    mode: maintained
+    owner: people/roles/creator-founder
+    rationale: Keep editorial decisions and quarterly objectives available for review.
+    requirements:
+      - { schema: bdr, minimum: 1, fields: [date, status] }
+      - { schema: okr, minimum: 1, fields: [objectives.title] }
+  - pillar: knowledge
+    mode: planned
+    rationale: Preserve episode research and reusable production notes.
+  - pillar: legal
+    mode: maintained
+    owner: people/roles/operations-lead
+    rationale: Review the PipelineCo agreement alongside the disclosure policy.
+    requirements:
+      - { schema: contract, minimum: 1, fields: [counterparty, effective_date] }
+      - { schema: policy, minimum: 1, fields: [name, owner] }
+  - pillar: sustainability
+    mode: planned
+    rationale: Define how to measure the resources used to produce video and course materials.
+  - pillar: integrations
+    mode: maintained
+    owner: people/roles/operations-lead
+    rationale: Trace the imported channel figures to a specific run and dataset.
+    requirements:
+      - { schema: integration-binding, minimum: 1, fields: [dataset, key_fields] }
+      - { schema: integration-run, minimum: 1, fields: [binding, run_key, outcome, records] }
+  - pillar: brand
+    mode: maintained
+    owner: people/roles/creator-founder
+    rationale: Check permission to use the brand in the course newsletter.
+    requirements:
+      - { schema: brand-use, minimum: 1, fields: [medium, approved_by, valid_from] }
+  - pillar: privacy
+    mode: planned
+    rationale: Review retention of subscriber and course enrolment records.
+  - pillar: creator
+    mode: maintained
+    owner: people/roles/creator-founder
+    rationale: Follow sponsored videos and the course newsletter from publication to delivery and revenue.
+    requirements:
+      - { schema: channel, minimum: 1 }
+      - { schema: video, minimum: 1, fields: [channel] }
+      - { schema: sponsorship, minimum: 2, fields: [associated_videos, associated_revenue_stream, deal_value.currency] }
+      - { schema: publication-outlet, minimum: 1, fields: [name, medium] }
+      - { schema: publication, minimum: 1, fields: [outlet, work, measurements.value.units, revenue_stream] }
+      - { schema: revenue-stream, minimum: 1, fields: [kind, currency] }

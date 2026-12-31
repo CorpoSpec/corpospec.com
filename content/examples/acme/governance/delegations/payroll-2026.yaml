@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/delegation.schema.json
+id: governance/delegations/payroll-2026
+entity: entity/acme-corp
+grantor: people/team/alex-chen
+delegate: people/team/lisa-park
+action: payroll
+limit: { minor: 95000000, currency: USD, scale: 2 }
+effective_from: "2026-01-01"
+effective_through: "2026-12-31"

@@ -1,12 +1,12 @@
 {
   "format_version": 1,
   "repository": "https://github.com/CorpoSpec/corpospec",
-  "revision": "8c39a8d6fe873aee905bffb468f9eebbab523925",
+  "revision": "8f6b05dc5ebad98ac35a9c769ca67dd84cbbc9ab",
   "sources": {
     "examples/flows/close/financing.json": "f3de51aa56f033ab5edd7684155596dc83bff276dcc77c0e510a655346009f30",
     "examples/flows/close/expansion.json": "8ee2bb8144bff8c41800212c403f3e74c7abbac15ca038c0b595212f1e26d149",
     "examples/flows/close/consolidation.json": "c3d94b8626decdc0a8515aa8ae7dab0b301262da86a1402870c12c81045718be",
-    "examples/acme/financials/actuals/2026-03.yaml": "3af7e17a9a9c172331776c64ebc51675c19e8a9ad3a64fbde86bb3543807a6cd"
+    "examples/acme/financials/actuals/2026-03.yaml": "dc776726e8a53aa77aa81dcdb835b24561d84872481f3de472ee6b412f2c5b38"
   },
   "units": {
     "financing": "USD cents, whole shares, ownership in basis points",

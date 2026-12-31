@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/privacy-classification.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/privacy-classification.schema.json
 id: legal/privacy-classification
 as_of: "2026-04-15"
 coppa: false

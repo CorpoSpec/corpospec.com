@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/trade-order.schema.json
+id: market/orders/blanks
+entity: entity/company
+side: buy
+party: vendors/sable-billet
+ordered_on: "2026-04-24"
+due_on: "2026-05-01"
+status: fulfilled
+lines:
+  - line: blanks
+    offer: market/offers/blank
+    quantity: { units: 400, scale: 0, unit: piece }
+    net: { minor: 660000, scale: 2, currency: USD }
+net: { minor: 660000, scale: 2, currency: USD }
+invoice: financials/subledger/invoices-received/sb-0501

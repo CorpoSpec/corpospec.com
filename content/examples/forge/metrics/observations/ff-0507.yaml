@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/metric-observation.schema.json
+id: metrics/observations/ff-0507
+entity: entity/company
+metric: metrics/definitions/first-pass-yield
+start: "2026-05-04"
+end: "2026-05-10"
+recorded_on: "2026-05-11"
+value: { units: 965, scale: 1, unit: percentage }
+calculation: first_pass_yield
+dimensions:
+  - { name: lot, value: FF-0507 }
+evidence:
+  - operations/executions/ff-0507

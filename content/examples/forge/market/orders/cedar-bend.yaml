@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/trade-order.schema.json
+id: market/orders/cedar-bend
+entity: entity/company
+side: sell
+party: commercial/customers/cedar-bend
+ordered_on: "2026-04-23"
+due_on: "2026-05-21"
+status: fulfilled
+lines:
+  - line: sleeves
+    offer: market/offers/m42
+    quantity: { units: 360, scale: 0, unit: piece }
+    net: { minor: 2448000, scale: 2, currency: USD }
+  - line: rings
+    offer: market/offers/wr80
+    quantity: { units: 120, scale: 0, unit: piece }
+    net: { minor: 504000, scale: 2, currency: USD }
+net: { minor: 2952000, scale: 2, currency: USD }
+invoice: financials/subledger/invoices-issued/ff-0521

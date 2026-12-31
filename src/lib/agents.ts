@@ -76,6 +76,7 @@ export function agentCatalog() {
       agents: absolute("/agents/"),
       review_skill: absolute("/skills/corpospec-review/SKILL.md"),
       quickstart: absolute("/guide/"),
+      pillars: absolute("/guide/pillars/"),
       specification: absolute("/spec/"),
       flows: absolute("/guide/flows/"),
       lifecycle: absolute("/guide/lifecycle/"),

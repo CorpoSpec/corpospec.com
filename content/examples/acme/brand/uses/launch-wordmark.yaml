@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/brand-use.schema.json
+id: brand/uses/launch-wordmark
+entity: entity/acme-corp
+brand: brand/foundation
+catalog: brand/asset-catalog
+asset: wordmark
+revision: "2026-04"
+medium: email
+purpose: US launch messages for the second-quarter campaign
+territories: [US]
+campaign: market/campaigns/product-launch-q2
+approved_by: people/team/alex-chen
+evidence: brand/logos/acme-wordmark.svg
+approved_on: "2026-04-10"
+valid_from: "2026-04-14"
+valid_until: "2026-07-14"

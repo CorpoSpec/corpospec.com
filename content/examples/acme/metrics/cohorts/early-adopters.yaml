@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/cohort.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/cohort.schema.json
 id: metrics/cohorts/early-adopters
 name: Early Adopters — Beta Launch
 period: '2025-09-15'

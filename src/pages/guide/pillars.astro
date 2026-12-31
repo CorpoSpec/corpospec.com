@@ -1,0 +1,400 @@
+---
+import DocsLayout from "../../layouts/DocsLayout.astro";
+import DocsCode from "../../layouts/DocsCode.astro";
+import Icon from "../../components/Icon.astro";
+import { examples } from "../../lib/example.ts";
+import { pillarMeta } from "../../lib/schemas.ts";
+import { comparisons } from "../../lib/pillar-plans.ts";
+import { pillarSamples } from "../../lib/pillar-samples.ts";
+
+const sections = [
+  { id: "trace", label: "Trace one order" },
+  { id: "scope", label: "Choose a scope" },
+  { id: "check", label: "Run the review" },
+  { id: "gap", label: "Change a requirement" },
+  { id: "compare", label: "Compare companies" },
+  { id: "directory", label: "All 15 pillars" },
+  { id: "adapt", label: "Start with a service" },
+];
+
+const directory = pillarSamples.map(([id, companyId, key, question]) => {
+  const company = examples.find(({ id }) => id === companyId);
+  const file = company?.byPath.get(key);
+  if (!company || !file?.schema) throw new Error(`Missing pillar example ${companyId}/${key}`);
+  return {
+    pillar: pillarMeta(id),
+    company: company.label,
+    question,
+    href: file.href + "#files",
+    slug: file.schema.slug,
+    schema: `/schemas/${file.schema.version}/${file.schema.slug}/`,
+  };
+});
+---
+
+<DocsLayout
+  title="Which company records do you need?"
+  description="Follow a parts order from price to shipment. Choose what your company will maintain, then check the records against its own requirements across 15 pillars."
+  active="guide"
+  guidePage="pillars"
+  sections={sections}
+>
+  <section id="trace">
+    <h2>Follow 360 sleeves to the customer</h2>
+    <p>
+      Did <a href="/example/forge/">Fallow Forge</a> ship the revision Cedar Bend ordered?
+      Start with the <a href="/example/forge/market/orders/cedar-bend/#files">order</a>.
+      Its first line points to a <a href="/example/forge/market/offers/m42/#files">$68 offer</a>
+      for <a href="/example/forge/product/revisions/m42/#files">revision A of the M42 sleeve</a>.
+      The 360 sleeves account for $24,480 of the $29,520 order. Rings make up the balance.
+    </p>
+    <ol class="trace" aria-label="Lot FF-0507">
+      <li>
+        <a href="/example/forge/operations/executions/ff-0507/#files">Production</a>
+        <strong>400</strong>started
+      </li>
+      <li>
+        <a href="/example/forge/metrics/observations/ff-0507/#files">First pass</a>
+        <strong>386</strong>passed
+      </li>
+      <li>
+        <a href="/example/forge/operations/stock-movements/release/#files">Release</a>
+        <strong>396</strong>accepted
+      </li>
+      <li>
+        <a href="/example/forge/operations/stock-movements/sleeves/#files">Shipment</a>
+        <strong>360</strong>shipped
+      </li>
+    </ol>
+    <p>
+      Lot <code>FF-0507</code> had a <strong>96.5% first-pass yield</strong>.
+      Ten more sleeves passed after rework and four failed. The shipment identifies the lot and links to the
+      <a href="/example/forge/operations/executions/sleeves/#files">delivery record</a>.
+      Follow its <code>order</code> and <code>line</code> back to Cedar Bend, then check the
+      <a href="/example/forge/financials/subledger/invoices-issued/ff-0521/#files">invoice</a>.
+    </p>
+    <p>
+      Each pillar groups records about one part of the business. Product defines the item,
+      Market captures the commitment and Operations records delivery. The
+      <a href="/spec/#pathref">references between records</a> let you check the answer across all three.
+    </p>
+  </section>
+
+  <section id="scope">
+    <h2>Choose what the company will maintain</h2>
+    <p>
+      The <a href="/example/forge/#files">manifest</a> lists the pillars in use.
+      The optional <a href="/example/forge/governance/model/#files">company model</a> adds
+      a review date, the reasons for the scope and the records each owner expects.
+      On June 1, 2026 the plant maintained 11 pillars, planned three and marked Creator
+      as inapplicable. An omitted pillar remains unassessed.
+    </p>
+    <dl class="modes">
+      <div><dt><code>maintained</code></dt><dd>Declare the pillar in the manifest. Name an owner and at least one record requirement.</dd></div>
+      <div><dt><code>outsourced</code></dt><dd>Identify an internal owner and the provider or agreement. Declare the pillar in the manifest if it has local requirements. <a href="/example/roastery/governance/model/#files">Harbor Roast</a> uses Jetty Route for deliveries and keeps its own handoff procedures.</dd></div>
+      <div><dt><code>planned</code></dt><dd>Explain the outstanding work. The plant plans to review privacy, brand permissions and integrations.</dd></div>
+      <div><dt><code>not_applicable</code></dt><dd>Explain why the pillar is outside the business. The review flags a conflict if you declare the pillar in the manifest or already have records for it.</dd></div>
+    </dl>
+    <DocsCode
+      lang="yaml"
+      label="Operations entry in governance/model.yaml"
+      href="/example/forge/governance/model/#files"
+      code={`- pillar: operations
+  mode: maintained
+  owner: people/roles/cell-lead
+  rationale: Trace receipt, manufacture and both deliveries through the stock ledger.
+  requirements:
+    - schema: execution
+      minimum: 4
+      fields: [operator, accepted.units, evidence]
+    - schema: stock-movement
+      minimum: 7
+      fields: [lot, quantity.units]`}
+    />
+    <p>
+      Each of the four execution records needs all three fields. A zero quantity counts as a value.
+      For a path through an array, such as <code>lines.net.currency</code> on an order,
+      check every line. Use the <a href="/schemas/v0.19.0/company-model/">company model schema</a>
+      to write the other entries.
+    </p>
+    <p>
+      For a group, set <code>entity</code> on a requirement to count only that entity’s records.
+      <a href="/example/acme/governance/model/#files">ACME’s model</a> asks for two entity profiles
+      but specifically requires the ownership link for <code>entity/acme-eu-gmbh</code>.
+      A record about a different subsidiary cannot fill that gap.
+      The <code>as_of</code> date tells you when the company chose this scope.
+      To reproduce an earlier state, check out that revision first.
+    </p>
+  </section>
+
+  <section id="check">
+    <h2>Run the review</h2>
+    <p>
+      With Git, Rust and a Unix shell, start in a new directory. Build the CLI from the
+      <a href="https://github.com/CorpoSpec/corpospec/tree/v0.19.0">v0.19.0 release</a>
+      and use the fictional companies in the same checkout.
+    </p>
+    <DocsCode
+      lang="bash"
+      label="Build the matching CLI"
+      code={`git clone --branch v0.19.0 --depth 1 https://github.com/CorpoSpec/corpospec.git
+cd corpospec
+cargo build --locked -p corpospec-cli --target-dir target
+export PATH="$PWD/target/debug:$PATH"`}
+    />
+    <DocsCode
+      lang="bash"
+      label="Review Fallow Forge locally"
+      code={`corpospec report pillars . --corpospec-dir examples/forge --check --html review.html
+corpospec report pillars . --corpospec-dir examples/forge --format json`}
+    />
+    <p>
+      Open <code>review.html</code>. Choose a fresh filename each time.
+      <strong>All 19 requirements pass.</strong> Under Operations, nine of the 18 available
+      record types are in use. The bar shows how many types the company uses.
+      The two checks below it show whether the company met its commitments.
+      Planned pillars can remain open while the checks pass.
+    </p>
+    <p>
+      The JSON result sets <code>requirements_met</code> to <code>true</code>.
+      Inspect <code>pillars.operations.checks</code> for each minimum and the number
+      of qualifying records. Local files outside the registry appear in <code>local_records</code>.
+      They cannot satisfy a typed requirement. A passing review still depends on the accuracy
+      of the supplied records and the scope chosen by the company.
+    </p>
+  </section>
+
+  <section id="gap">
+    <h2>Ask for one more execution</h2>
+    <p>
+      The plant has four qualifying records. Raise the minimum to five and leave the
+      actual production and deliveries unchanged.
+    </p>
+    <div class="try js-only">
+      <label for="minimum">Required executions</label>
+      <select id="minimum">
+        <option value="4">4 · Original</option>
+        <option value="5">5 · Revised</option>
+      </select>
+      <output for="minimum" id="verdict" aria-live="polite">19 of 19 requirements met</output>
+    </div>
+    <DocsCode
+      lang="bash"
+      label="Test a stricter model in a temporary copy"
+      code={`review=$(mktemp -d)
+cp -R examples/forge "$review/forge"
+sed 's/schema: execution, minimum: 4/schema: execution, minimum: 5/' \\
+  examples/forge/governance/model.yaml > "$review/forge/governance/model.yaml"
+corpospec report pillars "$review" --corpospec-dir forge --check`}
+    />
+    <p>
+      The CLI reports <code>HOLD</code> for <code>execution</code> and exits with code 1.
+      The records still validate. Review the new requirement with the cell lead before
+      deciding whether an execution is missing or the minimum needs revision.
+    </p>
+  </section>
+
+  <section id="compare">
+    <h2>Compare the same pillar across eight companies</h2>
+    <p>
+      A carrier handles deliveries for the roastery. The factory tracks its own lots.
+      Compare what each company keeps, what it delegates and what it plans to add.
+      Select a company name to inspect its full model.
+    </p>
+    <div class="try js-only">
+      <label for="compare-pillar">Pillar</label>
+      <select id="compare-pillar">
+        {comparisons.map(({ id, label }) => <option value={id} selected={id === "operations"}>{label}</option>)}
+      </select>
+    </div>
+    <div aria-live="polite">
+      {comparisons.map(({ id, label, companies }) => (
+        <div data-comparison={id} hidden={id !== "operations"}>
+          <h3>{label}</h3>
+          <ul class="directory">
+            {companies.map(({ company, href, mode, label: status, records, rationale, requirements }) => (
+              <li>
+                <div>
+                  <a href={href}>{company}</a>
+                  <div class="mode" data-mode={mode}>{status}</div>
+                </div>
+                <div>
+                  {rationale}
+                  <div class="meta">
+                    {records} {records === 1 ? "record" : "records"} · {requirements} {requirements === 1 ? "requirement" : "requirements"}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+    <p>
+      The counts exclude the manifest, scope file and company-specific extensions.
+      A large collection can still miss a required record. Use <code>report pillars --check</code>
+      on the checkout to verify each requirement.
+    </p>
+  </section>
+
+  <section id="directory">
+    <h2>Find a record in each pillar</h2>
+    <p>
+      Pick a question to open the company record. The schema link shows its required
+      fields and the other records it can reference.
+    </p>
+    <ul class="directory">
+      {directory.map(({ pillar, company, href, question, slug, schema }) => (
+        <li>
+          <span class="pillar" style={`--tint: ${pillar.color}`}>
+            <Icon name={pillar.id} size={18} />{pillar.label}
+          </span>
+          <div>
+            <a href={href}>{question}</a>
+            <div class="meta">{company}<a href={schema}>{slug}</a></div>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <p>
+      Try a second link from any record. ACME’s payroll approval names its
+      <a href="/example/acme/governance/delegations/payroll-2026/#files">delegation</a>
+      and <a href="/example/acme/people/payroll/batches/2026-03/#files">payroll batch</a>.
+      Fieldwork Trust’s $6,000 survey payment points to its
+      <a href="/example/fieldwork/financials/cash-accounts/restoration/#files">cash account</a>,
+      <a href="/example/fieldwork/financials/subledger/bank-transactions/baseline-survey/#files">bank transaction</a>
+      and spending obligation. Creator ACME’s import identifies its
+      <a href="/example/creator-acme/integrations/bindings/subscribers/#files">source binding</a>.
+    </p>
+  </section>
+
+  <section id="adapt">
+    <h2>Start with a service</h2>
+    <p>
+      <a href="/example/swim/">Tidepool Swim</a> sells a
+      <a href="/example/swim/product/revisions/junior/#files">six-lesson course</a>
+      by the place. Follow the <a href="/example/swim/market/orders/club/#files">€600 club order</a>
+      to the <a href="/example/swim/operations/executions/club/#files">delivery of five places</a>
+      at the <a href="/example/swim/operations/locations/pool/#files">pool</a>.
+      The school can use the same order and execution types without tracking a stock lot.
+    </p>
+    <DocsCode
+      lang="bash"
+      label="Set the model aside in a temporary copy"
+      code={`review=$(mktemp -d)
+cp -R examples/swim "$review/swim"
+mv "$review/swim/governance/model.yaml" "$review/school-model.yaml"
+corpospec report pillars "$review" --corpospec-dir swim --format json`}
+    />
+    <p>
+      The copy now has a manifest and no <code>governance/model.yaml</code>.
+      The report lists the records, sets <code>model_present</code> to <code>false</code>
+      and leaves <code>requirements_met</code> at <code>null</code>. Adding <code>--check</code> makes
+      the missing model an error. Start with a question your team needs to answer,
+      name the responsible person or role and choose the smallest set of records that supports the answer.
+    </p>
+  </section>
+</DocsLayout>
+
+<script>
+  const selector = document.querySelector<HTMLSelectElement>("#compare-pillar");
+  if (selector) {
+    const update = () => {
+      document.querySelectorAll<HTMLElement>("[data-comparison]").forEach((panel) => {
+        panel.hidden = panel.dataset.comparison !== selector.value;
+      });
+    };
+    selector.addEventListener("change", update);
+    update();
+  }
+  const minimum = document.querySelector<HTMLSelectElement>("#minimum");
+  const verdict = document.querySelector<HTMLOutputElement>("#verdict");
+  if (minimum && verdict) {
+    const compare = () => {
+      const revised = minimum.value === "5";
+      verdict.value = revised ? "18 of 19 met · 1 execution short" : "19 of 19 requirements met";
+      verdict.classList.toggle("short", revised);
+    };
+    minimum.addEventListener("change", compare);
+    compare();
+  }
+</script>
+
+<style>
+  .trace, .directory { list-style: none; margin: 22px 0; padding: 0; }
+  .trace {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    gap: 1px;
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .trace li {
+    padding: 18px 14px;
+    background: var(--surface);
+    color: var(--ink-soft);
+    font-size: 14px;
+    text-align: center;
+  }
+  .trace strong {
+    display: block;
+    font: 600 clamp(24px, 3vw, 30px)/1.3 var(--font-mono);
+    color: var(--ink);
+    margin-top: 10px;
+  }
+  .modes, .directory { border-block: 1px solid var(--rule); }
+  .modes > div, .directory li {
+    display: grid;
+    grid-template-columns: 10rem minmax(0, 1fr);
+    gap: 18px;
+    padding: 15px 0;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+  .modes > div + div, .directory li + li { border-top: 1px solid var(--rule-soft); }
+  dd { margin: 0; color: var(--ink-soft); }
+  .pillar { display: flex; align-items: center; align-self: start; gap: 9px; font-weight: 600; }
+  .pillar :global(svg) { color: var(--tint); }
+  .meta {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    margin-top: 5px;
+    gap: 4px 14px;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .meta a { font: 12px/1.6 var(--font-mono); color: var(--ink-soft); }
+  .mode { font-size: 13px; color: var(--ink-soft); margin-top: 4px; }
+  .mode[data-mode="maintained"] { color: var(--positive); }
+  .mode[data-mode="outsourced"] { font-weight: 600; }
+  .try {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    align-items: center;
+    margin: 20px 0;
+    padding: 16px 20px;
+    border-radius: var(--radius);
+    background: var(--paper-alt);
+    border: 1px solid var(--rule);
+    font-size: 15px;
+  }
+  select {
+    padding: 8px;
+    max-width: 100%;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--muted);
+    border-radius: 6px;
+    font: inherit;
+  }
+  output { color: var(--positive); font-weight: 600; }
+  output.short { color: var(--negative); }
+  @media (max-width: 650px) {
+    .trace { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .directory li, .modes > div { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  }
+</style>

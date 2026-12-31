@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/partnership-agreement.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/partnership-agreement.schema.json
 id: legal/partnerships/reed-quay
 entity: entity/company
 partner_name: Reed Quay Tools

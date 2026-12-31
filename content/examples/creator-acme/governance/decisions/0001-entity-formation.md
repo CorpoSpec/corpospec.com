@@ -1,5 +1,5 @@
 ---
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/bdr.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/bdr.schema.json
 id: governance/decisions/0001-entity-formation
 status: accepted
 date: "2025-04-01"

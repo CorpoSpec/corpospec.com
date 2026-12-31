@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/audit-evidence.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/audit-evidence.schema.json
 id: legal/security/audit-evidence/2026-privacy-inventory
 entity: entity/acme-corp
 audit_id: legal/security/audits/spring-2026

@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/brand-use.schema.json
+id: brand/uses/course-letter
+entity: entity/creator-acme
+asset: cohort-masthead
+revision: "2"
+medium: email
+purpose: Masthead for the cohort field notes
+approved_by: people/team/jamie-lee
+approved_on: "2026-05-18"
+valid_from: "2026-06-01"
+valid_until: "2026-12-31"
+evidence: evidence/approvals/field-notes-02

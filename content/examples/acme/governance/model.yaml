@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/company-model.schema.json
+id: governance/model
+as_of: "2026-09-30"
+pillars:
+  - pillar: entity
+    mode: maintained
+    owner: people/roles/ceo
+    rationale: Distinguish the parent and subsidiary and record their voting and economic rights.
+    requirements:
+      - { schema: entity, minimum: 2, fields: [legal_name, functional_currency, jurisdiction] }
+      - { schema: ownership-link, entity: entity/acme-eu-gmbh, minimum: 1, fields: [holder, economic_bps, voting_bps] }
+  - pillar: financials
+    mode: maintained
+    owner: people/roles/cfo
+    rationale: Compare revenue and cash across the three monthly reports and the planning models.
+    requirements:
+      - { schema: financial-model, minimum: 8, fields: [period.end, income_statement.revenue, balance_sheet.assets.cash_and_equivalents] }
+      - { schema: bank-account, minimum: 1, fields: [accounts.currency] }
+  - pillar: people
+    mode: maintained
+    owner: people/roles/vp-people
+    rationale: Connect work allocation, leave rules and the approved March payroll.
+    requirements:
+      - { schema: work-assignment, entity: entity/acme-corp, minimum: 1, fields: [person, role, allocation_bps] }
+      - { schema: leave-policy, minimum: 1, fields: [leave_type, paid_bps] }
+      - { schema: payroll-batch, minimum: 1, fields: [recipient_count, net.minor, approval] }
+  - pillar: product
+    mode: maintained
+    owner: people/roles/cto
+    rationale: Review the status of workflows, templates and the API before announcing availability.
+    requirements:
+      - { schema: product-feature, minimum: 3, fields: [name, status] }
+      - { schema: roadmap-initiative, minimum: 1, fields: [dri, milestones.status] }
+  - pillar: market
+    mode: maintained
+    owner: people/roles/vp-sales
+    rationale: Compare the launch campaign with the three target customer profiles.
+    requirements:
+      - { schema: campaign, minimum: 1, fields: [budget.currency, budget.total] }
+      - { schema: icp, minimum: 3 }
+  - pillar: operations
+    mode: maintained
+    owner: people/roles/vp-engineering
+    rationale: Identify the service behind the API and retain its release and recovery records.
+    requirements:
+      - { schema: service-catalog-entry, minimum: 1, fields: [name, owner] }
+      - { schema: release-record, minimum: 1, fields: [artefact_ref, changelog.summary] }
+      - { schema: runbook, minimum: 1, fields: [owner, last_drilled] }
+  - pillar: metrics
+    mode: maintained
+    owner: people/roles/data-analyst
+    rationale: Track three months of observations for six measures and retain the cohort definition.
+    requirements:
+      - { schema: metric-snapshot, minimum: 18, fields: [metric, date, value] }
+      - { schema: cohort, minimum: 1, fields: [retention.period_offset, retention.retention_rate] }
+  - pillar: governance
+    mode: maintained
+    owner: people/roles/ceo
+    rationale: Keep the payroll delegation and the independent spending decision together.
+    requirements:
+      - { schema: delegation, minimum: 1, fields: [delegate, grantor, action] }
+      - { schema: approval-decision, minimum: 1, fields: [subject, requested_by, decided_by] }
+      - { schema: bdr, minimum: 1, fields: [date, status] }
+  - pillar: knowledge
+    mode: maintained
+    owner: people/roles/customer-success-manager
+    rationale: Define annual recurring revenue and keep its supporting records available to reviewers.
+    requirements:
+      - { schema: knowledge-term, minimum: 1, fields: [term, definition, maintained_by, sources] }
+      - { schema: meeting-record, minimum: 1, fields: [title, held_on] }
+  - pillar: legal
+    mode: maintained
+    owner: people/roles/general-counsel
+    rationale: Review agreement terms and evidence for the compliance controls.
+    requirements:
+      - { schema: contract, minimum: 2, fields: [counterparty, effective_date] }
+      - { schema: compliance-obligation, minimum: 2, fields: [citation, cadence] }
+      - { schema: audit-evidence, minimum: 1, fields: [collected_on, artefact_ref] }
+  - pillar: sustainability
+    mode: planned
+    rationale: Set a reporting boundary for hosted services before estimating their footprint.
+  - pillar: integrations
+    mode: maintained
+    owner: people/roles/cto
+    rationale: Keep an owner and a freshness expectation for source data.
+    requirements:
+      - { schema: integration, minimum: 14, fields: [system, data_contract.owner, data_contract.freshness.max_staleness_minutes] }
+  - pillar: brand
+    mode: maintained
+    owner: people/roles/marketing-manager
+    rationale: Check the campaign wordmark against the asset catalog and the permitted use period.
+    requirements:
+      - { schema: brand-use, minimum: 1, fields: [campaign, approved_by, valid_until] }
+      - { schema: brand-asset-catalog, minimum: 1, fields: [assets.file_ref] }
+  - pillar: privacy
+    mode: planned
+    rationale: Move the processing policies into a dedicated register with separate retention schedules.
+  - pillar: creator
+    mode: not_applicable
+    rationale: The workflow platform sells software. Its launch campaign belongs in the market review.

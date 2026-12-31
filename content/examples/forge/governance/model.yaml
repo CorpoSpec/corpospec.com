@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/company-model.schema.json
+id: governance/model
+as_of: "2026-06-01"
+pillars:
+  - pillar: entity
+    mode: maintained
+    owner: people/roles/general-manager
+    rationale: Identify the contracting company and its reporting currency.
+    requirements:
+      - { schema: entity, minimum: 1, fields: [legal_name, functional_currency] }
+  - pillar: financials
+    mode: maintained
+    owner: people/roles/general-manager
+    rationale: Match the supplier and customer documents to bank transactions.
+    requirements:
+      - { schema: invoice-received, minimum: 1 }
+      - { schema: invoice-issued, minimum: 1 }
+      - { schema: bank-transaction, minimum: 1 }
+  - pillar: people
+    mode: maintained
+    owner: people/roles/general-manager
+    rationale: Identify the team and its responsibilities.
+    requirements:
+      - { schema: role, minimum: 4, fields: [title, responsibilities] }
+      - { schema: person, minimum: 4 }
+  - pillar: product
+    mode: maintained
+    owner: people/roles/cell-lead
+    rationale: Identify the purchased blank and both items sold.
+    requirements:
+      - { schema: item-revision, minimum: 3, fields: [sku, revision, unit] }
+  - pillar: market
+    mode: maintained
+    owner: people/roles/materials-planner
+    rationale: Retain the terms, quantities and prices on both orders.
+    requirements:
+      - { schema: trade-order, minimum: 2, fields: [party, invoice, lines.quantity.unit, lines.net.currency] }
+      - { schema: offer, minimum: 3 }
+  - pillar: operations
+    mode: maintained
+    owner: people/roles/cell-lead
+    rationale: Trace receipt, manufacture and both deliveries through the stock ledger.
+    requirements:
+      - { schema: execution, minimum: 4, fields: [operator, accepted.units, evidence] }
+      - { schema: stock-movement, minimum: 7, fields: [lot, quantity.units] }
+  - pillar: metrics
+    mode: maintained
+    owner: people/roles/quality-lead
+    rationale: Reproduce the measured yield for the released lot.
+    requirements:
+      - { schema: metric, minimum: 1 }
+      - { schema: metric-observation, minimum: 1, fields: [metric, value.units, evidence] }
+  - pillar: governance
+    mode: maintained
+    owner: people/roles/general-manager
+    rationale: Review quality objectives against the decision record each quarter.
+    requirements:
+      - { schema: okr, minimum: 1, fields: [objectives.title] }
+      - { schema: bdr, minimum: 1 }
+  - pillar: knowledge
+    mode: maintained
+    owner: people/roles/quality-lead
+    rationale: Preserve the release review and its decisions.
+    requirements:
+      - { schema: meeting-record, minimum: 1 }
+  - pillar: legal
+    mode: maintained
+    owner: people/roles/general-manager
+    rationale: Maintain supplier terms and the current supplier code.
+    requirements:
+      - { schema: policy-doc, minimum: 1 }
+  - pillar: sustainability
+    mode: maintained
+    owner: people/roles/materials-planner
+    rationale: Document emissions and the sourcing review.
+    requirements:
+      - { schema: emissions-inventory, minimum: 1 }
+      - { schema: supply-chain-due-diligence, minimum: 1 }
+  - pillar: integrations
+    mode: planned
+    rationale: Define the inspection log import before connecting the shop floor.
+  - pillar: brand
+    mode: planned
+    rationale: The shop has yet to catalogue its brand permissions.
+  - pillar: privacy
+    mode: planned
+    rationale: A review of personnel data handling is still outstanding.
+  - pillar: creator
+    mode: not_applicable
+    rationale: This plant has no editorial or audience business.

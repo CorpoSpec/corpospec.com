@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/security-incident.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/security-incident.schema.json
 id: legal/security/incidents/2026-04-001-phishing
 entity: entity/acme-corp
 kind: data_breach

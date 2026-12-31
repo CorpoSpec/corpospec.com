@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/customer.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/customer.schema.json
 id: commercial/customers/quay-trust
 display_name: Quay Community Trust
 kind: non_profit

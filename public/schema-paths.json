@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "version": "v0.18.2",
+  "version": "v0.19.0",
   "rules": [
     {
       "slug": "manifest",
@@ -931,6 +931,136 @@
       "slug": "skill-profile",
       "kind": "collection",
       "path": "people/skill-profiles/"
+    },
+    {
+      "slug": "location",
+      "kind": "collection",
+      "path": "operations/locations/"
+    },
+    {
+      "slug": "item-revision",
+      "kind": "collection",
+      "path": "product/revisions/"
+    },
+    {
+      "slug": "offer",
+      "kind": "collection",
+      "path": "market/offers/"
+    },
+    {
+      "slug": "trade-order",
+      "kind": "collection",
+      "path": "market/orders/"
+    },
+    {
+      "slug": "execution",
+      "kind": "collection",
+      "path": "operations/executions/"
+    },
+    {
+      "slug": "stock-movement",
+      "kind": "collection",
+      "path": "operations/stock-movements/"
+    },
+    {
+      "slug": "integration-binding",
+      "kind": "collection",
+      "path": "integrations/bindings/"
+    },
+    {
+      "slug": "integration-run",
+      "kind": "collection",
+      "path": "integrations/runs/"
+    },
+    {
+      "slug": "metric-observation",
+      "kind": "collection",
+      "path": "metrics/observations/"
+    },
+    {
+      "slug": "metric-snapshot",
+      "kind": "collection",
+      "path": "metrics/snapshots/"
+    },
+    {
+      "slug": "ownership-link",
+      "kind": "collection",
+      "path": "entity/ownership/"
+    },
+    {
+      "slug": "work-assignment",
+      "kind": "collection",
+      "path": "people/assignments/"
+    },
+    {
+      "slug": "payroll-batch",
+      "kind": "collection",
+      "path": "people/payroll/batches/"
+    },
+    {
+      "slug": "leave-policy",
+      "kind": "collection",
+      "path": "people/leave/policies/"
+    },
+    {
+      "slug": "delegation",
+      "kind": "collection",
+      "path": "governance/delegations/"
+    },
+    {
+      "slug": "approval-decision",
+      "kind": "collection",
+      "path": "governance/approvals/"
+    },
+    {
+      "slug": "cash-account",
+      "kind": "collection",
+      "path": "financials/cash-accounts/"
+    },
+    {
+      "slug": "settlement",
+      "kind": "collection",
+      "path": "financials/settlements/"
+    },
+    {
+      "slug": "agreement-obligation",
+      "kind": "collection",
+      "path": "legal/agreements/obligations/"
+    },
+    {
+      "slug": "brand-use",
+      "kind": "collection",
+      "path": "brand/uses/"
+    },
+    {
+      "slug": "publication-outlet",
+      "kind": "collection",
+      "path": "creator/outlets/"
+    },
+    {
+      "slug": "publication",
+      "kind": "collection",
+      "path": "creator/publications/"
+    },
+    {
+      "slug": "knowledge-term",
+      "kind": "collection",
+      "path": "knowledge/terms/"
+    },
+    {
+      "slug": "retention-action",
+      "kind": "collection",
+      "path": "privacy/retention-actions/"
+    },
+    {
+      "slug": "impact-observation",
+      "kind": "collection",
+      "path": "sustainability/observations/"
+    },
+    {
+      "slug": "company-model",
+      "kind": "singleton",
+      "path": "governance/model"
     }
   ]
 }

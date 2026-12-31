@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/company-model.schema.json
+id: governance/model
+as_of: "2026-06-01"
+pillars:
+  - pillar: entity
+    mode: maintained
+    owner: people/roles/school-lead
+    rationale: Identify the operator of the swim school and its billing currency.
+    requirements:
+      - { schema: entity, minimum: 1, fields: [legal_name, functional_currency] }
+  - pillar: financials
+    mode: maintained
+    owner: people/roles/registrar
+    rationale: Trace the three spring invoices to their corresponding payments.
+    requirements:
+      - { schema: invoice-issued, minimum: 3, fields: [customer, invoice_number] }
+      - { schema: bank-transaction, minimum: 3, fields: [amount, reconciled_to] }
+  - pillar: people
+    mode: maintained
+    owner: people/roles/school-lead
+    rationale: Identify the school team and retain the admission rehearsal materials.
+    requirements:
+      - { schema: person, minimum: 4, fields: [role] }
+      - { schema: training-module, minimum: 1, fields: [description] }
+  - pillar: product
+    mode: maintained
+    owner: people/roles/junior-coach
+    rationale: Define the revision and unit used for the junior lessons.
+    requirements:
+      - { schema: item-revision, minimum: 1, fields: [revision, unit, product] }
+  - pillar: market
+    mode: maintained
+    owner: people/roles/registrar
+    rationale: Keep the club order linked to its offer, agreed quantity and invoice.
+    requirements:
+      - { schema: customer, minimum: 3, fields: [display_name] }
+      - { schema: offer, minimum: 1, fields: [item, unit_price.currency] }
+      - { schema: trade-order, minimum: 1, fields: [party, lines.offer, lines.quantity.units, invoice] }
+  - pillar: operations
+    mode: maintained
+    owner: people/roles/school-lead
+    rationale: Record the pool, instructor and lessons delivered against the club order.
+    requirements:
+      - { schema: location, minimum: 1, fields: [name, owner] }
+      - { schema: execution, minimum: 1, fields: [location, operator, order, accepted.units, evidence] }
+      - { schema: runbook, minimum: 1, fields: [owner, name] }
+  - pillar: metrics
+    mode: maintained
+    owner: people/roles/school-lead
+    rationale: Separate attendance and seat fill from delivered sessions and collected fees.
+    requirements:
+      - { schema: metric, minimum: 4, fields: [name, description] }
+  - pillar: governance
+    mode: maintained
+    owner: people/roles/school-lead
+    rationale: Keep the operating decision and its risk register available to instructors.
+    requirements:
+      - { schema: bdr, minimum: 1, fields: [date, status] }
+      - { schema: risk-register, minimum: 1, fields: [risks.name, risks.mitigation] }
+  - pillar: knowledge
+    mode: maintained
+    owner: people/roles/registrar
+    rationale: Retain the withdrawal review and the spring close meeting.
+    requirements:
+      - { schema: meeting-record, minimum: 2, fields: [title, held_on] }
+  - pillar: legal
+    mode: maintained
+    owner: people/roles/registrar
+    rationale: Keep admission, optional photography and replacement rules alongside the permission ledger.
+    requirements:
+      - { schema: policy, minimum: 3, fields: [name] }
+      - { schema: asset-inventory, minimum: 1, fields: [custodian] }
+  - pillar: sustainability
+    mode: planned
+    rationale: Define which measures belong to the school and which belong to the pool operator.
+  - pillar: integrations
+    mode: planned
+    rationale: Document the data exchange between enrolment and the class register.
+  - pillar: brand
+    mode: planned
+    rationale: Record permissions for school marks in lesson materials.
+  - pillar: privacy
+    mode: maintained
+    owner: people/roles/registrar
+    rationale: Trace withdrawal evidence to the processing record and scheduled retention action.
+    requirements:
+      - { schema: consent-record, minimum: 1, fields: [withdrawn_at, state] }
+      - { schema: gdpr-processing-record, minimum: 1, fields: [activity_name] }
+      - { schema: retention-schedule, minimum: 1, fields: [disposition] }
+      - { schema: retention-action, minimum: 1, fields: [consent, processing_record, schedule, due_on] }
+  - pillar: creator
+    mode: not_applicable
+    rationale: The school sells instruction. Photography permission belongs in the consent register.

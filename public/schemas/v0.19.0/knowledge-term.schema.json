@@ -1,0 +1,113 @@
+{
+  "$defs": {
+    "IsoDate": {
+      "description": "ISO 8601 date (YYYY-MM-DD).",
+      "format": "date",
+      "type": "string"
+    },
+    "PathRef": {
+      "description": "Path-based cross-reference relative to .corpospec/ root.\nPattern: `^[a-z0-9_-]+(/[a-z0-9_.-]+)+$`",
+      "pattern": "^[a-z0-9_-]+(/[a-z0-9_.-]+)+$",
+      "type": "string"
+    }
+  },
+  "$id": "https://corpospec.com/schemas/v0.19.0/knowledge-term.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A dated, scoped definition. A distinct context may reuse the same term.",
+  "properties": {
+    "aliases": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "context": {
+      "type": "string"
+    },
+    "definition": {
+      "type": "string"
+    },
+    "effective_from": {
+      "$ref": "#/$defs/IsoDate"
+    },
+    "entity": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "entity"
+      ]
+    },
+    "id": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "self"
+      ]
+    },
+    "language": {
+      "type": "string"
+    },
+    "maintained_by": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "person",
+        "role",
+        "entity"
+      ]
+    },
+    "retired_on": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "First day this meaning no longer applies."
+    },
+    "review_due": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "sources": {
+      "items": {
+        "$ref": "#/$defs/PathRef"
+      },
+      "type": "array",
+      "x-corpospec-ref": [
+        "metric",
+        "kpi-definition",
+        "knowledge-artefact",
+        "sop",
+        "runbook",
+        "process-map",
+        "training-module",
+        "policy-doc",
+        "meeting-record",
+        "bdr"
+      ]
+    },
+    "term": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "entity",
+    "term",
+    "language",
+    "context",
+    "definition",
+    "maintained_by",
+    "effective_from"
+  ],
+  "title": "KnowledgeTerm",
+  "type": "object",
+  "x-corpospec-pillar": "knowledge"
+}

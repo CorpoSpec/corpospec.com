@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/sustainability-disclosure.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/sustainability-disclosure.schema.json
 id: sustainability/disclosures/2026-05
 reporting_period_start: "2026-05-01"
 reporting_period_end: "2026-05-31"

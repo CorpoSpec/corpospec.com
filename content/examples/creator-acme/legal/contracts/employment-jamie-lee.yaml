@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/contract.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/contract.schema.json
 id: legal/contracts/employment-jamie-lee
 type: employment
 title: "Employment Agreement - Jamie Lee"

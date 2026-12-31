@@ -1,8 +1,9 @@
-# Company-specific record. No published CorpoSpec schema applies to this file.
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/metric-snapshot.schema.json
 metric: metrics/definitions/runway
 date: "2026-01-01"
 as_of: "2026-01-31"
 value: 25.79
 source: manual
-reported_full_months: 21
-planning_burn: 380000
+custom:
+  reported_full_months: 21
+  planning_burn: 380000

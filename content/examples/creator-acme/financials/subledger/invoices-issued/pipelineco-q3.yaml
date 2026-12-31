@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/invoice-issued.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/invoice-issued.schema.json
 id: financials/subledger/invoices-issued/pipelineco-q3
 entity: entity/creator-acme
 customer: commercial/customers/pipelineco

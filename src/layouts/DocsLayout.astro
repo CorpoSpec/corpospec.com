@@ -7,12 +7,13 @@ interface Props {
   title: string;
   description: string;
   active: "why" | "guide" | "spec" | "agents";
-  guidePage?: "flows" | "lifecycle" | "close" | "reporting";
+  guidePage?: "pillars" | "flows" | "lifecycle" | "close" | "reporting";
   sections: { id: string; label: string }[];
 }
 
 const { title, description, active, sections, guidePage } = Astro.props;
 const guideTitles = {
+  pillars: "Company pillars v0.19.0",
   flows: "Value flows v1",
   lifecycle: "Lifecycle v1",
   close: "Group close v1",
@@ -44,6 +45,9 @@ const why = active === "why";
         {!agents && <a href="/agents/"><Icon name="node" size={16} />AI agent guide</a>}
         {guidePage && <a href="/guide/">
           <Icon name="book" size={16} /> Quickstart guide
+        </a>}
+        {guide && guidePage !== "pillars" && <a href="/guide/pillars/">
+          <Icon name="layers" size={16} /> Company pillars
         </a>}
         {guide && guidePage !== "flows" && <a href="/guide/flows/">
           <Icon name="branch" size={16} /> Value flow guide

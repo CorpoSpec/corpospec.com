@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/emissions-inventory.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/emissions-inventory.schema.json
 id: sustainability/emissions/2026-q1
 entity: entity/fieldwork
 reporting_period_start: "2026-01-01"

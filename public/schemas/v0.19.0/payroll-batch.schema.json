@@ -1,0 +1,135 @@
+{
+  "$defs": {
+    "IsoCurrency": {
+      "description": "ISO 4217 currency code.",
+      "pattern": "^[A-Z]{3}$",
+      "type": "string"
+    },
+    "IsoDate": {
+      "description": "ISO 8601 date (YYYY-MM-DD).",
+      "format": "date",
+      "type": "string"
+    },
+    "Money": {
+      "additionalProperties": false,
+      "description": "Signed amount in the stated currency. A minor value of 125 at scale 2\ndenotes 1.25. Equal currency codes alone do not imply equal scales.",
+      "properties": {
+        "currency": {
+          "$ref": "#/$defs/IsoCurrency"
+        },
+        "minor": {
+          "format": "int64",
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer"
+        },
+        "scale": {
+          "format": "uint8",
+          "maximum": 9,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "minor",
+        "currency",
+        "scale"
+      ],
+      "type": "object"
+    },
+    "PathRef": {
+      "description": "Path-based cross-reference relative to .corpospec/ root.\nPattern: `^[a-z0-9_-]+(/[a-z0-9_.-]+)+$`",
+      "pattern": "^[a-z0-9_-]+(/[a-z0-9_.-]+)+$",
+      "type": "string"
+    },
+    "PayrollBatchStatus": {
+      "enum": [
+        "draft",
+        "approved",
+        "paid"
+      ],
+      "type": "string"
+    }
+  },
+  "$id": "https://corpospec.com/schemas/v0.19.0/payroll-batch.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Control totals for a pay run without disclosing employee pay lines.\nApproved and paid batches require authorization of the total employer cost.",
+  "properties": {
+    "approval": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PathRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-corpospec-ref": [
+        "approval-decision"
+      ]
+    },
+    "deductions": {
+      "$ref": "#/$defs/Money"
+    },
+    "employer_contributions": {
+      "$ref": "#/$defs/Money"
+    },
+    "employer_cost": {
+      "$ref": "#/$defs/Money"
+    },
+    "entity": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "entity"
+      ]
+    },
+    "gross": {
+      "$ref": "#/$defs/Money"
+    },
+    "id": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "self"
+      ]
+    },
+    "net": {
+      "$ref": "#/$defs/Money"
+    },
+    "pay_date": {
+      "$ref": "#/$defs/IsoDate"
+    },
+    "period_end": {
+      "$ref": "#/$defs/IsoDate"
+    },
+    "period_start": {
+      "$ref": "#/$defs/IsoDate"
+    },
+    "recipient_count": {
+      "format": "uint32",
+      "maximum": 4294967295,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "status": {
+      "$ref": "#/$defs/PayrollBatchStatus"
+    }
+  },
+  "required": [
+    "id",
+    "entity",
+    "period_start",
+    "period_end",
+    "pay_date",
+    "recipient_count",
+    "gross",
+    "deductions",
+    "net",
+    "employer_contributions",
+    "employer_cost",
+    "status"
+  ],
+  "title": "PayrollBatch",
+  "type": "object",
+  "x-corpospec-pillar": "people"
+}

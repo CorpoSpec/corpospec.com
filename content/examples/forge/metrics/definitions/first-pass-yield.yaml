@@ -1,9 +1,10 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/metric.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/metric.schema.json
 id: metrics/definitions/first-pass-yield
 name: First-pass yield
 description: Share of started sleeves accepted without a second machining pass.
 formula: 100 × first-pass accepts / sleeves started
 unit: percentage
+calculation: first_pass_yield
 direction: up
 frequency: weekly
 source:

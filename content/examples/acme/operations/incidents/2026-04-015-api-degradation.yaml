@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/incident.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/incident.schema.json
 id: operations/incidents/2026-04-015-api-degradation
 entity: entity/acme-corp
 title: Workflow run creation slowed for high-volume tenants

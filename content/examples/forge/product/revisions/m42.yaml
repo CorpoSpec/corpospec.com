@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/item-revision.schema.json
+id: product/revisions/m42
+entity: entity/company
+product: product/m42-sleeve
+sku: M42
+revision: A
+name: M42 sleeve
+kind: good
+unit: piece
+effective_from: "2026-01-01"
+components:
+  - item: product/revisions/blank
+    quantity: { units: 1, scale: 0, unit: piece }

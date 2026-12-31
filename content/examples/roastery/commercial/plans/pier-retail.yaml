@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.18.2/pricing-plan.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/pricing-plan.schema.json
 id: commercial/plans/pier-retail
 entity: entity/company
 display_name: Counter and online price
