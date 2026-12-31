@@ -1,7 +1,7 @@
 ---
 import { load } from "js-yaml";
 import { examples } from "../lib/example.ts";
-import { dollars, estimateRunway } from "../lib/runway.ts";
+import { dollars, estimateRunway, runwayStep } from "../lib/runway.ts";
 import { standardCost } from "../lib/cash-scenario.ts";
 import { cashFlow } from "../lib/simulation-data.json";
 import Icon from "./Icon.astro";
@@ -63,7 +63,7 @@ const rows = [
   </div>
   <div class="assumption">
     <label for="extra-spend">Extra monthly cost <b data-extra>{dollars(extra)}</b></label>
-    <input id="extra-spend" class="js-only" type="range" min="0" max={costs.at(-1)!} step="5000"
+    <input id="extra-spend" class="js-only" type="range" min="0" max={costs.at(-1)!} step={runwayStep}
       value={extra} aria-valuetext={dollars(extra)} aria-describedby="formula" />
     <small data-cash-warning hidden>This link includes an unavailable cost or period. Check the settings shown here.</small>
     <noscript><p>This example uses {dollars(extra)} per month. Enable JavaScript to load a shared cost or change it.</p></noscript>
@@ -89,8 +89,11 @@ const rows = [
   const burn = Number(chart.dataset.burn);
   const scale = Number(chart.dataset.scale);
   const forecast = document.querySelector<HTMLElement>("#cash-forecast")!;
+  const cli = document.querySelector<HTMLAnchorElement>("#runway-cli")!;
   const costs: number[] = JSON.parse(forecast.dataset.costs!);
   bindCashScenario(input, (extra, monthsAhead) => {
+    // Send both defaults explicitly. A direct visit to the guide shows three months.
+    cli.href = `/guide/close/?extra=${extra}&months=${monthsAhead}#runway`;
     const months = estimateRunway(available, burn + extra);
     input.setAttribute("aria-valuetext", dollars(extra));
     chart.querySelector("[data-extra]")!.textContent = dollars(extra);

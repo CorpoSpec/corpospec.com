@@ -2,9 +2,12 @@
 import DocsLayout from "../../layouts/DocsLayout.astro";
 import DocsCode from "../../layouts/DocsCode.astro";
 import AtlasCheck from "../../components/AtlasCheck.astro";
+import { standardCost } from "../../lib/cash-scenario.ts";
+import { runwayExample } from "../../lib/runway.ts";
 import simulations from "../../lib/simulation-data.json";
 
-const { revision } = simulations;
+const { revision, cashFlow } = simulations;
+const fixed = runwayExample(cashFlow.operating_cash, cashFlow.monthly_net_burn, standardCost, 3);
 const source = `https://github.com/CorpoSpec/corpospec/blob/${revision}`;
 const programs = `${source}/examples/flows/close`;
 const ontology = `${source}/crates/corpospec-ontology`;
@@ -231,29 +234,22 @@ corpospec verify-events "$d/creator-events.json" \\
     </p>
   </section>
 
-  <section id="runway">
+  <section id="runway" data-available={cashFlow.operating_cash} data-burn={cashFlow.monthly_net_burn}
+    data-costs={JSON.stringify(cashFlow.scenarios.map(plan => plan.extra_burn))}>
     <h2>Estimate runway with available cash</h2>
     <p>
       ACME’s <a href="/example/acme/financials/actuals/2026-03/#files">March statement</a> reports
-      $7.3 million in cash, including $1.1 million in restricted funds. Reproduce the
-      <a href="/why/#runway">runway calculator</a> with $50,000 of additional monthly spending.
-      These analytics use dollars for ACME. The Atlas cash programs use cents.
+      $7.3 million in cash, including $1.1 million in restricted funds. At $355,000 of monthly net burn,
+      total cash covers 20.56 months. Operating cash covers 17.46 months.
+      The ACME commands use dollars. The Atlas cash programs use cents.
     </p>
-    <DocsCode
-      lang="bash"
-      label="Compare cash balances and project three months"
-      code={`corpospec runway --corpospec-dir examples/acme
-corpospec runway --corpospec-dir examples/acme --cash-basis operating
-corpospec runway --corpospec-dir examples/acme \\
-  --cash-basis operating --extra-burn 50000
-corpospec simulate --corpospec-dir examples/acme \\
-  --cash-basis operating --extra-burn 50000 --horizon 3`}
-    />
+    <p id="runway-case">This fixed example assumes {fixed.assumption}.</p>
+    <noscript><p>Enable JavaScript to load a shared spending plan.</p></noscript>
+    <DocsCode lang="bash" label="Runway and cash forecast" code={fixed.commands} />
     <p>
-      At $355,000 of monthly net burn, total cash covers 20.56 months. Operating cash covers
-      17.46 months. The additional expense reduces that to <strong>15.31 months</strong> and leaves
-      $4,985,000 after three months. It leaves headcount unchanged.
-      Set <code>--horizon 12</code> to extend the <a href="/simulations/">cash projection through March 2027</a>.
+      <span id="runway-result">{fixed.result}</span> Headcount stays the same.
+      <a id="runway-settings" href="/why/?months=3#runway">Adjust the monthly cost</a>.
+      <a id="runway-forecast" href="/simulations/?months=3">See the cash forecast.</a>
     </p>
     <p>
       Operating mode requires <code>custom.cash_split</code> to reconcile with total cash.
@@ -263,3 +259,43 @@ corpospec simulate --corpospec-dir examples/acme \\
     </p>
   </section>
 </DocsLayout>
+
+<script>
+  import { cashSelection, cashUrl } from "../../lib/cash-scenario.ts";
+  import { runwayExample, runwayStep } from "../../lib/runway.ts";
+
+  const params = new URLSearchParams(location.search);
+  if (params.has("extra") || params.has("months")) {
+    const section = document.getElementById("runway")!;
+    const costs: number[] = JSON.parse(section.dataset.costs!);
+    const { extra, months, unsupported } = cashSelection(params, runwayStep, costs.at(-1)!);
+    const caption = document.getElementById("runway-case")!;
+    if (unsupported) {
+      caption.prepend("This link has an unsupported cost or period. ");
+    } else {
+      const plan = runwayExample(Number(section.dataset.available), Number(section.dataset.burn), extra, months);
+      caption.textContent = `Your scenario assumes ${plan.assumption}.`;
+      document.getElementById("runway-result")!.textContent = plan.result;
+      // Keep the highlighted commands intact when only their arguments change.
+      const code = section.querySelector(".snippet code")!;
+      for (const token of code.querySelectorAll(".line > span")) {
+        const flag = token.previousElementSibling?.textContent?.trim();
+        if (flag === "--extra-burn") token.textContent = " " + extra;
+        if (flag === "--horizon") token.textContent = " " + months;
+      }
+      // Preserve exact copy text even if the highlighter groups tokens differently.
+      if (code.textContent !== plan.commands) code.textContent = plan.commands;
+      section.querySelector<HTMLButtonElement>("[data-copy]")!.dataset.copy = plan.commands;
+      const settings = section.querySelector<HTMLAnchorElement>("#runway-settings")!;
+      settings.href = cashUrl(new URL("/why/#runway", location.href), extra, months).href;
+      const forecast = section.querySelector<HTMLAnchorElement>("#runway-forecast")!;
+      forecast.hidden = !costs.includes(extra);
+      forecast.href = cashUrl(new URL("/simulations/", location.href), extra, months).href;
+    }
+  }
+</script>
+
+<style>
+  /* Wrap between command arguments on narrow screens. */
+  #runway :global(.snippet .line > span) { display: inline-block; max-width: 100%; }
+</style>

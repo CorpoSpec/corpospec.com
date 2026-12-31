@@ -1,4 +1,4 @@
-// The two ACME views share the same assumptions, but the CLI publishes fewer spending levels.
+// The CLI accepts the calculator's finer steps. The forecast offers precomputed spending levels.
 export const horizons = [3, 6, 9, 12];
 export const standardCost = 50_000;
 

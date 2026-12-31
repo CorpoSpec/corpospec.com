@@ -5,7 +5,8 @@ import test from "node:test";
 import { JSON_SCHEMA, load } from "js-yaml";
 import snapshot from "./simulation-data.json" with { type: "json" };
 import { cashCommand, money, month, percent, series } from "./simulations.ts";
-import { cashSelection, cashUrl } from "./cash-scenario.ts";
+import { cashSelection, cashUrl, horizons } from "./cash-scenario.ts";
+import { dollars, runwayExample, runwayStep } from "./runway.ts";
 
 const { financing, expansion, consolidation, cashFlow } = snapshot;
 const toUsdCents = euroCents => Math.round(euroCents * 11 / 10);
@@ -68,6 +69,21 @@ test("shareable ACME links distinguish a zero cost, supported plans and unavaila
   assert.deepEqual(forecast(custom), { extra: 50000, months: 9, unsupported: true });
   for (const input of ["extra=", "extra=-25000", "extra=2.5e4", "extra=250000", "extra=0&extra=25000", "months=8"]) {
     assert.deepEqual(forecast(new URLSearchParams(input)), { extra: 50000, months: 12, unsupported: true });
+  }
+});
+
+test("the command-line guide matches the forecast and supports intermediate monthly costs", () => {
+  const { operating_cash: cash, monthly_net_burn: burn, scenarios } = cashFlow;
+  assert.equal(runwayStep, 5000);
+  for (let extra = 0; extra <= scenarios.at(-1).extra_burn; extra += runwayStep) {
+    const snapshot = scenarios.find(row => row.extra_burn === extra);
+    for (const months of horizons) {
+      const { result, commands } = runwayExample(cash, burn, extra, months);
+      const balance = snapshot?.cash[months - 1] ?? cash - months * (burn + extra);
+      assert.ok(result.includes(`After ${months} months, ACME has ${dollars(balance)} left.`));
+      assert.ok(commands.endsWith(cashCommand(extra, months)));
+      assert.equal(commands.split(`--extra-burn ${extra}`).length, 3);
+    }
   }
 });
 
