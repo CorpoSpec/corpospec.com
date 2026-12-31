@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/contract.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/contract.schema.json
 id: legal/contracts/insurance-cyber-aig
 type: insurance
 title: "Cyber Liability Insurance — AIG (Policy AIG-CY-2026-AC-00412)"

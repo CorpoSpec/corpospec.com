@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/meeting-record.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/meeting-record.schema.json
 id: knowledge/meetings/2026-04-29-run-creation
 entity: entity/acme-corp
 title: Run creation incident review and database maintenance readiness

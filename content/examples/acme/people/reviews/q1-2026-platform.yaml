@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/performance-review.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/performance-review.schema.json
 id: people/reviews/q1-2026-platform
 cycle: people/review-cycles/q1-2026
 person: people/team/devon-hayes

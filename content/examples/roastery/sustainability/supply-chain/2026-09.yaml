@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/supply-chain-due-diligence.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/supply-chain-due-diligence.schema.json
 id: sustainability/supply-chain/2026-09
 reporting_period_start: "2026-09-01"
 reporting_period_end: "2026-09-30"

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/financial-model.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/financial-model.schema.json
 id: financials/model
 period:
   type: duration
@@ -17,6 +17,19 @@ income_statement:
     general_and_administrative: 32400
   operating_income: 9870
   net_income: 9870
+
+# The five April stream totals use the same cash basis as the statement, in US cents.
+revenue_breakdown:
+  - stream: creator/revenue-streams/course-revenue
+    amount: { minor: 3675000, scale: 2, currency: USD }
+  - stream: creator/revenue-streams/sponsorships-q2
+    amount: { minor: 1200000, scale: 2, currency: USD }
+  - stream: creator/revenue-streams/ads
+    amount: { minor: 586275, scale: 2, currency: USD }
+  - stream: creator/revenue-streams/memberships
+    amount: { minor: 264000, scale: 2, currency: USD }
+  - stream: creator/revenue-streams/merch
+    amount: { minor: 101725, scale: 2, currency: USD }
 
 balance_sheet:
   assets:

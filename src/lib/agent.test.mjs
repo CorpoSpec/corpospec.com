@@ -429,7 +429,7 @@ test("the published path index agrees with the release and the examples", () => 
 });
 
 test("the lookup only offers schemas for files the validator collects", () => {
-  for (const version of ["v0.18.2", "v0.19.0", "v0.20.0"]) {
+  for (const version of ["v0.18.2", "v0.19.0", "v0.20.0", "v0.21.0"]) {
     const { rules } = readPathIndex(version);
     assert.equal(lookupRecord(rules, ".corpospec/governance/decisions/001-review.md").slug, "bdr");
     assert.equal(lookupRecord(rules, "people/team/sample.yaml").slug, "person");
@@ -447,6 +447,8 @@ test("published snapshots resolve paths using their own release", () => {
   assert.equal(matchPath(readPathIndex("v0.19.0").rules, file).slug, "item-revision");
   const previous = readPathIndex("v0.19.0").rules;
   const current = readPathIndex("v0.20.0").rules;
+  assert.equal(current.length, 230);
+  assert.deepEqual(readPathIndex("v0.21.0").rules, current);
   for (const [path, slug] of [
     ["commercial/subscriptions/havel-druck.yaml", "subscription"],
     ["operations/returns/cedar-bend.yaml", "customer-return"],

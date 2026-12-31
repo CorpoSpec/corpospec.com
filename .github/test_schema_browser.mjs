@@ -67,6 +67,10 @@ try {
   await page.reload();
   assert.equal(await count('[data-comparison]:not([hidden])'), 15);
   assert.equal(await count("[data-rule]"), Object.values(reports.companies).reduce((n, item) => n + item.requirements, 0));
+  assert.equal(await count('#upgrade-021 a[href$="/#changes"]'), 6);
+  const rule = "--require-link 'metric-observation[calculation=survey_response_rate].evidence=engagement-survey'";
+  assert.ok((await text("#upgrade-021 pre")).includes(rule));
+  assert.ok((await page.$eval("#upgrade-021 [data-copy]", el => el.dataset.copy)).includes(rule));
   await page.click(review + " > summary");
   await page.waitForSelector(bank, { visible: true });
   await fits();
@@ -83,7 +87,12 @@ try {
   assert.equal(await count(survey + "[open]"), 2);
   assert.match(await text(survey + " + details pre"), /evidence\.json/);
   assert.equal(await href(survey + " p a"), origin + "/example/fieldwork/sustainability/observations/planted-area/#files");
-  assert.ok(await page.$$eval("#run ~ section figure", figures => figures.length === 35 &&
+  const payroll = '#acme details[data-report="population"]';
+  assert.deepEqual(await page.$$eval(payroll + " .outcome", rows => rows.map(row => row.textContent)), ["Met", "Review"]);
+  await page.click(payroll + ' + details[data-report="population"] summary');
+  assert.match(await text(payroll + "[open] p"), /46 recipients/);
+  assert.match(await text(payroll + "[open] pre"), /population\/payroll-sample\.json/);
+  assert.ok(await page.$$eval("#run ~ section figure", figures => figures.length === 37 &&
     figures.every(f => f.querySelector("pre").textContent === f.querySelector("[data-copy]").dataset.copy)));
   await fits();
   await page.goto(base);
@@ -156,6 +165,14 @@ try {
   assert.equal(await href("#open-reference"), base + "person/");
   await fits();
   await page.setViewport({ width: 320, height: 800, isMobile: true, hasTouch: true });
+  const observation = origin + "/schemas/v0.21.0/metric-observation/";
+  await page.goto(observation + "#changes");
+  assert.match(await text("#changes"), /Changes since v0.20.0/);
+  assert.equal(await href('#changes a[href="#def-YieldCalculation"]'), observation + "#def-YieldCalculation");
+  await page.tap('#changes a[href="#def-YieldCalculation"]');
+  await page.waitForSelector("#def-YieldCalculation[open]", { visible: true });
+  assert.match(await text("#def-YieldCalculation"), /survey_response_rate/);
+  await fits();
   const holders = origin + "/schemas/v0.20.0/stakeholder/";
   await page.goto(holders + "#changes");
   assert.match(await text("#changes"), /Changes since v0.19.0/);

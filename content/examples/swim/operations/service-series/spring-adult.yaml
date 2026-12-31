@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/service-series.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/service-series.schema.json
 # A fixed anonymous group. The daily distribution of absences is illustrative.
 id: operations/service-series/spring-adult
 entity: entity/company

@@ -1,5 +1,5 @@
 ---
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/bdr.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/bdr.schema.json
 id: governance/decisions/0001-heat-origin
 title: Require a traceable heat on every incoming lot
 date: "2026-03-18"

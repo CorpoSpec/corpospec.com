@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/feature-flag.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/feature-flag.schema.json
 id: operations/feature-flags/dark-mode
 entity: entity/acme-corp
 key: dark_mode_enabled

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/product-lifecycle.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/product-lifecycle.schema.json
 id: product/lifecycle
 product: product/overview
 mode: perpetual

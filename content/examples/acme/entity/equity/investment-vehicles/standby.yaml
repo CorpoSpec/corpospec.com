@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/investment-vehicle.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/investment-vehicle.schema.json
 id: entity/equity/investment-vehicles/standby
 # The prospective investor reserved capital internally. The company received no funds.
 name: Park standby vehicle

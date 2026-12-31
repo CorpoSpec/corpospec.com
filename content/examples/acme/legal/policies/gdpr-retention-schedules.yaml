@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/policy.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/policy.schema.json
 id: legal/policies/gdpr-retention-schedules
 name: "GDPR Data Retention Schedules"
 description: >

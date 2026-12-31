@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/approval-decision.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/approval-decision.schema.json
 id: governance/approvals/march-payroll
 entity: entity/acme-corp
 delegation: governance/delegations/payroll-2026

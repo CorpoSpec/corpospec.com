@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/ubo.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/ubo.schema.json
 id: entity/ubo/berlin-alex-chen
 entity: entity/acme-eu-gmbh
 person: people/team/alex-chen

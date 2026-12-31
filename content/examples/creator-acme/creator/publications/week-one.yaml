@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/publication.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/publication.schema.json
 id: creator/publications/week-one
 entity: entity/creator-acme
 outlet: creator/outlets/course-letter

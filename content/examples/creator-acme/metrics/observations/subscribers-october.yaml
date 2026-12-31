@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/metric-observation.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/metric-observation.schema.json
 id: metrics/observations/subscribers-october
 entity: entity/creator-acme
 metric: metrics/definitions/subscriber-count

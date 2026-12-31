@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/metric.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/metric.schema.json
 id: metrics/definitions/first-pass-yield
 name: First-pass yield
 description: Share of started sleeves accepted without a second machining pass.

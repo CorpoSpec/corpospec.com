@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/consolidation.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/consolidation.schema.json
 id: financials/consolidations/acme
 parent: entity/acme-corp
 reporting_framework: us_gaap
@@ -8,6 +8,7 @@ members:
   - entity: entity/acme-eu-gmbh
     method: full
     inclusion_date: "2025-09-18"
+    direct_ownership: entity/ownership/eu-subsidiary
     minority_interest_pct: 0
     note: The parent has held all votes and economic rights since incorporation.
 audited: false

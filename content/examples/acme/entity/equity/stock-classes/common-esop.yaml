@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/stock-class.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/stock-class.schema.json
 id: entity/equity/stock-classes/common-esop
 entity: entity/acme-corp
 name: "Common Stock — ESOP Pool"

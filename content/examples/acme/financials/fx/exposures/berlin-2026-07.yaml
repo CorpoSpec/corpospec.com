@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/fx-exposure.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/fx-exposure.schema.json
 id: financials/fx/exposures/berlin-2026-07
 entity: entity/acme-corp
 as_of: "2026-07-31"

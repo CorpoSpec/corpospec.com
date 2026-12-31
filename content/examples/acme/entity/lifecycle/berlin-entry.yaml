@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/entity-lifecycle.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/entity-lifecycle.schema.json
 id: entity/lifecycle/berlin-entry
 entity: entity/acme-eu-gmbh
 event: registry_entry

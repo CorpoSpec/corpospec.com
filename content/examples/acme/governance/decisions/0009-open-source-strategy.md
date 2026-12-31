@@ -1,5 +1,5 @@
 ---
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/bdr.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/bdr.schema.json
 id: governance/decisions/0009-open-source-strategy
 status: accepted
 date: "2025-09-15"

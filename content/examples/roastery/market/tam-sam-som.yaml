@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/market-sizing.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/market-sizing.schema.json
 id: market/tam-sam-som
 name: Annual house blend sales in the delivery area
 currency: USD

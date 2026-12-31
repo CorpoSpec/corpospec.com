@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/content-asset.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/content-asset.schema.json
 id: knowledge/content/first-workflow
 entity: entity/acme-corp
 title: Turn a request into an approved workflow

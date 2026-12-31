@@ -1,12 +1,12 @@
 {
   "format_version": 1,
   "repository": "https://github.com/CorpoSpec/corpospec",
-  "revision": "915aec0289adc4b5be35cb7a1024322a439766f1",
+  "revision": "8f403dbf4e42a4e56713d3f9b5f079bf5b21fc76",
   "sources": {
     "examples/flows/close/financing.json": "f3de51aa56f033ab5edd7684155596dc83bff276dcc77c0e510a655346009f30",
     "examples/flows/close/expansion.json": "8ee2bb8144bff8c41800212c403f3e74c7abbac15ca038c0b595212f1e26d149",
     "examples/flows/close/consolidation.json": "c3d94b8626decdc0a8515aa8ae7dab0b301262da86a1402870c12c81045718be",
-    "examples/acme/financials/actuals/2026-03.yaml": "d56007c2697461473ed05f87a51fbe457bc2612c340309d779c23204ef76fddc",
+    "examples/acme/financials/actuals/2026-03.yaml": "271b5afa7687442fbb2b4d47105e84366e80a86e911195611a4403485237460a",
     "examples/flows/subscription.json": "9025ee49cf16c40677d8a05af541790442735acde112aaf12601d7e7f4a80004"
   },
   "units": {

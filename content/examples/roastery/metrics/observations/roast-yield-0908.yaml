@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/metric-observation.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/metric-observation.schema.json
 id: metrics/observations/roast-yield-0908
 entity: entity/company
 metric: metrics/definitions/roast-yield

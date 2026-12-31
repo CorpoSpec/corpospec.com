@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/product.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/product.schema.json
 id: product/pier-kilo
 name: Pier Blend, 1 kg
 stage: mature

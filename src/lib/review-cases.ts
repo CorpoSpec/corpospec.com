@@ -84,6 +84,22 @@ export const reviews: Review[] = [
     expect: { passed: true, active: 1, ready: 1, overdue: 0 },
   },
   {
+    company: "acme", report: "population", options: "--plan examples/flows/population/acme.json --check",
+    record: "people/payroll/payslips/2026-03-platform",
+    question: "Does the March payslip match the sample?",
+    reading: "All 19 comparisons pass. The plan expects one payslip and checks its recipient, gross pay, net pay and currency. That sample cannot establish payroll completeness.",
+    expect: { passed: true, "comparisons.length": 19, "comparisons.5.schema": "payslip",
+      "comparisons.5.expected": 1, "comparisons.5.matched": 1 },
+  },
+  {
+    company: "acme", report: "population", options: "--plan examples/flows/population/payroll-sample.json",
+    record: "people/payroll/batches/2026-03",
+    question: "Is there a payslip for every recipient?",
+    reading: "The batch records a count of 47 recipients. The same payslip matches, leaving 46 recipients without a payslip in this example. Check payment separately.",
+    expect: { passed: false, "comparisons.0.schema": "payslip", "comparisons.0.matched": 1,
+      "comparisons.0.control.schema": "payroll-batch", "comparisons.0.control.short": 46 },
+  },
+  {
     company: "acme", report: "meetings", options: "--as-of 2026-04-30 --entity entity/company --check",
     record: "knowledge/meetings/2026-04-29-run-creation",
     question: "Which review actions were due?",

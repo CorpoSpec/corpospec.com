@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/stock-movement.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/stock-movement.schema.json
 id: operations/stock-movements/shelf-0915
 entity: entity/company
 date: "2026-09-15"

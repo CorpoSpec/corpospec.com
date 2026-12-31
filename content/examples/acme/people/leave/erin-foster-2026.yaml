@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/leave.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/leave.schema.json
 id: people/leave/ledger/erin-foster-2026
 person: people/team/erin-foster
 policy: people/policies/flexible-leave

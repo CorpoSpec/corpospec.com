@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/brand-architecture.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/brand-architecture.schema.json
 id: brand/architecture
 model: branded-house
 master_brand: Acme

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/customer-health.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/customer-health.schema.json
 id: commercial/health/pipelineco-august
 customer: commercial/customers/pipelineco
 captured_at: "2026-08-31"

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/policy.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/policy.schema.json
 id: legal/policies/data-retention
 name: Data Retention Policy
 description: Defines retention periods and deletion procedures for all company data categories.

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/vendor-risk-assessment.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/vendor-risk-assessment.schema.json
 id: vendors/risk-assessments/sable-billet-2026
 vendor: vendors/sable-billet
 assessed_at: "2026-03-16"

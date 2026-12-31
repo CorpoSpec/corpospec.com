@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/company-model.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/company-model.schema.json
 id: governance/model
 as_of: "2026-06-01"
 pillars:

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/roadmap-initiative.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/roadmap-initiative.schema.json
 id: product/roadmap/run-creation-reliability
 entity: entity/acme-corp
 name: Keep run creation fast as workspace histories grow

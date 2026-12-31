@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/board-committee.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/board-committee.schema.json
 id: governance/board/committees/disclosure
 entity: entity/acme-corp
 name: Investor disclosure committee

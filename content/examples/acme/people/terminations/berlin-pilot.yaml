@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/termination.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/termination.schema.json
 id: people/terminations/berlin-pilot
 entity: entity/acme-eu-gmbh
 person: people/team/niko-stein

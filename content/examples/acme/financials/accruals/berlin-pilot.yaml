@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/accrual-schedule.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/accrual-schedule.schema.json
 id: financials/accruals/berlin-pilot
 entity: entity/acme-corp
 kind: deferred_revenue

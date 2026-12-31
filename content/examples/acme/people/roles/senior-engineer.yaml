@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/role.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/role.schema.json
 id: people/roles/senior-engineer
 title: "Senior Software Engineer"
 abbreviation: "SSE"

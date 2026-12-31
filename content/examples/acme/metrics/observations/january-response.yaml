@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/metric-observation.schema.json
+id: metrics/observations/january-response
+entity: entity/acme-corp
+metric: metrics/definitions/survey-response
+start: "2026-01-26"
+end: "2026-01-30"
+recorded_on: "2026-01-31"
+value: {units: 7895, scale: 2, unit: percentage}
+calculation: survey_response_rate
+evidence: [people/engagement/january-handoffs]

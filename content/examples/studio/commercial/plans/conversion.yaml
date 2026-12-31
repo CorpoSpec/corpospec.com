@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/pricing-plan.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/pricing-plan.schema.json
 id: commercial/plans/conversion
 entity: entity/studio
 display_name: Single-site conversion

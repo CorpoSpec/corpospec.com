@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/agreement-obligation.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/agreement-obligation.schema.json
 id: legal/agreements/obligations/springwater-monitoring
 entity: entity/fieldwork
 agreement: legal/contracts/springwater-award

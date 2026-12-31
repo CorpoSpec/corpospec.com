@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/reconciliation.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/reconciliation.schema.json
 id: financials/reconciliations/2026-05-stock
 kind: inventory
 entity: entity/company

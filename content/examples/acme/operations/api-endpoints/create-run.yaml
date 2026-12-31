@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/api-endpoint.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/api-endpoint.schema.json
 id: operations/api-endpoints/create-run
 service: operations/services/api
 kind: rest

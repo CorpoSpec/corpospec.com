@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/contract.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/contract.schema.json
 id: legal/contracts/agreements/havel-druck
 type: customer-agreement
 title: Havel Druck master subscription agreement

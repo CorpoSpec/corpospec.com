@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/performance-review-cycle.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/performance-review-cycle.schema.json
 id: people/review-cycles/q1-2026
 entity: entity/acme-corp
 name: First quarter 2026 engineering review

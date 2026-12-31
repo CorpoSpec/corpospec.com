@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/product-localization.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/product-localization.schema.json
 id: product/localization
 product: product/overview
 default_language: en

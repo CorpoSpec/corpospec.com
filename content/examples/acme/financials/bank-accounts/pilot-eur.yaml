@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/bank-account.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/bank-account.schema.json
 id: financials/bank-accounts/pilot-eur
 entity: entity/acme-corp
 # EUR receipts clear into the parent’s USD collections in 02-receipts.
