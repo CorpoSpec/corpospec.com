@@ -5,6 +5,7 @@ import test from "node:test";
 import { JSON_SCHEMA, load } from "js-yaml";
 import snapshot from "./simulation-data.json" with { type: "json" };
 import { cashCommand, money, month, percent, series } from "./simulations.ts";
+import { cashSelection, cashUrl } from "./cash-scenario.ts";
 
 const { financing, expansion, consolidation, cashFlow } = snapshot;
 const toUsdCents = euroCents => Math.round(euroCents * 11 / 10);
@@ -48,6 +49,25 @@ test("each ACME projection starts from the published operating balance and exclu
     scenario.cash.forEach((balance, i) => {
       assert.equal(balance, cashFlow.operating_cash - (i + 1) * scenario.monthly_net_burn, month(i + 1));
     });
+  }
+});
+
+test("shareable ACME links distinguish a zero cost, supported plans and unavailable inputs", () => {
+  const url = new URL("https://corpospec.com/why/?ref=guide#runway");
+  const forecast = params => cashSelection(params, 25000, 150000);
+  for (const { extra_burn: extra } of cashFlow.scenarios) {
+    for (const months of [3, 6, 9, 12]) {
+      const link = cashUrl(url, extra, months);
+      assert.equal(link.hash, "#runway");
+      assert.equal(link.searchParams.get("ref"), "guide");
+      assert.deepEqual(forecast(link.searchParams), { extra, months, unsupported: false });
+    }
+  }
+  const custom = new URLSearchParams("extra=55000&months=9");
+  assert.deepEqual(cashSelection(custom, 5000, 150000), { extra: 55000, months: 9, unsupported: false });
+  assert.deepEqual(forecast(custom), { extra: 50000, months: 9, unsupported: true });
+  for (const input of ["extra=", "extra=-25000", "extra=2.5e4", "extra=250000", "extra=0&extra=25000", "months=8"]) {
+    assert.deepEqual(forecast(new URLSearchParams(input)), { extra: 50000, months: 12, unsupported: true });
   }
 });
 
