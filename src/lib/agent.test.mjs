@@ -14,6 +14,7 @@ import { rawExampleUrl } from "./agents.ts";
 import { examples } from "./example.ts";
 import { pillarSamples } from "./pillar-samples.ts";
 import { PILLARS, hasContext, latestVersion, listSlugs, listVersions, pillarForSlug, readPathIndex, readSchema } from "./schemas.ts";
+import { verifyForge } from "../../public/agents/verify-forge.mjs";
 
 const site = "https://corpospec.com";
 const routes = new Map();
@@ -126,6 +127,8 @@ test("the text guides point to working resources and demonstrate a real typed re
   assert.ok(long.includes("financials/actuals/2026-03.yaml"));
   assert.ok(long.includes("product/features/templates.yaml"));
   assert.ok(short.includes(index.docs.review_skill));
+  assert.equal(index.docs.verification_example, site + "/agents/verify-forge.mjs");
+  for (const guide of [short, long]) assert.ok(guide.includes(index.docs.verification_example));
   assert.equal(index.docs.pillars, site + "/guide/pillars/");
   for (const guide of [short, long]) assert.ok(guide.includes(index.docs.pillars));
   assert.equal(index.docs.lifecycle, site + "/guide/lifecycle/");
@@ -172,6 +175,132 @@ test("the text guides point to working resources and demonstrate a real typed re
   assert.ok(annotation.includes(owner.schema));
   assert.equal(employer.schema, "entity");
   for (const record of [process, owner, employer]) assert.ok(long.includes(record.url));
+});
+
+// Run the downloadable script against the actual public routes, without a network fallback.
+async function forgeFixture() {
+  const discovery = await catalog().json();
+  const example = discovery.examples.find(item => item.id === "forge");
+  const index = await fetchExample(example.index_url).json();
+  const files = Object.fromEntries([
+    "manifest.yaml", "operations/processes/sleeve-lot.yaml", "people/team/ivo-ternell.yaml", "entity/company.yaml",
+  ].map(path => {
+    const file = index.files.find(row => row.path === path);
+    return [file.schema, file];
+  }));
+  const schemas = Object.fromEntries(Object.keys(files).map(type => [
+    type, structuredClone(readSchema(example.version, type)),
+  ]));
+  const changes = new Map();
+  async function replace(file, pattern, text) {
+    const body = (await fetchExample(file.url).text()).replace(pattern, text);
+    file.sha256 = createHash("sha256").update(body).digest("hex");
+    changes.set(file.url, body);
+  }
+  function request(url, options) {
+    assert.equal(options.redirect, "error");
+    if (url === site + "/agents.json") return Response.json(discovery);
+    if (url === example.index_url) return Response.json(index);
+    for (const [type, file] of Object.entries(files)) {
+      if (url === file.schema_url) return Response.json(schemas[type]);
+    }
+    return changes.has(url) ? new Response(changes.get(url)) : fetchExample(url);
+  }
+  return { index, ...files, schemas, replace, run: () => verifyForge(request) };
+}
+
+test("the Node example returns three citations for the Fallow Forge answer", async () => {
+  const fixture = await forgeFixture();
+  const { version, answer, citations } = await fixture.run();
+  assert.equal(version, fixture.index.version);
+  assert.match(answer, /Fallow Forge LLC employs Ivo Ternell, who owns .*shaft sleeve/);
+  const [process, owner, employer] = citations;
+  assert.equal(process.fields.owner, owner.fields.id);
+  assert.equal(owner.fields.employer, employer.fields.id);
+  assert.equal(owner.fields["name.full"], "Ivo Ternell");
+  assert.equal(employer.fields.legal_name, "Fallow Forge LLC");
+  assert.deepEqual(citations.map(({ fields }) => fields.status), ["approved", "active", "active"]);
+  assert.deepEqual(citations.map(({ url, sha256 }) => [url, sha256]),
+    [fixture["process-map"], fixture.person, fixture.entity].map(file => [file.url, file.sha256]));
+});
+
+test("the Node example stops on a stale file, version mismatch or inconsistent schema", async () => {
+  const fixture = await forgeFixture();
+  fixture.person.sha256 = "0".repeat(64);
+  await assert.rejects(fixture.run(), /Stale people/);
+  const mixed = await forgeFixture();
+  mixed.index.version = "v0.0.0";
+  await assert.rejects(mixed.run(), /v0\.0\.0/);
+  const stale = await forgeFixture();
+  await stale.replace(stale.manifest, /^corpospec_version: .*$/m, 'corpospec_version: "0.0.0"');
+  await assert.rejects(stale.run(), /Manifest release mismatch/);
+  const wrongSchema = await forgeFixture();
+  wrongSchema.schemas.entity.$id = "https://corpospec.com/wrong.schema.json";
+  await assert.rejects(wrongSchema.run(), /wrong\.schema\.json/);
+});
+
+test("the Node example needs a unique matching ID and the declared target type for each link", async () => {
+  const missing = await forgeFixture();
+  missing.person.id = null;
+  await assert.rejects(missing.run(), /Expected exactly one id = people/);
+  const duplicate = await forgeFixture();
+  duplicate.manifest.id = duplicate.entity.id;
+  await assert.rejects(duplicate.run(), /Expected exactly one id = entity/);
+  const ambiguous = await forgeFixture();
+  ambiguous.index.files.find(file => file.path.startsWith("financials/")).path = "entity/company.md";
+  await assert.rejects(ambiguous.run(), /different file also matches entity/);
+  const wrongId = await forgeFixture();
+  await wrongId.replace(wrongId.person, /^id: .*$/m, "id: entity/company");
+  await assert.rejects(wrongId.run(), /ID mismatch/);
+  const wrongType = await forgeFixture();
+  wrongType.person.schema = "entity";
+  await assert.rejects(wrongType.run(), /Wrong type/);
+  const wrongTarget = await forgeFixture();
+  wrongTarget.schemas.person.properties.employer["x-corpospec-ref"] = ["person"];
+  await assert.rejects(wrongTarget.run(), /Unexpected target for employer/);
+});
+
+test("the Node example rejects inconsistent links, counts and paths in the index", async () => {
+  const links = await forgeFixture();
+  links.index.index_url = site + "/agents/examples/acme/index.json";
+  await assert.rejects(links.run(), /Index URL mismatch/);
+  const manifest = await forgeFixture();
+  manifest.index.manifest_url = site + "/agents/examples/acme/manifest.yaml";
+  await assert.rejects(manifest.run(), /Manifest URL mismatch/);
+  const counts = await forgeFixture();
+  counts.index.record_count--;
+  await assert.rejects(counts.run(), /record counts differ/);
+  const incomplete = await forgeFixture();
+  incomplete.index.files.pop();
+  await assert.rejects(incomplete.run(), /Incomplete or inconsistent file list/);
+  const duplicate = await forgeFixture();
+  duplicate.entity.path = duplicate.person.path;
+  await assert.rejects(duplicate.run(), /Duplicate index entry for people/);
+});
+
+test("the Node example identifies missing fields and the file or schema to check", async () => {
+  const missing = await forgeFixture();
+  await missing.replace(missing.person, /^employer: .*$/m, "employer: null");
+  await assert.rejects(missing.run(), /Missing employer in people\/team\/ivo-ternell\.yaml/);
+  const blank = await forgeFixture();
+  await blank.replace(blank.person, /^  full: .*$/m, '  full: ""');
+  await assert.rejects(blank.run(), /Missing name\.full in people/);
+  const schema = await forgeFixture();
+  delete schema.schemas.person.properties.employer;
+  await assert.rejects(schema.run(), /Unexpected target for employer in .*person\.schema\.json/);
+});
+
+test("the Node example checks each lifecycle status before answering in the present tense", async () => {
+  for (const [type, status] of [
+    ["process-map", "retired"], ["person", "departed"], ["person", "planned"], ["entity", "dissolved"],
+  ]) {
+    const fixture = await forgeFixture();
+    await fixture.replace(fixture[type], /^status: .*$/m, "status: " + status);
+    await assert.rejects(fixture.run(), new RegExp("has status " + status));
+  }
+  const leave = await forgeFixture();
+  await leave.replace(leave.person, /^status: .*$/m, "status: on-leave");
+  assert.equal((await leave.run()).citations[1].fields.status, "on-leave");
 });
 
 test("raw URLs encode each segment and reject non-public paths", () => {

@@ -45,6 +45,7 @@ The public examples are fictional. For a private repository, read .corpospec/man
 
 - [Fallow Forge file index with checksums](${exampleIndexUrl("forge")})
 - [Fallow Forge manifest](${forge("manifest.yaml")})
+- [Node.js source for checking the three citations](${docs.verification_example})
 - [Choose company pillars and check record requirements](${docs.pillars})
 - [Compare delivery schedules with the CLI](${docs.flows})
 - [Check lifecycle evidence and compare review dates](${docs.lifecycle})
@@ -90,10 +91,12 @@ Match a singleton to the full relative path without the final .yaml or .md. Matc
 
 Who owns the shaft sleeve process, and who employs that person?
 
-- [Production process](${forge("operations/processes/sleeve-lot.yaml")}) has owner people/team/ivo-ternell.
+- [Production process](${forge("operations/processes/sleeve-lot.yaml")}) has owner people/team/ivo-ternell and status approved.
 - [Process schema](${schema("process-map")}) names person as the allowed target in properties.owner.x-corpospec-ref.
-- [Owner record](${forge("people/team/ivo-ternell.yaml")}) has name.full Ivo Ternell and employer entity/company.
-- [Employer record](${forge("entity/company.yaml")}) has id entity/company and legal_name Fallow Forge LLC.
+- [Owner record](${forge("people/team/ivo-ternell.yaml")}) has name.full Ivo Ternell, employer entity/company and status active.
+- [Employer record](${forge("entity/company.yaml")}) has id entity/company, legal_name Fallow Forge LLC and status active.
+
+The Node.js example checks one chain of evidence using the public index and the manifest’s release. It requires an approved process, a person who is active or on leave and an active employer. These are example criteria. Confirm a record’s effective date and evidence before using it for a real decision.
 
 For a local PathRef, check the declared ID and the path relative to the company root without its extension. Confirm the target type. If they point to different records, report the ambiguity. Operating records such as trade orders require a unique local target of an allowed type. A cross-repository alias cannot satisfy this check.
 

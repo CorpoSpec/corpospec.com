@@ -17,7 +17,9 @@ publishes the static site to GitHub Pages.
 ## Use CorpoSpec with an agent
 
 Start at the [agent guide](https://corpospec.com/agents/). Its read-only example follows
-a manufacturing process to its owner and employer. For a local review, inspect the
+a manufacturing process to its owner and employer. The [Node.js example](public/agents/verify-forge.mjs)
+uses the public index to [reproduce the answer and check its citations](https://corpospec.com/agents/#verify).
+For a local review, inspect the
 [optional skill](public/skills/corpospec-review/SKILL.md) before installing it.
 
 - [llms.txt](https://corpospec.com/llms.txt) is the short discovery document.
