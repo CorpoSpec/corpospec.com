@@ -89,7 +89,7 @@ Who owns the shaft sleeve process, and who employs that person?
 - [Owner record](${forge("people/team/ivo-ternell.yaml")}) has name.full Ivo Ternell and employer entity/company.
 - [Employer record](${forge("entity/company.yaml")}) has id entity/company and legal_name Fallow Forge LLC.
 
-For a local PathRef, match the declared ID first, then the path relative to the company root without its extension. Confirm the target type. Report unresolved links without inventing a record.
+For a local PathRef, check the declared ID and the path relative to the company root without its extension. Confirm the target type. If they point to different records, report the ambiguity. Operating records such as trade orders require a unique local target of an allowed type. A cross-repository alias cannot satisfy this check.
 
 A business decision lives under governance/decisions/ as Markdown with YAML at the top. The decision_makers field accepts a list of strings. If a value is a person ID, resolve it before citing the person.
 

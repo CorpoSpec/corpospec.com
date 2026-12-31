@@ -123,7 +123,7 @@ employer: entity/acme-corp`}
     <h3>How the validator resolves a link</h3>
     <ol class="resolution">
       <li><strong>Check the spelling.</strong> Use lowercase letters, digits and hyphens in slash-separated segments. Omit the leading slash and file extension.</li>
-      <li><strong>Find the record.</strong> For local YAML references, the validator looks for a matching ID first. If none matches, it checks the path.</li>
+      <li><strong>Find the record.</strong> Look for a matching ID and check the relative file path. If they lead to different records, resolve the conflict before using the link.</li>
       <li><strong>Check the target.</strong> The schema’s <code>x-corpospec-ref</code> annotation lists the allowed record types. A person’s employer must point to an entity.</li>
     </ol>
     {targets && (
@@ -134,6 +134,13 @@ employer: entity/acme-corp`}
         code={JSON.stringify({ "x-corpospec-ref": targets }, null, 2)}
       />
     )}
+    <p>
+      For Alex’s employer, a matching ID takes precedence over a file path.
+      Operating records follow a stricter rule. For example, the first line of
+      <a href="/example/forge/market/orders/cedar-bend/#files">Fallow Forge’s order</a> must point to a single
+      <a href="/example/forge/market/offers/m42/#files">offer</a> in the same repository.
+      The validator rejects the link if its ID also names a different file.
+    </p>
     <p>
       The target <code>self</code> marks a record’s own ID. The target <code>artefact</code>
       covers supporting files such as PDFs. Local validation does not fetch another
