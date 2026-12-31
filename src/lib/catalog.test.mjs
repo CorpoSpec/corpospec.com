@@ -396,3 +396,23 @@ test("nested references preserve the type name and sentinels never become schema
   assert.equal(map.type, "map<string, Alias>");
   assert.deepEqual(map.defs, ["Alias"]);
 });
+
+test("v0.19.0 adds typed evidence and the company comparisons follow the published decisions", async () => {
+  const { comparisons } = await import("./pillar-plans.ts");
+  const release = "v0.19.0";
+  const delta = diffReleases(release, "v0.18.2");
+  assert.equal(delta.added.length, 26);
+  assert.equal(delta.removed.length, 0);
+  assert.equal(listSlugs(release).length, 191);
+  assert.equal(comparisons.length, 15);
+  const entries = comparisons.flatMap((group) => group.companies);
+  assert.equal(entries.length, 120);
+  assert.equal(entries.reduce((total, row) => total + row.requirements, 0), 170);
+  assert.equal(entries.reduce((total, row) => total + row.records, 0), 727 - 16);
+  assert.ok(entries.some((r) => r.key === "roastery" && r.pillar === "operations" && r.mode === "outsourced"));
+  assert.ok(entries.every((r) => r.mode !== "maintained" || (r.requirements > 0 && r.records > 0)));
+  const edges = edgesForVersion(release);
+  for (const [from, to] of [["company-model", "entity"], ["settlement", "bank-transaction"], ["execution", "trade-order"], ["publication", "brand-use"]]) {
+    assert.ok(edges.some((e) => e.from === from && e.to === to), from + " to " + to);
+  }
+});

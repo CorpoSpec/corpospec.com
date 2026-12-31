@@ -44,6 +44,7 @@ The public examples are fictional. For a private repository, read .corpospec/man
 
 - [Fallow Forge file index with checksums](${exampleIndexUrl("forge")})
 - [Fallow Forge manifest](${forge("manifest.yaml")})
+- [Choose company pillars and check record requirements](${docs.pillars})
 - [Compare delivery schedules with the CLI](${docs.flows})
 - [Check lifecycle evidence and compare review dates](${docs.lifecycle})
 - [Reconcile a group close with signed cash records](${docs.close})

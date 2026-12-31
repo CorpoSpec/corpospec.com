@@ -12,7 +12,8 @@ import { GET as alias } from "../pages/llm.txt.ts";
 import { GET as full } from "../pages/llms-full.txt.ts";
 import { rawExampleUrl } from "./agents.ts";
 import { examples } from "./example.ts";
-import { hasContext, latestVersion, listSlugs, listVersions, readSchema } from "./schemas.ts";
+import { pillarSamples } from "./pillar-samples.ts";
+import { PILLARS, hasContext, latestVersion, listSlugs, listVersions, pillarForSlug, readSchema } from "./schemas.ts";
 
 const site = "https://corpospec.com";
 const routes = new Map();
@@ -88,6 +89,16 @@ test("per-company indexes cover exactly the browser's public records and preserv
   assert.deepEqual(seen, new Set(routes.keys()));
 });
 
+test("the pillar guide links one typed company record per pillar", () => {
+  const expected = PILLARS.map(({ id }) => id).filter((id) => id !== "root");
+  assert.deepEqual(pillarSamples.map(([id]) => id).sort(), expected.sort());
+  for (const [pillar, company, path] of pillarSamples) {
+    const record = examples.find(({ id }) => id === company)?.byPath.get(path);
+    assert.ok(record?.schema, `Missing typed example ${company}/${path}`);
+    assert.equal(pillarForSlug(record.schema.version, record.schema.slug), pillar);
+  }
+});
+
 test("the text guides point to working resources and demonstrate a real typed reference", async () => {
   const short = await brief().text();
   const long = await full().text();
@@ -110,6 +121,8 @@ test("the text guides point to working resources and demonstrate a real typed re
   assert.ok(long.includes("financials/actuals/2026-03.yaml"));
   assert.ok(long.includes("product/features/templates.yaml"));
   assert.ok(short.includes(index.docs.review_skill));
+  assert.equal(index.docs.pillars, site + "/guide/pillars/");
+  for (const guide of [short, long]) assert.ok(guide.includes(index.docs.pillars));
   assert.equal(index.docs.lifecycle, site + "/guide/lifecycle/");
   assert.ok(short.includes(index.docs.lifecycle));
   assert.equal(index.docs.close, site + "/guide/close/");

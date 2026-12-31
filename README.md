@@ -6,6 +6,7 @@ publishes the static site to GitHub Pages.
 - [Why Company as Code?](https://corpospec.com/why/) explains how teams review company facts, share changes with AI agents and compare decisions using the same evidence.
 - The [specification](https://corpospec.com/spec/) describes the file layout, pillars and PathRefs.
 - The [guide](https://corpospec.com/guide/) walks through creating and validating a `.corpospec/` directory.
+- The [pillar guide](https://corpospec.com/guide/pillars/) follows one order across records and checks Fallow Forge’s operating requirements.
 - The [value flow guide](https://corpospec.com/guide/flows/) shows how to compare delivery schedules and cash flow with the Rust CLI.
 - The [financial simulations](https://corpospec.com/simulations/) let readers project ACME’s cash, compare Atlas’s financing and expansion options, and see how consolidation removes internal transactions.
 - The [group close guide](https://corpospec.com/guide/close/) compares financing and expansion plans with journals and signed cash records.
