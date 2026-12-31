@@ -154,6 +154,16 @@ try {
   await page.waitForSelector(selected + '[href^="/example/acme/operations/slas/"]');
   await Promise.all([page.waitForNavigation(), page.keyboard.press("Enter")]);
   assert.match(await page.$eval(".shortcuts [aria-current]", el => el.textContent), /April credit/);
+  // A tour can mention "Cash received" and "Q1 accounts" in different steps.
+  // Exact schema titles and slugs should still open the schema on Enter.
+  for (const [query, slug] of [["Cash Account", "cash-account"], ["invoice-received", "invoice-received"]]) {
+    await page.tap(".open-search");
+    const version = await page.$eval("#search-modal", modal => modal.dataset.version);
+    await page.keyboard.type(query);
+    await page.waitForSelector('#search-results a[href$="/' + slug + '/"]');
+    await Promise.all([page.waitForNavigation(), page.keyboard.press("Enter")]);
+    assert.equal(page.url(), origin + "/schemas/" + version + "/" + slug + "/");
+  }
   assert.deepEqual(errors, []);
   await browser.disconnect();
   console.log("Verified navigation, financing terms and record IDs in search.");

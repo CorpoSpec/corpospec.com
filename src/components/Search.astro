@@ -120,6 +120,12 @@ const { version } = Astro.props;
       const keywords = normalize(name + " " + aliases);
       if (words.every(word => keywords.includes(word))) add(name, path, "Page");
     }
+    // Keep literal schema matches ahead of tours that mention the same words.
+    const schemas = q && data ? searchCatalog(data, q).slice(0, 40) : [];
+    const exact = (item: SearchRow) => normalize(item.slug) === q || normalize(item.title) === q;
+    for (const item of schemas) {
+      if (exact(item)) add(item.title, base + item.slug + "/", item.pillar);
+    }
     if (q && companies) {
       for (const { title, href, detail } of searchTours(companies, q)) {
         add(title, href + "#files", detail).classList.add("tour");
@@ -138,16 +144,15 @@ const { version } = Astro.props;
         }
       }
     }
-    if (q && data) {
-      for (const item of searchCatalog(data, q).slice(0, 40)) {
-        const field = item.fields.find(f => normalize(f) === q) ?? item.fields.find(f => normalize(f).includes(q));
-        const matchField = field && !normalize(item.title + " " + item.slug).includes(q);
-        add(
-          item.title + (matchField ? " / " + field : ""),
-          base + item.slug + "/" + (matchField ? "#field-" + encodeURIComponent(field!) : ""),
-          item.pillar,
-        );
-      }
+    for (const item of schemas) {
+      if (exact(item)) continue;
+      const field = item.fields.find(f => normalize(f) === q) ?? item.fields.find(f => normalize(f).includes(q));
+      const matchField = field && !normalize(item.title + " " + item.slug).includes(q);
+      add(
+        item.title + (matchField ? " / " + field : ""),
+        base + item.slug + "/" + (matchField ? "#field-" + encodeURIComponent(field!) : ""),
+        item.pillar,
+      );
     }
     results.replaceChildren(fragment);
     const count = links.length;
