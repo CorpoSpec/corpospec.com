@@ -3,13 +3,14 @@ import test from "node:test";
 import { examples } from "./example.ts";
 import { exampleIndex } from "./agents.ts";
 import { exampleGraph } from "./example-graph.ts";
+import { exampleFileHref } from "./example-profiles.ts";
 import { graph, route, initialRoute, routeQuery } from "./record-route.ts";
 
 const records = [
-  ["a.yaml", "/a/", "sample", [[2, ["from", "events[2].from"]], [0, ["self"]]]],
-  ["b.yaml", "/b/", "sample", [[2, ["owner"]]]],
-  ["c.yaml", "/c/", "sample", [[0, ["target"]]]],
-  ["local.yaml", "/local/", null, []],
+  ["a.yaml", "sample", [[2, ["from", "events[2].from"]], [0, ["self"]]]],
+  ["b.yaml", "sample", [[2, ["owner"]]]],
+  ["c.yaml", "sample", [[0, ["target"]]]],
+  ["local.yaml", null, []],
 ];
 
 test("traversal retains direction and every matching field despite loops and aliases", () => {
@@ -22,7 +23,7 @@ test("traversal retains direction and every matching field despite loops and ali
   assert.equal(route(adjacency, 2, 0, true)[0].reverse, false);
   assert.equal(route(adjacency, 2, 3, true), null);
   assert.deepEqual(route(adjacency, 0, 0, true), []);
-  assert.throws(() => graph([["local.yaml", "/", null, [[0, ["note"]]]]]));
+  assert.throws(() => graph([["local.yaml", null, [[0, ["note"]]]]]));
 });
 
 test("shared paths are exact company-local filenames", () => {
@@ -41,7 +42,8 @@ test("shared paths are exact company-local filenames", () => {
 
 for (const company of examples) {
   test(company.id + " uses the agent index and shortest reference paths", () => {
-    const { files, defaults } = exampleGraph(company);
+    const { files, defaults, companyId } = exampleGraph(company);
+    assert.equal(companyId, company.id);
     const index = exampleIndex(company);
     const adjacency = graph(files);
     assert.ok(route(adjacency, ...defaults, false)?.length);
@@ -52,8 +54,8 @@ for (const company of examples) {
     const position = new Map(index.files.map((file, i) => [file.path, i]));
     for (const [i, file] of index.files.entries()) {
       assert.equal(files[i][0], file.path);
-      assert.equal(files[i][1], new URL(file.browse_url).pathname);
-      assert.equal(files[i][2], file.schema);
+      assert.equal(exampleFileHref(companyId, files[i][0]), new URL(file.browse_url).pathname);
+      assert.equal(files[i][1], file.schema);
       if (file.references.length) {
         const query = "?start=" + encodeURIComponent(file.path);
         const selection = initialRoute(files, defaults, query, adjacency);
@@ -61,7 +63,7 @@ for (const company of examples) {
         assert.equal(selection.both, false);
         assert.ok(route(adjacency, i, selection.end, false)?.length, file.path);
       }
-      assert.deepEqual(files[i][3], file.references.map(r => [position.get(r.path), r.fields]));
+      assert.deepEqual(files[i][2], file.references.map(r => [position.get(r.path), r.fields]));
       for (const r of file.references) expected[i].push(position.get(r.path));
     }
     for (const both of [false, true]) {

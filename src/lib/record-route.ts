@@ -1,7 +1,7 @@
 // File indices are local to one static company snapshot. Share paths, never
 // array positions. A single record pair can have several supporting fields.
 export type Edge = [target: number, fields: string[]];
-export type RecordNode = [path: string, href: string, schema: string | null, edges: Edge[]];
+export type RecordNode = [path: string, schema: string | null, edges: Edge[]];
 export interface Hop {
   target: number;
   fields: string[];
@@ -10,9 +10,9 @@ export interface Hop {
 
 export function graph(records: RecordNode[]): Hop[][] {
   const adjacency: Hop[][] = records.map(() => []);
-  for (const [source, [, , slug, edges]] of records.entries()) {
+  for (const [source, [, slug, edges]] of records.entries()) {
     for (const [target, fields] of edges) {
-      if (!slug || !records[target]?.[2] || !fields.length) throw new Error("Missing typed reference");
+      if (!slug || !records[target]?.[1] || !fields.length) throw new Error("Missing typed reference");
       adjacency[source].push({ target, fields, reverse: false });
       if (source !== target) adjacency[target].push({ target: source, fields, reverse: true });
     }

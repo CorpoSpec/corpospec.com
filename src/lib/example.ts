@@ -3,7 +3,7 @@ import path from "node:path";
 import { indexRecords, parseRecord, type RecordSource } from "./record-links.ts";
 import { evidenceTours } from "./evidence-tours.ts";
 import { resolveTour } from "./resolve-tour.ts";
-import { exampleHref, profiles } from "./example-profiles.ts";
+import { exampleFileHref, exampleHref, profiles } from "./example-profiles.ts";
 import { latestVersion, readSchema } from "./schemas.ts";
 
 const version = latestVersion();
@@ -65,7 +65,6 @@ function readExample(profile: (typeof profiles)[number]) {
       }
       if (!entry.isFile() || !/\.(?:yaml|md)$/.test(file)) continue;
 
-      const key = file.replace(/\.[^.]+$/, "");
       const source = file === "manifest.yaml" ? manifestSource : fs.readFileSync(path.join(dir, entry.name), "utf8");
       const parsed = file === "manifest.yaml" ? manifestRecord : parseRecord(file, source);
       const header = parsed?.header ?? "";
@@ -86,7 +85,7 @@ function readExample(profile: (typeof profiles)[number]) {
         id: parsed?.value && typeof parsed.value === "object" && "id" in parsed.value &&
           typeof parsed.value.id === "string" ? parsed.value.id : null,
         path: file,
-        href: file === "manifest.yaml" ? href : `/example/${id}/${key}/`,
+        href: exampleFileHref(id, file),
         source,
         schema: slug ? { slug, version } : undefined,
       };
