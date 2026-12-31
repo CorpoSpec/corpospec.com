@@ -216,6 +216,16 @@ test("the text guides point to working resources and demonstrate a real typed re
   const employer = files.find((item) => item.id === person.employer);
   const company = load(await fetchExample(employer.url).text());
   assert.ok(long.includes("owner " + data.owner));
+  assert.equal(data.entity, person.employer);
+  assert.ok(long.includes("entity field points to " + data.entity));
+  for (const [from, field, to] of [
+    [process, "entity", employer], [process, "owner", owner], [owner, "employer", employer],
+  ]) {
+    assert.ok(from.references.some(link => link.path === to.path && link.fields.includes(field)), field);
+  }
+  const personSchema = readSchema(forge.version, owner.schema);
+  assert.ok(!personSchema.required.includes("employer"));
+  assert.ok(personSchema.properties.employer.anyOf.some(option => option.type === "null"));
   assert.ok(long.includes("name.full " + person.name.full));
   assert.ok(long.includes("employer " + person.employer));
   assert.ok(long.includes("legal_name " + company.legal_name));
