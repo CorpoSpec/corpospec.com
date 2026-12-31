@@ -49,16 +49,20 @@ export function normalize(value: string) {
 export function searchCatalog<T extends Omit<SearchRow, "required">>(items: T[], value: string): T[] {
   const q = normalize(value);
   if (!q) return items;
+  const literal = value.trim().toLowerCase();
   const words = q.split(" ");
   function score(row: T) {
     const slug = normalize(row.slug),
       title = normalize(row.title);
-    if (slug === q || title === q) return 1;
-    if (slug.startsWith(q) || title.startsWith(q)) return 2;
-    if (slug.includes(q) || title.includes(q)) return 3;
-    if (row.fields.some((field) => normalize(field) === q)) return 4;
+    // “Security Control” is the title of control, while security-control
+    // is a different schema. Keep punctuation for this first comparison.
+    if (row.slug.toLowerCase() === literal || row.title.toLowerCase() === literal) return 1;
+    if (slug === q || title === q) return 2;
+    if (slug.startsWith(q) || title.startsWith(q)) return 3;
+    if (slug.includes(q) || title.includes(q)) return 4;
+    if (row.fields.some((field) => normalize(field) === q)) return 5;
     const all = normalize([row.slug, row.title, row.pillar, row.summary, ...row.fields].join(" "));
-    return words.every((word) => all.includes(word)) ? 5 : 0;
+    return words.every((word) => all.includes(word)) ? 6 : 0;
   }
   return items
     .map((row) => ({ row, rank: score(row) }))
