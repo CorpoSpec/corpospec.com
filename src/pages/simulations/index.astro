@@ -2,11 +2,12 @@
 import SimulationLayout from "../../layouts/SimulationLayout.astro";
 import data from "../../lib/simulation-data.json";
 import { dollars } from "../../lib/runway.ts";
+import { horizons, standardCost } from "../../lib/cash-scenario.ts";
 import { month, series, cashCommand, cashAxisMax } from "../../lib/simulations.ts";
 
 const flow = data.cashFlow;
 const base = flow.scenarios[0];
-const plan = flow.scenarios[2];
+const plan = flow.scenarios.find(scenario => scenario.extra_burn === standardCost)!;
 const horizon = plan.cash.length;
 const line = series(flow.operating_cash, plan.cash, horizon);
 const ending = plan.cash[horizon - 1];
@@ -29,16 +30,17 @@ const original = base.cash[horizon - 1];
       <input id="spend" type="range" min="0" max={flow.scenarios.at(-1)!.extra_burn}
         step={flow.scenarios[1].extra_burn} value={plan.extra_burn} aria-valuetext={dollars(plan.extra_burn)} />
       <div class="pair endpoints" aria-hidden="true"><span>$0</span><span>{dollars(flow.scenarios.at(-1)!.extra_burn)}</span></div>
+      <p data-cash-warning hidden>This link includes an unavailable cost or period. Check the settings shown here.</p>
       <fieldset>
         <legend>Forecast period</legend>
         <div class="choices">
-          {[3, 6, 9, 12].map(n => (
+          {horizons.map(n => (
             <label><input type="radio" name="months" value={n} checked={n === horizon} aria-label={n + " months"} />{n} mo</label>
           ))}
         </div>
       </fieldset>
     </div>
-    <noscript><p>This 12-month example adds {dollars(plan.extra_burn)} per month. Enable JavaScript to change the forecast.</p></noscript>
+    <noscript><p>This 12-month example adds {dollars(plan.extra_burn)} per month. Enable JavaScript to load a shared forecast or change it.</p></noscript>
   </Fragment>
   <dl class="facts" slot="facts">
     <div class="pair"><dt>Starting cash</dt><dd>{dollars(flow.operating_cash)}</dd></div>
@@ -107,7 +109,7 @@ const original = base.cash[horizon - 1];
       will keep paying in advance.
     </p>
     <p>
-      <a href="/why/#runway">Compare runway in months</a> or
+      <a id="runway-link" href="/why/#runway">Compare runway in months</a> or
       <a href="/simulations/financing/">see how Atlas raises capital</a>.
     </p>
   </Fragment>
@@ -119,6 +121,7 @@ const original = base.cash[horizon - 1];
 
 <script>
   import { dollars } from "../../lib/runway.ts";
+  import { bindCashScenario, cashUrl } from "../../lib/cash-scenario.ts";
   import { month, series, cashCommand, cashAxisMax } from "../../lib/simulations.ts";
   import type data from "../../lib/simulation-data.json";
 
@@ -127,6 +130,7 @@ const original = base.cash[horizon - 1];
   const flow: typeof data.cashFlow = JSON.parse(controls.dataset.flow!);
   const spend = document.querySelector<HTMLInputElement>("#spend")!;
   const inspect = document.querySelector<HTMLInputElement>("#inspect")!;
+  const runway = document.querySelector<HTMLAnchorElement>("#runway-link")!;
   const base = flow.scenarios[0];
   const selectedPlan = () => flow.scenarios.find(s => s.extra_burn === spend.valueAsNumber)!;
 
@@ -150,6 +154,12 @@ const original = base.cash[horizon - 1];
     compareMonth();
   });
   inspect.addEventListener("focus", () => inspect.removeAttribute("data-dismissed"));
+  // Keep the selected month visible after the finger lifts, even if a tap doesn't focus a range.
+  inspect.addEventListener("pointerdown", event => {
+    inspect.removeAttribute("data-dismissed");
+    inspect.toggleAttribute("data-touch", event.pointerType !== "mouse");
+    if (event.pointerType !== "mouse") inspect.focus({ preventScroll: true });
+  });
   document.addEventListener("keydown", event => {
     if (event.key === "Escape") inspect.setAttribute("data-dismissed", "");
   });
@@ -163,9 +173,9 @@ const original = base.cash[horizon - 1];
     compareMonth();
   });
 
-  function updateForecast() {
+  function updateForecast(extraBurn: number, horizon: number) {
     const plan = selectedPlan();
-    const horizon = Number(controls.querySelector<HTMLInputElement>("input:checked")!.value);
+    runway.href = cashUrl(new URL("/why/#runway", location.href), extraBurn, horizon).href;
     const chart = series(flow.operating_cash, plan.cash, horizon);
     const ending = plan.cash[horizon - 1];
     const original = base.cash[horizon - 1];
@@ -208,8 +218,7 @@ const original = base.cash[horizon - 1];
     inspect.value = String(horizon);
     compareMonth();
   }
-  controls.addEventListener("input", updateForecast);
-  window.addEventListener("pageshow", updateForecast);
+  bindCashScenario(spend, updateForecast, [...controls.querySelectorAll<HTMLInputElement>('input[name="months"]')]);
 </script>
 <style>
   #spending { color: var(--accent); font-size: 17px; font-weight: 640; letter-spacing: -.03em }
@@ -226,7 +235,7 @@ const original = base.cash[horizon - 1];
     inset: 0 auto 0 var(--position);
     border-left: 1px dashed var(--muted);
   }
-  #inspect:not([data-dismissed]):is(:hover, :focus-visible, :active) + .cursor { display: block }
+  #inspect:not([data-dismissed]):is(:hover, :focus-visible, :active, [data-touch]:focus) + .cursor { display: block }
   .tooltip {
     position: absolute;
     top: 5px;

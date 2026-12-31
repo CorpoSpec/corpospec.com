@@ -2,6 +2,8 @@
 import { load } from "js-yaml";
 import { examples } from "../lib/example.ts";
 import { dollars, estimateRunway } from "../lib/runway.ts";
+import { standardCost } from "../lib/cash-scenario.ts";
+import { cashFlow } from "../lib/simulation-data.json";
 import Icon from "./Icon.astro";
 
 const acme = examples.find(company => company.id === "acme")!;
@@ -22,7 +24,8 @@ const total = amount("balance_sheet.assets.cash_and_equivalents");
 const available = amount("custom.cash_split.operating");
 const restricted = amount("custom.cash_split.restricted");
 const burn = amount("custom.monthly_net_burn");
-const extra = 50000;
+const extra = standardCost;
+const costs = cashFlow.scenarios.map(plan => plan.extra_burn);
 const allMonths = estimateRunway(total, burn);
 const usableMonths = estimateRunway(available, burn);
 const scenario = estimateRunway(available, burn + extra);
@@ -60,13 +63,18 @@ const rows = [
   </div>
   <div class="assumption">
     <label for="extra-spend">Extra monthly cost <b data-extra>{dollars(extra)}</b></label>
-    <input id="extra-spend" class="js-only" type="range" min="0" max="150000" step="5000"
+    <input id="extra-spend" class="js-only" type="range" min="0" max={costs.at(-1)!} step="5000"
       value={extra} aria-valuetext={dollars(extra)} aria-describedby="formula" />
+    <small data-cash-warning hidden>This link includes an unavailable cost or period. Check the settings shown here.</small>
+    <noscript><p>This example uses {dollars(extra)} per month. Enable JavaScript to load a shared cost or change it.</p></noscript>
     <div id="formula" aria-live="polite" aria-atomic="true">
       {dollars(available)} ÷ {dollars(burn + extra)} per month = {scenario.toFixed(2)} months
     </div>
   </div>
 </figure>
+<p id="cash-forecast" data-costs={JSON.stringify(costs)}>
+  <a href="/simulations/">See the 12-month cash forecast at this cost</a>
+</p>
 <p>
   The calculator divides available cash by the amount ACME spends above what it collects each month.
   Changing the cost affects spending alone. The calculation assumes no new funding and keeps other cash flows steady.
@@ -74,13 +82,15 @@ const rows = [
 
 <script>
   import { dollars, estimateRunway } from "../lib/runway.ts";
+  import { bindCashScenario, cashUrl } from "../lib/cash-scenario.ts";
   const chart = document.querySelector<HTMLElement>("[data-runway]")!;
   const input = chart.querySelector("input")!;
   const available = Number(chart.dataset.available);
   const burn = Number(chart.dataset.burn);
   const scale = Number(chart.dataset.scale);
-  const update = () => {
-    const extra = input.valueAsNumber;
+  const forecast = document.querySelector<HTMLElement>("#cash-forecast")!;
+  const costs: number[] = JSON.parse(forecast.dataset.costs!);
+  bindCashScenario(input, (extra, monthsAhead) => {
     const months = estimateRunway(available, burn + extra);
     input.setAttribute("aria-valuetext", dollars(extra));
     chart.querySelector("[data-extra]")!.textContent = dollars(extra);
@@ -88,9 +98,23 @@ const rows = [
     chart.querySelector<HTMLElement>(".row:last-child .bar")!.style.width = `${100 * months / scale}%`;
     chart.querySelector("#formula")!.textContent =
       `${dollars(available)} ÷ ${dollars(burn + extra)} per month = ${months.toFixed(2)} months`;
-  };
-  input.addEventListener("input", update);
-  window.addEventListener("pageshow", update);
+    function link(amount: number, text: string) {
+      const a = document.createElement("a");
+      a.href = cashUrl(new URL("/simulations/", location.href), amount, monthsAhead).href;
+      a.textContent = text;
+      return a;
+    }
+    if (costs.includes(extra)) {
+      forecast.replaceChildren(link(extra, `See the ${monthsAhead}-month cash forecast at this cost`));
+    } else {
+      const higher = costs.findIndex(cost => cost > extra);
+      const lower = costs[higher - 1];
+      forecast.replaceChildren(
+        `There’s no published forecast for ${dollars(extra)} extra per month. Compare the ${monthsAhead}-month forecast at `,
+        link(lower, dollars(lower)), " or ", link(costs[higher], dollars(costs[higher])), " extra per month.",
+      );
+    }
+  });
 </script>
 <style>
   figure {
