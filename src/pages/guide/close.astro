@@ -1,4 +1,5 @@
 ---
+import GuideSetup from "../../components/GuideSetup.astro";
 import DocsLayout from "../../layouts/DocsLayout.astro";
 import DocsCode from "../../layouts/DocsCode.astro";
 import AtlasCheck from "../../components/AtlasCheck.astro";
@@ -45,20 +46,7 @@ const sections = [
 
   <section id="run">
     <h2>Close the first quarter of 2026</h2>
-    <p>
-      Start in a new directory with Git, Rust and a Unix shell. Build the
-      <a href="https://github.com/CorpoSpec/corpospec/tree/main">CorpoSpec CLI</a>
-      and run the examples from the same revision.
-    </p>
-    <DocsCode
-      lang="bash"
-      label="Build the matching CLI"
-      code={`git clone https://github.com/CorpoSpec/corpospec.git
-cd corpospec
-git checkout --detach ${revision}
-cargo build --locked -p corpospec-cli --target-dir target
-export PATH="$PWD/target/debug:$PATH"`}
-    />
+    <GuideSetup />
     <DocsCode
       lang="bash"
       label="Check the original plan"
@@ -220,7 +208,7 @@ corpospec verify-events "$d/creator-events.json" \\
       the <a href="/example/acme/product/features/templates/#files">feature status</a> to be <code>live</code>.
     </p>
     <p>
-      <a href="#run">Build the command-line tool</a>, then run this check from the root of the CorpoSpec repository.
+      <a href="#run">Set up the examples</a>, then run this check from the directory containing <code>examples/</code>.
     </p>
     <DocsCode
       lang="bash"

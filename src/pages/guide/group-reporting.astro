@@ -1,4 +1,5 @@
 ---
+import GuideSetup from "../../components/GuideSetup.astro";
 import { revision } from "../../lib/simulation-data.json";
 import DocsLayout from "../../layouts/DocsLayout.astro";
 import DocsCode from "../../layouts/DocsCode.astro";
@@ -40,20 +41,11 @@ const sections = [
 
   <section id="ownership">
     <h2>Review all five companies</h2>
-    <p>
-      Start with Git, Rust and a Unix shell in a new directory. Build the
-      <a href="https://github.com/CorpoSpec/corpospec/tree/main">CorpoSpec CLI</a>
-      with the fictional examples from the same revision. Keep this shell open for the exercises.
-    </p>
+    <GuideSetup />
     <DocsCode
       lang="bash"
-      label="Build the CLI and prepare a private directory"
-      code={`git clone https://github.com/CorpoSpec/corpospec.git
-cd corpospec
-git checkout --detach ${revision}
-cargo build --locked -p corpospec-cli --target-dir target
-export PATH="$PWD/target/debug:$PATH"
-umask 077
+      label="Prepare a private directory"
+      code={`umask 077
 review=$(mktemp -d)
 echo "$review"
 d=examples/flows/group-close`}

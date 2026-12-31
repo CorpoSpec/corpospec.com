@@ -129,10 +129,10 @@ ${examples.map((company) => `- [${company.name}](${company.index_url}) — ${com
 
 ## Validate a proposed change
 
-Use a reviewed checkout of the reference implementation that matches the schema release. With Rust installed, run the following check from that checkout.
+Follow the [installation guide](${docs.quickstart}) for the matching release. From the directory containing its examples, run the following check.
 
 \`\`\`sh
-cargo run --locked -p corpospec-validate -- validate . --corpospec-dir examples/forge
+corpospec-validate validate . --corpospec-dir examples/forge
 \`\`\`
 
 For an existing repository, run \`corpospec-validate validate .\` from the directory containing .corpospec/ with a matching installed validator. Exit code 0 means the checks passed, 1 means validation failed and 2 signals a fatal error. Review warnings separately. Unmapped YAML can pass without schema checks. Confirm the record path and its schema before relying on a pass.

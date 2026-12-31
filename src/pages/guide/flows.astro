@@ -1,4 +1,5 @@
 ---
+import GuideSetup from "../../components/GuideSetup.astro";
 import { revision } from "../../lib/simulation-data.json";
 import DocsLayout from "../../layouts/DocsLayout.astro";
 import DocsCode from "../../layouts/DocsCode.astro";
@@ -63,19 +64,12 @@ const sections = [
 
   <section id="compare">
     <h2>Run the comparison</h2>
+    <GuideSetup />
     <p>
-      Start in a new directory with Git and Rust installed. Check out the revision used here. The <a
-        href={`${source}/examples/flows/factory.json`}>factory program</a
-      > includes both scenarios and their expected results.
+      The <a href={`${source}/examples/flows/factory.json`}>factory program</a>
+      includes both scenarios and their expected results.
     </p>
-    <DocsCode
-      lang="bash"
-      label="Compare schedules"
-      code={`git clone https://github.com/CorpoSpec/corpospec.git
-cd corpospec
-git checkout --detach ${revision}
-cargo run --locked -p corpospec-cli -- flow compare examples/flows/factory.json`}
-    />
+    <DocsCode label="Compare schedules" lang="bash" code="corpospec flow compare examples/flows/factory.json" />
     <p>
       A <strong>stock</strong> counts a resource in one unit. The workshop starts each day with 120 minutes of work.
       The overtime scenario adds 60 minutes on each of the first three days. An assembly <strong>rule</strong> consumes
@@ -111,7 +105,7 @@ cargo run --locked -p corpospec-cli -- flow compare examples/flows/factory.json`
     <DocsCode
       lang="bash"
       label="Compare cash and crate capacity"
-      code="cargo run --locked -p corpospec-cli -- flow compare examples/flows/order-to-cash.json"
+      code="corpospec flow compare examples/flows/order-to-cash.json"
     />
     <p>
       By day twelve the workshop delivers seven kits. Doubling opening cash allows eight. Doubling the crate
@@ -131,8 +125,8 @@ cargo run --locked -p corpospec-cli -- flow compare examples/flows/factory.json`
     <DocsCode
       lang="bash"
       label="Reconcile the store ledger"
-      code={`cargo run --locked -p corpospec-cli -- group run examples/flows/group-distribution.json
-cargo run --locked -p corpospec-cli -- group reconcile examples/flows/group-distribution.json \\
+      code={`corpospec group run examples/flows/group-distribution.json
+corpospec group reconcile examples/flows/group-distribution.json \\
     examples/flows/group-store-ledger.json`}
     />
     <p>
@@ -152,7 +146,7 @@ cargo run --locked -p corpospec-cli -- group reconcile examples/flows/group-dist
     <DocsCode
       lang="bash"
       label="Check both store accounts"
-      code={`cargo run --locked -p corpospec-cli -- group reconcile \\
+      code={`corpospec group reconcile \\
   examples/flows/group-distribution.json examples/flows/portfolio-store.json --format json`}
     />
     <p>
@@ -178,13 +172,14 @@ cargo run --locked -p corpospec-cli -- group reconcile examples/flows/group-dist
     <DocsCode
       lang="bash"
       label="Require shipment release"
-      code={`cargo run --locked -p corpospec-cli -- process examples/flows/parallel-release.yaml \\
+      code={`corpospec process examples/flows/parallel-release.yaml \\
     examples/flows/parallel-release.json --require-end released`}
     />
     <p>
       The <a href={`${source}/examples/flows/pick-ticket.json`}>pick ticket request</a> names one kit for order 42.
       It requires the release evidence and the day-two receipt <code>sales-2</code>.
-      On Unix, run the preview test with an isolated operator directory.
+      For the optional Cargo tests and Rust examples, use a Unix shell with Rust installed.
+      Run those commands from a <a href={`https://github.com/CorpoSpec/corpospec/tree/${revision}`}>matching source checkout</a>.
     </p>
     <DocsCode
       lang="bash"
@@ -212,7 +207,7 @@ cargo run --locked -p corpospec-cli -- group reconcile examples/flows/group-dist
     <DocsCode
       lang="bash"
       label="Replay the corrections"
-      code={`cargo run --locked -p corpospec-cli -- process examples/flows/rework-release.yaml \\
+      code={`corpospec process examples/flows/rework-release.yaml \\
   examples/flows/rework-release.json --format json --require-end released`}
     />
     <p>
@@ -253,7 +248,7 @@ cargo run --locked -p corpospec-cli -- group reconcile examples/flows/group-dist
     <DocsCode
       lang="bash"
       label="Inspect the work and confirmation schemas"
-      code="cargo run --locked -p corpospec-cli -- dispatch --provider-schema"
+      code="corpospec dispatch --provider-schema"
     />
     <p>
       This command prints the <a href={`${source}/crates/corpospec-ontology/DISPATCH.md#https-provider-profile-v1`}>provider contract</a>
@@ -272,7 +267,7 @@ cargo run --locked -p corpospec-cli -- group reconcile examples/flows/group-dist
     <DocsCode
       lang="bash"
       label="Run the sponsorship program"
-      code={`cargo run --locked -p corpospec-cli -- flow run examples/flows/sponsorship.json \\
+      code={`corpospec flow run examples/flows/sponsorship.json \\
   --corpospec-dir examples/creator-acme --format json`}
     />
     <p>
@@ -292,7 +287,7 @@ cargo run --locked -p corpospec-cli -- group reconcile examples/flows/group-dist
       lang="bash"
       label="Compare dispatch rules"
       code={`cargo run --locked -p corpospec-ontology --example dispatch |
-  cargo run --locked -p corpospec-cli -- flow compare -`}
+  corpospec flow compare -`}
     />
     <p>
       Keep programs outside the company document tree. Reports can include private quantities, so control

@@ -44,7 +44,26 @@ class Snippets(HTMLParser):
             self.visible = self.label = None
 
 
-def read_guide(html, revision):
+def installation(revision, release):
+    if not release:
+        return ("cargo install --locked --git https://github.com/CorpoSpec/corpospec.git "
+                f"--rev {revision} corpospec-validate")
+    if release["commit"] != revision:
+        raise ValueError("Installer and guide revisions differ")
+    version = release["version"]
+    digest = release["assets"]["install.sh"]
+    return f"""export PATH="$HOME/.local/bin:$PATH"
+(
+  set -e
+  file=$(mktemp)
+  trap 'rm -f "$file"' EXIT
+  curl -fsSL https://github.com/CorpoSpec/corpospec/releases/download/v{version}/install.sh -o "$file"
+  echo "{digest}  $file" | shasum -a 256 -c -
+  sh "$file" --version {version}
+)"""
+
+
+def read_guide(html, revision, release):
     page = Snippets()
     page.feed(html)
     page.close()
@@ -64,8 +83,7 @@ def read_guide(html, revision):
     expected = {
         "Terminal": directories,
         "Setup script": "\n".join([*setup, ")"]),
-        "Installation": "cargo install --locked --git https://github.com/CorpoSpec/corpospec.git "
-                        f"--rev {revision} corpospec-validate",
+        "Installation": installation(revision, release),
         "Validation": "corpospec-validate validate .",
     }
     for label, command in expected.items():
@@ -74,7 +92,7 @@ def read_guide(html, revision):
     return files
 
 
-def smoke_test(checkout, revision, files):
+def build_validator(checkout, revision):
     """Only invoked with an explicit, reviewed public toolchain checkout."""
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=checkout, text=True).strip()
@@ -83,7 +101,10 @@ def smoke_test(checkout, revision, files):
         raise ValueError(f"Use a clean checkout of the public standard at {revision}")
     subprocess.run(["cargo", "build", "--locked", "-p", "corpospec-validate", "--target-dir", "target"],
                    cwd=checkout, check=True)
-    validator = checkout / "target/debug/corpospec-validate"
+    return checkout / "target/debug/corpospec-validate"
+
+
+def smoke_test(validator, files):
     with TemporaryDirectory() as tmp:
         for path in FILES:
             file = Path(tmp) / path
@@ -110,10 +131,16 @@ def smoke_test(checkout, revision, files):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("checkout", type=Path, nargs="?", help="Build and run the validator from a reviewed checkout")
+    tools = parser.add_mutually_exclusive_group()
+    tools.add_argument("checkout", type=Path, nargs="?", help="Build the validator from a reviewed checkout")
+    tools.add_argument("--validator", type=Path, help="Run the installed validator from a verified release")
     args = parser.parse_args()
     revision = json.loads((SITE / "src/lib/simulation-data.json").read_bytes())["revision"]
-    files = read_guide((SITE / "dist/guide/index.html").read_text(encoding="utf-8"), revision)
+    manifest = SITE / "public/release.json"
+    release = json.loads(manifest.read_bytes()) if manifest.exists() else None
+    files = read_guide((SITE / "dist/guide/index.html").read_text(encoding="utf-8"), revision, release)
     print("Checked the displayed records, setup script, installation and validation commands.")
     if args.checkout:
-        smoke_test(args.checkout.resolve(), revision, files)
+        smoke_test(build_validator(args.checkout.resolve(), revision), files)
+    elif args.validator:
+        smoke_test(args.validator.resolve(), files)

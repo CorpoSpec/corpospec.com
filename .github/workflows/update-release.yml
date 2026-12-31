@@ -1,0 +1,136 @@
+name: Update CorpoSpec release
+
+on:
+  schedule:
+    - cron: "31 5 * * *"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Stable vX.Y.Z release (defaults to the newest)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-corpospec
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      review: ${{ steps.check.outputs.review }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Find a newer stable release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED: ${{ inputs.tag }}
+        run: |
+          tag=$(python3 -B .github/release.py latest "$REQUESTED")
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.release.outputs.tag != ''
+        with:
+          node-version: "24"
+      - name: Install the site dependencies
+        if: steps.release.outputs.tag != ''
+        run: |
+          npm install --global "$(node -p "require('./package.json').packageManager")"
+          pnpm install --frozen-lockfile
+      - name: Stage assets and exercise the installed validator
+        if: steps.release.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: python3 -B .github/release.py stage "$TAG" --smoke
+      - name: Verify the site and prepare the review patch
+        id: check
+        if: steps.release.outputs.tag != ''
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          review=no
+          pnpm test || review=yes
+          pnpm verify || review=yes
+          echo "review=$review" >> "$GITHUB_OUTPUT"
+          git add -- "public/schemas/$TAG" "public/schema-paths/$TAG.json" public/schema-paths.json \
+            public/release.json content/examples src/lib/guide-reports.json src/lib/simulation-data.json
+          git diff --cached --binary > "$RUNNER_TEMP/release.patch"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.release.outputs.tag != ''
+        with:
+          name: release-patch
+          path: ${{ runner.temp }}/release.patch
+          if-no-files-found: error
+          retention-days: 7
+
+  propose:
+    needs: prepare
+    if: needs.prepare.outputs.tag != '' && vars.CORPOSPEC_UPDATE_APP_CLIENT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-patch
+          path: ${{ runner.temp }}
+      # This job never runs a release binary or a script from the patch.
+      - name: Reject stale bases and unrelated changes
+        env:
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          [[ $(git rev-parse HEAD) == "$GITHUB_SHA" ]]
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          git apply --index "$RUNNER_TEMP/release.patch"
+          git diff --cached --quiet --diff-filter=DTR
+          git diff --cached --quiet -- . \
+            ":!public/schemas/$TAG/" ":!public/schema-paths/$TAG.json" ':!public/schema-paths.json' \
+            ':!public/release.json' ':!content/examples/' \
+            ':!src/lib/guide-reports.json' ':!src/lib/simulation-data.json'
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        id: app
+        with:
+          client-id: ${{ vars.CORPOSPEC_UPDATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.CORPOSPEC_UPDATE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Preserve open release proposals and maintainer edits
+        id: proposal
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          open=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" \
+            --jq '.[] | select(.head.repo.id == .base.repo.id and (.head.ref | startswith("automation/corpospec-release"))) | .number')
+          if [[ -n "$open" ]]; then
+            echo "Release proposal already open. Leaving it unchanged." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "create=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: peter-evans/create-pull-request@e5b5aa8e18f676760a46ca8f5678522165749f77 # v8.1.5
+        if: steps.proposal.outputs.create == 'true'
+        with:
+          token: ${{ steps.app.outputs.token }}
+          base: main
+          branch: automation/corpospec-release-${{ github.run_id }}-${{ github.run_attempt }}
+          sign-commits: true
+          draft: ${{ needs.prepare.outputs.review == 'yes' }}
+          title: "chore: publish CorpoSpec ${{ needs.prepare.outputs.tag }}"
+          commit-message: "chore: publish CorpoSpec ${{ needs.prepare.outputs.tag }}"
+          body: |
+            Review the [upstream release](https://github.com/CorpoSpec/corpospec/releases/tag/${{ needs.prepare.outputs.tag }}) and its verified assets in public/release.json.
+            The staging workflow checked the installed validator, example companies, guide reports and financial simulations.
+            Additional test or site verification work needed — ${{ needs.prepare.outputs.review }}.
+            Check changed guidance and review the Pages results before merging.

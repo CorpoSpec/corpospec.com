@@ -55,8 +55,8 @@ if (published && !published.equals(paths)) {
     throw new Error("Preserve the reviewed path rules for " + previous + " before updating " + mirror);
   }
 }
-const incoming = records(source);
-const current = records(destination, true);
+const incoming = records(source, { assets: true });
+const current = records(destination, { mirror: true, assets: true });
 const removed = [...current.keys()].filter((name) => !incoming.has(name));
 if (removed.length) throw new Error("Review renamed or removed files before syncing:\n" + removed.join("\n"));
 const changes = [...incoming]
@@ -66,7 +66,7 @@ if (!saved) changes.push([snapshot, paths]);
 if (!published?.equals(paths)) changes.push([mirror, paths]);
 if (changes.length && option !== "--write") {
   throw new Error(
-    "Run pnpm examples:sync ../corpospec --write from a matching checkout and review these differences:\n" +
+    "Review these differences against the approved release:\n" +
       changes.map(([name]) => name).join("\n"),
   );
 }

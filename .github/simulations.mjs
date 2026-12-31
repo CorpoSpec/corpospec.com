@@ -1,4 +1,4 @@
-// Only run locally against a reviewed public checkout. The site never runs Rust.
+// Run the installed CLI from a verified release or a reviewed source checkout.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -7,21 +7,28 @@ import os from "node:os";
 import path from "node:path";
 import { guideReports } from "./guide-reports.mjs";
 
-const [, , checkout, option] = process.argv;
-if (!checkout || (option !== undefined && option !== "--write") || process.argv.length > 4) {
-  throw new Error("Usage: node .github/simulations.mjs ../corpospec [--write]");
+const [, , checkout, ...flags] = process.argv;
+const released = flags[0] === "--release";
+const pin = released ? flags.splice(0, 2)[1] : undefined;
+const [option] = flags;
+if (!checkout || (option !== undefined && option !== "--write") || flags.length > 1) {
+  throw new Error("Usage: node .github/simulations.mjs <directory> [--release <commit>] [--write]");
 }
 const cwd = path.resolve(checkout);
 const output = new URL("../src/lib/simulation-data.json", import.meta.url);
 const run = (command, ...args) => execFileSync(command, args, { cwd, encoding: "utf8" }).trim();
-const revision = run("git", "rev-parse", "HEAD");
-assert.equal(run("git", "status", "--porcelain"), "", "Use a clean public CorpoSpec checkout.");
+const revision = released ? pin : run("git", "rev-parse", "HEAD");
+assert.match(revision, /^[0-9a-f]{40}$/);
 if (!option) {
   assert.equal(revision, JSON.parse(fs.readFileSync(output, "utf8")).revision,
-    "Check out the pinned revision or review the changes before using --write.");
+    "Use the pinned revision or review the changes before using --write.");
 }
-run("cargo", "build", "--locked", "-p", "corpospec-cli", "--target-dir", "target");
-const cli = (...args) => JSON.parse(run("target/debug/corpospec", ...args, "--format", "json"));
+if (!released) {
+  assert.equal(run("git", "status", "--porcelain"), "", "Use a clean public CorpoSpec checkout.");
+  run("cargo", "build", "--locked", "-p", "corpospec-cli", "--target-dir", "target");
+}
+const binary = released ? "installed/bin/corpospec" : "target/debug/corpospec";
+const cli = (...args) => JSON.parse(run(binary, ...args, "--format", "json"));
 
 const financeFile = "examples/flows/close/financing.json";
 const expansionFile = "examples/flows/close/expansion.json";

@@ -1,0 +1,15 @@
+---
+import { setup } from "../lib/installation.ts";
+import DocsCode from "../layouts/DocsCode.astro";
+---
+<p>
+  {setup.binary ? (
+    <>Follow the <a href="/guide/#validate">installation instructions</a> once.
+    Download the matching examples in an empty directory.</>
+  ) : (
+    <>Start in a new directory with Git, Rust and a Unix shell.
+    Build the CLI and use the examples from the same revision.</>
+  )}
+  Keep this shell open for the exercises.
+</p>
+<DocsCode label={setup.binary ? "Download the examples" : "Build the matching CLI"} code={setup.examples} lang="bash" />
