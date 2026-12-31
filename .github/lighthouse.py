@@ -99,6 +99,8 @@ def main():
             print("Both fonts reused with zero transfer on the second visit.", flush=True)
             subprocess.run(["node", str(Path(__file__).with_name("test_simulations.mjs")), origin],
                            check=True, timeout=60)
+            subprocess.run(["node", str(Path(__file__).with_name("test_search.mjs")), origin],
+                           check=True, timeout=60)
             for device in ("mobile", "desktop"):
                 for path in pages:
                     # Measure the mobile homepage three times on every run.

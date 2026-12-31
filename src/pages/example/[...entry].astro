@@ -7,6 +7,7 @@ import Icon from "../../components/Icon.astro";
 import ExampleTree from "../../components/ExampleTree.astro";
 import { examples, relatedFiles, type Folder } from "../../lib/example.ts";
 import { rawExampleUrl, exampleIndexUrl } from "../../lib/agents.ts";
+import { recordSearch } from "../../lib/example-search.ts";
 
 export function getStaticPaths() {
   return examples.flatMap(company => company.files.map(file => ({
@@ -17,6 +18,7 @@ export function getStaticPaths() {
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { company, file } = Astro.props;
+const aliases = recordSearch.find(row => row.company === company.id)!.aliases;
 
 const raw = rawExampleUrl(company.id, file.path);
 const source = `https://github.com/CorpoSpec/corpospec.com/blob/main/content/examples/${encodeURIComponent(company.id)}/${file.path.split("/").map(encodeURIComponent).join("/")}`;
@@ -121,14 +123,16 @@ const description = isCollection ? introduction
       </div>
       <a href={isManifest ? "#companies" : "/example/#companies"}><Icon name="grid" size={15} /> All companies</a>
     </div>
-    <p class="story">{company.story}</p>
-    <nav class="shortcuts" aria-label={`Follow the ${company.label} example`}>
-      {company.tour.map(({ label, sample }, index) => (
-        <a href={`${sample.href}#files`} aria-current={sample === file ? "page" : undefined}>
-          <span>{index + 1}</span> {label}
-        </a>
-      ))}
-    </nav>
+    {(isManifest || company.tour.some(({ sample }) => sample.path === file.path)) && <>
+      <p class="story">{company.story}</p>
+      <nav class="shortcuts" aria-label={`Follow the ${company.label} example`}>
+        {company.tour.map(({ label, sample }, index) => (
+          <a href={`${sample.href}#files`} aria-current={sample.path === file.path ? "page" : undefined}>
+            <span>{index + 1}</span> {label}
+          </a>
+        ))}
+      </nav>
+    </>}
 
     <div class="workspace">
       <a class="skip-link" href="#viewer">Skip to file contents</a>
@@ -145,12 +149,13 @@ const description = isCollection ? introduction
         <div class="search js-only">
           <label>
             <Icon name="search" size={16} />
-            <input id="file-search" type="search" placeholder="Find a file…" aria-label={`Find a file in ${company.label}`} aria-controls="file-tree" autocomplete="off" spellcheck="false" />
+            <input id="file-search" type="search" placeholder="File name or record ID…" aria-label={`Find a file by name or record ID in ${company.label}`} aria-controls="file-tree" autocomplete="off" spellcheck="false" />
           </label>
         </div>
         <p id="file-count" role="status"></p>
         {lazy && <a class="all-files" href={`${company.href}#files`}>Browse all {company.label} files</a>}
-        <nav id="file-tree" aria-label={`${company.label} files`} data-index={lazy ? `/example/${company.id}/file-search.json` : undefined}>
+        <nav id="file-tree" aria-label={`${company.label} files`} data-index={lazy ? `/example/${company.id}/file-search.json` : undefined}
+          data-aliases={Object.keys(aliases).length ? JSON.stringify(aliases) : undefined}>
           <ExampleTree folder={initialTree} selected={file.path} />
         </nav>
       </details>
@@ -174,6 +179,7 @@ const description = isCollection ? introduction
           </div>
         </header>
         <div class="context">
+          {aliases[file.path] && <span>Record ID <code>{aliases[file.path]}</code></span>}
           <span>
             {isManifest
               ? "The manifest identifies the company, the CorpoSpec version it uses and the business areas it covers."
@@ -227,10 +233,12 @@ const description = isCollection ? introduction
   const input = document.querySelector<HTMLInputElement>("#file-search")!;
   const count = document.querySelector<HTMLElement>("#file-count")!;
   const allFiles = sidebar.querySelector<HTMLAnchorElement>(".all-files");
-  const readFiles = () => [...tree.querySelectorAll("a")].map(link => ({
-    link,
-    key: normalize([".corpospec", ...decodeURI(link.pathname).split("/").slice(3, -2), link.textContent].join("/")),
-  }));
+  const aliases: Record<string, string> = JSON.parse(tree.dataset.aliases ?? "{}");
+  const readFiles = () => [...tree.querySelectorAll("a")].map(link => {
+    const path = [...decodeURI(link.pathname).split("/").slice(3, -2), link.textContent].join("/");
+    const id = aliases[path];
+    return { link, id, path, key: normalize(".corpospec/" + path + " " + (id ?? "")) };
+  });
   let folders = [...tree.querySelectorAll("details")];
   let files = readFiles();
   const mobile = window.matchMedia("(max-width: 760px)");
@@ -313,9 +321,20 @@ const description = isCollection ? introduction
     const query = normalize(input.value).trim();
     if (query && !expanded) expanded = new Set(folders.filter(folder => folder.open));
     const words = query.split(/\s+/);
+    // A pasted ID should open that file, even when its words also match another path.
+    const raw = input.value.trim();
+    const exact = files.find(({ id, path }) => raw === (id ?? path.replace(/\.(yaml|md)$/, "")) || raw === path);
     let matches = 0;
-    for (const { link, key } of files) {
-      link.hidden = !words.every(word => key.includes(word));
+    for (const { link, key, id } of files) {
+      link.hidden = exact ? link !== exact.link : !words.every(word => key.includes(word));
+      if (id) {
+        link.querySelector("small")?.remove();
+        if (query && !link.hidden) {
+          const hint = document.createElement("small");
+          hint.textContent = "ID " + id;
+          link.append(hint);
+        }
+      }
       if (!link.hidden) matches++;
     }
     for (const folder of folders) {
@@ -409,6 +428,8 @@ const description = isCollection ? introduction
   .company-bar a:hover { text-decoration: underline; }
   .snapshot { font: 12px var(--font-mono); color: var(--muted); }
   .snapshot span { margin-inline: 5px; }
+  .company-bar + .workspace { margin-top: 20px; }
+  .context code { overflow-wrap: anywhere; }
   .workspace {
     display: grid;
     grid-template-columns: clamp(254px, 24vw, 310px) minmax(0, 1fr);
@@ -480,6 +501,8 @@ const description = isCollection ? introduction
     text-decoration: none;
   }
   #file-tree :global([hidden]) { display: none; }
+  #file-tree :global(a:has(small)) { flex-wrap: wrap; row-gap: 2px; }
+  #file-tree :global(a small) { width: 100%; padding-left: 25px; font-size: 12px; }
   #file-tree :global(summary::-webkit-details-marker), .sidebar > summary::-webkit-details-marker { display: none; }
   #file-tree :global(summary)::before {
     content: "";
