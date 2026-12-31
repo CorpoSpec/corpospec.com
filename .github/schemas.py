@@ -8,7 +8,6 @@ import re
 import subprocess
 import tarfile
 import tempfile
-import tomllib
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
@@ -70,26 +69,6 @@ def unpack(tag, path):
     return files, digest
 
 
-def latest(root):
-    """Report newer stable tags independently of the site build."""
-    def version(tag):
-        return tuple(map(int, tag[1:].split(".")))
-
-    rows = subprocess.check_output(["git", "ls-remote", "--tags", "--refs",
-                                    f"https://{REPO}.git", "refs/tags/v*"], text=True)
-    tags = (row.split("refs/tags/")[-1] for row in rows.splitlines())
-    newest = max(filter(TAG.fullmatch, tags), key=version, default=None)
-    published = max((p.name for p in (root / "public/schemas").iterdir()
-                     if p.is_dir() and TAG.fullmatch(p.name)), key=version)
-    if not newest or version(newest) < version(published):
-        raise ValueError(f"Missing upstream tag {published} in {REPO}")
-    if version(newest) > version(published):
-        raise ValueError(f"{newest} is newer than {published}. After tag checks pass, "
-                         f"run pnpm schemas:stage {newest}")
-    print(f"Latest stable tag {newest}. Latest published version {published}.")
-    return published
-
-
 def check_simulation_inputs(root, source):
     """Check the inputs without running the upstream CLI or opening paths from JSON."""
     def regular_file(base, name):
@@ -113,67 +92,9 @@ def check_simulation_inputs(root, source):
             digest = hashlib.file_digest(file, "sha256").hexdigest()
         if hashes[name] != digest:
             raise ValueError(f"Simulation input changed: {name}. Review the public checkout, "
-                             "then run node .github/simulations.mjs ../corpospec --write")
+                             "then regenerate the snapshot with simulations.mjs")
     print(f"Verified {len(SIMULATION_INPUTS)} simulation inputs")
     return snapshot.get("revision")
-
-
-def check_revision(source, tag, release, revision, compared):
-    """Keep the CLI used by the guides on the same release as their data."""
-    if not isinstance(revision, str) or not re.fullmatch("[0-9a-f]{40}", revision):
-        raise ValueError("Expected a full commit ID in simulation-data.json")
-    if revision != release:
-        # A reviewed correction between releases is valid only on the public
-        # main history for this version. Never fetch a revision named by a PR.
-        for earlier, later in ((release, revision), (revision, "origin/main")):
-            result = subprocess.run(["git", "merge-base", "--is-ancestor", earlier, later],
-                                    cwd=source, stderr=subprocess.PIPE)
-            if result.returncode:
-                raise ValueError(f"Guide revision {revision} is outside the public history for {tag}")
-    cargo = subprocess.check_output(["git", "show", revision + ":Cargo.toml"], cwd=source, text=True)
-    if "v" + tomllib.loads(cargo)["workspace"]["package"]["version"] != tag:
-        raise ValueError(f"Guide revision {revision} does not declare {tag}")
-    if revision != compared:
-        # A newer checkout can have unchanged schemas and simulations but a
-        # different observation, measure plan or confirmation policy.
-        diff = subprocess.run(["git", "diff", "--quiet", "--no-ext-diff", revision, compared,
-                               "--", "schemas", "schema-paths.json", *SIMULATION_INPUTS,
-                               "examples/*.yaml", "examples/*.md", "examples/flows/*.json"], cwd=source)
-        if diff.returncode:
-            raise ValueError(f"Guide revision {revision} uses different schemas, paths, examples or report inputs")
-    print(f"Verified guide and simulation revision {revision} against {tag}")
-
-
-def check_examples(root):
-    """Compare with reviewed upstream records without running code from that checkout."""
-    tag = latest(root)
-    with tempfile.TemporaryDirectory() as tmp:
-        source = Path(tmp)
-        # Example corrections can land between releases without a version bump.
-        subprocess.run(["git", "clone", "--quiet", "--single-branch", "--no-tags", "--branch=main",
-                        f"https://{REPO}.git", tmp], check=True)
-        # Resolve annotated and lightweight tags even when main reports the same version.
-        subprocess.run(["git", "fetch", "--quiet", "--no-tags", "origin", f"refs/tags/{tag}"],
-                       cwd=source, check=True)
-        release = subprocess.check_output(["git", "rev-parse", "FETCH_HEAD^{commit}"],
-                                          cwd=source, text=True).strip()
-        version = tomllib.loads((source / "Cargo.toml").read_text())["workspace"]["package"]["version"]
-        if f"v{version}" != tag:
-            # main may already be preparing the next release. Require the exact
-            # published tag in that case. Never compare with an arbitrary branch.
-            subprocess.run(["git", "checkout", "--quiet", "--detach", release],
-                           cwd=source, check=True)
-        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=source, text=True).strip()
-        print(f"Checking {tag} against {REPO} at {commit}", flush=True)
-        expected = source / "schemas"
-        published = root / "public/schemas" / tag
-        if {p.name: p.read_bytes() for p in expected.iterdir()} != {
-                p.name: p.read_bytes() for p in published.iterdir()}:
-            raise ValueError(f"{tag} differs from the upstream schemas at {commit}")
-        revision = check_simulation_inputs(root, source)
-        check_revision(source, tag, release, revision, commit)
-        subprocess.run(["node", "--experimental-strip-types", ".github/examples.mjs", tmp],
-                       cwd=root, check=True)
 
 
 def upstream(tag):
@@ -188,22 +109,7 @@ def upstream(tag):
                                         "FETCH_HEAD:schemas"], cwd=repo, text=True).splitlines()
 
 
-def download(tag, output):
-    commit, _ = upstream(tag)
-    runs = json.loads(subprocess.check_output([
-        "gh", "run", "list", "--repo", REPO, "--workflow", "check.yml", "--event", "push",
-        "--status", "success", "--commit", commit, "--json", "databaseId,headBranch",
-    ]))
-    run = next((r["databaseId"] for r in runs if r["headBranch"] == tag), None)
-    if run is None:
-        raise ValueError(f"No successful tag run for {tag} at {commit}")
-    subprocess.run(["gh", "run", "download", str(run), "--repo", REPO, "--name",
-                    f"schemas-{tag}", "--dir", str(output)], check=True)
-    print(f"Source {commit} from https://{REPO}/actions/runs/{run}")
-    return output / f"corpospec-schemas-{tag}.tar.gz"
-
-
-def stage(root, tag, archive=None):
+def stage(root, tag, archive):
     base = root / "public/schemas"
     if not TAG.fullmatch(tag) or base.parent.is_symlink() or base.is_symlink() or not base.is_dir():
         raise ValueError("Expected a stable vX.Y.Z tag and a site checkout containing public/schemas")
@@ -211,7 +117,7 @@ def stage(root, tag, archive=None):
     if target.exists() or target.is_symlink():
         raise FileExistsError(f"{tag} already exists. Published versions are immutable.")
     with tempfile.TemporaryDirectory(dir=root) as temp:
-        files, digest = unpack(tag, archive or download(tag, Path(temp)))
+        files, digest = unpack(tag, archive)
         ready = Path(temp) / tag
         ready.mkdir()
         for name, data in files.items():
@@ -359,27 +265,15 @@ def verify(root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    stage_args = commands.add_parser("stage")
-    stage_args.add_argument("tag")
-    stage_args.add_argument("--archive", type=Path, help="Local .tar.gz with an adjacent .sha256")
-    commands.add_parser("latest", help="Check for a newer stable upstream tag")
-    commands.add_parser("examples", help="Check examples against the current public standard")
     commands.add_parser("verify").add_argument("--base", help="Compare committed versions with a base commit")
     args = parser.parse_args()
     site = Path(__file__).resolve().parents[1]
     try:
-        if args.command == "stage":
-            stage(site, args.tag, args.archive)
-        elif args.command == "latest":
-            latest(site)
-        elif args.command == "examples":
-            check_examples(site)
-        else:
-            if args.base:
-                if subprocess.check_output(["git", "status", "--porcelain", "--ignored", "--",
-                                            "public/schemas", "public/schema-paths"], cwd=site):
-                    raise ValueError("Commit the schema set and path snapshots before comparing with a base commit")
-                check_history(site, args.base)
-            verify(site)
+        if args.base:
+            if subprocess.check_output(["git", "status", "--porcelain", "--ignored", "--",
+                                        "public/schemas", "public/schema-paths"], cwd=site):
+                raise ValueError("Commit the schema set and path snapshots before comparing with a base commit")
+            check_history(site, args.base)
+        verify(site)
     except (ValueError, OSError, EOFError, tarfile.TarError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"{error}\n")

@@ -25,7 +25,17 @@ try {
   const text = selector => page.$eval(selector, el => el.textContent.replace(/\s+/g, " ").trim());
   await page.goto(origin + "/guide/pillars/");
   assert.equal(await href('#scope a[href$="/company-model/"]'), base + "company-model/");
-  assert.ok((await text("#check pre")).includes("git checkout --detach " + revision));
+  const setup = await text("#check pre");
+  if (["v0.19.0", "v0.20.0"].includes(current.version)) {
+    assert.ok(setup.includes("git checkout --detach " + revision));
+  } else {
+    const release = await (await fetch(origin + "/release.json")).json();
+    assert.equal(release.commit, revision);
+    assert.equal("v" + release.version, current.version);
+    const archive = `corpospec-examples-${current.version}.tar.gz`;
+    assert.ok(setup.includes(`/releases/download/${current.version}/${archive}`));
+    assert.ok(setup.includes(release.assets[archive]));
+  }
   assert.equal(await text("#verdict"), `${total} of ${total} requirements met`);
   await page.select("#minimum", "5");
   assert.equal(await text("#verdict"), `${total - 1} of ${total} met · 1 execution short`);

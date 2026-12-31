@@ -19,113 +19,100 @@ details from examples, logs and screenshots.
 ## Updating examples
 
 Make sample data changes in the [public standard](https://github.com/CorpoSpec/corpospec/tree/main/examples)
-and run its checks first. From this site, compare the two trees with `pnpm examples:sync ../corpospec`.
-Use `pnpm examples:sync ../corpospec --write` to copy the ordered `schema-paths.json` registry and reviewed YAML and Markdown from
-that checkout. The command leaves binary assets, licenses and CLI flow scenarios alone.
-Review moved files manually and preserve any previous website URLs in
+and run its checks first. Each website upgrade mirrors the new release’s company
+directories including binary assets. Flow programs and top-level license files stay
+in the examples archive. The guide report digest covers the YAML and Markdown.
+The release check compares every mirrored file, including fonts and logos.
+
+To preview changes from a reviewed local checkout at the same schema version,
+run `pnpm examples:sync ../corpospec`. Add `--write` to refresh the local mirror.
+The script stops on removals or unknown companies. Preserve previous website URLs in
 [example-redirects.json](src/lib/example-redirects.json). Update [the company profiles](src/lib/example-profiles.ts)
-to change the guided cases or introduce a new company. Confirm the comparison reports no differences.
-After a data change, refresh the [CLI reports and simulations](#updating-simulations) from the same checkout.
+when introducing a company or changing a guided case.
 
 ## Updating simulations
 
 The [simulation snapshot](src/lib/simulation-data.json) and [guide reports](src/lib/guide-reports.json)
-share the public standard revision used by the guides. Use a **clean, reviewed checkout** of that
-revision with Git, Node.js and Rust installed. The following command builds and runs the CLI.
+share the public revision used by the guides. Release staging regenerates both
+with the verified installer and examples. `pnpm examples:check` reruns these
+calculations for binary releases and compares the results byte for byte.
+To reproduce results from source, run `pnpm simulations:check ../corpospec` with
+Rust installed and a clean, reviewed checkout of the exact revision.
 
-```sh
-pnpm simulations:check ../corpospec
-```
+Inspect labels, units and assumptions in the guides. Only the original Atlas
+share issue and Launch plan correspond to the journal. The other options are
+projections. Check the lifecycle chart against the shutdown guide. The `exiting`
+count includes accounts waiting for export and exported accounts waiting for erasure.
+The guide checks field usage, pillar requirements and the Forge scenario across all
+companies. Review any change in the four qualifying Forge executions.
 
-When the CLI or examples change, review the upstream changes first. Use the
-published tag or a reviewed commit on the public main branch after that tag
-that still declares the same version. The pinned checkout must match the schemas,
-path rules and five input files used by the freshness check. Run
-`pnpm simulations:check ../corpospec --write` against the new checkout. Inspect the diff,
-check the labels, units and assumptions in the pages and close guide, then rerun the
-command without `--write` and run `pnpm test`. Only the original Atlas share issue and
-Launch plan correspond to the journal. The other options are projections.
-
-`pnpm examples:check` compares the five input digests against the public examples
-without executing upstream code. Changes to the calculations alone require a manual refresh.
-
-The lifecycle chart uses `flow compare examples/flows/subscription.json` from the same
-revision. Check the monthly balances against the shutdown guide. The `exiting` count
-includes accounts waiting for export and exported accounts waiting for erasure.
-
-The same `simulations:check` command runs `report fields` across the eight companies and
-`report pillars --check` for each one. The pillar and lifecycle guides use those totals.
-`pnpm test` compares the report revision and the digest of all mirrored examples,
-then checks each company's record and requirement counts against the website.
-Revisit the stricter Forge scenario if its four qualifying executions change.
-
-The [evidence report guide](src/pages/guide/reviews.astro) uses the same checkout.
+The [evidence report guide](src/pages/guide/reviews.astro) uses the same release.
 The generator runs all eight measures plans and compares selected CLI fields with
 [the expected readings](src/lib/review-cases.ts). Keep the examples with unmet checks.
 For instance, Fieldwork's arithmetic passes with either survey file, while only one
 set of signed observations agrees with the planted area. The examples use synthetic
 policies and statements. Retain only public expectations, counts, dates and digests.
 Review changed readings against the source before updating the snapshot.
-When the public branch advances beyond the pinned revision, the freshness check
-also compares company records and the JSON programs used by the guides.
+The site verifies the selected release independently of changes on the upstream
+branch. Review new examples and guide results together in the next release update.
 
 ## Publishing schemas
 
-Published directories in `public/schemas/` are immutable. Use a new version for corrections.
-Follow the [upstream release procedure](https://github.com/CorpoSpec/corpospec/blob/main/CONTRIBUTING.md#publishing-schemas)
-and wait for the tag workflow to pass.
+Published schema directories and versioned path registries are immutable.
+Use a new version for corrections. The site only adopts stable, verified
+[CorpoSpec releases](https://github.com/CorpoSpec/corpospec/releases).
 
-Run `pnpm schemas:latest` to check for a newer stable tag. The read-only
-`pnpm examples:check` also compares the schema directory, path rules and all public example
-records against the standard. Pages runs this on every pull request and before
-deployment. A daily check at 06:17 UTC catches upstream changes between builds.
+### Automatic pull requests
 
-The check uses the standard's `main` branch to include corrections between
-releases. If that branch has moved to another version, it fetches the published
-tag instead. A missing tag, a newer stable release, or differences in the
-examples or schemas fail the check. Follow the staging instructions for a new
-release or [sync just the examples](#updating-examples) for a data correction.
+[Update CorpoSpec release](.github/workflows/update-release.yml) runs daily at
+05:31 UTC. You can also run it from `main` with an optional stable `vX.Y.Z` tag.
+Discovery skips drafts, prereleases and mutable releases. The read-only job
+verifies the release attestation, asset digests and tagged commit. It also checks
+the build provenance of `release.json` against the exact tag and commit, the
+public standard’s `.github/workflows/check.yml` and a GitHub-hosted runner.
+[Public attestations](https://docs.github.com/en/rest/repos/attestations#list-attestations)
+are readable with the workflow’s existing read-only token.
+It stages a new schema directory, the matching path rules, examples, reports and
+`public/release.json`. It tests the installed validator against the quickstart
+and saves a review patch for seven days.
 
-On a new branch from `main`, set `TAG` to the approved `vX.Y.Z` tag.
-With Git and an authenticated GitHub CLI, run the following command.
+For automatic pull requests, install a GitHub App on this site repository alone.
+Grant **Contents** and **Pull requests** read and write access. Set the repository
+variable `CORPOSPEC_UPDATE_APP_CLIENT_ID` and secret `CORPOSPEC_UPDATE_APP_PRIVATE_KEY`.
+A separate job checks the base and patch paths. It preserves any open release
+proposal, including maintainer edits. When no proposal is open, it creates a pull
+request on a fresh branch. Failed tests or deployment checks flag the proposal as
+a draft. Only this job receives the App key. Leave the client ID unset to collect
+the patch without opening a pull request.
+
+### Local reproduction
+
+Start on a clean branch from `main` with the site dependencies installed.
+Use Git and an authenticated GitHub CLI with `release verify`, `release verify-asset`
+and `attestation verify`.
+The following commands select the newest stable release and exercise the rendered guide.
 
 ```sh
-pnpm schemas:stage "$TAG"
+TAG=$(python3 -B .github/release.py latest)
+if [ -n "$TAG" ]; then
+  pnpm schemas:stage "$TAG" --smoke
+fi
 ```
 
-It resolves the official tag, finds the successful tag run and downloads its
-`schemas-$TAG` artifact. For offline use, unpack the trusted artifact in a
-separate directory. Keep the archive and its `.sha256` file together, then run
+You can also specify a reviewed tag directly. The commands never overwrite a
+published schema version. Compare `public/schema-paths/$TAG.json` with the rolling
+`public/schema-paths.json`. Check the [agent walkthrough](src/pages/agents/index.astro)
+and the [guide](src/pages/guide/index.astro) against the examples. The quickstart test
+compares displayed commands and copy buttons as text. It never executes a command from HTML.
 
-```sh
-pnpm schemas:stage "$TAG" --archive "$ARTIFACT_DIR/corpospec-schemas-${TAG}.tar.gz"
-```
+Run the [site checks](README.md#run-the-site). After committing, run
+`pnpm verify --base origin/main` to compare newly added schema trees with the official
+tags and confirm previous publications remain unchanged. Review the release manifest,
+new schemas, example changes and simulation outputs together.
 
-Both commands verify the archive digest, complete `SHA256SUMS` manifest, schema
-IDs and JSON-LD context before writing `public/schemas/$TAG/`. They leave Git
-staging, review and publication to the maintainer.
-
-[Sync the examples](#updating-examples) and public path index from a checkout of the same stable tag.
-Commit both `public/schema-paths/$TAG.json` and the rolling copy at `public/schema-paths.json`.
-The sync checks that the previous release has a byte-identical snapshot before advancing the rolling copy.
-Keep existing snapshots unchanged. For releases without published rules, leave `paths_url` null.
-Pin the release in [the quickstart](src/pages/guide/index.astro) and refresh the
-[simulation revision](#updating-simulations) used by the installation and checkout commands.
-After building the site, run `pnpm quickstart:check ../corpospec` on that clean,
-reviewed checkout. Check that the broken link fails and the repaired copy passes.
-CI compares the displayed code and copy buttons as text. It never executes a copied command.
-Check the [agent walkthrough](src/pages/agents/index.astro) against a real example
-and run `pnpm test`, `pnpm build`, `pnpm seo` and `pnpm lighthouse`. Keep the
-versioned schema directories immutable. Older HTML references remain available
-with their original URLs and are excluded from the current sitemap.
-Run the [site checks](README.md#run-the-site). Submit a pull request containing
-the new directory and matching examples. Include the tag, upstream commit, schema count and
-archive digest. CI compares newly committed versions with the official tag and
-rejects changes to previous versions. To repeat that comparison locally after
-committing, run `pnpm verify --base origin/main` with an up-to-date base.
-
-The Pages workflow publishes from `main`. After merge, check the version index,
-the search results and the raw files at `https://corpospec.com/schemas/$TAG/`.
+Pages publishes from `main` after merge. Check the version index, the versioned raw
+files and the matching `https://corpospec.com/release.json`. Older HTML references
+remain available at their original URLs and stay outside the current sitemap.
 
 ## Reporting problems
 

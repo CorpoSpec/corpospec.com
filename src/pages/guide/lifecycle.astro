@@ -1,4 +1,5 @@
 ---
+import GuideSetup from "../../components/GuideSetup.astro";
 import { revision } from "../../lib/simulation-data.json";
 import { usage } from "../../lib/guide-reports.json";
 import DocsLayout from "../../layouts/DocsLayout.astro";
@@ -64,19 +65,7 @@ const sections = [
 
   <section id="run">
     <h2>Check the June records</h2>
-    <p>
-      Start in a new directory with Git and Rust. Build the <a href="https://github.com/CorpoSpec/corpospec/tree/main"
-        >CorpoSpec CLI</a> and use the examples from the same revision. These commands use a Unix shell.
-    </p>
-    <DocsCode
-      lang="bash"
-      label="Build the matching CLI"
-      code={`git clone https://github.com/CorpoSpec/corpospec.git
-cd corpospec
-git checkout --detach ${revision}
-cargo build --locked -p corpospec-cli --target-dir target
-export PATH="$PWD/target/debug:$PATH"`}
-    />
+    <GuideSetup />
     <DocsCode
       lang="bash"
       label="Require renewal evidence"

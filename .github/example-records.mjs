@@ -16,11 +16,12 @@ export function recordDigest(files) {
   return createHash("sha256").update(rows.sort().join("\n")).digest("hex");
 }
 
-export function records(root, allowMissing = false) {
+export function records(root, { mirror = false, assets = false } = {}) {
   requireDirectory(root);
   for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
     if (entry.isSymbolicLink()) throw new Error("Unexpected symlink " + entry.name);
-    if (!entry.isDirectory() || entry.name.startsWith(".") || entry.name === "flows") continue;
+    if (!mirror && (entry.isFile() || entry.name === "flows")) continue;
+    if (!entry.isDirectory()) throw new Error("Unexpected entry " + entry.name);
     if (!profiles.some(({ id }) => id === entry.name)) {
       throw new Error("Review unlisted company before syncing: " + entry.name);
     }
@@ -30,18 +31,18 @@ export function records(root, allowMissing = false) {
     const folder = path.join(root, relative);
     requireDirectory(folder);
     for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
-      if (entry.name.startsWith(".")) continue;
+      if (entry.name.startsWith(".")) throw new Error("Unexpected hidden entry " + entry.name);
       const name = path.join(relative, entry.name);
       if (entry.isSymbolicLink()) throw new Error("Unexpected symlink " + name);
       if (entry.isDirectory()) visit(name);
-      if (entry.isFile() && /\.(yaml|md)$/.test(name)) {
+      if (entry.isFile() && (assets || /\.(yaml|md)$/.test(name))) {
         files.set(name, fs.readFileSync(path.join(root, name)));
       }
     }
   }
   for (const { id } of profiles) {
     if (!fs.existsSync(path.join(root, id))) {
-      if (allowMissing) continue;
+      if (mirror) continue;
       throw new Error(`Missing upstream company ${id}. Check the standard revision before syncing.`);
     }
     visit(id);

@@ -1,4 +1,5 @@
 ---
+import GuideSetup from "../../components/GuideSetup.astro";
 import DocsLayout from "../../layouts/DocsLayout.astro";
 import DocsCode from "../../layouts/DocsCode.astro";
 import Icon from "../../components/Icon.astro";
@@ -7,7 +8,7 @@ import { examples } from "../../lib/example.ts";
 import { latestVersion, pillarMeta } from "../../lib/schemas.ts";
 import { comparisons } from "../../lib/pillar-plans.ts";
 import { pillarSamples } from "../../lib/pillar-samples.ts";
-import { companies, operations, revision } from "../../lib/guide-reports.json";
+import { companies, operations } from "../../lib/guide-reports.json";
 
 const release = latestVersion();
 const total = companies.forge.requirements;
@@ -135,20 +136,7 @@ const directory = pillarSamples.map(([id, companyId, key, question]) => {
 
   <section id="check">
     <h2>Run the review</h2>
-    <p>
-      With Git, Rust and a Unix shell, start in a new directory. Build the CLI from the
-      <a href={`https://github.com/CorpoSpec/corpospec/tree/${revision}`}>reviewed {release} revision</a>
-      and use the fictional companies in the same checkout.
-    </p>
-    <DocsCode
-      lang="bash"
-      label="Build the matching CLI"
-      code={`git clone https://github.com/CorpoSpec/corpospec.git
-cd corpospec
-git checkout --detach ${revision}
-cargo build --locked -p corpospec-cli --target-dir target
-export PATH="$PWD/target/debug:$PATH"`}
-    />
+    <GuideSetup />
     <DocsCode
       lang="bash"
       label="Review Fallow Forge locally"
@@ -250,7 +238,7 @@ corpospec report pillars "$review" --corpospec-dir forge --check`}
     <p>
       The counts exclude the manifest, scope file and company-specific extensions.
       A large collection can still miss a required record. Use <code>report pillars --check</code>
-      on the checkout to verify each requirement.
+      on the example files to verify each requirement.
     </p>
   </section>
 

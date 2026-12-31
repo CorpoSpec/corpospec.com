@@ -9,16 +9,16 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "python3 -B .github/test_schemas.py && python3 -B .github/test_lighthouse.py && node --experimental-strip-types src/lib/catalog.test.mjs && node --experimental-strip-types src/lib/agent.test.mjs && node --experimental-strip-types src/lib/record-route.test.mjs && node --experimental-strip-types src/lib/evidence-facts.test.mjs && node --experimental-strip-types src/lib/simulations.test.mjs && node src/lib/font-cache.test.mjs",
+    "test": "python3 -B .github/test_schemas.py && python3 -B .github/test_release.py && python3 -B .github/test_lighthouse.py && node --experimental-strip-types src/lib/catalog.test.mjs && node --experimental-strip-types src/lib/agent.test.mjs && node --experimental-strip-types src/lib/record-route.test.mjs && node --experimental-strip-types src/lib/evidence-facts.test.mjs && node --experimental-strip-types src/lib/simulations.test.mjs && node src/lib/font-cache.test.mjs",
     "lighthouse": "python3 -B .github/lighthouse.py",
     "seo": "python3 -B .github/test_seo.py",
     "verify": "python3 -B .github/schemas.py verify",
     "quickstart:check": "python3 -B .github/quickstart.py",
-    "examples:check": "python3 -B .github/schemas.py examples",
+    "examples:check": "python3 -B .github/release.py check",
     "examples:sync": "node --experimental-strip-types .github/examples.mjs",
     "simulations:check": "node .github/simulations.mjs",
-    "schemas:latest": "python3 -B .github/schemas.py latest",
-    "schemas:stage": "python3 -B .github/schemas.py stage"
+    "schemas:latest": "python3 -B .github/release.py latest",
+    "schemas:stage": "python3 -B .github/release.py stage"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",

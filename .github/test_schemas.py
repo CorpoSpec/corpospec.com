@@ -3,7 +3,6 @@ import hashlib
 import io
 import json
 import shutil
-import subprocess
 import tarfile
 import tempfile
 import unittest
@@ -43,38 +42,6 @@ class ReleaseTest(unittest.TestCase):
                 archive.addfile(extra)
         digest = hashlib.sha256(self.archive.read_bytes()).hexdigest()
         self.checksum.write_text(f"{digest}  {self.archive.name}\n")
-
-    @patch("schemas.subprocess.run")
-    @patch("schemas.subprocess.check_output")
-    @patch("schemas.upstream", return_value=("commit", "tree"))
-    def test_download_selects_only_the_successful_tag_run(self, upstream, output, run):
-        output.return_value = b'[{"headBranch":"main","databaseId":1}]'
-        with self.assertRaises(ValueError):
-            schemas.download(TAG, self.root)
-        run.assert_not_called()
-        output.return_value = b'[{"headBranch":"v1.2.3","databaseId":2}]'
-        self.assertEqual(schemas.download(TAG, self.root), self.archive)
-        upstream.assert_called_with(TAG)
-        self.assertIn("commit", output.call_args.args[0])
-        self.assertIn("success", output.call_args.args[0])
-        self.assertIn("check.yml", output.call_args.args[0])
-        self.assertIn("schemas-v1.2.3", run.call_args.args[0])
-        self.assertIn("2", run.call_args.args[0])
-
-    @patch("schemas.subprocess.check_output")
-    def test_latest_uses_only_stable_versions_in_numeric_order(self, output):
-        self.target.mkdir()
-        output.return_value = "abc refs/tags/v2.0.0-rc1\n"
-        with self.assertRaisesRegex(ValueError, "Missing upstream tag"):
-            schemas.latest(self.root)
-        output.return_value = "abc refs/tags/v1.2.2\n"
-        with self.assertRaisesRegex(ValueError, "Missing upstream tag"):
-            schemas.latest(self.root)
-        output.return_value = "abc refs/tags/v1.2.3\ndef refs/tags/v2.0.0-rc1\n"
-        schemas.latest(self.root)
-        output.return_value += "abc refs/tags/v1.9.0\ndef refs/tags/v1.10.0\n"
-        with self.assertRaisesRegex(ValueError, "pnpm schemas:stage v1.10.0"):
-            schemas.latest(self.root)
 
     def simulation_fixture(self, source):
         hashes = {}
@@ -121,80 +88,6 @@ class ReleaseTest(unittest.TestCase):
             path.unlink()
             target.rename(path)
 
-    def example_checkout(self, command, **kwargs):
-        if command[:2] == ["git", "clone"]:
-            source = Path(command[-1])
-            (source / "Cargo.toml").write_text(f'[workspace.package]\nversion = "{self.main_version}"\n')
-            shutil.copytree(self.target, source / "schemas")
-            self.simulation_fixture(source)
-            if self.changed_schema:
-                (source / "schemas/entity.schema.json").write_text("{}")
-
-    @patch("schemas.latest", return_value=TAG)
-    @patch("schemas.subprocess.check_output", side_effect=lambda cmd, **_: (
-        '[workspace.package]\nversion = "1.2.3"\n' if cmd[1] == "show" else "a" * 40))
-    def test_examples_follow_same_version_corrections_and_fall_back_to_the_release(self, output, latest):
-        self.target.mkdir()
-        for name, data in FILES.items():
-            (self.target / name).write_bytes(data)
-        self.changed_schema = False
-        for self.main_version in ("1.2.3", "1.3.0"):
-            with self.subTest(version=self.main_version), patch("schemas.subprocess.run",
-                     side_effect=self.example_checkout) as run:
-                schemas.check_examples(self.root)
-                commands = [call.args[0] for call in run.call_args_list]
-                fetches = [cmd[-1] for cmd in commands if cmd[:2] == ["git", "fetch"]]
-                self.assertEqual(fetches, ["refs/tags/v1.2.3"])
-                self.assertEqual(any(cmd[1] == "checkout" for cmd in commands), self.main_version != "1.2.3")
-                self.assertEqual(commands[-1][:-1], ["node", "--experimental-strip-types", ".github/examples.mjs"])
-                self.assertEqual(run.call_args.kwargs["cwd"], self.root)
-                self.assertTrue(all(call.kwargs["check"] for call in run.call_args_list))
-
-        self.main_version, self.changed_schema = "1.2.3", True
-        with patch("schemas.subprocess.run", side_effect=self.example_checkout) as run:
-            with self.assertRaisesRegex(ValueError, "differs from the upstream schemas"):
-                schemas.check_examples(self.root)
-            self.assertFalse(any(call.args[0][0] == "node" for call in run.call_args_list))
-
-    def test_guide_revision_must_belong_to_the_published_release(self):
-        # Use a local repository so real ancestry and tree checks run offline.
-        def git(*args):
-            return subprocess.check_output(["git", *args], cwd=self.root, text=True,
-                                           stderr=subprocess.DEVNULL).strip()
-
-        def commit(name, text):
-            (self.root / name).write_text(text)
-            git("add", name)
-            git("-c", "user.name=Website tests", "-c", "user.email=tests@example.com",
-                "commit", "--no-gpg-sign", "-qm", "fixture")
-            return git("rev-parse", "HEAD")
-
-        git("init", "--quiet", "--initial-branch=main")
-        previous = commit("Cargo.toml", '[workspace.package]\nversion = "1.2.2"')
-        release = commit("Cargo.toml", '[workspace.package]\nversion = "1.2.3"')
-        fix = commit("notes", "Reviewed correction")
-        (self.root / "examples/flows/measures").mkdir(parents=True)
-        plan = commit("examples/flows/measures/relay.json", "{}")
-        (self.root / "examples/relay/market").mkdir(parents=True)
-        record = commit("examples/relay/market/offer.yaml", "amount: 100")
-        changed = commit("schema-paths.json", "{}")
-        newer = commit("Cargo.toml", '[workspace.package]\nversion = "1.3.0"')
-        unrelated = commit("notes", "Not on main")
-        git("update-ref", "refs/remotes/origin/main", newer)
-        def check(pin, compared=fix):
-            schemas.check_revision(self.root, TAG, release, pin, compared)
-
-        check(release)
-        check(fix)
-        for pin in (previous, unrelated, "0" * 40, "not-a-commit", None):
-            with self.subTest(pin=pin), self.assertRaises(ValueError):
-                check(pin)
-        with self.assertRaisesRegex(ValueError, "does not declare"):
-            check(newer)
-        for older, current in ((fix, plan), (plan, record), (record, changed)):
-            with self.assertRaisesRegex(ValueError, "different schemas"):
-                check(older, current)
-
     def test_exact_files_and_no_overwrite(self):
         self.bundle()
         schemas.stage(self.root, TAG, self.archive)
@@ -235,11 +128,11 @@ class ReleaseTest(unittest.TestCase):
     def test_reject_unsafe_targets_before_download(self):
         for tag in ["v0.1.0-rc1", "../v1.2.3", "v01.0.0", "latest"]:
             with self.assertRaises(ValueError):
-                schemas.stage(self.root, tag)
+                schemas.stage(self.root, tag, self.archive)
         self.base.rmdir()
         self.base.symlink_to(self.root)
         with self.assertRaises(ValueError):
-            schemas.stage(self.root, TAG)
+            schemas.stage(self.root, TAG, self.archive)
 
     @patch("schemas.subprocess.check_output", return_value=b"public/schema-paths/v1.2.3.json\n")
     def test_existing_path_registry_is_immutable(self, _diff):

@@ -1,6 +1,6 @@
 ---
 import { examples } from "../../lib/example.ts";
-import { revision } from "../../lib/simulation-data.json";
+import { setup } from "../../lib/installation.ts";
 import DocsLayout from "../../layouts/DocsLayout.astro";
 import DocsCode from "../../layouts/DocsCode.astro";
 import Icon from "../../components/Icon.astro";
@@ -8,8 +8,6 @@ import { load } from "js-yaml";
 import { latestVersion, readSchema } from "../../lib/schemas.ts";
 
 const latest = latestVersion();
-// Keep the validator and the example files on the same release.
-if (latest !== "v0.20.0") throw new Error("Pin the quickstart validator to a reviewed revision for " + latest);
 const version = latest.replace(/^v/, "");
 const schema = (slug: string) => `/schemas/${latest}/${slug}/`;
 const editor = (slug: string) => `# yaml-language-server: $schema=https://corpospec.com/schemas/${latest}/${slug}.schema.json`;
@@ -152,7 +150,7 @@ EOF_FILE`).join("\n")}
     </p>
     <p>
       <strong>Ready to build?</strong> Start in an empty Git repository with a text editor and a POSIX shell such as Bash.
-      You’ll need Rust and Cargo for <a href="#validate">validation</a>.
+      You’ll need {setup.binary ? "curl, shasum and tar" : "Rust and Cargo"} for <a href="#validate">validation</a>.
       This exercise uses the same company and person IDs as <a href="/example/">ACME</a>, with a separate fictional decision.
     </p>
     <details class="shortcut">
@@ -214,14 +212,15 @@ EOF_FILE`).join("\n")}
   <section id="validate">
     <h2>Validate the repository</h2>
     <p>
-      Install the <a href={`https://github.com/CorpoSpec/corpospec/tree/${revision}`}>reference validator for {latest}</a>
-      with a current stable Rust toolchain. You only need to install it once.
+      Install <a href={`https://github.com/CorpoSpec/corpospec/${setup.binary ? "releases/tag" : "tree"}/${latest}`}>CorpoSpec {latest}</a> once.
+      {setup.binary ? (
+        <>The installer checks the package for Linux or macOS on Intel or ARM64.
+        Add <code>$HOME/.local/bin</code> to your shell’s path for future sessions.</>
+      ) : (
+        <>Use a current stable Rust toolchain.</>
+      )}
     </p>
-    <DocsCode
-      label="Installation"
-      code={`cargo install --locked --git https://github.com/CorpoSpec/corpospec.git --rev ${revision} corpospec-validate`}
-      lang="bash"
-    />
+    <DocsCode label="Installation" code={setup.install} lang="bash" />
     <p>Run the check from the directory that contains <code>.corpospec/</code>.</p>
     <DocsCode label="Validation" code="corpospec-validate validate ." lang="bash" />
     <div class="result">

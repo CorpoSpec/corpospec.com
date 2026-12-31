@@ -555,6 +555,23 @@ test("the freshness check detects changes between releases without editing eithe
   assert.match(removal.stderr, /retired\.yaml/);
 });
 
+test("sync checks every company asset and keeps flow programs outside the mirror", (t) => {
+  const { upstream, site, sync } = exampleSyncFixture(t);
+  const bytes = Buffer.from([0, 0xff, 0, 0x7f]);
+  const file = join(site, "forge", "mark.svg");
+  writeFileSync(join(upstream, "examples/forge", "mark.svg"), bytes);
+  mkdirSync(join(upstream, "examples/flows"));
+  writeFileSync(join(upstream, "examples/flows", "plan.json"), "{}");
+  assert.equal(sync("--write").status, 0);
+  assert.deepEqual(readFileSync(file), bytes);
+  assert.equal(existsSync(join(site, "flows")), false);
+  writeFileSync(file, "changed");
+  assert.equal(sync().status, 1);
+  writeFileSync(file, bytes);
+  writeFileSync(join(site, "forge", "extra.ttf"), bytes);
+  assert.equal(sync().status, 1);
+});
+
 test("sync preserves each release's path rules before advancing the latest alias", (t) => {
   const { sync, registry, source, mirror, snapshots } = exampleSyncFixture(t);
   const snapshot = join(snapshots, registry.version + ".json");
@@ -886,4 +903,25 @@ test("release comparisons separate field requirements, definitions and document 
     const changes = schemaChanges(readSchema("v0.19.0", slug), readSchema("v0.20.0", slug));
     assert.ok(changes.length, slug);
   }
+});
+
+test("the guide pins the installer and example archive to one release", async () => {
+  const { instructions } = await import("./installation.ts");
+  const tag = "v1.2.3";
+  const revision = "a".repeat(40);
+  const release = {
+    format_version: 1, version: "1.2.3", commit: revision,
+    assets: { "install.sh": "1".repeat(64), "corpospec-examples-v1.2.3.tar.gz": "2".repeat(64) },
+  };
+  const { install, examples } = instructions(tag, revision, release);
+  assert.ok(install.includes("/releases/download/v1.2.3/install.sh"));
+  assert.ok(install.includes("1".repeat(64)));
+  assert.ok(install.includes("--version 1.2.3"));
+  assert.ok(examples.includes("/releases/download/v1.2.3/corpospec-examples-v1.2.3.tar.gz"));
+  assert.ok(examples.includes("2".repeat(64)));
+  assert.doesNotMatch(install + examples, /cargo |git clone/);
+  assert.throws(() => instructions(tag, revision));
+  assert.throws(() => instructions(tag, "b".repeat(40), release));
+  assert.throws(() => instructions(tag, revision, { ...release, version: "1.2.4" }));
+  assert.throws(() => instructions(tag, revision, { ...release, assets: { "install.sh": "invalid" } }));
 });

@@ -54,32 +54,35 @@ their appearance, update [pillar metadata](src/lib/schemas.ts),
 [icons](src/components/Icon.astro) and [colors](src/styles/global.css).
 Early releases use a fixed mapping and identify illustrative relationships.
 
+## Install the tools
+
+Use the [quickstart](https://corpospec.com/guide/#validate) for the version on this site.
+For releases with binary packages, the guide checks the pinned installer digest.
+The installer selects a Linux or macOS build for x86-64 or ARM64 and verifies its
+archive. The default destination is `~/.local/bin`. Older source-only releases
+retain their matching Cargo instructions.
+
 ## Validate the examples
 
-The [public example companies](content/examples/) mirror the YAML and Markdown in
-[CorpoSpec/corpospec](https://github.com/CorpoSpec/corpospec/tree/main/examples).
-Use a reviewed checkout of the standard that matches the latest stable schema directory.
-From the website repository, run the following to compare the files and validate every company.
+The [public example companies](content/examples/) mirror the complete company
+directories from the matching public release, including fonts and logos. The
+website builds its indexes from YAML and Markdown. The CLI examples archive
+also contains the flow programs used by the guides.
 
-```sh
-pnpm examples:sync ../corpospec
-cargo install --locked --path ../corpospec/crates/corpospec-validate
-for manifest in content/examples/*/manifest.yaml; do
-  corpospec-validate validate . --corpospec-dir "${manifest%/*}" || exit 1
-done
-```
+Run `pnpm examples:check` from the site repository after installing dependencies.
+For binary releases, use an authenticated GitHub CLI with `gh release verify`,
+`gh release verify-asset` and `gh attestation verify`. The check compares the selected version’s schemas, path rules
+and company files. It verifies and installs the matching CLI in a temporary directory,
+validates the examples and reproduces financial simulations and guide reports.
+For the source-only releases, it compares the checked-in files with their exact Git tag.
 
-`pnpm examples:check` compares this site with the public standard online. The
-same check runs daily, on pull requests and before deployment. It verifies
-that the guide and simulation revision belongs to the published release and
-uses the same schemas, path rules and calculation inputs.
-`pnpm test` checks example versions, published schema links, guided cases and
-redirects. ACME's company-specific records are explicitly marked. They have no
-published schema. Completeness suggestions cover optional additional records.
+The same check runs daily, on pull requests and before deployment.
+[Release updates](CONTRIBUTING.md#publishing-schemas) use a separate workflow.
+A new upstream release leaves this site on the reviewed version until the update merges.
 
 The [scenario results](https://corpospec.com/simulations/data.json) include the source
 revision, input digests and currency units. The site serves precomputed results from
-the Rust CLI. It runs no financial code from the upstream checkout during a site build.
+the Rust CLI. The Astro build only reads the snapshots.
 The example check compares all five inputs, including the
 [subscription model](https://corpospec.com/guide/lifecycle/#subscription).
 `pnpm test` reconciles the amounts and checks when exports, erasure and billing finish.
@@ -114,9 +117,9 @@ pnpm lighthouse
 
 The build checks the guide’s required fields, decision makers and employer link.
 `pnpm quickstart:check` compares each displayed snippet with its copy button, the setup script
-and the pinned installation command. To test the four records with a reviewed checkout,
-run `pnpm quickstart:check ../corpospec` after building the site. This builds the validator,
-checks the records, breaks the employer link and checks the repair in a temporary directory.
+and the pinned installation command. Run `pnpm quickstart:check --validator "$(command -v corpospec-validate)"`
+to exercise the installed tool. It validates all four records, breaks the employer
+link and verifies the repair in a temporary directory.
 
 `pnpm verify` checks internal links, anchors, generated pages, search indexes and
 exact copies of the published files in `dist/`. `pnpm seo` checks the sitemap, canonical URLs, crawl paths,
@@ -148,9 +151,9 @@ The first visit and browsers without worker storage use the host's cache policy.
 If retiring the cache, remove registration and serve a cleanup worker at
 `/font-cache.js` that deletes only `corpospec-fonts` and unregisters itself.
 
-To add a release, run
-`pnpm schemas:stage "$TAG"` with an approved tag.
-See [Publishing schemas](CONTRIBUTING.md#publishing-schemas) for the offline option and review steps.
+The site proposes updates automatically. To reproduce one locally, run
+`pnpm schemas:stage "$TAG" --smoke` with an approved tag on a clean branch.
+See [Publishing schemas](CONTRIBUTING.md#publishing-schemas) for setup and review.
 
 ## Logo
 
