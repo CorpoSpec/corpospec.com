@@ -1,5 +1,5 @@
 ---
-import { profiles, exampleHref } from "../../lib/example-profiles.ts";
+import { examples } from "../../lib/example.ts";
 import { revision } from "../../lib/simulation-data.json";
 import DocsLayout from "../../layouts/DocsLayout.astro";
 import DocsCode from "../../layouts/DocsCode.astro";
@@ -262,11 +262,11 @@ EOF_FILE`).join("\n")}
       <a href="/agents/">give an AI agent the same task</a>.
     </p>
     <div class="examples">
-      {profiles.map(({id, icon, label, story}) => (
-        <a href={exampleHref(id) + "#files"}>
+      {examples.map(({ href, icon, label, question }) => (
+        <a href={href + "#files"}>
           <Icon name={icon} size={22} />
           <strong>{label}</strong>
-          <span>{story}</span>
+          <span>{question}</span>
           <Icon name="arrow-right" size={17} />
         </a>
       ))}

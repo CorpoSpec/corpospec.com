@@ -1,3 +1,5 @@
+import type { TourSearch } from "./example-search.ts";
+
 export interface SearchRow {
   slug: string;
   title: string;
@@ -5,6 +7,35 @@ export interface SearchRow {
   summary: string;
   fields: string[];
   required: number;
+}
+
+// A reader may type "cafe" or "12000" after seeing “café” or “12,000”.
+// Only relax spelling for questions. IDs and schema names retain their syntax.
+function tourTerm(value: string) {
+  return normalize(value.normalize("NFD").replace(/\p{M}/gu, "")
+    .replace(/[’']/g, "").replace(/(\d),(?=\d)/g, "$1").replace(/[?,.]/g, " "));
+}
+
+export function searchTours(companies: TourSearch, value: string) {
+  const q = tourTerm(value);
+  if (!q || q.includes("/")) return [];
+  const words = q.split(" ");
+  const results = [];
+  for (const { label, industry, aliases, href, question, steps } of companies) {
+    const name = tourTerm(label);
+    const step = steps.find(row => {
+      const title = tourTerm(row.label);
+      return q === title || q === name + " " + title;
+    });
+    if (step) {
+      results.push({ title: label + " · " + step.label, href: step.href, detail: "Tour step", rank: 0 });
+      continue;
+    }
+    const text = tourTerm([name, industry, "example", aliases, question, ...steps.map(s => s.label)].join(" "));
+    if (!words.every(word => text.includes(word))) continue;
+    results.push({ title: question, href, detail: label, rank: q === name || q === tourTerm(question) ? 0 : 1 });
+  }
+  return results.sort((a, b) => a.rank - b.rank);
 }
 
 export function normalize(value: string) {

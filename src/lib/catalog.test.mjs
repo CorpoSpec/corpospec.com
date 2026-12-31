@@ -1,4 +1,4 @@
-import { searchCatalog } from "./search.ts";
+import { searchCatalog, searchTours } from "./search.ts";
 import { spawnSync } from "node:child_process";
 import {
   existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync,
@@ -11,6 +11,7 @@ import redirects from "./example-redirects.json" with { type: "json" };
 import { examples, samplesForSchema, relatedFiles, connections } from "./example.ts";
 import { indexRecords, parseRecord } from "./record-links.ts";
 import { GET as recordSearch } from "../pages/example/record-search.json.ts";
+import { GET as tourSearch } from "../pages/example/tour-search.json.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -387,6 +388,27 @@ test("aliases come from the root of one document and cannot shadow other aliases
   assert.equal(byPath.get("a/real"), decision.file);
   assert.throws(() => parseRecord("bad.yaml", "id: a/b\nid: c/d"), /Map keys must be unique/);
   assert.throws(() => parseRecord("governance/decisions/test.md", "Body\n---\nid: a/fake\n---"), /metadata/);
+});
+
+test("company questions and every step are searchable without loading record contents", async () => {
+  const rows = await tourSearch().json();
+  for (const { label, question, href, tour } of examples) {
+    assert.equal(searchTours(rows, question)[0]?.href, href, question);
+    for (const { label: step, sample } of tour) {
+      assert.ok(searchTours(rows, step).some(match => match.href === sample.href), step);
+      assert.equal(searchTours(rows, label + " " + step)[0]?.href, sample.href, label + " " + step);
+    }
+  }
+  for (const [q, path] of [
+    ["PipelineCo", "/example/creator-acme/"], ["Mill House", "/example/studio/"],
+    ["cafe price", "/example/roastery/"], ["May's 12000", "/example/relay/"],
+    ["quality check", "/example/forge/"],
+  ]) assert.ok(searchTours(rows, q).some(hit => hit.href.startsWith(path)), q);
+  assert.deepEqual(searchTours(rows, "entity/acme-corp"), []);
+  assert.deepEqual(searchTours(rows, "?"), []);
+  for (const row of rows) for (const step of row.steps) {
+    assert.deepEqual(Object.keys(step).sort(), ["href", "label"]);
+  }
 });
 
 test("the public record search finds declared IDs even when paths differ", async () => {
