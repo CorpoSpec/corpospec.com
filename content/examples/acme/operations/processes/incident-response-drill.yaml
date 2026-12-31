@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/process-map.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/process-map.schema.json
 id: operations/processes/incident-response-drill
 entity: entity/acme-corp
 name: Customer incident communication drill

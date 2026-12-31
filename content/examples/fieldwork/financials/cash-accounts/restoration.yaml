@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/cash-account.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/cash-account.schema.json
 id: financials/cash-accounts/restoration
 entity: entity/fieldwork
 registry: financials/bank-accounts

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/tax-liability.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/tax-liability.schema.json
 id: financials/tax/liabilities/use-tax-2026-03
 # The parent accrued the tax in March and settled it on filing in April.
 entity: entity/acme-corp

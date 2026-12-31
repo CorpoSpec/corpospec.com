@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/customer.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/customer.schema.json
 id: commercial/customers/guardian-17
 display_name: Family account 17
 kind: b2c

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/dpa.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/dpa.schema.json
 id: privacy/dpas/register-recovery
 controller: entity/company
 delegating_processor: vendors/harbourfen-registers

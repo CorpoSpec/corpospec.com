@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/process-map.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/process-map.schema.json
 id: operations/processes/roast-to-order
 entity: entity/company
 name: From green sacks to customer handoff

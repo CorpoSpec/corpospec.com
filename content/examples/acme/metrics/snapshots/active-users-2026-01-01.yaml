@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/metric-snapshot.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/metric-snapshot.schema.json
 metric: metrics/definitions/active-users
 date: "2026-01-01"
 as_of: "2026-01-31"

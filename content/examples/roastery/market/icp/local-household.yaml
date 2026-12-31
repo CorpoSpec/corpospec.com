@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/icp.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/icp.schema.json
 id: market/icp/local-household
 name: Local household ordering by the bag
 as_of: "2026-09-30"

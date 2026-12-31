@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/onboarding-plan.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/onboarding-plan.schema.json
 id: people/onboarding/berlin-pilot
 entity: entity/acme-eu-gmbh
 name: Berlin pilot integration testing

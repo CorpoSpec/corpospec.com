@@ -1,0 +1,105 @@
+{
+  "$defs": {
+    "CohortPeriod": {
+      "additionalProperties": false,
+      "description": "Retention data for a single period within a cohort.",
+      "properties": {
+        "period_offset": {
+          "description": "Strictly increasing observation offset. Gaps and reactivation are allowed.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "retained": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "retention_rate": {
+          "description": "Fraction of the original cohort active at this offset, from 0 to 1.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "period_offset",
+        "retained",
+        "retention_rate"
+      ],
+      "type": "object"
+    },
+    "IsoDate": {
+      "description": "ISO 8601 date (YYYY-MM-DD).",
+      "format": "date",
+      "type": "string"
+    },
+    "PathRef": {
+      "description": "Path-based cross-reference relative to .corpospec/ root.\nPattern: `^[a-z0-9_-]+(/[a-z0-9_.-]+)+$`",
+      "pattern": "^[a-z0-9_-]+(/[a-z0-9_.-]+)+$",
+      "type": "string"
+    }
+  },
+  "$id": "https://corpospec.com/schemas/v0.21.1/cohort.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Retention cohort — a group of users acquired in a specific period, tracked\nthrough their lifecycle. Each row in `retention` records how many of the\noriginal cohort were still active at a given period offset (month 0, 1,\n2, …) and the implied retention rate. Used to build retention curves and\nderive metrics like net dollar retention.\n\nScope: many per company, one file per cohort. Lives at\n`metrics/cohorts/<slug>.yaml`.",
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "self"
+      ]
+    },
+    "name": {
+      "type": "string"
+    },
+    "period": {
+      "$ref": "#/$defs/IsoDate"
+    },
+    "product": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PathRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Product for which the acquisition group is tracked, if product-specific.",
+      "x-corpospec-ref": [
+        "product"
+      ]
+    },
+    "retention": {
+      "items": {
+        "$ref": "#/$defs/CohortPeriod"
+      },
+      "type": "array"
+    },
+    "retention_decimals": {
+      "description": "Decimal places in the retained fraction, rounded half up. Omit for\nlegacy data with varying precision across observations.",
+      "format": "uint8",
+      "maximum": 9,
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "size": {
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "period",
+    "size",
+    "retention"
+  ],
+  "title": "Cohort",
+  "type": "object",
+  "x-corpospec-pillar": "metrics"
+}

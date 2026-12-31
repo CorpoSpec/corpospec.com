@@ -1,18 +1,18 @@
 {
   "assets": {
-    "Cargo.lock": "d9754e1c1d928c4fc6740d94c64d1c156a0047c6400fda420c5c741d550dc615",
-    "corpospec-examples-v0.21.0.tar.gz": "a29b20fdfea66a8cabd74484769f9cf85786bb313fb18e369748cf720d8b5c15",
-    "corpospec-resources-v0.21.0.tar.gz": "c0fef99bc0cb46ce5b2184c9188e0d6ae7bfb05bbd5f3d7b0c21e15dbf29426d",
-    "corpospec-schemas-v0.21.0.tar.gz": "826fab848fc9d90c2682a83398a5b3bba1956b55e90b4cd5fb0d4573fefa4475",
-    "corpospec-schemas-v0.21.0.tar.gz.sha256": "c384d302055ee9042cac47a4404092f0ae3c1d772086bcc7c96b48716efb6e37",
-    "corpospec-v0.21.0-aarch64-apple-darwin.tar.gz": "bf16808978bbdd578286578685d5c290f6a06c30fa6e4150cee4ced809ef1653",
-    "corpospec-v0.21.0-aarch64-unknown-linux-musl.tar.gz": "2783f8d0fe5922e654ae969e66783e1e64471b8ee26f2cb441b4a5cdfee69098",
-    "corpospec-v0.21.0-x86_64-apple-darwin.tar.gz": "f4d7112d0634ebae81b6a378d00b4ab621b475507904dd0d537eeee128d2aa3c",
-    "corpospec-v0.21.0-x86_64-unknown-linux-musl.tar.gz": "3383564731671fdde0136163b1a343f15a744e9183aedd91bb3a341804d723e8",
-    "install.sh": "1f51680491fecf9a2f7108f177cd65307348706133c6c554f4b229ab3c46018c",
-    "schema-paths.json": "484c7c960c5abaff012f2232134c739c293536a60735f395716dc92b6ed2ab1e"
+    "Cargo.lock": "b840e65fde436305932e6bd0b7cdbb31f50c5a7f556fa8b90c827476c23dfe2a",
+    "corpospec-examples-v0.21.1.tar.gz": "2d2f3ecf65759c47aa52eaf6efbb3cd6841284398d4741d95a369bd5c5636723",
+    "corpospec-resources-v0.21.1.tar.gz": "c0fef99bc0cb46ce5b2184c9188e0d6ae7bfb05bbd5f3d7b0c21e15dbf29426d",
+    "corpospec-schemas-v0.21.1.tar.gz": "719319cb0448db9df6ac766da494bda8871d178bff837d4e3538383e0dcbbbf3",
+    "corpospec-schemas-v0.21.1.tar.gz.sha256": "60c8020ff94cac44cdf8dea9e8f9df82a940b86b838024fc663775e07d428ce4",
+    "corpospec-v0.21.1-aarch64-apple-darwin.tar.gz": "cd7625110e7571843401aeb9e158de0878ace1ec4a1209df04598451f5d82b7c",
+    "corpospec-v0.21.1-aarch64-unknown-linux-musl.tar.gz": "5452b2ff3c6f6171a2fefcb1c7435983ede35ccb8a071f3cc077a6a697ca295a",
+    "corpospec-v0.21.1-x86_64-apple-darwin.tar.gz": "bfc56c2d455b19fda473c2dfa20eb34fabe2f1d9f13ca056f3f6154d71aacc93",
+    "corpospec-v0.21.1-x86_64-unknown-linux-musl.tar.gz": "cc6a0f760baa3225cf94efbfdaba484de29e7eeb7bdec05691a5f8d206cb9031",
+    "install.sh": "e7355eb4dfe38c7a23d6ec68edba67b13f1c9fa8f5df9cf6b1d525589b5294eb",
+    "schema-paths.json": "55f9d604588b69935a126d90a0a8e8fe8dbe0de6727fe9769eaa37adfcc43d06"
   },
-  "commit": "8f403dbf4e42a4e56713d3f9b5f079bf5b21fc76",
+  "commit": "889f4f21bb07e4c2684b74ac8a9b65a9ecf7cf8e",
   "format_version": 1,
-  "version": "0.21.0"
+  "version": "0.21.1"
 }

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/product-platform-config.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/product-platform-config.schema.json
 id: product/platform-config
 product: product/overview
 web:

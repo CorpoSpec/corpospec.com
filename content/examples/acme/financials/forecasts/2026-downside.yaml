@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/financial-model.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/financial-model.schema.json
 id: financials/forecasts/2026-downside
 period:
   type: duration

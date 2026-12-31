@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/service-catalog-entry.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/service-catalog-entry.schema.json
 id: operations/services/settlement-queue
 name: Host settlement queue
 description: >-

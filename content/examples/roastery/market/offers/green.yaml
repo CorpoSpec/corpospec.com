@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/offer.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/offer.schema.json
 id: market/offers/green
 entity: entity/company
 item: product/revisions/green

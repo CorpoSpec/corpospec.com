@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/feature-flag.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/feature-flag.schema.json
 id: operations/feature-flags/new-billing-engine
 entity: entity/acme-corp
 key: new_billing_engine

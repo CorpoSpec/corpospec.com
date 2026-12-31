@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/tax-profile.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/tax-profile.schema.json
 id: financials/tax/profile
 entity: entity/acme-corp
 tax_residency: US

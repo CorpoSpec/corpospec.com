@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/bank-transaction.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/bank-transaction.schema.json
 id: financials/subledger/bank-transactions/springwater-award
 bank_account: financials/bank-accounts
 account_key: restoration

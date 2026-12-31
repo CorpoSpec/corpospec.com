@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/fx-rate-table.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/fx-rate-table.schema.json
 id: financials/fx/rate-tables/eur-usd
 base_currency: EUR
 source: custom

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/stakeholder.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/stakeholder.schema.json
 id: entity/equity/stakeholders/acme-corp-inc
 organization: entity/acme-corp
 type: investor

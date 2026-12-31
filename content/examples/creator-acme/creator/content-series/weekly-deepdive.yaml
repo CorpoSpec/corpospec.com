@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/content-series.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/content-series.schema.json
 id: creator/content-series/weekly-deepdive
 channel: creator/channels/main-channel
 title: Weekly Deep-Dive

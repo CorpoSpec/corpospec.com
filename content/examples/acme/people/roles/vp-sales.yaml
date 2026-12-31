@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/role.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/role.schema.json
 id: people/roles/vp-sales
 title: "VP Sales"
 abbreviation: "VPS"

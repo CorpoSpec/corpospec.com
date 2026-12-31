@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/partnership-agreement.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/partnership-agreement.schema.json
 id: legal/partnerships/bell-reach
 entity: entity/fieldwork
 kind: strategic_alliance

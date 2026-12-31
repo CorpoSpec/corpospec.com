@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/brand-colors.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/brand-colors.schema.json
 id: brand/colors
 primary_palette:
   - name: Studio Black

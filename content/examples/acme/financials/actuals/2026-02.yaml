@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/financial-model.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/financial-model.schema.json
 id: financials/actuals/2026-02
 period:
   type: duration

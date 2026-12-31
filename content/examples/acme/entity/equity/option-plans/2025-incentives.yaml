@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/option-plan.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/option-plan.schema.json
 id: entity/equity/option-plans/2025-incentives
 entity: entity/acme-corp
 name: 2025 Equity Incentive Plan

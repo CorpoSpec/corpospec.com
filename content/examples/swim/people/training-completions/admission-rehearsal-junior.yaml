@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/training-completion.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/training-completion.schema.json
 id: people/training-completions/admission-rehearsal-junior
 person: people/team/mara-bay
 module: people/training/admission-rehearsal

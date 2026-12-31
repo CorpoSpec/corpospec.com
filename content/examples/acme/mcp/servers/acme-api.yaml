@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/mcp-server.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/mcp-server.schema.json
 id: mcp/servers/acme-api
 entity: entity/acme-corp
 owner: people/team/raj-patel

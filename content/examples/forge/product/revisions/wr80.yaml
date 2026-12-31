@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/item-revision.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/item-revision.schema.json
 id: product/revisions/wr80
 entity: entity/company
 product: product/wr80-ring

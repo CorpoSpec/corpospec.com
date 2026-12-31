@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/consolidation.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/consolidation.schema.json
 id: financials/consolidations/acme
 parent: entity/acme-corp
 reporting_framework: us_gaap

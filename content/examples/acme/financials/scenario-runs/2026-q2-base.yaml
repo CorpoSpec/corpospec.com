@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/scenario.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/scenario.schema.json
 id: financials/scenario-runs/2026-q2-base
 entity: entity/acme-corp
 kind: base

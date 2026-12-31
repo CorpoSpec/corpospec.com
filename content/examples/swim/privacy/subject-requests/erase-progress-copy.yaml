@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/gdpr-subject-request.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/gdpr-subject-request.schema.json
 id: privacy/subject-requests/erase-progress-copy
 entity: entity/company
 subject_pseudonym: G17

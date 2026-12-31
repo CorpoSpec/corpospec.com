@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/jurisdiction-de.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/jurisdiction-de.schema.json
 id: entity/jurisdiction/de
 entity: entity/acme-eu-gmbh
 handelsregister:

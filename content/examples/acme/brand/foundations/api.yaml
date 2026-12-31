@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/brand-foundation.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/brand-foundation.schema.json
 id: brand/foundations/api
 voice_ref: brand/voices/api
 name: Acme API

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/cap-table.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/cap-table.schema.json
 id: entity/equity/cap-tables/2025-06-15
 entity: entity/acme-corp
 as_of: "2025-06-15"

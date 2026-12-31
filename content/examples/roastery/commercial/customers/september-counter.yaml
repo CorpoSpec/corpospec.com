@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/customer.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/customer.schema.json
 id: commercial/customers/september-counter
 # One reconciliation key for all September retail sales. The date opens the
 # reporting period. No individual shopper or subscription is recorded.

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/round.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/round.schema.json
 id: entity/equity/rounds/seed-plan
 entity: entity/acme-corp
 name: Seed financing plan at incorporation

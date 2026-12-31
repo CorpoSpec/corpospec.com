@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/ab-experiment.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/ab-experiment.schema.json
 id: operations/experiments/ai-suggestions-v1
 name: "AI Workflow Suggestions — Inline Prompt"
 status: running
