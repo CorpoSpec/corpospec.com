@@ -257,6 +257,11 @@ const why = active === "why";
   .next { display: inline-flex; gap: 8px; align-items: center; font-weight: 600; }
 
   @media (max-width: 920px) {
+    /* Keyboard focus and deep links both need to clear the sticky contents bar. */
+    :global(html.js:has(.docs)) {
+      --contents-height: 50px;
+      scroll-padding-top: calc(var(--header-height) + var(--contents-height) + 14px);
+    }
     .docs { display: block; padding-top: 0; }
     .contents {
       position: static;
@@ -283,7 +288,7 @@ const why = active === "why";
       border: none;
       padding: 0;
       width: 100%;
-      height: 50px;
+      height: var(--contents-height);
       background: none;
       cursor: pointer;
     }
@@ -299,7 +304,6 @@ const why = active === "why";
     :global(.js) .contents button[aria-expanded=false] + ol { display: none; }
     ol { padding-bottom: 12px; }
     article { padding-top: 32px; }
-    header, article :global(section[id]) { scroll-margin-top: 42px; }
     article :global(section[id]) { padding-top: 28px; margin-top: 32px; }
     article :global(section > h2) { font-size: clamp(22px, 4vw, 30px); }
   }

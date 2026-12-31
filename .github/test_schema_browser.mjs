@@ -42,6 +42,22 @@ try {
   await fits();
   await page.setJavaScriptEnabled(true);
   await page.reload();
+  // Place the previous result behind the sticky filters. Shift+Tab should
+  // scroll it into view, including on phones where the controls stack.
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    const links = document.querySelectorAll("#groups a");
+    links[16].focus();
+    window.scrollBy(0, links[15].getBoundingClientRect().top - 100);
+  });
+  await page.keyboard.down("Shift");
+  await page.keyboard.press("Tab");
+  await page.keyboard.up("Shift");
+  assert(await page.evaluate(() => {
+    const link = document.activeElement;
+    return link === document.querySelectorAll("#groups a")[15]
+      && link.getBoundingClientRect().top >= document.querySelector(".filters").getBoundingClientRect().bottom;
+  }), "The focused schema result is hidden behind the filters");
   await page.type("#filter", "employer");
   const field = '#groups a.field[href$="/person/#field-employer"]';
   await page.waitForSelector(field, { visible: true });
