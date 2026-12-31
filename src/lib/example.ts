@@ -8,6 +8,7 @@ const version = latestVersion();
 
 export interface ExampleFile {
   name: string;
+  id: string | null;
   path: string;
   href: string;
   source: string;
@@ -80,6 +81,8 @@ function readExample(profile: (typeof profiles)[number]) {
       }
       const record: ExampleFile = {
         name: entry.name,
+        id: parsed?.value && typeof parsed.value === "object" && "id" in parsed.value &&
+          typeof parsed.value.id === "string" ? parsed.value.id : null,
         path: file,
         href: file === "manifest.yaml" ? href : `/example/${id}/${key}/`,
         source,
@@ -87,7 +90,7 @@ function readExample(profile: (typeof profiles)[number]) {
       };
       files.push(record);
       folder.files.push(record);
-      records.push({ file: record, value: parsed?.value, schema: schema ?? undefined });
+      records.push({ file: record, value: parsed?.value, offset: parsed?.offset, schema: schema ?? undefined });
     }
     return folder;
   }

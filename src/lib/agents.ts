@@ -1,11 +1,9 @@
 import { createHash } from "node:crypto";
-import { load, JSON_SCHEMA } from "js-yaml";
 import { connections, examples } from "./example.ts";
 import { hasContext, latestVersion, listSlugs, listVersions, readPathIndex } from "./schemas.ts";
 import { pathIndexUrl } from "./path-rules.ts";
 
 type Company = (typeof examples)[number];
-type ExampleFile = Company["files"][number];
 
 const absolute = (path: string) => new URL(path, "https://corpospec.com").href;
 
@@ -35,27 +33,13 @@ function describeExample(company: Company) {
   };
 }
 
-// Read IDs from the record itself. A relative filename can differ from its
-// declared ID, and a Markdown note need not contain any metadata.
-function recordId(file: ExampleFile): string | null {
-  const yaml = file.path.endsWith(".yaml")
-    ? file.source
-    : file.schema?.slug === "bdr"
-      ? file.source.match(/^---\r?\n([\s\S]*?)^---\s*$/m)?.[1]
-      : undefined;
-  const record = yaml && load(yaml, { schema: JSON_SCHEMA });
-  return record && typeof record === "object" && "id" in record && typeof record.id === "string"
-    ? record.id
-    : null;
-}
-
 export function exampleIndex(company: Company) {
   return {
     format_version: 1,
     ...describeExample(company),
     files: company.files.map((file) => ({
       path: file.path,
-      id: recordId(file),
+      id: file.id,
       references: connections(company, file).outgoing.map(link => ({
         path: link.file.path,
         fields: link.fields,
