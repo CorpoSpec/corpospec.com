@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/metric.schema.json
+id: metrics/definitions/captured-bookings
+name: Captured bookings
+description: >-
+  Count each booking once when the provider captures the base price. Keep
+  bookings subsequently refunded in the denominator of the refund rate.
+unit: count
+direction: neutral
+frequency: monthly
+formula: Count distinct captured booking IDs by depot.

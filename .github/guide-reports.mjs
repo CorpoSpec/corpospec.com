@@ -1,8 +1,35 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { load } from "js-yaml";
 import { records, recordDigest } from "./example-records.mjs";
 import { profiles } from "../src/lib/example-profiles.ts";
+import { argumentsFor, measuresFor, reviews } from "../src/lib/review-cases.ts";
+
+export function reviewDigest() {
+  const plans = profiles.map(({ id }) => measuresFor(id));
+  const cases = reviews.map(row => [argumentsFor(row.company, row.report, row.options), row]);
+  return createHash("sha256").update(JSON.stringify([plans, cases])).digest("hex");
+}
+
+export function reviewReports(cli) {
+  for (const { company, report, options, expect, question } of reviews) {
+    const result = cli(...argumentsFor(company, report, options));
+    for (const [field, expected] of Object.entries(expect)) {
+      const actual = field.split(".").reduce((value, key) => value?.[key], result);
+      assert.equal(actual, expected, question + " Review " + field);
+    }
+  }
+  const measures = {};
+  for (const { id } of profiles) {
+    const { start, end, as_of, checks, passed } = cli(...measuresFor(id));
+    assert.equal(passed, true, id);
+    assert.ok(checks.length && checks.every(check => check.passed === true), id);
+    assert.ok(start <= end && end <= as_of, id);
+    measures[id] = { start, end, as_of, checks: checks.length };
+  }
+  return { cases_sha256: reviewDigest(), measures };
+}
 
 // Use the report command that readers run. Keep only the totals the guides
 // need, without machine-specific paths, timestamps or the full inventory.
@@ -60,5 +87,6 @@ export function guideReports(cli, revision, checkout) {
     }
   }
   assert.ok(operations, "Missing Forge operations report");
-  return { revision, examples_sha256: recordDigest(files), usage: fields.usage, companies, operations, qualifying };
+  return { revision, examples_sha256: recordDigest(files), usage: fields.usage, companies, operations,
+    qualifying, ...reviewReports(cli) };
 }

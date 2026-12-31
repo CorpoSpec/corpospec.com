@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/trade-order.schema.json
+id: market/orders/september-green
+entity: entity/company
+side: buy
+party: vendors/cloud-ladder
+ordered_on: "2026-08-25"
+due_on: "2026-09-01"
+status: fulfilled
+lines:
+  - line: green
+    offer: market/offers/green
+    quantity: { units: 900, scale: 0, unit: kg }
+    net: { minor: 855000, scale: 2, currency: USD }
+net: { minor: 855000, scale: 2, currency: USD }
+invoice: financials/subledger/invoices-received/cl-0901

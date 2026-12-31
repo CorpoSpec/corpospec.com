@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/item-revision.schema.json
+id: product/revisions/pier-kilo
+entity: entity/company
+sku: PIER-1000
+revision: A
+name: Pier Blend café bag, 1 kg
+kind: good
+product: product/pier-kilo
+unit: count
+effective_from: "2026-04-01"
+components:
+  - item: product/revisions/roasted
+    quantity: { units: 1, scale: 0, unit: kg }

@@ -16,7 +16,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 REPO = "github.com/CorpoSpec/corpospec"
 TAG = re.compile(r"v(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}")
 SCHEMA = re.compile(r"[a-z0-9][a-z0-9-]*\.schema\.json")
-PAGES = ("index.html", "spec/index.html", "guide/index.html", "example/index.html",
+PAGES = ("index.html", "spec/index.html", "guide/index.html", "guide/reviews/index.html", "example/index.html",
          "schemas/index.html", "sitemap-index.xml")
 LIMIT = 32 * 1024 * 1024
 SIMULATION_INPUTS = (
@@ -134,10 +134,13 @@ def check_revision(source, tag, release, revision, compared):
     if "v" + tomllib.loads(cargo)["workspace"]["package"]["version"] != tag:
         raise ValueError(f"Guide revision {revision} does not declare {tag}")
     if revision != compared:
+        # A newer checkout can have unchanged schemas and simulations but a
+        # different observation, measure plan or confirmation policy.
         diff = subprocess.run(["git", "diff", "--quiet", "--no-ext-diff", revision, compared,
-                               "--", "schemas", "schema-paths.json", *SIMULATION_INPUTS], cwd=source)
+                               "--", "schemas", "schema-paths.json", *SIMULATION_INPUTS,
+                               "examples/*.yaml", "examples/*.md", "examples/flows/*.json"], cwd=source)
         if diff.returncode:
-            raise ValueError(f"Guide revision {revision} uses different schemas, path rules or simulation inputs")
+            raise ValueError(f"Guide revision {revision} uses different schemas, paths, examples or report inputs")
     print(f"Verified guide and simulation revision {revision} against {tag}")
 
 

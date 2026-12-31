@@ -19,6 +19,7 @@ const sections = [
   { id: "compare", label: "Compare companies" },
   { id: "directory", label: "All 15 pillars" },
   { id: "adapt", label: "Start with a service" },
+  { id: "upgrade-020", label: "Upgrade from v0.19.0" },
 ];
 
 const directory = pillarSamples.map(([id, companyId, key, question]) => {
@@ -126,6 +127,7 @@ const directory = pillarSamples.map(([id, companyId, key, question]) => {
       <a href="/example/acme/governance/model/#files">ACME’s model</a> asks for two entity profiles
       but specifically requires the ownership link for <code>entity/acme-eu-gmbh</code>.
       A record about a different subsidiary cannot fill that gap.
+      For a dated review, compare the <a href="/guide/reviews/#acme">registry entry and recording date</a>.
       The <code>as_of</code> date tells you when the company chose this scope.
       To reproduce an earlier state, check out that revision first.
     </p>
@@ -304,10 +306,49 @@ corpospec report pillars "$review" --corpospec-dir swim --format json`}
     <p>
       The copy now has a manifest and no <code>governance/model.yaml</code>.
       The report lists the records, sets <code>model_present</code> to <code>false</code>
-      and leaves <code>requirements_met</code> at <code>null</code>. Adding <code>--check</code> makes
-      the missing model an error. Start with a question your team needs to answer,
+      and leaves <code>requirements_met</code> at <code>null</code>. The manifest still points at the
+      missing model, so the review also reports a validation error. Adding <code>--check</code>
+      blocks the review. Start with a question your team needs to answer,
       name the responsible person or role and choose the smallest set of records that supports the answer.
     </p>
+  </section>
+  <section id="upgrade-020">
+    <h2>Upgrade from v0.19.0 to v0.20.0</h2>
+    <p>
+      Start in a separate checkout with the v0.20.0 CLI. Review the
+      <a href="/schemas/#v0.20.0">seven added and 34 changed schemas</a> and compare the
+      <a href="/schema-paths/v0.19.0.json">old path rules</a> with
+      <a href="/schema-paths/v0.20.0.json">the 18 additional rules</a>. A local file under a
+      newly registered path can now have a required structure. Regenerate clients, including
+      those reading <a href="/schemas/v0.20.0/stakeholder/#changes">stakeholders</a>.
+      A holder can be an individual, a registered organization or an outside institution.
+    </p>
+    <p>
+      All eight v0.19.0 examples pass validation with their original manifests.
+      Updating just <code>corpospec_version</code> and <code>schema_version</code>
+      to <code>0.20.0</code> works for seven. ACME's server file now has a registered type.
+      The example below compares the two public revisions without changing your checkout.
+    </p>
+    <DocsCode lang="bash" label="Compare the ACME server and its tools"
+      code={`git diff v0.19.0..v0.20.0 -- examples/acme/mcp`} />
+    <p>
+      The <a href="/example/acme/mcp/servers/acme-api/#files">server</a> gains an owner and entity.
+      The old <code>kind</code> marker goes away. Per-scope limits move under
+      <code>rate_limits.scopes_rpm</code>. The error reporting field names an environment variable.
+      Each of the six listed tools has its own record pointing back to that server.
+      Compare the <a href="/example/acme/mcp/tools/cancel-run/#files">cancellation tool</a> with
+      the permissions and approval policy of the real system. Keep credentials outside the records.
+    </p>
+    <p>
+      Update editor schema URLs and validate the migrated copy. Run both the scope and
+      dated consistency checks. The eight migrated examples validate, yet ACME still reports
+      250,000 shares above one class's authorization. Studio still lists two contracts as active
+      after their June 30 expiry. Resolve business discrepancies against the source records.
+    </p>
+    <DocsCode lang="bash" label="Check a migrated company from its repository root"
+      code={`corpospec validate .
+corpospec report pillars . --check
+corpospec consistency . --as-of 2026-12-30 --deny-errors`} />
   </section>
 </DocsLayout>
 

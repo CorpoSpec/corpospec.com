@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/runbook.schema.json
+id: operations/runbooks/customer-comms
+entity: entity/acme-corp
+system: operations/services/api
+name: Notify customers during a workflow API interruption
+version: 1.0.0
+trigger: incident_response
+trigger_summary: >-
+  The incident commander declares a partial or total API interruption. For a tabletop
+  exercise, use an unpublished status draft and test recipients throughout.
+owner: people/team/erin-foster
+steps:
+  - ordinal: 1
+    kind: diagnose
+    action: Record the declaration time in UTC and confirm which routes and accounts are affected.
+    expected_observable: The commander identifies a partial degradation or a total outage.
+  - ordinal: 2
+    kind: communicate
+    action: >-
+      Select the matching template on the independent status page. Name affected workflows,
+      the visible symptoms and the next update time. Keep customer names private.
+    expected_observable: The first update is visible within 15 minutes of declaration, or ready as a draft during a drill.
+  - ordinal: 3
+    kind: communicate
+    action: >-
+      Use the fallback contact tree if team messaging is unavailable. Have each account
+      executive or the CEO email the affected enterprise contacts directly.
+    expected_observable: Each enterprise account has a recorded notice time within 30 minutes of declaration.
+  - ordinal: 4
+    kind: verify
+    action: >-
+      Obtain the commander's recovery assessment for each affected route before posting
+      a recovery notice. For run creation, include the two most recent five-minute p99 samples.
+    expected_observable: The incident timeline identifies the recovery check and the subsequent notice.
+  - ordinal: 5
+    kind: postmortem
+    action: Compare both notice times with the plan. Assign any gaps and review monthly availability separately.
+    expected_observable: A reviewer can identify open actions and each plan's credit decision.
+# Current monitoring reference from the April 29 review.
+dashboard_ref: dashboards/workflow-api/run-creation-p99
+status: draft
+recent_executions: []
+# The communications procedure was rehearsed in a tabletop. The next date is proposed.
+last_drilled: "2026-04-08"
+next_drill_due: "2027-01-01"

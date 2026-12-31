@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/operating-segment.schema.json
+id: financials/segments/berlin-pilot
+parent: entity/acme-corp
+kind: geographic
+codm_ref: people/roles/ceo
+aggregation_basis: >-
+  One team in Berlin supports German-language subscriptions in Germany, Austria
+  and Switzerland. The CEO compares sales with onboarding costs before assigning
+  more engineers to the region.
+member_entities: [entity/acme-eu-gmbh]
+member_products: [product/overview]
+member_jurisdictions: [DE, AT, CH]
+materiality_threshold_pct: 10
+effective_from: "2026-03-01"
+status: active
+note: >-
+  The three pilot customers contributed EUR 3,000 in March, or USD 3,300
+  of USD 475,000 in group sales. Management tracks the pilot separately
+  even though it falls below the revenue threshold.

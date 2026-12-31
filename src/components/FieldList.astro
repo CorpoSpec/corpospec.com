@@ -1,4 +1,5 @@
 ---
+import { alternatives } from "../lib/schema-changes.ts";
 import { columns, constraints, summary } from "../lib/catalog.ts";
 import { listSlugs, type JsonSchema, type SchemaFile } from "../lib/schemas.ts";
 interface Props {
@@ -10,6 +11,7 @@ interface Props {
 const { parent, schema, version, prefix = "" } = Astro.props;
 const slugs = listSlugs(version);
 const fields = columns(parent);
+const conditional = new Set(alternatives(parent)?.sets.flat() ?? []);
 ---
 
 <dl class="schema-fields">
@@ -29,7 +31,7 @@ const fields = columns(parent);
               {field.name}
             </a>
             <small class:list={{ required: field.required }}>
-              {field.required ? "Required" : "Optional"}
+              {field.required ? "Required" : conditional.has(field.name) ? "Conditional" : "Optional"}
             </small>
           </dt>
           <dd>

@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/investor-update.schema.json
+id: governance/investor-updates/2026-03
+entity: entity/acme-corp
+cadence: monthly
+audience: all_investors
+period_start: "2026-03-01"
+period_end: "2026-03-31"
+summary: >-
+  March revenue was USD 475,000 and the net loss was USD 555,000.
+  Collections of USD 675,000 reduced operating cash burn to USD 355,000.
+  At that rate our USD 7.3 million cash balance covers 20 full months.
+  USD 1.1 million is restricted. The remaining USD 6.2 million covers 17 full months.
+  We are preparing the Series B materials for review next quarter.
+highlights:
+  - title: Three customers in the German market
+    description: >-
+      The Berlin pilot recorded its first sales in March. The group closed
+      the quarter with 200 paying customers.
+    ref_path: governance/decisions/0020-international-expansion
+  - title: Recurring revenue exceeded the quarterly objective
+    description: >-
+      Annual recurring revenue reached USD 5.9 million. Monthly recurring
+      revenue rounded to USD 491,667, above the USD 480,000 objective.
+lowlights:
+  - title: One enterprise account lost
+    description: A customer consolidated its tools after an acquisition.
+  - title: Hiring below plan
+    description: The March payroll covered 47 people against a plan of 52.
+asks:
+  - Review the Series B narrative and the proposed allocation of funds.
+  - Introduce the sales team to operators planning European pilot deployments.
+kpis:
+  currency: USD
+  mrr: 491667
+  arr: 5900000
+  net_new_mrr: 36667
+  paying_customers: 200
+  nrr_pct: 116
+  monthly_burn: 355000
+  runway_months: 20
+  cash_on_hand: 7300000
+  headcount_fte: 47
+key_hires: []
+key_departures: []
+okr_refs: [governance/strategy/okrs/2026-q1]
+sent_at: "2026-04-03"
+author: people/team/alex-chen
+confidentiality: investor_only

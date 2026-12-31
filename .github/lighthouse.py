@@ -77,7 +77,7 @@ def check_samples(samples):
 def main():
     release = json.loads((DIST / "agents.json").read_bytes())["latest_version"]
     pages = ["/", "/why/", "/agents/", "/guide/", "/guide/lifecycle/", "/guide/close/",
-             "/guide/pillars/", "/guide/group-reporting/", "/simulations/", "/simulations/financing/",
+             "/guide/pillars/", "/guide/reviews/", "/guide/group-reporting/", "/simulations/", "/simulations/financing/",
              "/simulations/expansion/", "/simulations/consolidation/", f"/schemas/{release}/",
              f"/schemas/{release}/entity/",
              f"/schemas/{release}/explore/", "/example/", "/example/acme/entity/company/"]

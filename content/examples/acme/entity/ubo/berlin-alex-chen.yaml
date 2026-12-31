@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/ubo.schema.json
+id: entity/ubo/berlin-alex-chen
+entity: entity/acme-eu-gmbh
+person: people/team/alex-chen
+threshold_basis: voting
+effective_percentage: 60
+chain: [entity/acme-corp]
+regime: [de_transparenzregister]
+registry_filings:
+  - registry: de_transparenzregister
+    reference_number: BERLIN-EXAMPLE-20250925
+    last_filed: "2025-09-25"
+    document: evidence/registrations/berlin-owner-notification.pdf
+legal_review_date: "2025-09-24"
+pii_class: personal
+confidentiality: restricted
+retention_until: "2035-09-30"
+status: superseded
+note: >-
+  The September notification used six million of ten million parent votes
+  and the parent's entire stake in the subsidiary. Later issuances changed
+  the percentages. Retain the filing as a historical record only.

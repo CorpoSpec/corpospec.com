@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/brand-foundation.schema.json
+id: brand/foundations/api
+voice_ref: brand/voices/api
+name: Acme API
+purpose: Help developers put workflow approvals inside the tools their teams already use.
+values:
+  - name: Reproducibility
+    description: Give developers a request they can repeat and a result they can inspect.
+    behavioral_definition: Test each published example on a new workspace.
+    anti_pattern: Showing a response without its request or permission requirements.
+    priority_rank: 1
+personality:
+  archetype: creator
+  traits:
+    - { name: Precise, intensity: 5 }
+  spectrum_axes:
+    - { name: Detail, left_pole: General, right_pole: Specific, position: 8 }
+positioning:
+  frame_of_reference: Developer tools for workflow automation
+  point_of_difference: Developers can inspect the same run in the API and the browser.
+  reason_to_believe: Both surfaces identify each run by its workspace and run ID.
+  target_audience: Engineers building internal operations tools
+promise: Follow a request from submission to its final approval.
+related_decisions: [governance/decisions/0010-brand-identity]

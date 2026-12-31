@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/cap-table.schema.json
+id: entity/equity/cap-tables/2025-06-15
+entity: entity/acme-corp
+as_of: "2025-06-15"
+classes:
+  - stock_class: entity/equity/stock-classes/common-a
+    authorized: 10000000
+    issued_basic: 10000000
+    issued_fd: 10000000
+    percent_basic: 100
+    percent_fd: 100
+total_basic: 10000000
+total_fd: 10000000
+option_pool_unallocated_pct: 0
+option_pool_unallocated_shares: 0
+stakeholder_positions:
+  - stakeholder: entity/equity/stakeholders/alex-chen
+    stock_class: entity/equity/stock-classes/common-a
+    shares_basic: 6000000
+    shares_fd: 6000000
+    pct_basic: 60
+    pct_fd: 60
+  - stakeholder: entity/equity/stakeholders/sarah-kim
+    stock_class: entity/equity/stock-classes/common-a
+    shares_basic: 4000000
+    shares_fd: 4000000
+    pct_basic: 40
+    pct_fd: 40
+generated_at: "2025-06-16"
+triggering_event: entity/equity/transactions/2025-06-15-sarah-kim
+note: >-
+  The two founder issues exhaust the common authorization at formation.
+  Count options only under effective plans. The incorporation resolution
+  reserved capacity for a future plan, with no plan in force at formation.
+# SHA-256 of compact UTF-8 JSON with sorted object keys, excluding content_hash.
+content_hash: sha256:b2fd7deb2df3e45a139ce0b9a3f6821fb1df7725837c6dec4146aa881a7745c0

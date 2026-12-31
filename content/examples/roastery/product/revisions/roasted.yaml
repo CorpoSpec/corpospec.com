@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/item-revision.schema.json
+id: product/revisions/roasted
+entity: entity/company
+sku: PIER-BULK
+revision: A
+name: Pier Blend released roast
+kind: good
+product: product/pier-bulk
+unit: kg
+effective_from: "2026-04-01"
+# Consumption is measured per kilogram started, including roast loss.
+components:
+  - item: product/revisions/green
+    quantity: { units: 1, scale: 0, unit: kg }

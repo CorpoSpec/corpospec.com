@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/compliance-obligation.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/compliance-obligation.schema.json
 id: legal/obligations/gdpr-art30-review
 entity: entity/acme-corp
 regime: gdpr
@@ -19,6 +19,7 @@ status: satisfied
 evidence_refs:
   - legal/security/audit-evidence/2026-privacy-inventory
 control_refs:
+  - legal/compliance/gdpr
   - legal/security/controls/vendor-management
   - legal/security/controls/access-management
 procedure_refs:

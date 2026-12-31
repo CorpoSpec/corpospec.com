@@ -1,0 +1,292 @@
+{
+  "$defs": {
+    "IsoCurrency": {
+      "description": "ISO 4217 currency code.",
+      "pattern": "^[A-Z]{3}$",
+      "type": "string"
+    },
+    "IsoDate": {
+      "description": "ISO 8601 date (YYYY-MM-DD).",
+      "format": "date",
+      "type": "string"
+    },
+    "Money": {
+      "additionalProperties": false,
+      "description": "Signed amount in the stated currency. A minor value of 125 at scale 2\ndenotes 1.25. Equal currency codes alone do not imply equal scales.",
+      "properties": {
+        "currency": {
+          "$ref": "#/$defs/IsoCurrency"
+        },
+        "minor": {
+          "format": "int64",
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer"
+        },
+        "scale": {
+          "format": "uint8",
+          "maximum": 9,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "minor",
+        "currency",
+        "scale"
+      ],
+      "type": "object"
+    },
+    "PathRef": {
+      "description": "Path-based cross-reference relative to .corpospec/ root.\nPattern: `^[a-z0-9_-]+(/[a-z0-9_.-]+)+$`",
+      "pattern": "^[a-z0-9_-]+(/[a-z0-9_.-]+)+$",
+      "type": "string"
+    },
+    "Quantity": {
+      "additionalProperties": false,
+      "description": "Signed quantity of a resource, measurable output or service.\nFor example, 1250 units of kg at scale 3 denotes 1.250 kg.",
+      "properties": {
+        "scale": {
+          "format": "uint8",
+          "maximum": 9,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "unit": {
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        },
+        "units": {
+          "format": "int64",
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "units",
+        "scale",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "Remedy": {
+      "enum": [
+        "credit",
+        "refund",
+        "replacement",
+        "repair"
+      ],
+      "type": "string"
+    },
+    "ReturnAction": {
+      "description": "All received units stay on hold until released or written off.",
+      "enum": [
+        "receive",
+        "release",
+        "write_off"
+      ],
+      "type": "string"
+    },
+    "ReturnClaim": {
+      "additionalProperties": false,
+      "description": "An unverified customer request. Recording one never posts a credit,\npays a refund, ships a replacement or recognizes an expense.",
+      "properties": {
+        "amount": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Money"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Requested net price adjustment, required only for credit or refund."
+        },
+        "evidence": {
+          "$ref": "#/$defs/PathRef",
+          "x-corpospec-ref": [
+            "artefact"
+          ]
+        },
+        "kind": {
+          "$ref": "#/$defs/Remedy"
+        },
+        "requested_on": {
+          "$ref": "#/$defs/IsoDate"
+        }
+      },
+      "required": [
+        "requested_on",
+        "kind",
+        "evidence"
+      ],
+      "type": "object"
+    },
+    "ReturnEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "date": {
+          "$ref": "#/$defs/IsoDate"
+        },
+        "evidence": {
+          "$ref": "#/$defs/PathRef",
+          "description": "Unique evidence pointer for this posting.",
+          "x-corpospec-ref": [
+            "artefact"
+          ]
+        },
+        "kind": {
+          "$ref": "#/$defs/ReturnAction"
+        },
+        "operator": {
+          "$ref": "#/$defs/PathRef",
+          "x-corpospec-ref": [
+            "person"
+          ]
+        },
+        "quantity": {
+          "$ref": "#/$defs/Quantity"
+        },
+        "sequence": {
+          "description": "Shares the daily sequence of the entity's stock movements.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "date",
+        "sequence",
+        "kind",
+        "quantity",
+        "operator",
+        "evidence"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://corpospec.com/schemas/v0.20.0/customer-return.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "One authorization for part or all of one shipped lot, at one receiving\nlocation. Choose a separate case for each shipment and lot.",
+  "properties": {
+    "authorization": {
+      "$ref": "#/$defs/PathRef",
+      "description": "Unique evidence pointer for this authorization line.",
+      "x-corpospec-ref": [
+        "artefact"
+      ]
+    },
+    "claim": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReturnClaim"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "closed_on": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "End of physical handling. Releases unused authorization after this day."
+    },
+    "customer": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "customer"
+      ]
+    },
+    "entity": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "entity"
+      ]
+    },
+    "events": {
+      "items": {
+        "$ref": "#/$defs/ReturnEvent"
+      },
+      "maxItems": 4096,
+      "type": "array"
+    },
+    "id": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "self"
+      ]
+    },
+    "item": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "item-revision"
+      ]
+    },
+    "location": {
+      "$ref": "#/$defs/PathRef",
+      "description": "Receiving location for both the hold and its disposition.",
+      "x-corpospec-ref": [
+        "location"
+      ]
+    },
+    "lot": {
+      "type": "string"
+    },
+    "opened_on": {
+      "$ref": "#/$defs/IsoDate"
+    },
+    "order": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "trade-order"
+      ]
+    },
+    "owner": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "person"
+      ]
+    },
+    "quantity": {
+      "$ref": "#/$defs/Quantity",
+      "description": "Maximum return in the revision's own unit. Does not add to stock."
+    },
+    "reason": {
+      "type": "string"
+    },
+    "shipment": {
+      "$ref": "#/$defs/PathRef",
+      "description": "The original ship posting. Its execution identifies the order line.",
+      "x-corpospec-ref": [
+        "stock-movement"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "entity",
+    "customer",
+    "order",
+    "shipment",
+    "item",
+    "lot",
+    "location",
+    "opened_on",
+    "owner",
+    "authorization",
+    "quantity",
+    "reason"
+  ],
+  "title": "CustomerReturn",
+  "type": "object",
+  "x-corpospec-pillar": "operations"
+}

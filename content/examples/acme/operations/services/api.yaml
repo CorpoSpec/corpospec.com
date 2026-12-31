@@ -1,5 +1,6 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/service-catalog-entry.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/service-catalog-entry.schema.json
 id: operations/services/api
+api_endpoints: [operations/api-endpoints/create-run]
 entity: entity/acme-corp
 name: Acme workflow API and production database
 description: >-

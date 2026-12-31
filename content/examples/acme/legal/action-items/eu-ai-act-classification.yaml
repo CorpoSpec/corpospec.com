@@ -1,5 +1,6 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/legal-action-item.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/legal-action-item.schema.json
 id: legal/action-items/eu-ai-act-classification
+entity: entity/acme-corp
 item: "Complete EU AI Act Article 6 risk classification for AI Workflow Assistant feature"
 status: done
 priority: medium
@@ -13,6 +14,5 @@ note: >
   or access control contexts. Next review: 2027-02-01 or on material scope change.
 custom:
   jurisdiction: "EU"
-  entity: entity/acme-corp
   dependencies:
     - "DPIA completion (legal/policies/gdpr-dpia-ai-workflow)"

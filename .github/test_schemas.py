@@ -173,6 +173,10 @@ class ReleaseTest(unittest.TestCase):
         previous = commit("Cargo.toml", '[workspace.package]\nversion = "1.2.2"')
         release = commit("Cargo.toml", '[workspace.package]\nversion = "1.2.3"')
         fix = commit("notes", "Reviewed correction")
+        (self.root / "examples/flows/measures").mkdir(parents=True)
+        plan = commit("examples/flows/measures/relay.json", "{}")
+        (self.root / "examples/relay/market").mkdir(parents=True)
+        record = commit("examples/relay/market/offer.yaml", "amount: 100")
         changed = commit("schema-paths.json", "{}")
         newer = commit("Cargo.toml", '[workspace.package]\nversion = "1.3.0"')
         unrelated = commit("notes", "Not on main")
@@ -187,8 +191,9 @@ class ReleaseTest(unittest.TestCase):
                 check(pin)
         with self.assertRaisesRegex(ValueError, "does not declare"):
             check(newer)
-        with self.assertRaisesRegex(ValueError, "different schemas"):
-            check(fix, changed)
+        for older, current in ((fix, plan), (plan, record), (record, changed)):
+            with self.assertRaisesRegex(ValueError, "different schemas"):
+                check(older, current)
 
     def test_exact_files_and_no_overwrite(self):
         self.bundle()

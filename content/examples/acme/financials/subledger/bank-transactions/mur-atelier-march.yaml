@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/bank-transaction.schema.json
+id: financials/subledger/bank-transactions/mur-atelier-march
+bank_account: financials/bank-accounts/pilot-eur
+account_key: pilot-eur
+booking_date: "2026-03-02"
+value_date: "2026-02-27"
+amount: 1000
+# Collect the agreed EUR fee before conversion into the USD receipts journal.
+currency: EUR
+description: Mur Atelier March prepayment, booked the Monday after the Friday value date
+counterparty: commercial/customers/mur-atelier
+reference: AC-P26-002
+import_source: csv
+reconciliation_status: reconciled
+reconciled_to:
+  - financials/subledger/invoices-issued/mur-atelier-march

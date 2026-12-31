@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/integration.schema.json
+id: integrations/sources/workflow-runs
+name: Acme Platform workflow history
+system: PostgreSQL
+type: source
+status: active
+input_port:
+  name: workflow-api-monthly-usage
+  protocols:
+    - kind: postgres
+  authentication: mtls
+data_contract:
+  owner: people/team/raj-patel
+  freshness:
+    schedule: At calendar month close in UTC
+    max_staleness_minutes: 1440
+  schema:
+    fields:
+      - { name: customer, type: string, required: true }
+      - { name: month_end, type: date, required: true }
+      - { name: successful_runs, type: integer, required: true }
+pipeline:
+  date_field: month_end
+  mappings:
+    - source_field: successful_runs
+      target: metrics/definitions/workflow-runs
+      aggregation: sum
+      breakdown_by: customer
+outputs: []

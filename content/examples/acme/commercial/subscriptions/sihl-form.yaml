@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/subscription.schema.json
+id: commercial/subscriptions/sihl-form
+entity: entity/acme-corp
+customer: commercial/customers/sihl-form
+contract: legal/contracts/agreements/sihl-form
+product: product/overview
+activity_metric: metrics/definitions/workflow-runs
+events:
+  - effective_on: "2026-03-01"
+    recorded_on: "2026-02-20"
+    action: activate
+    evidence: legal/contracts/agreements/sihl-form
+    terms:
+      plan: commercial/plans/berlin-pilot
+      basis: list
+      units: 1
+      unit_price: {minor: 100000, scale: 2, currency: EUR}
+      renew_on: "2026-04-01"
+  - effective_on: "2026-04-01"
+    recorded_on: "2026-03-27"
+    action: cancel
+    evidence: legal/contracts/agreements/sihl-form
+periods:
+  - start: "2026-03-01"
+    end: "2026-03-31"
+    recorded_on: "2026-04-01"
+    observation: metrics/observations/sihl-form-march
+    invoice: financials/subledger/invoices-issued/sihl-form-march
+    invoice_line: 1
+    recognition: financials/accruals/berlin-pilot

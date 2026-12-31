@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/metric-observation.schema.json
+id: metrics/observations/may-captured-base
+entity: entity/company
+metric: metrics/definitions/captured-base
+start: "2026-05-01"
+end: "2026-05-31"
+recorded_on: "2026-06-03"
+value: { units: 12000, scale: 0, unit: currency }
+currency: USD
+evidence:
+  - knowledge/meetings/2026-06-03-settlement
+  - financials/subledger/invoices-issued/may-copper-yard
+  - financials/subledger/invoices-issued/may-reed-quay

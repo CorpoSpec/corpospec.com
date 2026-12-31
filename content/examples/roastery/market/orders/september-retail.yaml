@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/trade-order.schema.json
+id: market/orders/september-retail
+entity: entity/company
+side: sell
+party: commercial/customers/september-counter
+# One reporting window for completed sales across both channels. The
+# opening date and total do not imply advance purchases or payment.
+ordered_on: "2026-09-01"
+due_on: "2026-09-30"
+status: fulfilled
+lines:
+  - line: retail
+    offer: market/offers/retail
+    quantity: { units: 1200, scale: 0, unit: count }
+    net: { minor: 1920000, scale: 2, currency: USD }
+net: { minor: 1920000, scale: 2, currency: USD }

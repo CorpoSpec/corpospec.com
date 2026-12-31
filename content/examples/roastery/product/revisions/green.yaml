@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/item-revision.schema.json
+id: product/revisions/green
+entity: entity/company
+sku: PIER-GREEN
+revision: A
+name: Pier Blend green coffee
+kind: material
+unit: kg
+effective_from: "2026-04-01"

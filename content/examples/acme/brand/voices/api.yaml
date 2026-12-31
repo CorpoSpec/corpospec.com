@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/brand-voice.schema.json
+id: brand/voices/api
+dimensions:
+  - name: Precise
+    definition: Give the exact state and the next action available to the caller.
+    sounds_like:
+      - The run is waiting for a reviewer. Fetch its status again after approval.
+    does_not_sound_like:
+      - Something went wrong.

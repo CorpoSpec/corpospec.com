@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/product-localization.schema.json
+id: product/localization
+product: product/overview
+default_language: en
+locales:
+  - { code: en, native_name: English, script: Latn, scope: both, completeness_pct: 100 }
+  - { code: de, native_name: Deutsch, script: Latn, scope: both, completeness_pct: 94 }
+  - { code: fr, native_name: Français, script: Latn, scope: app, completeness_pct: 81 }
+  - { code: es, native_name: Español, script: Latn, scope: app, completeness_pct: 78 }

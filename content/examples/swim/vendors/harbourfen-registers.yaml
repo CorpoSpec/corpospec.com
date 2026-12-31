@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/vendor.schema.json
+id: vendors/harbourfen-registers
+legal_name: Harbourfen Registers Limited
+display_name: Harbourfen Registers
+jurisdiction: IE
+registered_address:
+  city: Harbourfen
+  country: IE
+status: active
+category: technology
+relationship: vendor_only
+onboarded_at: "2025-03-01"
+spend_currency: EUR
+spend_per_year: 240
+internal_owner: people/team/ella-reed
+gdpr_role: processor
+dpa_ref: privacy/dpas/class-register
+processing_record_refs:
+  - privacy/processing-records/class-register

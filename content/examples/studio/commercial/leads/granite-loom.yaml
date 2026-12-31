@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/lead.schema.json
+id: commercial/leads/granite-loom
+entity: entity/company
+source: referral
+contact_pseudonym: enquiry-gl-01
+company_name: Granite Loom
+job_title: Facilities manager
+stage: converted
+created_at: "2025-11-18"
+last_contacted_at: "2025-11-24"
+owner_sdr: people/team/ellen
+qualification_framework: bant
+qualification_score: 85
+lawful_basis: Requested proposal for the Mill House conversion
+pii_class: personal
+converted_opportunity: commercial/opportunities/mill-house

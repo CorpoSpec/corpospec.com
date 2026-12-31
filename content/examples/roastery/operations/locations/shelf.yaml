@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/location.schema.json
+id: operations/locations/shelf
+entity: entity/company
+name: Shared retail and pickup shelf
+kind: bin
+owner: people/team/ada-wrenlow
+parent: operations/locations/roastery

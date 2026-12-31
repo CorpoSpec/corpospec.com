@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/product-lifecycle.schema.json
+id: product/lifecycle/m42
+product: product/m42-sleeve
+mode: perpetual
+milestones:
+  - name: Release revision A
+    date: "2026-01-01"
+    description: Put the sleeve drawing and its inspection plan under revision control.
+  - name: Review the first production lot
+    date: "2026-05-31"
+    description: Review the bore inspection that sent ten pieces back for rework.
+wind_down_checklist:
+  - Finish or cancel every open order for the sleeve.
+  - Preserve the heat number, drawing revision and inspection results for each shipped lot.

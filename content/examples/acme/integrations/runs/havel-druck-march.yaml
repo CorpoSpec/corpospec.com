@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/integration-run.schema.json
+id: integrations/runs/havel-druck-march
+entity: entity/acme-corp
+binding: integrations/bindings/berlin-pilot
+run_key: havel-druck-2026-03-31
+started_on: "2026-03-31"
+finished_on: "2026-03-31"
+outcome: succeeded
+rows: 1
+rejected: 0
+records:
+  - metrics/observations/havel-druck-march

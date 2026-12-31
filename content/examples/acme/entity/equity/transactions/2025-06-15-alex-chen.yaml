@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/equity-transaction.schema.json
+id: entity/equity/transactions/2025-06-15-alex-chen
+entity: entity/acme-corp
+tx_type: stock_issuance
+tx_date: "2025-06-15"
+effective_date: "2025-06-15"
+stakeholder_ref: entity/equity/stakeholders/alex-chen
+stock_class_ref: entity/equity/stock-classes/common-a
+quantity: 6000000
+certificate_no: "CA-001"
+governing_resolution: governance/resolutions/001-incorporation
+posted_by: people/team/sarah-kim
+status: posted
+note: Founder shares subject to the vesting schedule in the stakeholder record.
+# SHA-256 of compact UTF-8 JSON with sorted object keys, excluding content_hash.
+content_hash: sha256:4e87f173fc271ca3e9a602e4f18ecb2b3e90f0fe3f2ce8579245d8013bdf390e

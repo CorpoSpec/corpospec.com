@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/invoice-issued.schema.json
+id: financials/subledger/invoices-issued/havel-druck-march
+entity: entity/acme-corp
+customer: commercial/customers/havel-druck
+invoice_number: AC-P26-001
+issued_at: "2026-02-23"
+due_at: "2026-02-27"
+# The pilot agreement sets a EUR fee. The parent recognizes USD in 03-berlin.
+currency: EUR
+payment_terms: Prepay March service by February 27.
+lines:
+  - description: Acme Platform workspace access, March 1–31, 2026
+    product: product/overview
+    segment: financials/segments/berlin-pilot
+    quantity: 1
+    unit_price: 1000
+    total_net: 1000
+    vat_rate: 0
+    vat_amount: 0
+    recognition_pattern: over_time
+total_net: 1000
+total_vat: 0
+total_gross: 1000
+status: paid
+payments:
+  - bank_transaction: financials/subledger/bank-transactions/havel-druck-march
+    amount: 1000
+journal_entries:
+  - financials/journal/2026-03/02-receipts
+  - financials/journal/2026-03/03-berlin

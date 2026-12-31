@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/workforce-entry.schema.json
+id: people/hiring/entries/platform-operations
+entity: entity/acme-corp
+route: requisition
+requisition: people/hiring/reqs/platform-operations
+seat: 1
+# The hiring plan sets priorities. This separate authorization funds a position.
+approved_on: "2025-11-17"
+approved_by: people/team/lisa-park
+funding_ref: evidence/headcount/us-platform-2025
+contract: people/contracts/platform-operations
+assignment: people/assignments/platform-operations
+plan: people/onboarding/platform-operations
+pii_class: personal
+tasks:
+  - key: equipment
+    owner: people/team/jordan-lee
+    due_date: "2026-01-15"
+    status: completed
+    completed_at: "2026-01-15"
+    evidence_ref: evidence/induction/platform-equipment
+  - key: sandbox
+    owner: people/team/maria-rodriguez
+    due_date: "2026-01-16"
+    status: completed
+    completed_at: "2026-01-16"
+    evidence_ref: evidence/induction/platform-sandbox
+  - key: restore
+    owner: people/team/taylor-brooks
+    due_date: "2026-01-25"
+    status: completed
+    completed_at: "2026-01-27"
+    evidence_ref: evidence/induction/platform-restore
+    notes: A second engineer checked the restored row counts two days after the deadline.
+  - key: first-release
+    owner: people/team/taylor-brooks
+    due_date: "2026-02-14"
+    status: completed
+    completed_at: "2026-02-13"
+    evidence_ref: evidence/induction/platform-rollback
+    notes: The operator deployed a test release and demonstrated rollback under review.

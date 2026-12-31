@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/sop.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/sop.schema.json
 id: operations/sops/replace-class
 name: Reschedule a postponed lesson
 entity: entity/company

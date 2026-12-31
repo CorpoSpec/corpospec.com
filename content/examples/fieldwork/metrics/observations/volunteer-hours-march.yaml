@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/metric-observation.schema.json
+# Synthetic entry recorded on the date of the log review. The meeting
+# records an agenda item. It does not certify hours or attendance.
+id: metrics/observations/volunteer-hours-march
+entity: entity/fieldwork
+metric: metrics/definitions/volunteer-hours
+start: "2026-03-01"
+end: "2026-03-31"
+recorded_on: "2026-04-09"
+value: { units: 288, scale: 0, unit: hours }
+evidence:
+  - knowledge/meetings/2026-04-award-review

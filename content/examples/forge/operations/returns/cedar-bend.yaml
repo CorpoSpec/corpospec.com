@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/customer-return.schema.json
+id: operations/returns/cedar-bend
+entity: entity/company
+customer: commercial/customers/cedar-bend
+order: market/orders/cedar-bend
+shipment: operations/stock-movements/sleeves
+item: product/revisions/m42
+lot: FF-0507
+location: operations/locations/dispatch
+opened_on: "2026-06-08"
+owner: people/team/leena-alderwick
+authorization: evidence/forge/ff-0608/authorization
+quantity: { units: 5, scale: 0, unit: piece }
+reason: Cedar Bend reported dents on five sleeves from one shipping carton.
+events:
+  - date: "2026-06-10"
+    sequence: 1
+    kind: receive
+    quantity: { units: 5, scale: 0, unit: piece }
+    operator: people/team/cal-mossby
+    evidence: evidence/forge/ff-0608/intake
+  - date: "2026-06-11"
+    sequence: 1
+    kind: release
+    quantity: { units: 4, scale: 0, unit: piece }
+    operator: people/team/leena-alderwick
+    evidence: evidence/forge/ff-0608/gauge-accepted
+  - date: "2026-06-12"
+    sequence: 1
+    kind: write_off
+    quantity: { units: 1, scale: 0, unit: piece }
+    operator: people/team/leena-alderwick
+    evidence: evidence/forge/ff-0608/scrap
+# This request covers one damaged sleeve. No credit note or refund is recorded.
+claim:
+  requested_on: "2026-06-12"
+  kind: credit
+  amount: { minor: 6800, scale: 2, currency: USD }
+  evidence: evidence/forge/ff-0608/credit-request
+closed_on: "2026-06-12"

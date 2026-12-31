@@ -1,0 +1,159 @@
+{
+  "$defs": {
+    "IsoDate": {
+      "description": "ISO 8601 date (YYYY-MM-DD).",
+      "format": "date",
+      "type": "string"
+    },
+    "PathRef": {
+      "description": "Path-based cross-reference relative to .corpospec/ root.\nPattern: `^[a-z0-9_-]+(/[a-z0-9_.-]+)+$`",
+      "pattern": "^[a-z0-9_-]+(/[a-z0-9_.-]+)+$",
+      "type": "string"
+    },
+    "PiiClass": {
+      "description": "Personal-data classification on every record carrying personal data, per\nBDR 0070 / BDR 0069 / BDR 0078. Used by `corpospec-report` to gate\nrendering and by the privacy pillar's RoPA records to determine\nsafeguards.",
+      "oneOf": [
+        {
+          "const": "none",
+          "description": "No personal data.",
+          "type": "string"
+        },
+        {
+          "const": "public_personal",
+          "description": "Public personal data (already disclosed by the subject, e.g. CEO name).",
+          "type": "string"
+        },
+        {
+          "const": "internal",
+          "description": "Internal-only personal data (employee directory).",
+          "type": "string"
+        },
+        {
+          "const": "personal",
+          "description": "Personal data per GDPR Art. 4(1).",
+          "type": "string"
+        },
+        {
+          "const": "special_category",
+          "description": "Special-category data per GDPR Art. 9 (health, biometric, genetic,\nreligion, ethnicity, sex life, political opinion, trade union).",
+          "type": "string"
+        },
+        {
+          "const": "criminal_data",
+          "description": "Criminal data per GDPR Art. 10.",
+          "type": "string"
+        },
+        {
+          "const": "sensitive",
+          "description": "CCPA / CPRA \"sensitive personal information\".",
+          "type": "string"
+        }
+      ]
+    },
+    "TrainingCompletionStatus": {
+      "description": "Completion-record status.",
+      "enum": [
+        "assigned",
+        "started",
+        "completed",
+        "expired",
+        "waived"
+      ],
+      "type": "string"
+    }
+  },
+  "$id": "https://corpospec.com/schemas/v0.20.0/training-completion.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "One private assignment or credential. A renewal has a new record and\nreceipt. Keep the prior record for reviews of work already performed.",
+  "properties": {
+    "assigned_on": {
+      "$ref": "#/$defs/IsoDate",
+      "description": "Also the start of a documented, time-limited waiver."
+    },
+    "certificate_ref": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PathRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Private pointer to one attendance line, certificate or waiver.\nIts presence does not authenticate the evidence.",
+      "x-corpospec-ref": [
+        "artefact"
+      ]
+    },
+    "completed_on": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "due_date": {
+      "$ref": "#/$defs/IsoDate"
+    },
+    "expires_on": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Last valid day, inclusive. The module cadence can shorten this\ninterval. Omission does not override a refresher requirement."
+    },
+    "id": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "self"
+      ]
+    },
+    "module": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "training-module"
+      ]
+    },
+    "person": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "person"
+      ]
+    },
+    "pii_class": {
+      "$ref": "#/$defs/PiiClass"
+    },
+    "score_pct": {
+      "description": "Score (0-100) for scored modules.",
+      "format": "double",
+      "maximum": 100,
+      "minimum": 0,
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "status": {
+      "$ref": "#/$defs/TrainingCompletionStatus"
+    }
+  },
+  "required": [
+    "id",
+    "person",
+    "module",
+    "status",
+    "assigned_on",
+    "due_date",
+    "pii_class"
+  ],
+  "title": "TrainingCompletion",
+  "type": "object",
+  "x-corpospec-pillar": "people"
+}

@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/workforce-entry.schema.json
+id: people/hiring/entries/berlin-pilot
+entity: entity/acme-eu-gmbh
+route: direct
+seat: 1
+# Group approval for a fixed-term appointment at the subsidiary.
+approved_on: "2026-03-23"
+approved_by: people/team/alex-chen
+funding_ref: evidence/headcount/de-pilot-2026
+contract: people/contracts/berlin-pilot
+assignment: people/assignments/berlin-pilot
+plan: people/onboarding/berlin-pilot
+pii_class: personal
+tasks:
+  - key: equipment
+    owner: people/team/lena-voss
+    due_date: "2026-04-01"
+    status: completed
+    completed_at: "2026-04-01"
+    evidence_ref: evidence/induction/berlin-devices
+  - key: sample-import
+    owner: people/team/lena-voss
+    due_date: "2026-04-08"
+    status: completed
+    completed_at: "2026-04-07"
+    evidence_ref: evidence/induction/berlin-import

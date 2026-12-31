@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/mcp-tool.schema.json
+id: mcp/tools/cancel-run
+server: mcp/servers/acme-api
+name: cancel_run
+description: Stop an active run without reversing steps that already completed.
+side_effects: [mutating_idempotent, irreversible]
+risk_tier: high
+status: stable
+required_permissions: ["runs:cancel"]
+human_in_loop: always_approve
+audit_logged: true
+max_runtime_seconds: 15
+owner: people/team/raj-patel
+governing_bdr: governance/decisions/0018-security-framework
+created_at: "2026-03-02"

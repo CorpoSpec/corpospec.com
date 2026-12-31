@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/metric-observation.schema.json
+id: metrics/observations/sleeves-dispatch
+entity: entity/company
+metric: metrics/definitions/sleeves-dispatch
+# The lot opened May 7. The weekly count includes all movements since opening.
+start: "2026-05-24"
+end: "2026-05-24"
+recorded_on: "2026-05-25"
+value: {units: 36, scale: 0, unit: piece}
+dimensions:
+  - {name: lot, value: FF-0507}
+  - {name: location, value: operations/locations/dispatch}
+  - {name: item, value: product/revisions/m42}
+evidence:
+  - operations/stock-movements/transfer
+  - operations/stock-movements/sleeves

@@ -59,6 +59,16 @@ The same `simulations:check` command runs `report fields` across the eight compa
 then checks each company's record and requirement counts against the website.
 Revisit the stricter Forge scenario if its four qualifying executions change.
 
+The [evidence report guide](src/pages/guide/reviews.astro) uses the same checkout.
+The generator runs all eight measures plans and compares selected CLI fields with
+[the expected readings](src/lib/review-cases.ts). Keep the examples with unmet checks.
+For instance, Fieldwork's arithmetic passes with either survey file, while only one
+set of signed observations agrees with the planted area. The examples use synthetic
+policies and statements. Retain only public expectations, counts, dates and digests.
+Review changed readings against the source before updating the snapshot.
+When the public branch advances beyond the pinned revision, the freshness check
+also compares company records and the JSON programs used by the guides.
+
 ## Publishing schemas
 
 Published directories in `public/schemas/` are immutable. Use a new version for corrections.

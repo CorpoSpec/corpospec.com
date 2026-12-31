@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/ab-experiment.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/ab-experiment.schema.json
 id: operations/experiments/checkout-flow-v2
 name: "Checkout Flow v2 — Streamlined Two-Step"
 status: concluded
@@ -57,4 +57,4 @@ analysis_plan: >
   Segmented analysis by plan tier (starter / pro / enterprise) post-hoc.
 feature_flag_ref: operations/feature-flags/checkout-flow-v2
 decision: ship_treatment
-decision_ref: governance/decisions/0025-onboarding-flow
+# The rollout record describes the decision. There is no separate checkout BDR.

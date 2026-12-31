@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/fx-rate-table.schema.json
+id: financials/fx/rate-tables/eur-usd
+base_currency: EUR
+source: custom
+quote_basis: direct
+rates:
+  - {date: "2026-03-31", currency: USD, rate: 1.10, rate_type: reference}
+  - {date: "2026-07-01", currency: USD, rate: 1.12, rate_type: reference}
+  - {date: "2026-07-31", currency: USD, rate: 1.10, rate_type: reference}
+next_refresh_due: "2026-08-31"
+note: >-
+  Illustrative USD per EUR supplied by the finance team for three events.
+  The March quote translates pilot sales. The July quotes value the Berlin
+  loan on the draw date and at month end.

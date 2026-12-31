@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/payslip.schema.json
+id: people/payroll/payslips/2026-03-platform
+# One of the 47 pay statements in the March batch. Deductions are illustrative.
+run: people/payroll/batches/2026-03
+person: people/team/devon-hayes
+gross: { amount: 13000, currency: USD }
+deductions:
+  - kind: fica_ee
+    amount: { amount: 994.50, currency: USD }
+  - kind: other
+    amount: { amount: 2645.50, currency: USD }
+net: { amount: 9360, currency: USD }
+employer_contributions:
+  - kind: fica_er
+    amount: { amount: 994.50, currency: USD }
+  - kind: other
+    amount: { amount: 300, currency: USD }
+total_employer_cost: { amount: 14294.50, currency: USD }
+document: evidence/payroll/2026-03-platform.pdf
+retention_until: "2033-03-31"
+pii_class: sensitive

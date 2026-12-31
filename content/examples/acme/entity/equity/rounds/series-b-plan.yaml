@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/round.schema.json
+id: entity/equity/rounds/series-b-plan
+entity: entity/acme-corp
+name: Series B planning case
+stage: preparation
+instrument_type: preferred equity
+target_amount: { amount: 25000000, currency: USD }
+target_close_date: "2026-09-30"
+pre_money_valuation:
+  low: { amount: 90000000, currency: USD }
+  anchor: { amount: 100000000, currency: USD }
+  high: { amount: 110000000, currency: USD }
+post_money_valuation:
+  low: { amount: 115000000, currency: USD }
+  anchor: { amount: 125000000, currency: USD }
+  high: { amount: 135000000, currency: USD }
+use_of_funds_ref: entity/equity/use-of-funds/series-b-plan
+related_decisions: [governance/decisions/0014-investor-reporting]
+note: >-
+  April planning snapshot. A USD 25 million investment at the central
+  valuation would buy 20 percent before other changes to the share count.
+  The low and high cases vary the pre-money valuation by 10 percent.
+  Do not include planned proceeds in the cash balance.

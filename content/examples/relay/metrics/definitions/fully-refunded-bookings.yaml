@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/metric.schema.json
+id: metrics/definitions/fully-refunded-bookings
+name: Fully refunded bookings
+description: >-
+  Count a booking once if a cancellation or condition dispute reversed its
+  entire captured base price. A duplicate return scan adds no refund.
+unit: count
+direction: down
+frequency: monthly
+formula: Count distinct fully reversed booking IDs by depot.
+related_metrics:
+  - metrics/definitions/captured-bookings

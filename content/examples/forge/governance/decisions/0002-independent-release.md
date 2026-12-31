@@ -1,5 +1,5 @@
 ---
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/bdr.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/bdr.schema.json
 id: governance/decisions/0002-independent-release
 title: Separate final inspection from machining
 date: "2026-03-26"

@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/cash-forecast.schema.json
+id: financials/cash-forecasts/2026-q2
+entity: entity/acme-corp
+horizon: quarterly
+as_of: "2026-04-03"
+currency: USD
+granularity: monthly
+periods:
+  - date: "2026-04-30"
+    opening_cash: 7300000
+    inflows:
+      - {category: customer_collections, amount: 700000, confidence: medium}
+    outflows:
+      - {category: custom, custom_label: Hosting and support, amount: 100000, confidence: medium}
+      - {category: custom, custom_label: Research and development, amount: 490000, confidence: medium}
+      - {category: custom, custom_label: Sales and marketing, amount: 300000, confidence: medium}
+      - {category: custom, custom_label: Administration, amount: 168000, confidence: medium}
+      - {category: tax_payment, amount: 2000, confidence: high}
+    closing_cash: 6940000
+    restricted_carve_outs: 1100000
+  - date: "2026-05-31"
+    opening_cash: 6940000
+    inflows:
+      - {category: customer_collections, amount: 725000, confidence: medium}
+    outflows:
+      - {category: custom, custom_label: Hosting and support, amount: 105000, confidence: medium}
+      - {category: custom, custom_label: Research and development, amount: 500000, confidence: medium}
+      - {category: custom, custom_label: Sales and marketing, amount: 310000, confidence: medium}
+      - {category: custom, custom_label: Administration, amount: 175000, confidence: medium}
+    closing_cash: 6575000
+    restricted_carve_outs: 1100000
+  - date: "2026-06-30"
+    opening_cash: 6575000
+    inflows:
+      - {category: customer_collections, amount: 755000, confidence: medium}
+    outflows:
+      - {category: custom, custom_label: Hosting and support, amount: 111000, confidence: medium}
+      - {category: custom, custom_label: Research and development, amount: 510000, confidence: medium}
+      - {category: custom, custom_label: Sales and marketing, amount: 320000, confidence: medium}
+      - {category: custom, custom_label: Administration, amount: 180000, confidence: medium}
+    closing_cash: 6209000
+    restricted_carve_outs: 1100000
+scenarios:
+  - name: Second-quarter plan
+    probability: 0.8
+    drivers: [USD 200000 net monthly advances]
+  - name: Slower advance collections
+    probability: 0.2
+    drivers: [USD 100000 net monthly advances]
+assumptions:
+  - name: Billing
+    description: >-
+      The monthly rows follow the base case. Recognized revenue trails the
+      recurring run rate as new customers sign during the month.
+    value: USD 570000 monthly recurring revenue at June close
+    source_ref: governance/strategy/okrs/2026-q2
+  - name: Available cash
+    description: The restricted reserve stays intact through June in both scenarios.
+    value: USD 1100000 restricted
+  - name: April payables
+    description: >-
+      Operating cash covers the March use tax in April. Unpaid April vendor
+      bills replace this amount so total payables stay at USD 125,000.
+    value: USD 2000 tax payment
+source_position_ref: financials/cash-positions/2026-03-31
+# SHA-256 of compact UTF-8 JSON with sorted object keys, excluding content_hash.
+content_hash: sha256:839a6a64f40528b1140185ec2c969494e4d53d2f41e790bc83110d0a2b4ca827

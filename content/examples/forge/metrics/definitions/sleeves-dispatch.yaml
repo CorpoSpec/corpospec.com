@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/metric.schema.json
+id: metrics/definitions/sleeves-dispatch
+name: Dispatch stock
+description: Finished M42 sleeves in dispatch at week end, counted separately for each lot.
+unit: units
+direction: neutral
+frequency: weekly
+source:
+  system: manual
+  query: Count the sleeves on the dispatch rack. Compare with all transfers in and shipments out since the lot opened.

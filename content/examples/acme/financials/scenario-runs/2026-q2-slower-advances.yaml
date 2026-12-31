@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/scenario.schema.json
+id: financials/scenario-runs/2026-q2-slower-advances
+entity: entity/acme-corp
+kind: stress
+status: under_review
+name: Slower advance collections
+description: >-
+  The treasury team tests a switch from annual to monthly billing in April.
+  Collecting USD 100,000 less in advances each month lowers June cash by
+  USD 300,000 with no change to service revenue or costs. The annual
+  downside model keeps the original second quarter.
+  Runway uses available cash divided by June operating burn.
+currency: USD
+period_start: "2026-04-01"
+period_cadence: monthly
+period_count: 3
+drivers:
+  - key: net_advances
+    description: Monthly increase in deferred revenue from prepaid subscriptions.
+    value: 100000
+    unit: USD/month
+  - key: headcount
+    description: Employees at the start of April and at each month end.
+    value: 47
+    unit: people
+    time_series: [48, 49, 50]
+lines:
+  - {key: revenue, values: [500000, 525000, 555000]}
+  - {key: customer_collections, values: [600000, 625000, 655000]}
+  - {key: payments, values: [1060000, 1090000, 1121000]}
+  - {key: operating_cash_flow, values: [-460000, -465000, -466000]}
+  - {key: deferred_revenue, values: [1000000, 1100000, 1200000]}
+  - {key: closing_cash, values: [6840000, 6375000, 5909000]}
+  - {key: available_cash, values: [5740000, 5275000, 4809000]}
+probability: 0.2
+runway_months_at_end: 10.32
+ending_cash: 5909000
+owner: people/roles/cfo
+created_at: "2026-04-03"
+model_ref: financials/forecasts/2026-q2
+confidentiality: internal

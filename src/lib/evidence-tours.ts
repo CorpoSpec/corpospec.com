@@ -108,7 +108,7 @@ export const evidenceTours: Record<string, EvidenceTour> = {
   forge: {
     question: "How many sleeves passed inspection, and what did the customer pay?",
     answer: "396 of 400 sleeves passed inspection, including 10 after rework. The customer paid USD 29,520 in total. The 360 sleeves accounted for USD 24,480.",
-    limit: "The lot records imply 36 sleeves remained after shipment. A physical count would confirm that quantity.",
+    limit: "Dispatch had 36 sleeves left after shipment. In June, four of five returned sleeves went back into stock. The USD 68 credit request for the fifth has no recorded refund.",
     steps: [
       {
         label: "First pass",
@@ -157,7 +157,7 @@ export const evidenceTours: Record<string, EvidenceTour> = {
   roastery: {
     question: "What did the café pay, and what coffee remained at month end?",
     answer: "The café paid USD 7,680. September closed with 180 kg of green coffee and 40 retail bags, together valued at USD 1,914.",
-    limit: "Retail volume and finished cost come from the stock note. Individual till receipts and batch weights would verify those inputs.",
+    limit: "The retail order and four deliveries agree on volume. The example has no individual till receipts. The conversion cost comes from the stock note.",
     steps: [
       {
         label: "Café price",
@@ -199,7 +199,7 @@ export const evidenceTours: Record<string, EvidenceTour> = {
         path: "financials/model",
         field: "income_statement.revenue",
         expect: 26880,
-        reading: "USD 26,880 in modeled sales agrees with the café payment plus 1,200 retail bags at USD 16 each. Check the retail assumption separately.",
+        reading: "USD 26,880 in modeled sales agrees with the café payment plus 1,200 retail bags at USD 16 each. The order gives the retail sales total. Confirm cash receipts separately.",
       },
     ],
   },

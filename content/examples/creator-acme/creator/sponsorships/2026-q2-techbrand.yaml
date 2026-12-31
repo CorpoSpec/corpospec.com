@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/sponsorship.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/sponsorship.schema.json
 id: creator/sponsorships/2026-q2-techbrand
 channel: creator/channels/main-channel
 title: "Q2 2026 TechBrand devtool integration"

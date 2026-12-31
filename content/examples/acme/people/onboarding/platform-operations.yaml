@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/onboarding-plan.schema.json
+id: people/onboarding/platform-operations
+entity: entity/acme-corp
+name: First deployment and rollback
+applies_to_roles:
+  - people/roles/devops-engineer
+effective_from: "2025-11-18"
+tasks:
+  - key: equipment
+    category: admin_paperwork
+    title: Record the assigned laptop and return contact.
+    default_owner: people/roles/vp-people
+    due_offset_days: 0
+    mandatory: true
+  - key: sandbox
+    category: access_setup
+    title: Grant access to the isolated rehearsal account.
+    description: Confirm that the new operator can inspect logs without changing production.
+    default_owner: people/roles/ciso
+    due_offset_days: 1
+    mandatory: true
+  - key: restore
+    category: role_specific
+    title: Restore a test database and compare row counts.
+    description: Record elapsed time, the source snapshot and the second engineer's check.
+    default_owner: people/roles/head-of-engineering
+    due_offset_days: 10
+    mandatory: true
+  - key: first-release
+    category: milestone
+    title: Demonstrate a deployment and rollback with an independent reviewer.
+    default_owner: people/roles/head-of-engineering
+    due_offset_days: 30
+    mandatory: true

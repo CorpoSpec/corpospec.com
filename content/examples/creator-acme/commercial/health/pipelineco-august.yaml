@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/customer-health.schema.json
+id: commercial/health/pipelineco-august
+customer: commercial/customers/pipelineco
+captured_at: "2026-08-31"
+composite_score: 84
+band: green
+components:
+  - { key: placements, weight: 0.6, score: 90 }
+  - { key: approvals, weight: 0.4, score: 75 }
+renewal_date: "2026-09-30"
+days_to_renewal: 30
+renewal_likelihood: likely
+signals:
+  - label: Copy review
+    band: yellow
+    note: The sponsor requested more time to review the next script.
+csm_owner: people/team/jamie-lee
+recommended_action: Reserve a review slot before proposing another series.
+pii_class: none

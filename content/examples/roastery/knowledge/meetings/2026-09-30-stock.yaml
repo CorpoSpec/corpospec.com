@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/meeting-record.schema.json
+id: knowledge/meetings/2026-09-30-stock
+entity: entity/company
+title: Reconstruct September from purchase, production and shop totals
+held_on: "2026-09-30"
+kind: special
+format: inperson
+duration_minutes: 30
+chair: people/team/nia-coveley
+secretary: people/team/remy-quillan
+attendees:
+  - { person: people/team/nia-coveley, role: chair, attended: true }
+  - { person: people/team/remy-quillan, role: secretary, attended: true }
+  - { person: people/team/theo-fennick, role: voting_member, attended: true }
+  - { person: people/team/ada-wrenlow, role: voting_member, attended: true }
+agenda:
+  - >-
+    The September close supplies the monthly totals. This example allocates them
+    to four weekly production lots. Order dates, individual handoff dates and
+    the weekly split are illustrative. Retail movements use the last day of
+    each sales window, so they cannot establish daily shelf availability.
+  - >-
+    Start with no stock. Receive 15 sacks of 60 kg against CL-0901. Roast
+    180 kg on September 1, 8, 15 and 22. Each release weighs 153 kg.
+    The rejected quantity records 27 kg of roasting mass loss per lot.
+    All 108 kg of loss leave the process. There are no recovered units.
+  - >-
+    Pack 60 one-kilogram bags and 310 retail bags of 300 g from each release.
+    Reserve five crates of twelve bags for Alder Steps on each route.
+    The four drops on September 2, 9, 16 and 23 total 240 bags on HR-0923.
+    Nineteen crates arrived on time. The monthly record does not identify
+    which crate was late.
+  - >-
+    Group counter and pickup sales by release, oldest first. The first
+    three windows each sold 310 bags. The last sold 270 by September 30.
+    At USD 16 each this accounts for USD 19,200 of the USD 26,880 in sales.
+    The remaining USD 7,680 is on the café invoice. No retail bank allocation
+    is available in this example.
+  - >-
+    At closing, 180 kg of green coffee and 40 retail bags remain. The shelf
+    count excludes open allocations. There are none against the closing lot.
+    Pass USD 1,710 of green coffee and USD 204 of retail bags to the stock
+    reconciliation for preparation on October 2 and review on October 5.
+resolutions: []
+action_items: []
+confidentiality: internal
+retention_until: "2033-12-31"

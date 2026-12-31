@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/contract.schema.json
+id: legal/contracts/templates/berlin-pilot
+type: employment
+title: Six-month appointment for the Berlin pilot
+counterparty: people/team/niko-stein
+status: expired
+effective_date: "2026-04-01"
+expiration_date: "2026-09-30"
+governing_law: DE
+contract_subtype: employee
+working_hours_per_week: 32
+auto_renewal: false
+key_terms:
+  - The assignment covers integration testing and handover to the pilot team.
+  - Return the loaned test devices and transfer the shared test accounts before departure.
+related_decisions:
+  - governance/decisions/0020-international-expansion

@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/shareholder.schema.json
+id: entity/shareholders/nia-coveley
+entity: entity/company
+party: people/team/nia-coveley
+kind: founder
+status: active
+holdings:
+  - share_class: entity/equity/stock-classes/member-units
+    units: 100
+    voting_units: 100
+    vesting: false
+fully_diluted_voting_pct: 100
+fully_diluted_economic_pct: 100
+board_representation: none
+onboarded_at: "2020-07-14"
+confidentiality: restricted

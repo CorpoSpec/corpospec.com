@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/accrual-schedule.schema.json
+id: financials/accruals/2026-q2-subscriptions
+entity: entity/acme-corp
+kind: deferred_revenue
+total_amount: {amount: 90000, currency: USD}
+recognition_pattern: straight_line
+start: "2026-04-01"
+end: "2026-06-30"
+release_periods:
+  - {period: financials/accounting-periods/2026-04, amount: 30000}
+  - {period: financials/accounting-periods/2026-05, amount: 30000}
+  - {period: financials/accounting-periods/2026-06, amount: 30000}
+current_balance: 90000
+status: active
+note: >-
+  At the March close, USD 90,000 of the USD 900,000 deferred balance
+  covered April through June subscriptions paid in March. The second-quarter
+  plan includes these releases in revenue. Cash arrived in the first
+  quarter, so the releases generate no additional receipts.

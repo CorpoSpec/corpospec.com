@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/execution.schema.json
+id: operations/executions/may-copper-yard
+entity: entity/company
+kind: deliver
+location: operations/locations/settlement-queue
+item: product/revisions/day-hire
+order: market/orders/may-copper-yard
+line: settled
+# The May batch includes returns through May 29 and the 48-hour review window.
+started_on: "2026-05-01"
+completed_on: "2026-05-31"
+operator: people/team/teo-rill
+procedure: operations/sops/settle-returns
+accepted: { units: 76, scale: 0, unit: hire }
+evidence:
+  - legal/contracts/agreements/copper-yard
+  - financials/subledger/invoices-issued/may-copper-yard
+  - knowledge/meetings/2026-06-03-settlement

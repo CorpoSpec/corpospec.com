@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/customer.schema.json
+id: commercial/customers/havel-druck
+display_name: Havel Druck
+legal_name: Havel Druck GmbH
+kind: b2b
+tier: business
+status: active
+jurisdiction: DE
+billing_address:
+  city: Potsdam
+  country: DE
+account_owner: people/team/erin-foster
+success_owner: people/team/quinn-murphy
+onboarded_at: "2026-03-01"
+pii_class: internal
+mrr_currency: EUR
+mrr_amount: 1000
+pricing_plan_ref: commercial/plans/berlin-pilot
+master_subscription_agreement: legal/contracts/agreements/havel-druck

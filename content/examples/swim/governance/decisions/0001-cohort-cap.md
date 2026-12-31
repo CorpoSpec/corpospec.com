@@ -1,5 +1,5 @@
 ---
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/bdr.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/bdr.schema.json
 id: governance/decisions/0001-cohort-cap
 title: Limit each beginner class to six booked places
 status: accepted

@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/whistleblower-report.schema.json
+id: legal/whistleblower/supplier-documents
+entity: entity/company
+channel: internal_channel
+reporter_anonymous: true
+received_at: "2026-04-06"
+ack_deadline: "2026-04-13"
+acknowledged_on: "2026-04-07"
+response_deadline: "2026-07-06"
+response_extended_to_6m: false
+responded_on: "2026-04-22"
+subject: supply_chain
+leadership_involved: false
+summary_redacted: >-
+  The anonymous mailbox received a concern that two lots in an advance
+  shipping notice carried the same mill certificate despite different heats.
+investigation_owner: people/team/maren-rowick
+status: substantiated
+final_disposition: remedial_action
+disposition_narrative: >-
+  The mill confirmed that its dispatch desk attached one certificate twice.
+  Receiving held both bundles until quality checked the replacement against
+  each label. The supplier added a second reviewer before issuing notices.
+  The investigator posted the outcome to the anonymous mailbox.
+follow_up_refs:
+  - legal/policy-docs/supplier-code
+retaliation_checks:
+  - conducted_on: "2026-05-20"
+    conducted_by: people/team/leena-alderwick
+    retaliation_observed: false
+pii_class: sensitive
+retention_until: "2029-04-22"

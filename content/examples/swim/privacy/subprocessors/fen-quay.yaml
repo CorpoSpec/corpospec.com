@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/subprocessor.schema.json
+id: privacy/subprocessors/fen-quay
+parent_dpa: privacy/dpas/class-register
+parent_processor: vendors/harbourfen-registers
+flow_down_dpa_ref: privacy/dpas/register-recovery
+name: Fen Quay Storage Limited
+jurisdiction: IE
+purpose: Encrypted recovery copies of the class register.
+data_categories:
+  - Place number and roster revision
+  - Attendance status
+  - Collector authorisation flag
+subject_categories:
+  - Learners
+  - Authorised collectors
+transfer_mechanism: none_applicable
+authorisation_regime: specific
+authorised_on: "2025-02-25"
+controller_objected: false
+status: active
+confidentiality: restricted

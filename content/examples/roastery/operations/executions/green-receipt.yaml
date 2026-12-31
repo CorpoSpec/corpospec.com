@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/execution.schema.json
+id: operations/executions/green-receipt
+entity: entity/company
+kind: receive
+location: operations/locations/roastery
+item: product/revisions/green
+order: market/orders/september-green
+line: green
+started_on: "2026-09-01"
+completed_on: "2026-09-01"
+operator: people/team/remy-quillan
+procedure: operations/sops/green-receipt
+accepted: { units: 900, scale: 0, unit: kg }
+evidence:
+  - financials/subledger/invoices-received/cl-0901

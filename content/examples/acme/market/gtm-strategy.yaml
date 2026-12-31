@@ -1,8 +1,22 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/gtm-strategy.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/gtm-strategy.schema.json
 id: market/gtm-strategy
 name: "Go-to-Market Strategy"
 description: "GTM approach for Acme Platform, focused on product-led growth with developer community distribution."
 as_of: "2026-03-01"
+market_sizing: market/tam-sam-som
+competitive_landscape:
+  - market/competitors/asana
+  - market/competitors/clickup
+  - market/competitors/freshdesk
+  - market/competitors/hubspot
+  - market/competitors/intercom
+  - market/competitors/jira
+  - market/competitors/linear
+  - market/competitors/monday
+  - market/competitors/notion
+  - market/competitors/pipedrive
+  - market/competitors/salesforce
+  - market/competitors/zendesk
 
 model: product-led-growth
 primary_channels:

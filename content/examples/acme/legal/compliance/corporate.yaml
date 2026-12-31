@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/control.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/control.schema.json
 id: legal/compliance/corporate
 control_id: "SOC2-CC-001"
 catalog: soc2
@@ -8,10 +8,10 @@ last_assessed: null
 assessor: null
 implementation:
   description: >
-    SOC 2 Type II compliance program planned for Q3 2026.
-    Initial gap assessment scheduled. Targeting Security and
-    Availability trust service criteria. Audit firm selection
-    in progress.
+    Planned Q3 follow-up for gaps identified during the January through June
+    observation period. The control mapping lists remediation work separately
+    from evidence for individual controls. Review open gaps with the auditor
+    before scheduling the next observation period.
   components:
     - name: Access Control Policy
       type: policy

@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/round.schema.json
+id: entity/equity/rounds/standby
+entity: entity/acme-corp
+name: Standby equity proposal
+stage: aborted
+lead_investor: people/team/jordan-park
+target_amount: { amount: 1000000, currency: USD }
+committed_amount: { amount: 0, currency: USD }
+wired_amount: { amount: 0, currency: USD }
+instrument_type: preferred equity
+target_close_date: "2026-06-01"
+term_sheet_ref: entity/equity/term-sheets/standby
+note: >-
+  A contingency if customer collections slowed during Series B preparation.
+  The offer expired unsigned. No shares were issued and no cash changed hands.

@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/board-committee.schema.json
+id: governance/board/committees/disclosure
+entity: entity/acme-corp
+name: Investor disclosure committee
+kind: disclosure
+status: active
+charter_ref: governance/resolutions/002-disclosure
+approved_by: governance/resolutions/002-disclosure
+charter_ratified_on: "2026-03-06"
+charter_next_review: "2027-03-06"
+chair: people/team/alex-chen
+members:
+  - person: people/team/alex-chen
+    role: chair
+    independent: false
+    joined_on: "2026-03-06"
+  - person: people/team/sarah-kim
+    role: member
+    independent: false
+    joined_on: "2026-03-06"
+  - person: people/team/morgan-lee
+    role: observer
+    independent: false
+    joined_on: "2026-03-06"
+meeting_cadence: Monthly after finance closes the books
+next_meeting_date: "2027-01-04"
+quorum: 2
+bdr_refs:
+  - governance/decisions/0014-investor-reporting
+  - governance/decisions/0024-metrics-framework
+confidentiality: board_only

@@ -7,6 +7,7 @@ publishes the static site to GitHub Pages.
 - The [specification](https://corpospec.com/spec/) describes the file layout, pillars and PathRefs.
 - The [guide](https://corpospec.com/guide/) walks through creating and validating a `.corpospec/` directory.
 - The [pillar guide](https://corpospec.com/guide/pillars/) follows one order across records and checks Fallow Forge’s operating requirements.
+- The [evidence reports](https://corpospec.com/guide/reviews/) compare billing coverage on two dates, inspect a shipment after a return and investigate a disagreement over planted area.
 - The [value flow guide](https://corpospec.com/guide/flows/) shows how to compare delivery schedules and cash flow with the Rust CLI.
 - The [financial simulations](https://corpospec.com/simulations/) let readers project ACME’s cash, compare Atlas’s financing and expansion options, and see how consolidation removes internal transactions.
 - The [group close guide](https://corpospec.com/guide/close/) compares financing and expansion plans with journals and signed cash records.
@@ -83,8 +84,10 @@ The example check compares all five inputs, including the
 [subscription model](https://corpospec.com/guide/lifecycle/#subscription).
 `pnpm test` reconciles the amounts and checks when exports, erasure and billing finish.
 The [guide reports](src/lib/guide-reports.json) use the same CLI revision to count
-field usage and pillar requirements. Tests compare their input digest with every
-mirrored YAML and Markdown file. See [updating simulations](CONTRIBUTING.md#updating-simulations)
+field usage and pillar requirements. The generator also runs each company's measures plan
+and checks the expected results of the [report examples](src/lib/review-cases.ts).
+Tests compare the command and example digests with the guide and the mirrored YAML and
+Markdown files. See [updating simulations](CONTRIBUTING.md#updating-simulations)
 to reproduce both sets of results.
 
 ## Run the site
@@ -122,7 +125,9 @@ starts a temporary loopback server. A disposable Chrome profile checks that both
 fonts load without a network transfer on a return visit after clearing the HTTP
 cache. Browser tests cover touch and keyboard use of shared cash forecasts,
 Atlas scenarios with scripts disabled, record ID search, field filters and
-explorer navigation. Lighthouse then audits the [representative pages](.github/lighthouse.py)
+explorer navigation. The report guide also works with scripts disabled. The browser
+check opens competing survey results and compares all commands with their copy buttons.
+Lighthouse then audits the [representative pages](.github/lighthouse.py)
 on mobile and desktop, each in a fresh browser profile. Set `CHROME_PATH` if Chrome is not detected.
 The GitHub Actions summary shows every score, total blocking time and largest
 contentful paint.

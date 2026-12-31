@@ -9,7 +9,7 @@ import { latestVersion, readSchema } from "../../lib/schemas.ts";
 
 const latest = latestVersion();
 // Keep the validator and the example files on the same release.
-if (latest !== "v0.19.0") throw new Error("Pin the quickstart validator to a reviewed revision for " + latest);
+if (latest !== "v0.20.0") throw new Error("Pin the quickstart validator to a reviewed revision for " + latest);
 const version = latest.replace(/^v/, "");
 const schema = (slug: string) => `/schemas/${latest}/${slug}/`;
 const editor = (slug: string) => `# yaml-language-server: $schema=https://corpospec.com/schemas/${latest}/${slug}.schema.json`;
@@ -275,6 +275,8 @@ EOF_FILE`).join("\n")}
       To see how extra work hours affect deliveries,
       <a href="/guide/flows/">compare production schedules</a> with the command-line tool.
       To check which records support a renewal, follow the <a href="/guide/lifecycle/">lifecycle guide</a>.
+      To compare a disputed measurement with two signed statements,
+      <a href="/guide/reviews/#fieldwork">review the field survey</a>.
     </p>
     <p>
       Try the <a href="/simulations/">financial simulations</a> to explore cash flow, financing, expansion and consolidation.

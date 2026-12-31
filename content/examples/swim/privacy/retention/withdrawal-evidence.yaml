@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/retention-schedule.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/retention-schedule.schema.json
 id: privacy/retention/withdrawal-evidence
 entity: entity/company
 name: Evidence of a withdrawn photograph choice

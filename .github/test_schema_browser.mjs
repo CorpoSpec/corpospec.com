@@ -64,6 +64,18 @@ try {
   const counts = `${usage.fields_used.toLocaleString("en-US")} of ${usage.fields.toLocaleString("en-US")}`;
   assert.ok((await text("#fields")).includes(`${counts} field paths across ${usage.schemas_used} of ${usage.schemas}`));
   await fits();
+  await page.goto(origin + "/guide/reviews/#fieldwork");
+  assert.equal(await count("details.plan"), Object.keys(reports.measures).length);
+  const survey = '#fieldwork details[data-report="confirmations"]';
+  assert.equal(await count(survey), 2);
+  assert.match(await text(survey + "[open] pre"), /disagreement\.json/);
+  await page.click(survey + ":not([open]) summary");
+  assert.equal(await count(survey + "[open]"), 2);
+  assert.match(await text(survey + " + details pre"), /evidence\.json/);
+  assert.equal(await href(survey + " p a"), origin + "/example/fieldwork/sustainability/observations/planted-area/#files");
+  assert.ok(await page.$$eval("#run ~ section figure", figures => figures.length === 35 &&
+    figures.every(f => f.querySelector("pre").textContent === f.querySelector("[data-copy]").dataset.copy)));
+  await fits();
   await page.goto(base);
   assert.equal(await count("#groups .name a"), current.schema_count);
   await fits();
@@ -132,6 +144,23 @@ try {
   await page.goForward();
   await page.waitForSelector('#outgoing a[href="#entity=entity"]', { visible: true });
   assert.equal(await href("#open-reference"), base + "person/");
+  await fits();
+  await page.setViewport({ width: 320, height: 800, isMobile: true, hasTouch: true });
+  const holders = origin + "/schemas/v0.20.0/stakeholder/";
+  await page.goto(holders + "#changes");
+  assert.match(await text("#changes"), /Changes since v0.19.0/);
+  assert.match(await text("#changes"), /oneOf/);
+  assert.match(await text("#field-organization small"), /Conditional/);
+  assert.equal(await count("#fields .choice a[href^='#field-']"), 3);
+  assert.equal(await href('#changes a[href="#field-organization"]'), holders + "#field-organization");
+  await page.tap('#changes a[href="#field-organization"]');
+  await page.waitForFunction(() => location.hash === "#field-organization");
+  assert.equal(page.url(), holders + "#field-organization");
+  await page.waitForFunction(() => {
+    const field = document.getElementById("field-organization");
+    const box = field.getBoundingClientRect();
+    return box.top >= 0 && box.top < innerHeight;
+  });
   await fits();
   assert.deepEqual(errors, []);
   await browser.disconnect();

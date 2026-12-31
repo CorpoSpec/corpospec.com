@@ -1,6 +1,6 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/stakeholder.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/stakeholder.schema.json
 id: entity/equity/stakeholders/acme-corp-inc
-person: people/team/alex-chen
+organization: entity/acme-corp
 type: investor
 relationship_status: active
 stock_holdings: []

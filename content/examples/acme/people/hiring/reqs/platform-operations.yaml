@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/job-requisition.schema.json
+id: people/hiring/reqs/platform-operations
+entity: entity/acme-corp
+role: people/roles/devops-engineer
+headcount: 1
+hiring_manager: people/team/taylor-brooks
+posted_locations:
+  - kind: remote
+    country: US
+posted_jurisdictions: [US]
+salary_disclosed_band:
+  currency: USD
+  low: 140000
+  high: 180000
+  frequency: annual
+  basis: Base salary for a 40-hour week.
+equity_disclosed_band:
+  option_plan_ref: entity/equity/option-plans/2025-incentives
+  low_pct: 0.1
+  high_pct: 0.3
+  reference_basis: Percentage of fully diluted shares at the grant date, subject to approval.
+benefits_summary:
+  - people/benefits/engineering-study
+state: filled
+opened_at: "2025-11-18"
+closed_at: "2026-01-08"
+bdr_reference: governance/decisions/0006-hiring-plan

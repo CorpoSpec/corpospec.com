@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/stock-movement.schema.json
+id: operations/stock-movements/route-0901
+entity: entity/company
+date: "2026-09-01"
+sequence: 6
+kind: transfer
+item: product/revisions/pier-kilo
+lot: PB-0901
+quantity: { units: 60, scale: 0, unit: count }
+from: operations/locations/roastery
+to: operations/locations/route

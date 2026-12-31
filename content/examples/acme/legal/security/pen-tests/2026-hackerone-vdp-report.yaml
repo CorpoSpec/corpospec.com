@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/penetration-test.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/penetration-test.schema.json
 id: legal/security/pen-tests/2026-hackerone-vdp-report
 entity: entity/acme-corp
 kind: external

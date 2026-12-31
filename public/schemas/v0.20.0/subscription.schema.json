@@ -1,0 +1,304 @@
+{
+  "$defs": {
+    "IsoCurrency": {
+      "description": "ISO 4217 currency code.",
+      "pattern": "^[A-Z]{3}$",
+      "type": "string"
+    },
+    "IsoDate": {
+      "description": "ISO 8601 date (YYYY-MM-DD).",
+      "format": "date",
+      "type": "string"
+    },
+    "Money": {
+      "additionalProperties": false,
+      "description": "Signed amount in the stated currency. A minor value of 125 at scale 2\ndenotes 1.25. Equal currency codes alone do not imply equal scales.",
+      "properties": {
+        "currency": {
+          "$ref": "#/$defs/IsoCurrency"
+        },
+        "minor": {
+          "format": "int64",
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer"
+        },
+        "scale": {
+          "format": "uint8",
+          "maximum": 9,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "minor",
+        "currency",
+        "scale"
+      ],
+      "type": "object"
+    },
+    "PathRef": {
+      "description": "Path-based cross-reference relative to .corpospec/ root.\nPattern: `^[a-z0-9_-]+(/[a-z0-9_.-]+)+$`",
+      "pattern": "^[a-z0-9_-]+(/[a-z0-9_.-]+)+$",
+      "type": "string"
+    },
+    "RateBasis": {
+      "description": "A named price list or an explicit contract-specific rate.",
+      "enum": [
+        "list",
+        "contract"
+      ],
+      "type": "string"
+    },
+    "SubscriptionAction": {
+      "enum": [
+        "trial",
+        "activate",
+        "amend",
+        "renew",
+        "pause",
+        "resume",
+        "cancel",
+        "terminate"
+      ],
+      "type": "string"
+    },
+    "SubscriptionEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/SubscriptionAction"
+        },
+        "effective_on": {
+          "$ref": "#/$defs/IsoDate",
+          "description": "Effective at the beginning of this calendar day."
+        },
+        "evidence": {
+          "$ref": "#/$defs/PathRef",
+          "description": "The decision source. Its presence does not attest to its contents.",
+          "x-corpospec-ref": [
+            "contract",
+            "trade-order",
+            "audit-evidence",
+            "artefact"
+          ]
+        },
+        "recorded_on": {
+          "$ref": "#/$defs/IsoDate",
+          "description": "When the decision entered the register. May precede a scheduled change."
+        },
+        "terms": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SubscriptionTerms"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Required for activation, amendment and renewal only."
+        },
+        "trial_until": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IsoDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Exclusive end of a free trial. Required only for a trial."
+        }
+      },
+      "required": [
+        "effective_on",
+        "recorded_on",
+        "action",
+        "evidence"
+      ],
+      "type": "object"
+    },
+    "SubscriptionPeriod": {
+      "additionalProperties": false,
+      "description": "An independently recorded service interval. Dates include both endpoints.\nAttach billing and usage separately. Each invoice line and observation\ncan support at most one subscription period.",
+      "properties": {
+        "end": {
+          "$ref": "#/$defs/IsoDate"
+        },
+        "invoice": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PathRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A complete billing interval at the agreed price, if billed.",
+          "x-corpospec-ref": [
+            "invoice-issued"
+          ]
+        },
+        "invoice_line": {
+          "description": "One-based line number on that invoice.",
+          "format": "uint32",
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "observation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PathRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Dated activity scoped to this customer for this interval.",
+          "x-corpospec-ref": [
+            "metric-observation"
+          ]
+        },
+        "recognition": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PathRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Shared revenue recognition schedule, independent of collection.",
+          "x-corpospec-ref": [
+            "accrual-schedule"
+          ]
+        },
+        "recorded_on": {
+          "$ref": "#/$defs/IsoDate"
+        },
+        "start": {
+          "$ref": "#/$defs/IsoDate"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "recorded_on"
+      ],
+      "type": "object"
+    },
+    "SubscriptionTerms": {
+      "additionalProperties": false,
+      "description": "One fixed recurring commitment. Usage and non-recurring charges stay\non separate invoice lines. A stated term ends before the renewal date.",
+      "properties": {
+        "basis": {
+          "$ref": "#/$defs/RateBasis"
+        },
+        "plan": {
+          "$ref": "#/$defs/PathRef",
+          "x-corpospec-ref": [
+            "pricing-plan"
+          ]
+        },
+        "renew_on": {
+          "$ref": "#/$defs/IsoDate",
+          "description": "First date no longer covered by these terms, unless renewed."
+        },
+        "unit_price": {
+          "$ref": "#/$defs/Money",
+          "description": "Agreed price per unit per billing interval, before tax."
+        },
+        "units": {
+          "description": "Number of paid units, such as seats. Use one for a flat commitment.",
+          "format": "uint32",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "plan",
+        "basis",
+        "units",
+        "unit_price",
+        "renew_on"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://corpospec.com/schemas/v0.20.0/subscription.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "activity_metric": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PathRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Customer metric defining an observation of service activity.",
+      "x-corpospec-ref": [
+        "metric"
+      ]
+    },
+    "contract": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "contract"
+      ]
+    },
+    "customer": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "customer"
+      ]
+    },
+    "entity": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "entity"
+      ]
+    },
+    "events": {
+      "items": {
+        "$ref": "#/$defs/SubscriptionEvent"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "id": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "self"
+      ]
+    },
+    "periods": {
+      "items": {
+        "$ref": "#/$defs/SubscriptionPeriod"
+      },
+      "type": "array"
+    },
+    "product": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "product"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "entity",
+    "customer",
+    "product",
+    "contract",
+    "events"
+  ],
+  "title": "Subscription",
+  "type": "object",
+  "x-corpospec-pillar": "market"
+}

@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/accounting-period.schema.json
+id: financials/accounting-periods/2026-05
+entity: entity/acme-corp
+kind: month
+fiscal_year: "2026"
+start: "2026-05-01"
+end: "2026-05-31"
+parent_period: financials/accounting-periods/2026-q2
+status: open
+next_close_target: "2026-06-04"

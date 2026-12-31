@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/cash-position.schema.json
+id: financials/cash-positions/berlin-2026-07-01
+entity: entity/acme-eu-gmbh
+as_of: "2026-07-01"
+generated_at: "2026-07-01"
+reporting_currency: USD
+balances:
+  - account_ref: financials/bank-accounts/berlin
+    account_key: berlin
+    ledger_currency: EUR
+    ledger_balance: 100000
+    reporting_currency: USD
+    fx_rate: 1.12
+    fx_rate_source: financials/fx/rate-tables/eur-usd
+    reporting_balance: 112000
+    classification: operating
+total_by_currency: [{currency: EUR, amount: 100000}]
+total_reporting_currency: {currency: USD, amount: 112000}
+note: Berlin balance immediately after the draw and before local disbursements.
+content_hash: sha256:846b5cd592da1f9488a798fbb2f440168b2b0bf3ab6d220d50d438539e254757

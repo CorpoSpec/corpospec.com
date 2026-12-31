@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/company-model.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/company-model.schema.json
 id: governance/model
 as_of: "2026-09-30"
 pillars:
@@ -15,37 +15,51 @@ pillars:
     rationale: Compare revenue and cash across the three monthly reports and the planning models.
     requirements:
       - { schema: financial-model, minimum: 8, fields: [period.end, income_statement.revenue, balance_sheet.assets.cash_and_equivalents] }
-      - { schema: bank-account, minimum: 1, fields: [accounts.currency] }
+      - { schema: bank-account, minimum: 1, fields: [accounts.key, accounts.currency] }
+      - { schema: journal, minimum: 5, fields: [lines.account_code, period, content_hash] }
+      - { schema: trial-balance, minimum: 1, fields: [lines.account_code, lines.ending_balance, derived_from_journal_range] }
+      - { schema: cash-position, minimum: 1, fields: [balances.account_key, trial_balance, restricted_cash_total] }
   - pillar: people
     mode: maintained
     owner: people/roles/vp-people
-    rationale: Connect work allocation, leave rules and the approved March payroll.
+    rationale: Check the two funded appointments and their onboarding separately from leave and payroll.
     requirements:
-      - { schema: work-assignment, entity: entity/acme-corp, minimum: 1, fields: [person, role, allocation_bps] }
+      - { schema: work-assignment, entity: entity/acme-corp, minimum: 2, fields: [person, role, allocation_bps] }
+      - { schema: workforce-entry, entity: entity/acme-corp, minimum: 1, fields: [requisition, funding_ref, contract, assignment, plan, tasks.completed_at] }
+      - { schema: workforce-entry, entity: entity/acme-eu-gmbh, minimum: 1, fields: [route, funding_ref, contract, assignment, plan, tasks.completed_at] }
       - { schema: leave-policy, minimum: 1, fields: [leave_type, paid_bps] }
       - { schema: payroll-batch, minimum: 1, fields: [recipient_count, net.minor, approval] }
+      - { schema: performance-review-cycle, minimum: 1, fields: [period_start, period_end, status] }
+      - { schema: performance-review, minimum: 1, fields: [cycle, person, manager, completed_at] }
   - pillar: product
     mode: maintained
     owner: people/roles/cto
     rationale: Review the status of workflows, templates and the API before announcing availability.
     requirements:
       - { schema: product-feature, minimum: 3, fields: [name, status] }
+      - { schema: product-lifecycle, minimum: 1, fields: [product, milestones.date, wind_down_checklist] }
+      - { schema: product-localization, minimum: 1, fields: [product, locales.code, locales.completeness_pct] }
       - { schema: roadmap-initiative, minimum: 1, fields: [dri, milestones.status] }
   - pillar: market
     mode: maintained
     owner: people/roles/vp-sales
-    rationale: Compare the launch campaign with the three target customer profiles.
+    rationale: Check target profiles, the launch campaign and the three Berlin pilot subscriptions.
     requirements:
       - { schema: campaign, minimum: 1, fields: [budget.currency, budget.total] }
       - { schema: icp, minimum: 3 }
+      - { schema: subscription, entity: entity/acme-corp, minimum: 3, fields: [contract, events.action, periods.invoice, periods.observation] }
   - pillar: operations
     mode: maintained
     owner: people/roles/vp-engineering
-    rationale: Identify the service behind the API and retain its release and recovery records.
+    rationale: Retain the API release, recovery exercises, incident review and both monthly service credit decisions.
     requirements:
-      - { schema: service-catalog-entry, minimum: 1, fields: [name, owner] }
+      - { schema: service-catalog-entry, minimum: 1, fields: [name, owner, bcp_ref, dr_plan_ref, sla_ref] }
       - { schema: release-record, minimum: 1, fields: [artefact_ref, changelog.summary] }
-      - { schema: runbook, minimum: 1, fields: [owner, last_drilled] }
+      - { schema: runbook, minimum: 2, fields: [owner, system, steps.expected_observable, last_drilled] }
+      - { schema: business-continuity-plan, minimum: 1, fields: [runbook_ref, tests.report_ref] }
+      - { schema: disaster-recovery-plan, minimum: 1, fields: [tests.measured_rto_hours, tests.measured_rpo_minutes, tests.outcome] }
+      - { schema: incident, minimum: 1, fields: [affected_services, timeline.at, postmortem_ref, corrective_actions.completed_on] }
+      - { schema: service-level-agreement, minimum: 2, fields: [slos.target_pct, period_history.actual_pct, period_history.breached] }
   - pillar: metrics
     mode: maintained
     owner: people/roles/data-analyst
@@ -68,6 +82,7 @@ pillars:
     requirements:
       - { schema: knowledge-term, minimum: 1, fields: [term, definition, maintained_by, sources] }
       - { schema: meeting-record, minimum: 1, fields: [title, held_on] }
+      - { schema: content-asset, minimum: 1, fields: [author, campaign_ref, scheduled_for] }
   - pillar: legal
     mode: maintained
     owner: people/roles/general-counsel
@@ -85,12 +100,15 @@ pillars:
     rationale: Keep an owner and a freshness expectation for source data.
     requirements:
       - { schema: integration, minimum: 14, fields: [system, data_contract.owner, data_contract.freshness.max_staleness_minutes] }
+      - { schema: mcp-server, minimum: 1, fields: [owner, tools, audit_logging.all_tool_calls] }
+      - { schema: mcp-tool, minimum: 6, fields: [server, human_in_loop, side_effects, audit_logged] }
   - pillar: brand
     mode: maintained
     owner: people/roles/marketing-manager
     rationale: Check the campaign wordmark against the asset catalog and the permitted use period.
     requirements:
       - { schema: brand-use, minimum: 1, fields: [campaign, approved_by, valid_until] }
+      - { schema: brand-portfolio, minimum: 2, fields: [foundation_ref, voice_ref, applies_to_products] }
       - { schema: brand-asset-catalog, minimum: 1, fields: [assets.file_ref] }
   - pillar: privacy
     mode: planned

@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/term-sheet.schema.json
+id: entity/equity/term-sheets/standby
+entity: entity/acme-corp
+round_ref: entity/equity/rounds/standby
+issued_date: "2026-04-20"
+expiration_date: "2026-05-04"
+lead_investor: people/team/jordan-park
+pre_money_valuation: { amount: 49000000, currency: USD }
+post_money_valuation: { amount: 50000000, currency: USD }
+new_money: { amount: 1000000, currency: USD }
+liquidation_preference:
+  multiple: 1
+  participating: false
+anti_dilution: broad_based_weighted_average
+conversion_ratio: 1
+voting_rights:
+  voting_basis: as_converted
+info_rights:
+  cadence: monthly
+  financials: true
+  kpi: true
+  board_materials: false
+no_shop: { duration_days: 0, exclusivity: false }
+governing_law: US
+note: >-
+  Illustrative offer from a director acting as prospective investor.
+  The proposed standby vehicle would have funded the investment.
+  The board did not accept the terms.

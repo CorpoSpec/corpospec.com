@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/stock-movement.schema.json
+id: operations/stock-movements/pack-cafe-0901
+entity: entity/company
+date: "2026-09-01"
+sequence: 5
+kind: produce
+item: product/revisions/pier-kilo
+lot: PB-0901
+quantity: { units: 60, scale: 0, unit: count }
+to: operations/locations/roastery
+execution: operations/executions/pack-cafe-0901

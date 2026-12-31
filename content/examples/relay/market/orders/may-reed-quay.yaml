@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/trade-order.schema.json
+id: market/orders/may-reed-quay
+entity: entity/company
+side: sell
+party: commercial/customers/reed-quay
+# The standing order uses the effective date of the host agreement.
+# May usage at close comprises 40 captures less 2 full reversals.
+ordered_on: "2026-03-01"
+due_on: "2026-05-31"
+status: fulfilled
+lines:
+  - line: settled
+    offer: market/offers/day-hire
+    quantity: { units: 38, scale: 0, unit: hire }
+    net: { minor: 57000, scale: 2, currency: USD }
+net: { minor: 57000, scale: 2, currency: USD }
+invoice: financials/subledger/invoices-issued/may-reed-quay

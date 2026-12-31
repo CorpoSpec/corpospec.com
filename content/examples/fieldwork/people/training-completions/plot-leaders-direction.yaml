@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/training-completion.schema.json
+id: people/training-completions/plot-leaders-direction
+person: people/team/iris
+module: people/training/plot-leaders
+status: completed
+assigned_on: "2026-02-02"
+due_date: "2026-03-06"
+completed_on: "2026-02-24"
+score_pct: 100
+expires_on: "2027-02-24"
+certificate_ref: evidence/training/plot-leaders-2026/line-2
+pii_class: personal

@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/trial-balance.schema.json
+id: financials/trial-balances/2026-03
+entity: entity/acme-corp
+period: financials/accounting-periods/2026-03
+as_of: "2026-03-31"
+derived_from_journal_range:
+  first_entry: financials/journal/2026-03/01-opening
+  last_entry: financials/journal/2026-03/05-use-tax
+lines:
+  - account: financials/chart-of-accounts
+    account_code: "1000"
+    debit_total: 7230000
+    credit_total: 1030000
+    ending_balance: 6200000
+  - account: financials/chart-of-accounts
+    account_code: "1010"
+    debit_total: 1100000
+    credit_total: 0
+    ending_balance: 1100000
+  - account: financials/chart-of-accounts
+    account_code: "1100"
+    debit_total: 400000
+    credit_total: 0
+    ending_balance: 400000
+  - account: financials/chart-of-accounts
+    account_code: "2000"
+    debit_total: 2000
+    credit_total: 125000
+    ending_balance: -123000
+  - account: financials/chart-of-accounts
+    account_code: "2010"
+    debit_total: 0
+    credit_total: 2000
+    ending_balance: -2000
+  - account: financials/chart-of-accounts
+    account_code: "2100"
+    debit_total: 3300
+    credit_total: 903300
+    ending_balance: -900000
+  - account: financials/chart-of-accounts
+    account_code: "3000"
+    debit_total: 0
+    credit_total: 7230000
+    ending_balance: -7230000
+  - account: financials/chart-of-accounts
+    account_code: "4000"
+    debit_total: 0
+    credit_total: 475000
+    ending_balance: -475000
+  - account: financials/chart-of-accounts
+    account_code: "5000"
+    debit_total: 95000
+    credit_total: 0
+    ending_balance: 95000
+  - account: financials/chart-of-accounts
+    account_code: "6100"
+    debit_total: 475000
+    credit_total: 0
+    ending_balance: 475000
+  - account: financials/chart-of-accounts
+    account_code: "6200"
+    debit_total: 290000
+    credit_total: 0
+    ending_balance: 290000
+  - account: financials/chart-of-accounts
+    account_code: "6300"
+    debit_total: 170000
+    credit_total: 0
+    ending_balance: 170000
+generated_at: "2026-04-03"
+note: >-
+  The group chart starts March 1. Debits and credits include the migration
+  of opening balances. Each ending balance equals debits less credits.
+  The USD 555,000 loss reduces opening equity to USD 6,675,000.
+content_hash: sha256:f40c53145ce1c38312d56dc0b212fb63577a070c8f2894e3d9a35a2aa81047df

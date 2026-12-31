@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/brand-use.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/brand-use.schema.json
 id: brand/uses/launch-wordmark
 entity: entity/acme-corp
 brand: brand/foundation

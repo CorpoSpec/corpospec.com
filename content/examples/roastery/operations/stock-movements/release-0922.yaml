@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/stock-movement.schema.json
+id: operations/stock-movements/release-0922
+entity: entity/company
+date: "2026-09-22"
+sequence: 2
+kind: produce
+item: product/revisions/roasted
+lot: PB-0922
+quantity: { units: 153, scale: 0, unit: kg }
+to: operations/locations/roastery
+execution: operations/executions/roast-0922

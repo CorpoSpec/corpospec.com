@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/product-lifecycle.schema.json
+id: product/lifecycle
+product: product/overview
+mode: perpetual
+milestones:
+  - name: Foundation complete
+    date: "2025-12-31"
+    description: Teams can start a workflow from a template and invite collaborators.
+  - name: Browser theme support
+    date: "2026-02-01"
+    description: Release the browser preference to all workspaces. Keep the manual override.
+    flag_flips:
+      - flag: operations/feature-flags/dark-mode
+        to_value: true
+wind_down_checklist:
+  - Give administrators a final export window for workflow definitions and history.
+  - Drain queued runs and deliver the remaining webhook receipts.
+  - Disable new runs and revoke integration tokens once the last delivery is acknowledged.

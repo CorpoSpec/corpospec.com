@@ -1,0 +1,282 @@
+{
+  "$defs": {
+    "McpAuditLogging": {
+      "additionalProperties": false,
+      "properties": {
+        "all_tool_calls": {
+          "type": "boolean"
+        },
+        "fields_logged": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "log_destination": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "retention_days": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "all_tool_calls"
+      ],
+      "type": "object"
+    },
+    "McpAuthentication": {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "type": "string"
+        },
+        "scope_model": {
+          "type": "string"
+        },
+        "token_endpoint": {
+          "format": "uri",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "method",
+        "scope_model"
+      ],
+      "type": "object"
+    },
+    "McpDeployment": {
+      "additionalProperties": false,
+      "properties": {
+        "base_url": {
+          "description": "Optional for local transports. Do not include credentials.",
+          "format": "uri",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "port": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "protocol": {
+          "type": "string"
+        },
+        "session_management": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tls": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "protocol"
+      ],
+      "type": "object"
+    },
+    "McpObservability": {
+      "additionalProperties": false,
+      "properties": {
+        "error_reporting_env": {
+          "description": "Name of the environment variable, never its value.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "health_endpoint": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "health_response": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "metrics_port": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "tracing": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "McpRateLimits": {
+      "additionalProperties": false,
+      "properties": {
+        "burst_multiplier": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "default_rpm": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "scopes_rpm": {
+          "additionalProperties": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "default_rpm"
+      ],
+      "type": "object"
+    },
+    "McpServerStatus": {
+      "enum": [
+        "planned",
+        "testing",
+        "production",
+        "deprecated",
+        "retired"
+      ],
+      "type": "string"
+    },
+    "PathRef": {
+      "description": "Path-based cross-reference relative to .corpospec/ root.\nPattern: `^[a-z0-9_-]+(/[a-z0-9_.-]+)+$`",
+      "pattern": "^[a-z0-9_-]+(/[a-z0-9_.-]+)+$",
+      "type": "string"
+    }
+  },
+  "$id": "https://corpospec.com/schemas/v0.20.0/mcp-server.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Inventory only. Loading this record never connects to a server or invokes a tool.",
+  "properties": {
+    "audit_logging": {
+      "$ref": "#/$defs/McpAuditLogging"
+    },
+    "authentication": {
+      "$ref": "#/$defs/McpAuthentication"
+    },
+    "deployment": {
+      "$ref": "#/$defs/McpDeployment"
+    },
+    "description": {
+      "type": "string"
+    },
+    "entity": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "entity"
+      ]
+    },
+    "id": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "self"
+      ]
+    },
+    "incident_classification": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "name": {
+      "type": "string"
+    },
+    "observability": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/McpObservability"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "owner": {
+      "$ref": "#/$defs/PathRef",
+      "x-corpospec-ref": [
+        "person",
+        "role"
+      ]
+    },
+    "rate_limits": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/McpRateLimits"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "status": {
+      "$ref": "#/$defs/McpServerStatus"
+    },
+    "tools": {
+      "items": {
+        "$ref": "#/$defs/PathRef"
+      },
+      "type": "array",
+      "x-corpospec-ref": [
+        "mcp-tool"
+      ]
+    },
+    "version": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "entity",
+    "owner",
+    "name",
+    "version",
+    "status",
+    "description",
+    "deployment",
+    "authentication",
+    "audit_logging",
+    "tools"
+  ],
+  "title": "McpServer",
+  "type": "object",
+  "x-corpospec-pillar": "integrations"
+}

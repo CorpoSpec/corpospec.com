@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "version": "v0.19.0",
+  "version": "v0.20.0",
   "rules": [
     {
       "slug": "manifest",
@@ -88,6 +88,11 @@
       "path": "financials/bank-accounts"
     },
     {
+      "slug": "bank-account",
+      "kind": "collection",
+      "path": "financials/bank-accounts/"
+    },
+    {
       "slug": "metric",
       "kind": "collection",
       "path": "metrics/definitions/"
@@ -103,6 +108,11 @@
       "path": "product/feature-matrix"
     },
     {
+      "slug": "feature-matrix",
+      "kind": "collection",
+      "path": "product/feature-matrix/"
+    },
+    {
       "slug": "product-feature",
       "kind": "collection",
       "path": "product/features/"
@@ -113,9 +123,19 @@
       "path": "product/feature-flags"
     },
     {
+      "slug": "product-feature-flags",
+      "kind": "collection",
+      "path": "product/feature-flags/"
+    },
+    {
       "slug": "product-lifecycle",
       "kind": "singleton",
       "path": "product/lifecycle"
+    },
+    {
+      "slug": "product-lifecycle",
+      "kind": "collection",
+      "path": "product/lifecycle/"
     },
     {
       "slug": "product-aso",
@@ -123,14 +143,29 @@
       "path": "product/aso"
     },
     {
+      "slug": "product-aso",
+      "kind": "collection",
+      "path": "product/aso/"
+    },
+    {
       "slug": "product-localization",
       "kind": "singleton",
       "path": "product/localization"
     },
     {
+      "slug": "product-localization",
+      "kind": "collection",
+      "path": "product/localization/"
+    },
+    {
       "slug": "product-platform-config",
       "kind": "singleton",
       "path": "product/platform-config"
+    },
+    {
+      "slug": "product-platform-config",
+      "kind": "collection",
+      "path": "product/platform-config/"
     },
     {
       "slug": "product",
@@ -178,6 +213,11 @@
       "path": "brand/foundation"
     },
     {
+      "slug": "brand-foundation",
+      "kind": "collection",
+      "path": "brand/foundations/"
+    },
+    {
       "slug": "brand-logo",
       "kind": "singleton",
       "path": "brand/logo"
@@ -198,6 +238,11 @@
       "path": "brand/voice"
     },
     {
+      "slug": "brand-voice",
+      "kind": "collection",
+      "path": "brand/voices/"
+    },
+    {
       "slug": "brand-architecture",
       "kind": "singleton",
       "path": "brand/architecture"
@@ -206,6 +251,11 @@
       "slug": "brand-asset-catalog",
       "kind": "singleton",
       "path": "brand/asset-catalog"
+    },
+    {
+      "slug": "brand-asset-catalog",
+      "kind": "collection",
+      "path": "brand/asset-catalogs/"
     },
     {
       "slug": "brand-iconography",
@@ -568,6 +618,11 @@
       "path": "financials/chart-of-accounts"
     },
     {
+      "slug": "coa",
+      "kind": "collection",
+      "path": "financials/chart-of-accounts/"
+    },
+    {
       "slug": "consolidation",
       "kind": "collection",
       "path": "financials/consolidations/"
@@ -703,6 +758,11 @@
       "path": "people/leave/"
     },
     {
+      "slug": "performance-review-cycle",
+      "kind": "collection",
+      "path": "people/review-cycles/"
+    },
+    {
       "slug": "performance-review",
       "kind": "collection",
       "path": "people/reviews/"
@@ -711,6 +771,11 @@
       "slug": "onboarding-plan",
       "kind": "collection",
       "path": "people/onboarding/"
+    },
+    {
+      "slug": "workforce-entry",
+      "kind": "collection",
+      "path": "people/hiring/entries/"
     },
     {
       "slug": "compensation-history",
@@ -728,6 +793,11 @@
       "path": "commercial/customers/"
     },
     {
+      "slug": "subscription",
+      "kind": "collection",
+      "path": "commercial/subscriptions/"
+    },
+    {
       "slug": "pricing-plan",
       "kind": "collection",
       "path": "commercial/plans/"
@@ -736,6 +806,11 @@
       "slug": "career-ladder",
       "kind": "collection",
       "path": "people/ladders/"
+    },
+    {
+      "slug": "mcp-server",
+      "kind": "collection",
+      "path": "mcp/servers/"
     },
     {
       "slug": "mcp-tool",
@@ -836,6 +911,11 @@
       "slug": "training-module",
       "kind": "collection",
       "path": "people/training/"
+    },
+    {
+      "slug": "training-completion",
+      "kind": "collection",
+      "path": "people/training-completions/"
     },
     {
       "slug": "works-council",
@@ -958,9 +1038,19 @@
       "path": "operations/executions/"
     },
     {
+      "slug": "service-series",
+      "kind": "collection",
+      "path": "operations/service-series/"
+    },
+    {
       "slug": "stock-movement",
       "kind": "collection",
       "path": "operations/stock-movements/"
+    },
+    {
+      "slug": "customer-return",
+      "kind": "collection",
+      "path": "operations/returns/"
     },
     {
       "slug": "integration-binding",

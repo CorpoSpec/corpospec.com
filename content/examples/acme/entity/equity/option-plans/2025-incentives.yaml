@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/option-plan.schema.json
+id: entity/equity/option-plans/2025-incentives
+entity: entity/acme-corp
+name: 2025 Equity Incentive Plan
+plan_type: iso
+# BDR 0015 sets a target. Individual awards require board approval.
+pool_decision: governance/decisions/0015-equity-pool
+pool_size_pct: 15
+pool_reference_basis: post_money_fully_diluted
+governing_jurisdiction: US
+# These review prompts describe a sample plan. Participant outcomes require separate review.
+tax_treatment:
+  grant:
+    citation: "Plan review G1"
+    treatment: Record grant date, exercise price and the supporting valuation.
+  vesting:
+    citation: "Plan review V1"
+    treatment: Check service and vesting conditions at the cliff and each monthly vest.
+  exercise:
+    citation: "Plan review E1"
+    treatment: Retain the exercise notice and the fair value at exercise for tax review.
+  payout:
+    citation: "Plan review P1"
+    treatment: Record disposal dates, proceeds and the grant history for each lot.
+vesting_default:
+  total_months: 48
+  cliff_months: 12
+  monthly_after_cliff: true
+  frequency_months: 1
+strike_price_basis: 409a
+exercise_window_post_termination_months: 3
+early_exercise_allowed: false
+change_of_control_treatment: double_trigger
+effective_from: "2025-11-01"
+status: active

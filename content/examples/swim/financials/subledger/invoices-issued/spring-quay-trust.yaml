@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/invoice-issued.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/invoice-issued.schema.json
 id: financials/subledger/invoices-issued/spring-quay-trust
 entity: entity/company
 customer: commercial/customers/quay-trust

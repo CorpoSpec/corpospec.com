@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/journal.schema.json
+id: financials/journal/2026-03/01-opening
+entity: entity/acme-corp
+posted_at: "2026-03-01"
+effective_date: "2026-03-01"
+period: financials/accounting-periods/2026-03
+currency: USD
+source: opening
+description: Bring February group balances into the new chart.
+lines:
+  - account: financials/chart-of-accounts
+    account_code: "1000"
+    debit: 6555000
+  - account: financials/chart-of-accounts
+    account_code: "1010"
+    debit: 1100000
+  - account: financials/chart-of-accounts
+    account_code: "1100"
+    debit: 400000
+  - account: financials/chart-of-accounts
+    account_code: "2000"
+    credit: 125000
+  - account: financials/chart-of-accounts
+    account_code: "2100"
+    credit: 700000
+  - account: financials/chart-of-accounts
+    account_code: "3000"
+    credit: 7230000
+posted_by: people/team/lisa-park
+approved_by: people/team/alex-chen
+status: posted
+content_hash: sha256:5ac8be5081620363d389ad54179a1ce8ab89d25b9b27f8f709a0c738d9d6c399

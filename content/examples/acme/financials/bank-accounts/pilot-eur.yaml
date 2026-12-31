@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/bank-account.schema.json
+id: financials/bank-accounts/pilot-eur
+entity: entity/acme-corp
+# EUR receipts clear into the parent’s USD collections in 02-receipts.
+# This register adds no separate cash position to the March close.
+accounts:
+  - key: pilot-eur
+    name: Berlin pilot EUR collections
+    bank: Berlin Clearing
+    currency: EUR
+    type: operating
+    status: active
+    opened: "2026-02-19"

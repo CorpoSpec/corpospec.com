@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/impact-observation.schema.json
+id: sustainability/observations/volunteer-hours-14
+entity: entity/fieldwork
+indicator: Field volunteer hours
+boundary: Bell Reach volunteer field shifts
+period_start: "2026-03-14"
+period_end: "2026-03-14"
+value: { units: 72, scale: 0, unit: hours }
+method: >-
+  The synthetic shift sheet counts 24 volunteers for three field hours each.
+  Exclude orientation, breaks and travel. Store only aggregate hours.
+owner: people/team/finn
+evidence: evidence/shifts/2026-03-14
+metric: metrics/definitions/volunteer-hours
+disclosure: sustainability/disclosures/marsh-review

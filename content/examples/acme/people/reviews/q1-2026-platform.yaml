@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/performance-review.schema.json
+id: people/reviews/q1-2026-platform
+cycle: people/review-cycles/q1-2026
+person: people/team/devon-hayes
+manager: people/team/taylor-brooks
+self_rating: meets
+manager_rating: meets
+final_rating: meets
+calibration_outcome: confirmed
+nine_box: core_player
+promotion_recommended: false
+suggested_comp_change_pct: 0
+peer_inputs:
+  - reviewer: people/team/casey-lin
+    relationship: peer
+    feedback_summary: >-
+      During the February rollout rehearsal, Devon stopped at a row count
+      mismatch, rolled back the deployment and documented the missing
+      check for the next engineer.
+completed_at: "2026-04-13"
+evidence_ref: evidence/reviews/2026-q1-platform.pdf
+retention_until: "2029-04-13"
+pii_class: sensitive

@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/termination.schema.json
+id: people/terminations/berlin-pilot
+entity: entity/acme-eu-gmbh
+person: people/team/niko-stein
+contract: people/contracts/berlin-pilot
+kind: fixed_term_end
+reason_class: end_of_term
+notice_date: "2026-08-31"
+notice_period: P1M
+effective_date: "2026-09-30"
+works_council_consulted: true
+works_council_record: people/works-council/berlin
+equity_treatment: not_applicable
+post_termination_obligations: Keep pilot credentials and customer test data confidential.
+termination_document: evidence/employment/berlin-pilot-close.pdf
+work_reference: evidence/employment/berlin-pilot-reference.pdf
+retention_until: "2032-12-31"
+pii_class: personal

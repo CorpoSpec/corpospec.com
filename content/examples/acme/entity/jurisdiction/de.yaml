@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/jurisdiction-de.schema.json
+id: entity/jurisdiction/de
+entity: entity/acme-eu-gmbh
+handelsregister:
+  court: Amtsgericht Charlottenburg
+  number: HRB ACME-EXAMPLE
+  first_registration: "2025-09-18"
+stammkapital:
+  amount: 25000
+  currency: EUR
+  fully_paid: false
+  shares:
+    - holder: entity/acme-corp
+      nominal_value: 25000
+      percentage: 100

@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/metric-observation.schema.json
+id: metrics/observations/sihl-form-march
+entity: entity/acme-corp
+metric: metrics/definitions/workflow-runs
+start: "2026-03-01"
+end: "2026-03-31"
+recorded_on: "2026-03-31"
+value: { units: 3, scale: 0, unit: count }
+dimensions:
+  - { name: customer, value: commercial/customers/sihl-form }
+evidence:
+  - integrations/runs/sihl-form-march

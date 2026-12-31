@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/kpi-definition.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/kpi-definition.schema.json
 id: metrics/kpis/run-creation-p99
 entity: entity/acme-corp
 key: run_creation_p99_ms

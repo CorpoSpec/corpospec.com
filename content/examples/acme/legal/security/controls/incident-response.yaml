@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/security-control.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/security-control.schema.json
 id: legal/security/controls/incident-response
 entity: entity/acme-corp
 short_id: IR-1

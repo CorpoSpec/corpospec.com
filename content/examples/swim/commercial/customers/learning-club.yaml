@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.19.0/customer.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.20.0/customer.schema.json
 id: commercial/customers/learning-club
 display_name: Harbourfen Learning Club
 kind: non_profit
