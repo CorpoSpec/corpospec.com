@@ -1,7 +1,7 @@
 // Compare or refresh public examples and path rules from a reviewed checkout.
 import fs from "node:fs";
 import path from "node:path";
-import { profiles } from "../src/lib/example-profiles.ts";
+import { records, requireDirectory } from "./example-records.mjs";
 import { checkPathIndex } from "../src/lib/path-rules.ts";
 import { latestVersion, listSlugs } from "../src/lib/schemas.ts";
 
@@ -12,10 +12,6 @@ if (!checkout || (option !== undefined && option !== "--write") || process.argv.
 const source = path.resolve(checkout, "examples");
 const destination = path.resolve("content/examples");
 const registry = "schema-paths.json";
-
-function requireDirectory(root) {
-  if (!fs.lstatSync(root).isDirectory()) throw new Error("Expected directory " + root);
-}
 
 function readRegistry(file, optional = false) {
   const stat = fs.lstatSync(file, { throwIfNoEntry: false });
@@ -32,40 +28,6 @@ function validateRegistry(bytes, version) {
   if (slugs.length !== registered.size || slugs.some(slug => !registered.has(slug))) {
     throw new Error(`Schema list differs from ${registry} for ${version}`);
   }
-}
-
-function records(root) {
-  requireDirectory(root);
-  for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
-    if (entry.isSymbolicLink()) throw new Error("Unexpected symlink " + entry.name);
-    if (!entry.isDirectory() || entry.name.startsWith(".") || entry.name === "flows") continue;
-    if (!profiles.some(({ id }) => id === entry.name)) {
-      throw new Error("Review unlisted company before syncing: " + entry.name);
-    }
-  }
-  const files = new Map();
-  function visit(relative) {
-    const folder = path.join(root, relative);
-    requireDirectory(folder);
-    for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
-      if (entry.name.startsWith(".")) continue;
-      const name = path.join(relative, entry.name);
-      if (entry.isSymbolicLink()) throw new Error("Unexpected symlink " + name);
-      if (entry.isDirectory()) visit(name);
-      if (entry.isFile() && /\.(yaml|md)$/.test(name)) {
-        files.set(name, fs.readFileSync(path.join(root, name)));
-      }
-    }
-  }
-  for (const { id } of profiles) {
-    if (!fs.existsSync(path.join(root, id))) {
-      if (root === destination) continue;
-      throw new Error(`Missing upstream company ${id}. Check the standard revision before syncing.`);
-    }
-    visit(id);
-    if (!files.has(path.join(id, "manifest.yaml"))) throw new Error("Missing manifest for " + id);
-  }
-  return files;
 }
 
 for (const root of [path.resolve(checkout), "content", "public", "public/schemas"]) requireDirectory(root);
@@ -94,7 +56,7 @@ if (published && !published.equals(paths)) {
   }
 }
 const incoming = records(source);
-const current = records(destination);
+const current = records(destination, true);
 const removed = [...current.keys()].filter((name) => !incoming.has(name));
 if (removed.length) throw new Error("Review renamed or removed files before syncing:\n" + removed.join("\n"));
 const changes = [...incoming]

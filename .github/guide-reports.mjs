@@ -1,0 +1,45 @@
+import assert from "node:assert/strict";
+import path from "node:path";
+import { records, recordDigest } from "./example-records.mjs";
+import { profiles } from "../src/lib/example-profiles.ts";
+
+// Use the report command that readers run. Keep only the totals the guides
+// need, without machine-specific paths, timestamps or the full inventory.
+export function guideReports(cli, revision, checkout) {
+  const files = records(path.join(checkout, "examples"));
+  const [first, ...others] = profiles.map(company => company.id);
+  const fields = cli("report", "fields", "examples", "--corpospec-dir", first,
+    ...others.flatMap(company => ["--also", company]));
+  assert.equal(fields.directories, profiles.length);
+  assert.equal(fields.invalid, 0);
+
+  const companies = {};
+  let operations;
+  for (const { id } of profiles) {
+    const report = cli("report", "pillars", ".", "--corpospec-dir", "examples/" + id, "--check");
+    assert.equal(report.model_present, true, id);
+    assert.equal(report.validation_errors, 0, id);
+    assert.equal(report.invalid_records, 0, id);
+    assert.equal(report.requirements_met, true, id);
+    const pillars = Object.values(report.pillars);
+    const requirements = pillars.flatMap(pillar => pillar.checks);
+    assert.ok(requirements.every(check => check.passed === true), id);
+    companies[id] = {
+      requirements: requirements.length,
+      records: pillars.reduce((sum, pillar) => sum + pillar.records, 0),
+    };
+    if (id === "forge") {
+      const { types_used, types_available, checks } = report.pillars.operations;
+      const executions = checks.filter(check => check.schema === "execution");
+      assert.equal(executions.length, 1);
+      assert.equal(executions[0].entity_scoped, false);
+      assert.equal(executions[0].minimum, 4, "Review the original execution minimum in the pillar guide");
+      assert.equal(executions[0].qualifying, 4, "Review the stricter execution example in the pillar guide");
+      const model = files.get(path.join(id, "governance", "model.yaml")).toString();
+      assert.equal(model.match(/schema: execution, minimum: 4/g)?.length, 1, "Review the sed example");
+      operations = { types_used, types_available, checks: checks.length };
+    }
+  }
+  assert.ok(operations, "Missing Forge operations report");
+  return { revision, examples_sha256: recordDigest(files), usage: fields.usage, companies, operations };
+}

@@ -80,7 +80,10 @@ The [scenario results](https://corpospec.com/simulations/data.json) include the 
 revision, input digests and currency units. The site serves precomputed results from
 the Rust CLI. It runs no financial code from the upstream checkout during a site build.
 The example check compares all four inputs, and `pnpm test` reconciles the results.
-See [updating simulations](CONTRIBUTING.md#updating-simulations) to reproduce them.
+The [guide reports](src/lib/guide-reports.json) use the same CLI revision to count
+field usage and pillar requirements. Tests compare their input digest with every
+mirrored YAML and Markdown file. See [updating simulations](CONTRIBUTING.md#updating-simulations)
+to reproduce both sets of results.
 
 ## Run the site
 

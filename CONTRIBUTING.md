@@ -25,11 +25,12 @@ that checkout. The command leaves binary assets, licenses and CLI flow scenarios
 Review moved files manually and preserve any previous website URLs in
 [example-redirects.json](src/lib/example-redirects.json). Update [the company profiles](src/lib/example-profiles.ts)
 to change the guided cases or introduce a new company. Confirm the comparison reports no differences.
+After a data change, refresh the [CLI reports and simulations](#updating-simulations) from the same checkout.
 
 ## Updating simulations
 
-The [snapshot](src/lib/simulation-data.json) pins the public standard revision used by the
-financial simulations and the close guide. Use a **clean, reviewed checkout** of that
+The [simulation snapshot](src/lib/simulation-data.json) and [guide reports](src/lib/guide-reports.json)
+share the public standard revision used by the guides. Use a **clean, reviewed checkout** of that
 revision with Git, Node.js and Rust installed. The following command builds and runs the CLI.
 
 ```sh
@@ -47,6 +48,12 @@ Launch plan correspond to the journal. The other options are projections.
 
 `pnpm examples:check` compares the four input digests against the public examples
 without executing upstream code. Changes to the calculations alone require a manual refresh.
+
+The same `simulations:check` command runs `report fields` across the eight companies and
+`report pillars --check` for each one. The pillar and lifecycle guides use those totals.
+`pnpm test` compares the report revision and the digest of all mirrored examples,
+then checks each company's record and requirement counts against the website.
+Revisit the stricter Forge scenario if its four qualifying executions change.
 
 ## Publishing schemas
 

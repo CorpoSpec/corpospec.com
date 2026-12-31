@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { launch } from "chrome-launcher";
 import { connect } from "puppeteer-core";
+import reports from "../src/lib/guide-reports.json" with { type: "json" };
 
 const origin = process.argv[2];
 const catalog = await (await fetch(origin + "/agents.json")).json();
@@ -19,7 +20,23 @@ try {
     document.documentElement.scrollWidth <= innerWidth), "Horizontal overflow on " + page.url());
 
   await page.setViewport({ width: 375, height: 812, isMobile: true, hasTouch: true });
+  const { usage, companies, revision } = reports;
+  const total = companies.forge.requirements;
+  const text = selector => page.$eval(selector, el => el.textContent.replace(/\s+/g, " ").trim());
+  await page.goto(origin + "/guide/pillars/");
+  assert.equal(await href('#scope a[href$="/company-model/"]'), base + "company-model/");
+  assert.ok((await text("#check pre")).includes("git checkout --detach " + revision));
+  assert.equal(await text("#verdict"), `${total} of ${total} requirements met`);
+  await page.select("#minimum", "5");
+  assert.equal(await text("#verdict"), `${total - 1} of ${total} met · 1 execution short`);
+  await page.select("#minimum", "4");
+  assert.equal(await text("#verdict"), `${total} of ${total} requirements met`);
+  await fits();
   await page.setJavaScriptEnabled(false);
+  await page.goto(origin + "/guide/lifecycle/");
+  const counts = `${usage.fields_used.toLocaleString("en-US")} of ${usage.fields.toLocaleString("en-US")}`;
+  assert.ok((await text("#fields")).includes(`${counts} field paths across ${usage.schemas_used} of ${usage.schemas}`));
+  await fits();
   await page.goto(base);
   assert.equal(await count("#groups .name a"), current.schema_count);
   await fits();
@@ -52,7 +69,7 @@ try {
   await fits();
   assert.deepEqual(errors, []);
   await browser.disconnect();
-  console.log("Verified static schema links, field filtering and explorer navigation.");
+  console.log("Verified guide reports, static schema links, field filtering and explorer navigation.");
 } finally {
   await chrome.kill();
 }

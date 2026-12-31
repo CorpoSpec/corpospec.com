@@ -6,6 +6,7 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { load } from "js-yaml";
+import { records, recordDigest } from "../../.github/example-records.mjs";
 import redirects from "./example-redirects.json" with { type: "json" };
 import { examples, samplesForSchema, relatedFiles, connections } from "./example.ts";
 import { indexRecords, parseRecord } from "./record-links.ts";
@@ -629,22 +630,51 @@ test("nested references preserve the type name and sentinels never become schema
   assert.deepEqual(map.defs, ["Alias"]);
 });
 
-test("v0.19.0 adds typed evidence and the company comparisons follow the published decisions", async () => {
-  const { comparisons } = await import("./pillar-plans.ts");
+test("v0.19.0 adds typed evidence", () => {
   const release = "v0.19.0";
   const delta = diffReleases(release, "v0.18.2");
   assert.equal(delta.added.length, 26);
   assert.equal(delta.removed.length, 0);
   assert.equal(listSlugs(release).length, 191);
-  assert.equal(comparisons.length, 15);
-  const entries = comparisons.flatMap((group) => group.companies);
-  assert.equal(entries.length, 120);
-  assert.equal(entries.reduce((total, row) => total + row.requirements, 0), 170);
-  assert.equal(entries.reduce((total, row) => total + row.records, 0), 727 - 16);
-  assert.ok(entries.some((r) => r.key === "roastery" && r.pillar === "operations" && r.mode === "outsourced"));
-  assert.ok(entries.every((r) => r.mode !== "maintained" || (r.requirements > 0 && r.records > 0)));
   const edges = edgesForVersion(release);
   for (const [from, to] of [["company-model", "entity"], ["settlement", "bank-transaction"], ["execution", "trade-order"], ["publication", "brand-use"]]) {
     assert.ok(edges.some((e) => e.from === from && e.to === to), from + " to " + to);
   }
+});
+
+test("the guide digest detects renamed or edited files regardless of traversal order", () => {
+  const files = [["one.yaml", "value: one"], ["two.md", "notes"]];
+  const digest = recordDigest(files);
+  assert.equal(recordDigest(files.toReversed()), digest);
+  assert.notEqual(recordDigest([files[0], ["two.md", "new notes"]]), digest);
+  assert.notEqual(recordDigest([files[0], ["other.md", "notes"]]), digest);
+});
+
+test("the guides agree with the CLI reports for each example company", async () => {
+  const { comparisons } = await import("./pillar-plans.ts");
+  const reports = JSON.parse(readFileSync(new URL("./guide-reports.json", import.meta.url), "utf8"));
+  const { revision } = JSON.parse(readFileSync(new URL("./simulation-data.json", import.meta.url), "utf8"));
+  assert.equal(reports.revision, revision, "Refresh guide reports with the pinned CLI");
+  assert.equal(reports.examples_sha256, recordDigest(records(resolve("content/examples"))),
+    "Refresh the guide reports with pnpm simulations:check ../corpospec --write");
+  const { usage } = reports;
+  assert.equal(usage.schemas, listSlugs(latestVersion()).length);
+  const typed = examples.flatMap(company => company.files.flatMap(file => file.schema ? [file.schema.slug] : []));
+  assert.equal(usage.schemas_used, new Set(typed).size);
+  assert.ok(usage.fields_used > 0 && usage.fields_used <= usage.fields);
+  assert.equal(comparisons.length, 15);
+  const entries = comparisons.flatMap((group) => group.companies);
+  assert.deepEqual(Object.keys(reports.companies).sort(), examples.map(c => c.id).sort());
+  for (const { id } of examples) {
+    const rows = entries.filter(row => row.key === id);
+    assert.equal(rows.length, comparisons.length);
+    assert.deepEqual(reports.companies[id], {
+      requirements: rows.reduce((total, row) => total + row.requirements, 0),
+      records: rows.reduce((total, row) => total + row.records, 0),
+    }, id);
+  }
+  const plant = entries.find(row => row.key === "forge" && row.pillar === "operations");
+  assert.equal(plant.requirements, reports.operations.checks);
+  assert.ok(entries.some((r) => r.key === "roastery" && r.pillar === "operations" && r.mode === "outsourced"));
+  assert.ok(entries.every((r) => r.mode !== "maintained" || (r.requirements > 0 && r.records > 0)));
 });

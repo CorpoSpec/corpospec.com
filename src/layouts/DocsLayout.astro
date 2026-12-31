@@ -12,14 +12,14 @@ interface Props {
 }
 
 const { title, description, active, sections, guidePage } = Astro.props;
+const latest = latestVersion();
 const guideTitles = {
-  pillars: "Company pillars v0.19.0",
+  pillars: "Company pillars " + latest,
   flows: "Value flows v1",
   lifecycle: "Lifecycle v1",
   close: "Group close v1",
   reporting: "Group reporting v1",
 };
-const latest = latestVersion();
 const guide = active === "guide";
 const agents = active === "agents";
 const why = active === "why";
