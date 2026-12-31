@@ -1,6 +1,4 @@
 ---
-import { readFileSync } from "node:fs";
-import type { PathIndex } from "../../../../lib/path-rules.ts";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
 import VersionPicker from "../../../../components/VersionPicker.astro";
 import FieldList from "../../../../components/FieldList.astro";
@@ -8,8 +6,10 @@ import Icon from "../../../../components/Icon.astro";
 import { constraints, displayName, schemaSummary, summary } from "../../../../lib/catalog.ts";
 import { samplesForSchema } from "../../../../lib/example.ts";
 import {
+  latestVersion,
   listSlugs,
   listVersions,
+  readPathIndex,
   readSchema,
   pillarForSlug,
   pillarMeta,
@@ -19,13 +19,13 @@ import {
 } from "../../../../lib/schemas.ts";
 
 export function getStaticPaths() {
-  const registry: PathIndex = JSON.parse(readFileSync("public/schema-paths.json", "utf8"));
-  return listVersions().flatMap((version) =>
-    listSlugs(version).map((slug) => ({
+  return listVersions().flatMap((version) => {
+    const registry = readPathIndex(version);
+    return listSlugs(version).map((slug) => ({
       params: { version, slug },
-      props: { paths: version === registry.version ? registry.rules.filter(r => r.slug === slug) : [] },
-    })),
-  );
+      props: { paths: registry?.rules.filter(r => r.slug === slug) ?? [] },
+    }));
+  });
 }
 const { version, slug } = Astro.params as { version: string; slug: string };
 const { paths } = Astro.props;
@@ -295,7 +295,7 @@ function fieldLink(from: string, field: string) {
                 </li>
               ))}
             </ul>
-            <a href="/agents/#paths">Check a path against the validator’s rules</a>
+            <a href={`/agents/?version=${version}#paths`}>Check a path against the {version} rules</a>
           </div>
         )}
         <p>
@@ -307,9 +307,12 @@ function fieldLink(from: string, field: string) {
           <code>{pin}</code><button class="icon-btn js-only" aria-label="Copy YAML header" data-copy={pin}
             ><Icon name="copy" /></button>
         </div>
-        <a class="text-link" href="/guide/#validate"
-          >Validate your repository <Icon name="arrow-right" size={16} /></a
-        >
+        {version === latestVersion() ? (
+          <a class="text-link" href="/guide/#validate">Validate your repository <Icon name="arrow-right" size={16} /></a>
+        ) : (
+          <p>For a repository on {version}, use the validator for that release.
+            The <a href="/guide/#validate">quickstart installs {latestVersion()}</a>.</p>
+        )}
       </section>
     </div>
   </div>

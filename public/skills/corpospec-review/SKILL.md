@@ -21,8 +21,8 @@ If the user only wants to learn the format, use a fictional example from
 ## Resolve the version and links
 
 1. Match `corpospec_version`, with a leading `v`, to an entry in `releases` in the public catalog. Stop if unavailable. The independent `schema_version` tracks the repository’s content shape and can differ.
-2. Use that release's `search_url` to locate candidate slugs. Read the actual schema via `schema_url_template` and confirm its `$id`. Check the record path against the release's `paths_url` when available. If absent, consult the matching validator. An editor hint alone does not establish a match.
-3. Inspect required fields, nested definitions and `x-corpospec-ref` targets. A Markdown decision has YAML front matter. Company-specific records may have no published schema.
+2. Use that release's `search_url` to locate candidate slugs. Read the actual schema via `schema_url_template` and confirm its `$id`. Fetch the release's `paths_url` and verify `format_version` is 1 and `version` matches the release before checking the record path. If the URL is null or the checks fail, consult the matching validator. An editor hint alone does not establish a match.
+3. Check that the validator collects the file. It reads `.yaml` outside the top-level `schemas/` folder and checks Markdown decisions directly inside `governance/decisions/`. Inspect required fields, nested definitions and `x-corpospec-ref` targets. Company-specific records may have no published schema.
 4. Check the declared ID and relative path without the extension. Stay within the approved company directory and flag ambiguous or missing targets. Operating records such as trade orders require a unique local record of an allowed type. Cite file paths and field names without copying sensitive values.
 
 ## Return a review

@@ -6,7 +6,7 @@ import inter from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff
 import { indexable, structuredData } from "../lib/metadata.ts";
 import Icon from "../components/Icon.astro";
 import Search from "../components/Search.astro";
-import { latestVersion } from "../lib/schemas.ts";
+import { latestVersion, readPathIndex } from "../lib/schemas.ts";
 
 interface Props {
   title?: string;
@@ -148,7 +148,7 @@ const nav = [
         </div>
       </div>
     </header>
-    <main id="main" data-version={version} data-latest={latest} class="shell page"><slot /></main>
+    <main id="main" data-version={version} data-paths={readPathIndex(version) ? "available" : undefined} class="shell page"><slot /></main>
     <footer class="site-footer">
       <div class="shell">
         <a href="/" class="wordmark" aria-label="CorpoSpec"
@@ -181,9 +181,10 @@ const nav = [
       const tools = (window as Window & { toolManager?: BrowserTools }).toolManager
         ?? (document as Document & { modelContext?: BrowserTools }).modelContext;
       if (tools?.registerTool) {
-        const { version, latest } = document.querySelector("main")!.dataset;
+        const { version, paths } = document.querySelector("main")!.dataset;
+        const picker = document.querySelector<HTMLSelectElement>("#path-version");
         import("../lib/browser-tools.ts")
-          .then(({ register }) => register(tools, version!, latest!))
+          .then(({ register }) => register(tools, picker ? () => picker.value : version!, paths === "available"))
           .catch(() => console.warn("Browser tools unavailable. Use /agents.json for schema discovery."));
       }
       const html = document.documentElement;

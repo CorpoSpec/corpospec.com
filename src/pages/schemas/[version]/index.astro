@@ -3,7 +3,8 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
 import VersionPicker from "../../../components/VersionPicker.astro";
 import Icon from "../../../components/Icon.astro";
 import { catalog } from "../../../lib/catalog.ts";
-import { hasContext, listSlugsByPillar, listVersions } from "../../../lib/schemas.ts";
+import { hasContext, listSlugsByPillar, listVersions, readPathIndex } from "../../../lib/schemas.ts";
+import { pathIndexUrl } from "../../../lib/path-rules.ts";
 
 export function getStaticPaths() {
   return listVersions().map(version => ({ params: { version } }));
@@ -33,7 +34,7 @@ const pillars = groups.filter(({ pillar }) => pillar.id !== "root");
       </div>
       <p class="lead">
         A schema defines the fields and rules for one type of record.
-        <span>Browse {schemas.length} schemas covering the manifest and {pillars.length} business areas, called pillars.</span>
+        This release has {schemas.length} schemas<span> covering the manifest and {pillars.length} business areas, called pillars</span>.
       </p>
     </div>
     <div class="resources">
@@ -42,6 +43,9 @@ const pillars = groups.filter(({ pillar }) => pillar.id !== "root");
       </a>
       <div>
         <a href="/schemas/">Version history</a>
+        {readPathIndex(version) && (
+          <a href={pathIndexUrl(version)}>Path rules <Icon name="arrow-up-right" size={14} /></a>
+        )}
         {hasContext(version) && (
           <a href={base + "context.jsonld"}>JSON-LD context <Icon name="arrow-up-right" size={14} /></a>
         )}

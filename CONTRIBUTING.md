@@ -82,6 +82,9 @@ IDs and JSON-LD context before writing `public/schemas/$TAG/`. They leave Git
 staging, review and publication to the maintainer.
 
 [Sync the examples](#updating-examples) and public path index from a checkout of the same stable tag.
+Commit both `public/schema-paths/$TAG.json` and the rolling copy at `public/schema-paths.json`.
+The sync checks that the previous release has a byte-identical snapshot before advancing the rolling copy.
+Keep existing snapshots unchanged. For releases without published rules, leave `paths_url` null.
 Pin the validator revision and release in [the quickstart](src/pages/guide/index.astro).
 Check the [agent walkthrough](src/pages/agents/index.astro) against a real example
 and run `pnpm test`, `pnpm build`, `pnpm seo` and `pnpm lighthouse`. Keep the

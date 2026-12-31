@@ -1,45 +1,70 @@
 ---
-import { latestVersion } from "../lib/schemas.ts";
+import { listVersions, readPathIndex } from "../lib/schemas.ts";
 import Icon from "./Icon.astro";
-const latest = latestVersion();
+const releases = listVersions().filter(readPathIndex);
 ---
 
-<div class="lookup js-only" data-release={latest}>
-  <label for="record-path">Find the schema for a file in {latest}</label>
+<div class="lookup js-only">
+  <label for="record-path">Find the schema for a file</label>
   <div class="row">
+    <select id="path-version" aria-label="CorpoSpec release for path lookup">
+      {releases.map(version => <option value={version}>{version}</option>)}
+    </select>
     <input id="record-path" type="text" spellcheck="false" autocapitalize="off" autocomplete="off"
       maxlength="512" value="entity/company.yaml" aria-describedby="path-help" />
     <button type="button" class="btn btn--primary"><Icon name="search" size={16} /> Find schema</button>
   </div>
-  <span id="path-help">Enter a path relative to <code>.corpospec/</code>. The lookup runs in your browser.</span>
+  <span id="path-help">Use a path relative to <code>.corpospec/</code>. The filename stays in your browser.</span>
   <div role="status" aria-live="polite"></div>
 </div>
 
 <script>
-  import { fetchRules, matchPath } from "../lib/path-rules.ts";
+  import { fetchRules, lookupRecord } from "../lib/path-rules.ts";
   const lookup = document.querySelector<HTMLElement>(".lookup")!;
   const input = lookup.querySelector("input")!;
   const submit = lookup.querySelector("button")!;
   const result = lookup.querySelector<HTMLElement>('[role="status"]')!;
-  const version = lookup.dataset.release!;
+  const release = lookup.querySelector("select")!;
+  const requested = new URLSearchParams(location.search).get("version");
+  if (requested !== null) release.value = requested;
+  const unavailable = "No path rules are available for this release. Use its matching validator.";
+  if (!release.value) {
+    const placeholder = new Option("Choose a release", "", true, true);
+    placeholder.disabled = true;
+    release.prepend(placeholder);
+    result.textContent = unavailable;
+  }
   async function resolve() {
+    const version = release.value;
+    if (!version) {
+      result.textContent = unavailable;
+      return;
+    }
     const text = input.value;
+    const current = () => text === input.value && version === release.value;
     result.textContent = "Reading public path rules…";
     try {
-      const match = matchPath(await fetchRules(version), text);
-      if (text !== input.value) return;
+      const match = lookupRecord(await fetchRules(version), text);
+      if (!current()) return;
       if (!match) {
         result.textContent = "No published schema matches this path. Check the folder and filename.";
         return;
       }
       const link = document.createElement("a");
       link.href = `/schemas/${version}/${match.slug}/`;
-      link.textContent = "Open " + match.slug + " schema";
+      link.textContent = "Open " + match.slug + " schema for " + version;
       result.replaceChildren(link, " · Matched " + match.kind + " “" + match.path + "”");
     } catch (error) {
-      if (text === input.value && error instanceof Error) result.textContent = error.message;
+      if (current() && error instanceof Error) result.textContent = error.message;
     }
   }
+  release.addEventListener("change", () => {
+    const url = new URL(location.href);
+    url.searchParams.set("version", release.value);
+    history.replaceState(history.state, "", url);
+    if (input.value.trim()) resolve();
+    else result.replaceChildren();
+  });
   input.addEventListener("input", () => result.replaceChildren());
   input.addEventListener("keydown", event => {
     if (event.key === "Enter" && !event.isComposing) resolve();
@@ -59,8 +84,11 @@ const latest = latestVersion();
   }
   label { font-weight: 600; }
   .row { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
-  input {
-    flex: 1 1 310px;
+  input { flex: 1 1 250px; }
+  @media (min-width: 601px) {
+    select { flex: 0 1 auto; max-width: 12rem; }
+  }
+  input, select {
     width: 100%;
     min-width: 0;
     padding: 10px 12px;
@@ -73,7 +101,7 @@ const latest = latestVersion();
   #path-help { color: var(--ink-soft); }
   [role="status"]:not(:empty) { margin-top: 12px; }
   @media (max-width: 600px) {
-    input { font-size: 16px; }
+    input, select { font-size: 16px; width: 100%; }
     button { width: 100%; }
   }
 </style>

@@ -3,6 +3,7 @@ import { agentCatalog, exampleIndexUrl, rawExampleUrl } from "./agents.ts";
 export function agentText(full = false) {
   const { docs, examples, latest_version, releases } = agentCatalog();
   const release = releases.find((row) => row.version === latest_version)!;
+  if (!release.paths_url) throw new Error("Sync path rules for " + latest_version + " before publishing.");
   const schema = (slug: string) => release.schema_url_template.replace("{slug}", slug);
   const number = latest_version.slice(1);
   const forge = (path: string) => rawExampleUrl("forge", path);
@@ -79,7 +80,11 @@ Atlas reports money in US or euro cents and ownership in basis points. Its [firs
 3. In the matching release, download search_url and select a slug by pillar or field. The required value there is a count. Substitute the slug for {slug} in schema_url_template. Verify the resulting URL against the document's $id.
 4. Read the JSON Schema's required array, properties, nested definitions and constraints. An editor schema comment helps with completion. The validator uses its embedded schemas and selects by relative file path.
 
-For releases with a paths_url, use its ordered rules. Match a singleton to the full relative path without the final .yaml or .md. Match collection and prefix rules to the start of the relative path. Choose the longest matching path, keeping the first on ties. A null paths_url means no mapping is published for this release. Never infer an archived rule from the latest one.
+Use the chosen release's paths_url. If it is null, consult the matching validator. Check that the registry version matches the release. The unversioned /schema-paths.json always follows the latest release.
+
+Check the file first. The validator collects .yaml records outside the top-level schemas/ folder and checks .md decisions directly inside governance/decisions/. A prefix can also match files outside that scope.
+
+Match a singleton to the full relative path without the final .yaml or .md. Match collection and prefix rules to the start of the relative path. Choose the longest matching path, keeping the first on ties.
 
 ## Follow one reference
 

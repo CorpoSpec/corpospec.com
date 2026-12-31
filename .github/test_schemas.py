@@ -197,9 +197,15 @@ class ReleaseTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             schemas.stage(self.root, TAG)
 
+    @patch("schemas.subprocess.check_output", return_value=b"public/schema-paths/v1.2.3.json\n")
+    def test_existing_path_registry_is_immutable(self, _diff):
+        with self.assertRaisesRegex(ValueError, "Published path rules"):
+            schemas.check_history(self.root, "base")
+
+    @patch("schemas.subprocess.check_output", return_value=b"")
     @patch("schemas.upstream")
     @patch("schemas.trees")
-    def test_immutable_releases_and_exact_new_tree(self, trees, upstream):
+    def test_immutable_releases_and_exact_new_tree(self, trees, upstream, _diff):
         upstream.return_value = ("commit", "release")
         for changed in [{}, {TAG: "modified"}, {TAG: "original", "v2.0.0": "partial"}]:
             trees.side_effect = [{TAG: "original"}, changed]
