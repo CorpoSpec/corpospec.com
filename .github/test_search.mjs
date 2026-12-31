@@ -95,6 +95,25 @@ try {
   await page.keyboard.press("Escape");
   await page.waitForSelector("#record-links [data-empty][hidden]");
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
+  // Reverse tabbing into the previous section must clear both sticky bars.
+  await page.goto(origin + "/guide/#validate");
+  await page.evaluate(() => document.fonts.ready);
+  await page.focus("#validate a");
+  await page.keyboard.down("Shift");
+  await page.keyboard.press("Tab");
+  await page.keyboard.up("Shift");
+  assert(await page.$eval("#decision .inspect", link => {
+    const box = link.getBoundingClientRect();
+    return link === document.activeElement && box.top >= document.querySelector(".contents").getBoundingClientRect().bottom
+      && link.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
+  }), "The focused schema link is hidden under the contents bar");
+  await page.goto(origin + "/agents/#verify");
+  assert(await page.$eval(".verification summary", heading => {
+    const box = heading.getBoundingClientRect();
+    return heading.parentElement.open && box.top >= document.querySelector(".contents").getBoundingClientRect().bottom
+      && box.bottom < innerHeight;
+  }), "The verification link should reveal the disclosure and its heading");
   assert.deepEqual(errors, []);
   await browser.disconnect();
   console.log("Verified navigation, financing terms and record IDs in search.");
