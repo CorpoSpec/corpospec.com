@@ -266,7 +266,7 @@ function exampleSyncFixture(t) {
   const source = join(upstream, "schema-paths.json");
   const mirror = join(cwd, "public/schema-paths.json");
   writeFileSync(source, JSON.stringify(registry, null, 2) + "\n");
-  return { upstream, site, sync, registry, source, mirror };
+  return { upstream, site, sync, registry, source, mirror, snapshots: join(cwd, "public/schema-paths") };
 }
 
 test("the freshness check detects changes between releases without editing either tree", (t) => {
@@ -307,6 +307,32 @@ test("the freshness check detects changes between releases without editing eithe
   const removal = sync("--write");
   assert.equal(removal.status, 1);
   assert.match(removal.stderr, /retired\.yaml/);
+});
+
+test("sync preserves each release's path rules before advancing the latest alias", (t) => {
+  const { sync, registry, source, mirror, snapshots } = exampleSyncFixture(t);
+  const snapshot = join(snapshots, registry.version + ".json");
+  const original = readFileSync(source);
+  assert.equal(sync("--write").status, 0);
+  assert.deepEqual(readFileSync(snapshot), original);
+  const prior = join(snapshots, "v0.1.0.json");
+  const priorBytes = JSON.stringify({ ...registry, version: "v0.1.0" });
+  writeFileSync(mirror, priorBytes);
+  assert.match(sync("--write").stderr, /Preserve the reviewed path rules/);
+  assert.equal(readFileSync(mirror, "utf8"), priorBytes);
+  writeFileSync(prior, priorBytes);
+  assert.equal(sync("--write").status, 0);
+  assert.deepEqual(readFileSync(mirror), original);
+  assert.equal(readFileSync(prior, "utf8"), priorBytes);
+  writeFileSync(source, JSON.stringify({ ...registry, rules: registry.rules.toReversed() }));
+  assert.match(sync("--write").stderr, /Published path rules changed/);
+  assert.deepEqual(readFileSync(snapshot), original);
+  assert.deepEqual(readFileSync(mirror), original);
+  writeFileSync(source, original);
+  rmSync(snapshot);
+  assert.match(sync().stderr, /schema-paths\//);
+  symlinkSync(source, snapshot);
+  assert.equal(sync("--write").status, 1);
 });
 
 test("sync checks the registry before writing any examples and rejects symlinks", (t) => {

@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { profiles } from "../src/lib/example-profiles.ts";
+import { checkPathIndex } from "../src/lib/path-rules.ts";
 import { latestVersion, listSlugs } from "../src/lib/schemas.ts";
 
 const [, , checkout, option] = process.argv;
@@ -16,8 +17,7 @@ function requireDirectory(root) {
   if (!fs.lstatSync(root).isDirectory()) throw new Error("Expected directory " + root);
 }
 
-function readRegistry(root, optional = false) {
-  const file = path.join(root, registry);
+function readRegistry(file, optional = false) {
   const stat = fs.lstatSync(file, { throwIfNoEntry: false });
   if (!stat && optional) return;
   if (!stat?.isFile()) throw new Error("Expected regular file " + file);
@@ -25,29 +25,12 @@ function readRegistry(root, optional = false) {
 }
 
 // Never load code from the upstream tree or use rule paths as filenames.
-function validateRegistry(bytes) {
-  const version = latestVersion();
-  const data = JSON.parse(bytes.toString("utf8"));
-  if (
-    !/^v\d+\.\d+\.\d+$/.test(version) || data?.format_version !== 1 || data.version !== version ||
-    !Array.isArray(data.rules) || !data.rules.length || Object.keys(data).length !== 3
-  ) {
-    throw new Error(`Expected ${registry} format 1 for ${version}`);
-  }
-  const slugs = new Set(listSlugs(version));
-  const seen = new Set();
-  for (const rule of data.rules) {
-    if (
-      !slugs.has(rule?.slug) || Object.keys(rule).length !== 3 ||
-      !["singleton", "collection", "prefix"].includes(rule.kind) ||
-      typeof rule.path !== "string" || !/^[a-z0-9_-]+(?:\/[a-z0-9_-]+)*\/?$/.test(rule.path) ||
-      (rule.kind === "collection" && !rule.path.endsWith("/")) ||
-      (rule.kind === "singleton" && rule.path.endsWith("/")) ||
-      seen.has(rule.path)
-    ) {
-      throw new Error(`Unexpected rule in ${registry}: ${JSON.stringify(rule)}`);
-    }
-    seen.add(rule.path);
+function validateRegistry(bytes, version) {
+  const data = checkPathIndex(JSON.parse(bytes.toString("utf8")), version);
+  const registered = new Set(data.rules.map(rule => rule.slug));
+  const slugs = listSlugs(version);
+  if (slugs.length !== registered.size || slugs.some(slug => !registered.has(slug))) {
+    throw new Error(`Schema list differs from ${registry} for ${version}`);
   }
 }
 
@@ -86,9 +69,30 @@ function records(root) {
 }
 
 for (const root of [path.resolve(checkout), "content", "public", "public/schemas"]) requireDirectory(root);
-const paths = readRegistry(path.resolve(checkout));
-validateRegistry(paths);
-const published = readRegistry("public", true);
+const paths = readRegistry(path.resolve(checkout, registry));
+const version = latestVersion();
+validateRegistry(paths, version);
+const mirror = path.join("public", registry);
+const published = readRegistry(mirror, true);
+const snapshots = path.join("public", "schema-paths");
+if (fs.lstatSync(snapshots, { throwIfNoEntry: false })) requireDirectory(snapshots);
+const snapshot = path.join(snapshots, version + ".json");
+const saved = readRegistry(snapshot, true);
+if (saved && !saved.equals(paths)) {
+  throw new Error("Published path rules changed for " + snapshot + ". Review the upstream release.");
+}
+// The rolling alias may only advance once the prior release has a snapshot.
+if (published && !published.equals(paths)) {
+  const previous = JSON.parse(published.toString("utf8")).version;
+  if (typeof previous !== "string" || !/^v\d+\.\d+\.\d+$/.test(previous)) {
+    throw new Error("Invalid version in " + mirror);
+  }
+  // A stale local alias can be repaired from the current verified snapshot.
+  if (!(previous === version && saved) &&
+      !readRegistry(path.join(snapshots, previous + ".json"), true)?.equals(published)) {
+    throw new Error("Preserve the reviewed path rules for " + previous + " before updating " + mirror);
+  }
+}
 const incoming = records(source);
 const current = records(destination);
 const removed = [...current.keys()].filter((name) => !incoming.has(name));
@@ -96,7 +100,8 @@ if (removed.length) throw new Error("Review renamed or removed files before sync
 const changes = [...incoming]
   .filter(([name, data]) => !current.get(name)?.equals(data))
   .map(([name, data]) => [path.join("content/examples", name), data]);
-if (!published?.equals(paths)) changes.push([path.join("public", registry), paths]);
+if (!saved) changes.push([snapshot, paths]);
+if (!published?.equals(paths)) changes.push([mirror, paths]);
 if (changes.length && option !== "--write") {
   throw new Error(
     "Run pnpm examples:sync ../corpospec --write from a matching checkout and review these differences:\n" +
@@ -105,6 +110,6 @@ if (changes.length && option !== "--write") {
 }
 for (const [output, data] of changes) {
   fs.mkdirSync(path.dirname(output), { recursive: true });
-  fs.writeFileSync(output, data);
+  fs.writeFileSync(output, data, { flag: output === snapshot ? "wx" : "w" });
 }
 console.log(`Compared ${incoming.size} public records and ${registry}. Updated ${changes.length}.`);

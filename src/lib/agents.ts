@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import { load, JSON_SCHEMA } from "js-yaml";
 import { examples } from "./example.ts";
-import { hasContext, latestVersion, listSlugs, listVersions } from "./schemas.ts";
+import { hasContext, latestVersion, listSlugs, listVersions, readPathIndex } from "./schemas.ts";
+import { pathIndexUrl } from "./path-rules.ts";
 
 type Company = (typeof examples)[number];
 type ExampleFile = Company["files"][number];
@@ -98,7 +99,7 @@ export function agentCatalog() {
         version,
         schema_count: listSlugs(version).length,
         index_url,
-        paths_url: version === latestVersion() ? absolute("/schema-paths.json") : null,
+        paths_url: readPathIndex(version) ? absolute(pathIndexUrl(version)) : null,
         search_url: index_url + "search.json",
         context_url: hasContext(version) ? index_url + "context.jsonld" : null,
         schema_url_template: index_url + "{slug}.schema.json",

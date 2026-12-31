@@ -195,6 +195,12 @@ def trees(root, ref):
 
 
 def check_history(root, base):
+    # Snapshot files sit outside the upstream schema trees. The rolling
+    # schema-paths.json alias may advance, but a released snapshot may not.
+    changed = subprocess.check_output(["git", "diff", "--no-renames", "--diff-filter=DMT",
+                                       "--name-only", base, "HEAD", "--", "public/schema-paths"], cwd=root)
+    if changed:
+        raise ValueError("Published path rules changed or disappeared: " + changed.decode().strip())
     # Tree IDs include every path, mode and byte, including additions to existing versions.
     previous = trees(root, base)
     current = trees(root, "HEAD")
@@ -329,8 +335,8 @@ if __name__ == "__main__":
         else:
             if args.base:
                 if subprocess.check_output(["git", "status", "--porcelain", "--ignored", "--",
-                                            "public/schemas"], cwd=site):
-                    raise ValueError("Commit the schema set before comparing it with a base commit")
+                                            "public/schemas", "public/schema-paths"], cwd=site):
+                    raise ValueError("Commit the schema set and path snapshots before comparing with a base commit")
                 check_history(site, args.base)
             verify(site)
     except (ValueError, OSError, EOFError, tarfile.TarError, subprocess.CalledProcessError) as error:

@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { checkPathIndex, pathIndexUrl, type PathIndex } from "./path-rules.ts";
 
 // Always resolve against the Astro project root. `process.cwd()` is the project
 // root during both `astro dev` and `astro build`.
@@ -250,6 +251,18 @@ export function listSlugs(version: string): string[] {
 
 export function hasContext(version: string): boolean {
   return fs.existsSync(path.join(publicSchemasDir, version, "context.jsonld"));
+}
+
+// Only reviewed snapshots are published. Older releases can have schemas
+// without a registry, so a missing file must never select the newest rules.
+const registries = new Map<string, PathIndex | null>();
+export function readPathIndex(version: string): PathIndex | null {
+  if (!/^v\d+\.\d+\.\d+$/.test(version)) return null;
+  if (registries.has(version)) return registries.get(version)!;
+  const file = path.join("public", pathIndexUrl(version));
+  const index = fs.existsSync(file) ? checkPathIndex(JSON.parse(fs.readFileSync(file, "utf8")), version) : null;
+  if (!inDev) registries.set(version, index);
+  return index;
 }
 
 export function listSlugsByPillar(version: string): Array<{ pillar: PillarMeta; slugs: string[] }> {

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { register } from "./browser-tools.ts";
-import { matchPath } from "./path-rules.ts";
+import { fetchRules, lookupRecord, matchPath } from "./path-rules.ts";
 import { load } from "js-yaml";
 import { GET as catalog } from "../pages/agents.json.ts";
 import { GET as raw, getStaticPaths } from "../pages/agents/examples/[company]/[...path].ts";
@@ -13,7 +13,7 @@ import { GET as full } from "../pages/llms-full.txt.ts";
 import { rawExampleUrl } from "./agents.ts";
 import { examples } from "./example.ts";
 import { pillarSamples } from "./pillar-samples.ts";
-import { PILLARS, hasContext, latestVersion, listSlugs, listVersions, pillarForSlug, readSchema } from "./schemas.ts";
+import { PILLARS, hasContext, latestVersion, listSlugs, listVersions, pillarForSlug, readPathIndex, readSchema } from "./schemas.ts";
 
 const site = "https://corpospec.com";
 const routes = new Map();
@@ -42,7 +42,12 @@ test("discovery covers the published versions and resolves every schema by its e
     const { version } = release;
     const base = `${site}/schemas/${version}/`;
     assert.equal(release.index_url, base);
-    assert.equal(release.paths_url, version === latestVersion() ? site + "/schema-paths.json" : null);
+    const snapshot = `/schema-paths/${version}.json`;
+    assert.equal(release.paths_url, existsSync("public" + snapshot) ? site + snapshot : null);
+    if (release.paths_url) {
+      const { rules } = readPathIndex(version);
+      assert.deepEqual(new Set(rules.map(rule => rule.slug)), new Set(listSlugs(version)));
+    }
     assert.equal(release.search_url, base + "search.json");
     assert.equal(release.context_url, hasContext(version) ? base + "context.jsonld" : null);
     assert.equal(release.schema_count, listSlugs(version).length);
@@ -198,17 +203,41 @@ test("the published path index agrees with the release and the examples", () => 
     assert.throws(() => matchPath(rules, path));
 });
 
+test("the lookup only offers schemas for files the validator collects", () => {
+  for (const version of ["v0.18.2", "v0.19.0"]) {
+    const { rules } = readPathIndex(version);
+    assert.equal(lookupRecord(rules, ".corpospec/governance/decisions/001-review.md").slug, "bdr");
+    assert.equal(lookupRecord(rules, "people/team/sample.yaml").slug, "person");
+    assert.equal(matchPath(rules, "people/team/sample.md").slug, "person");
+    for (const path of ["people/team/sample.md", "governance/decisions/sub/001-review.md", "manifest.md"]) {
+      assert.throws(() => lookupRecord(rules, path), /Markdown/);
+    }
+    assert.throws(() => lookupRecord(rules, ".corpospec/schemas/sample.yaml"), /skips/);
+  }
+});
+
+test("published snapshots resolve paths using their own release", () => {
+  const file = "product/revisions/v2.yaml";
+  assert.equal(matchPath(readPathIndex("v0.18.2").rules, file).slug, "product");
+  assert.equal(matchPath(readPathIndex("v0.19.0").rules, file).slug, "item-revision");
+  assert.equal(readPathIndex("v0.13.1"), null);
+  assert.equal(readPathIndex("v999.0.0"), null);
+  assert.equal(readPathIndex("../v0.19.0"), null);
+  assert.deepEqual(readFileSync("public/schema-paths.json"),
+    readFileSync(`public/schema-paths/${latestVersion()}.json`));
+});
+
 test("browser tools keep queries local and never use current rules for older releases", async t => {
   const latest = latestVersion();
   const requests = [];
   t.mock.method(globalThis, "fetch", async url => {
     requests.push(url);
-    if (url === "/schema-paths.json") return Response.json(pathIndex);
+    if (url.startsWith("/schema-paths/")) return Response.json(JSON.parse(readFileSync("public" + url)));
     return Response.json([{slug: "person", title: "Person", fields: ["employer"], summary: "", pillar: "people"}]);
   });
   const tools = new Map();
   const manager = { registerTool: tool => tools.set(tool.name, tool) };
-  await register(manager, latest, latest);
+  await register(manager, latest, true);
   assert.equal(tools.size, 2);
   assert.equal(requests.length, 0);
   const resolve = tools.get("resolve_corpospec_path");
@@ -216,10 +245,49 @@ test("browser tools keep queries local and never use current rules for older rel
   const result = async response => JSON.parse((await response).content[0].text);
   assert.equal((await result(resolve.execute({ path: "people/team/sample.yaml" }))).match.slug, "person");
   assert.equal((await result(resolve.execute({ path: "other/extra.yaml" }))).match, null);
+  await assert.rejects(resolve.execute({ path: "people/team/sample.md" }), /Markdown/);
   assert.equal((await result(search.execute({ query: "employer" }))).results[0].slug, "person");
   await assert.rejects(search.execute({ query: " " }));
-  assert.deepEqual(requests, ["/schema-paths.json", `/schemas/${latest}/search.json`]);
+  assert.deepEqual(requests, [`/schema-paths/${latest}.json`, `/schemas/${latest}/search.json`]);
   tools.clear();
-  await register(manager, "v0.13.1", latest);
+  await register(manager, "v0.18.2", true);
+  const archived = tools.get("resolve_corpospec_path");
+  const file = { path: "product/revisions/v2.yaml" };
+  assert.equal((await result(archived.execute(file))).match.schema_url, site + "/schemas/v0.18.2/product.schema.json");
+  assert.equal((await result(resolve.execute(file))).version, latest);
+  assert.deepEqual(requests.slice(2), ["/schema-paths/v0.18.2.json"]);
+  tools.clear();
+  await register(manager, "v0.13.1", false);
   assert.deepEqual([...tools.keys()], ["search_corpospec_schemas"]);
+
+  tools.clear();
+  let version = "v0.18.2";
+  await register(manager, () => version, true);
+  const liveResolve = tools.get("resolve_corpospec_path");
+  const liveSearch = tools.get("search_corpospec_schemas");
+  const archivedResult = liveResolve.execute(file);
+  version = "v0.19.0";
+  assert.equal((await result(archivedResult)).match.slug, "product");
+  assert.equal((await result(liveResolve.execute(file))).match.slug, "item-revision");
+  version = "v0.18.2";
+  assert.equal((await result(liveSearch.execute({ query: "person" }))).version, version);
+  assert.equal(requests.at(-1), "/schemas/v0.18.2/search.json");
+  const count = requests.length;
+  for (version of ["", "../not-a-release"]) {
+    await assert.rejects(liveResolve.execute(file), /available/);
+    await assert.rejects(liveSearch.execute({ query: "person" }), /available/);
+  }
+  assert.equal(requests.length, count);
+});
+
+test("path lookups reject missing and mismatched releases without falling back", async t => {
+  const requests = [];
+  t.mock.method(globalThis, "fetch", async url => {
+    requests.push(url);
+    return requests.length === 1 ? new Response("", { status: 404 }) : Response.json(pathIndex);
+  });
+  await assert.rejects(fetchRules("../private"), /stable release/);
+  await assert.rejects(fetchRules("v999.0.0"), /unavailable/);
+  await assert.rejects(fetchRules("v999.0.0"), /unavailable/);
+  assert.deepEqual(requests, ["/schema-paths/v999.0.0.json", "/schema-paths/v999.0.0.json"]);
 });
