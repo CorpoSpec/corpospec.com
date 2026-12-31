@@ -45,5 +45,399 @@
     "types_used": 9,
     "types_available": 18,
     "checks": 2
+  },
+  "qualifying": {
+    "acme": {
+      "entity": [
+        2,
+        1
+      ],
+      "financials": [
+        8,
+        1
+      ],
+      "people": [
+        1,
+        1,
+        1
+      ],
+      "product": [
+        3,
+        1
+      ],
+      "market": [
+        1,
+        3
+      ],
+      "operations": [
+        1,
+        1,
+        1
+      ],
+      "metrics": [
+        18,
+        1
+      ],
+      "governance": [
+        1,
+        1,
+        32
+      ],
+      "knowledge": [
+        1,
+        1
+      ],
+      "legal": [
+        18,
+        2,
+        6
+      ],
+      "sustainability": [],
+      "integrations": [
+        14
+      ],
+      "brand": [
+        1,
+        1
+      ],
+      "privacy": [],
+      "creator": []
+    },
+    "creator-acme": {
+      "entity": [
+        1
+      ],
+      "financials": [
+        1,
+        1
+      ],
+      "people": [
+        4,
+        4
+      ],
+      "product": [
+        1
+      ],
+      "market": [
+        1,
+        1
+      ],
+      "operations": [],
+      "metrics": [
+        2,
+        1
+      ],
+      "governance": [
+        3,
+        1
+      ],
+      "knowledge": [],
+      "legal": [
+        2,
+        1
+      ],
+      "sustainability": [],
+      "integrations": [
+        1,
+        1
+      ],
+      "brand": [
+        1
+      ],
+      "privacy": [],
+      "creator": [
+        1,
+        6,
+        2,
+        1,
+        1,
+        6
+      ]
+    },
+    "forge": {
+      "entity": [
+        1
+      ],
+      "financials": [
+        1,
+        1,
+        2
+      ],
+      "people": [
+        4,
+        4
+      ],
+      "product": [
+        3
+      ],
+      "market": [
+        2,
+        3
+      ],
+      "operations": [
+        4,
+        7
+      ],
+      "metrics": [
+        2,
+        1
+      ],
+      "governance": [
+        1,
+        2
+      ],
+      "knowledge": [
+        1
+      ],
+      "legal": [
+        1
+      ],
+      "sustainability": [
+        1,
+        1
+      ],
+      "integrations": [],
+      "brand": [],
+      "privacy": [],
+      "creator": []
+    },
+    "roastery": {
+      "entity": [
+        1
+      ],
+      "financials": [
+        2,
+        1,
+        2
+      ],
+      "people": [
+        4,
+        4
+      ],
+      "product": [
+        1,
+        2
+      ],
+      "market": [
+        2,
+        1
+      ],
+      "operations": [
+        1,
+        3,
+        2,
+        1
+      ],
+      "metrics": [
+        3
+      ],
+      "governance": [
+        1,
+        1
+      ],
+      "knowledge": [
+        1
+      ],
+      "legal": [
+        1
+      ],
+      "sustainability": [
+        1,
+        1,
+        1
+      ],
+      "integrations": [],
+      "brand": [],
+      "privacy": [],
+      "creator": []
+    },
+    "studio": {
+      "entity": [
+        1
+      ],
+      "financials": [
+        2,
+        1,
+        2
+      ],
+      "people": [
+        4,
+        4
+      ],
+      "product": [
+        1
+      ],
+      "market": [
+        3,
+        2,
+        1
+      ],
+      "operations": [
+        1,
+        1,
+        2
+      ],
+      "metrics": [
+        4
+      ],
+      "governance": [
+        1,
+        1
+      ],
+      "knowledge": [
+        1
+      ],
+      "legal": [
+        2,
+        1
+      ],
+      "sustainability": [],
+      "integrations": [],
+      "brand": [],
+      "privacy": [],
+      "creator": []
+    },
+    "relay": {
+      "entity": [
+        1
+      ],
+      "financials": [
+        2,
+        2
+      ],
+      "people": [
+        4,
+        4
+      ],
+      "product": [
+        1
+      ],
+      "market": [
+        2,
+        1
+      ],
+      "operations": [
+        2,
+        1,
+        1,
+        3
+      ],
+      "metrics": [
+        4
+      ],
+      "governance": [
+        1,
+        1
+      ],
+      "knowledge": [
+        1
+      ],
+      "legal": [
+        2,
+        2,
+        3
+      ],
+      "sustainability": [],
+      "integrations": [],
+      "brand": [],
+      "privacy": [],
+      "creator": []
+    },
+    "fieldwork": {
+      "entity": [
+        3
+      ],
+      "financials": [
+        1,
+        1,
+        3
+      ],
+      "people": [
+        4,
+        1
+      ],
+      "product": [
+        2
+      ],
+      "market": [],
+      "operations": [
+        3,
+        2
+      ],
+      "metrics": [
+        4
+      ],
+      "governance": [
+        1,
+        1,
+        1
+      ],
+      "knowledge": [
+        1
+      ],
+      "legal": [
+        2,
+        1
+      ],
+      "sustainability": [
+        1,
+        1,
+        1
+      ],
+      "integrations": [],
+      "brand": [],
+      "privacy": [],
+      "creator": []
+    },
+    "swim": {
+      "entity": [
+        1
+      ],
+      "financials": [
+        3,
+        3
+      ],
+      "people": [
+        4,
+        1
+      ],
+      "product": [
+        1
+      ],
+      "market": [
+        3,
+        1,
+        1
+      ],
+      "operations": [
+        1,
+        1,
+        1
+      ],
+      "metrics": [
+        4
+      ],
+      "governance": [
+        1,
+        1
+      ],
+      "knowledge": [
+        2
+      ],
+      "legal": [
+        3,
+        1
+      ],
+      "sustainability": [],
+      "integrations": [],
+      "brand": [],
+      "privacy": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "creator": []
+    }
   }
 }

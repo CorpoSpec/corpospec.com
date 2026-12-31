@@ -2,6 +2,7 @@
 import DocsLayout from "../../layouts/DocsLayout.astro";
 import DocsCode from "../../layouts/DocsCode.astro";
 import Icon from "../../components/Icon.astro";
+import PillarEvidence from "../../components/PillarEvidence.astro";
 import { examples } from "../../lib/example.ts";
 import { latestVersion, pillarMeta } from "../../lib/schemas.ts";
 import { comparisons } from "../../lib/pillar-plans.ts";
@@ -203,7 +204,8 @@ corpospec report pillars "$review" --corpospec-dir forge --check`}
     <p>
       A carrier handles deliveries for the roastery. The factory tracks its own lots.
       Compare what each company keeps, what it delegates and what it plans to add.
-      Select a company name to inspect its full model.
+      Open a requirement to see which fields the company checks and how many records
+      qualified in the published CLI review. Select a company name for the full model.
     </p>
     <div class="try js-only">
       <label for="compare-pillar">Pillar</label>
@@ -211,12 +213,19 @@ corpospec report pillars "$review" --corpospec-dir forge --check`}
         {comparisons.map(({ id, label }) => <option value={id} selected={id === "operations"}>{label}</option>)}
       </select>
     </div>
-    <div aria-live="polite">
+    <p class="reading">
+      Candidate records match the type and entity scope. Some lack a required value.
+      For example, <a href="#review-financials-studio">Lantern Studio</a> has four candidate
+      bank transactions and two qualify. Field links open the relevant schema section.
+    </p>
+    <div>
       {comparisons.map(({ id, label, companies }) => (
-        <div data-comparison={id} hidden={id !== "operations"}>
+        <div data-comparison={id} data-selected={id === "operations" ? "yes" : "no"}>
           <h3>{label}</h3>
           <ul class="directory">
-            {companies.map(({ company, href, mode, label: status, records, rationale, requirements }) => (
+            {companies.map((plan) => {
+              const { company, href, mode, label: status, records, rationale, requirements } = plan;
+              return (
               <li>
                 <div>
                   <a href={href}>{company}</a>
@@ -227,9 +236,11 @@ corpospec report pillars "$review" --corpospec-dir forge --check`}
                   <div class="meta">
                     {records} {records === 1 ? "record" : "records"} · {requirements} {requirements === 1 ? "requirement" : "requirements"}
                   </div>
+                  <PillarEvidence plan={plan} />
                 </div>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </div>
       ))}
@@ -303,13 +314,41 @@ corpospec report pillars "$review" --corpospec-dir swim --format json`}
 <script>
   const selector = document.querySelector<HTMLSelectElement>("#compare-pillar");
   if (selector) {
-    const update = () => {
-      document.querySelectorAll<HTMLElement>("[data-comparison]").forEach((panel) => {
-        panel.hidden = panel.dataset.comparison !== selector.value;
-      });
+    const panels = Array.from(document.querySelectorAll<HTMLElement>("[data-comparison]"));
+    const show = () => {
+      for (const panel of panels) {
+        const selected = panel.dataset.comparison === selector.value;
+        panel.hidden = !selected;
+        panel.dataset.selected = selected ? "yes" : "no";
+      }
     };
-    selector.addEventListener("change", update);
-    update();
+    const follow = () => {
+      // Only IDs created for published decisions can select a panel.
+      const target = document.getElementById(location.hash.slice(1));
+      const panel = target?.closest<HTMLElement>("[data-comparison]");
+      if (target instanceof HTMLDetailsElement && target.hasAttribute("data-review") &&
+          panel?.dataset.comparison && panels.includes(panel)) {
+        selector.value = panel.dataset.comparison;
+        show();
+        target.open = true;
+        target.scrollIntoView({ block: "start" });
+      } else {
+        show();
+      }
+    };
+    selector.addEventListener("change", () => {
+      if (location.hash.startsWith("#review-")) history.replaceState(null, "", "#compare");
+      show();
+    });
+    // Following an already active fragment may not fire hashchange.
+    document.querySelectorAll<HTMLAnchorElement>('#compare a[href^="#review-"]').forEach((a) => {
+      a.addEventListener("click", () => {
+        if (a.hash === location.hash) follow();
+      });
+    });
+    window.addEventListener("hashchange", follow);
+    window.addEventListener("pageshow", follow);
+    follow();
   }
   const minimum = document.querySelector<HTMLSelectElement>("#minimum");
   const verdict = document.querySelector<HTMLOutputElement>("#verdict");
@@ -326,6 +365,8 @@ corpospec report pillars "$review" --corpospec-dir swim --format json`}
 </script>
 
 <style>
+  :global(html.js) [data-comparison][data-selected="no"] { display: none; }
+  .reading { color: var(--ink-soft); font-size: 15px; }
   .trace, .directory { list-style: none; margin: 22px 0; padding: 0; }
   .trace {
     display: grid;

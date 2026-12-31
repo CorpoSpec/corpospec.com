@@ -1,0 +1,87 @@
+---
+import type { comparisons } from "../lib/pillar-plans.ts";
+import { qualifying } from "../lib/guide-reports.json";
+import { requirementFieldHref } from "../lib/pillar-plans.ts";
+
+interface Props {
+  plan: (typeof comparisons)[number]["companies"][number];
+}
+const { plan } = Astro.props;
+const { company, key, pillar, owner, provider, rules } = plan;
+const counts: Record<string, Record<string, number[]>> = qualifying;
+const figures = counts[key][pillar];
+if (figures.length !== rules.length) throw new Error("Refresh the CLI counts for " + key + "/" + pillar);
+const address = "review-" + pillar + "-" + key;
+---
+
+<details class="evidence" id={address} data-review={key}>
+  <summary>
+    {rules.length ? "Inspect requirements" : "Inspect scope"}
+    <span class="sr-only"> for {company} · {pillar}</span>
+  </summary>
+  <div class="scope-links">
+    {owner && <span>Owner <a href={owner.href}>{owner.name}</a></span>}
+    {provider && <span>Provider <a href={provider.href}>{provider.name}</a></span>}
+    <a class="permalink" href={"#" + address}>Link to this review<span class="sr-only"> for {company} · {pillar}</span></a>
+  </div>
+  {!rules.length && <p class="none">The model sets no local record minimum for this pillar.</p>}
+  {rules.map(({ schema, schemaHref, entity, fields, minimum, candidates }, i) => (
+    <div class="rule" data-rule={schema}>
+      <div class="heading">
+        <a class="mono" href={schemaHref}>{schema}</a>
+        <span class="count"><strong>{figures[i]}</strong> qualifying · {minimum} required</span>
+      </div>
+      {entity && <div class="context">Entity <code>{entity}</code></div>}
+      <div class="fields">
+        {fields.length ? <span>Check every record for</span> : <span>Schema and scope only</span>}
+        {fields.map(field => <a class="mono" href={requirementFieldHref(rules[i], field)}>{field}</a>)}
+      </div>
+      {candidates.length > 0 && (
+        <details class="sources">
+          <summary>
+            {candidates.length === 1 ? "View 1 candidate record" : "View " + candidates.length + " candidate records"}
+            <span class="sr-only"> for {company} · {schema}</span>
+          </summary>
+          <div class="paths">
+            {candidates.map(file => <a href={file.href} class="mono">{file.name}</a>)}
+          </div>
+        </details>
+      )}
+    </div>
+  ))}
+</details>
+
+<style>
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .evidence { margin-top: 6px; font-size: 14px; scroll-margin-top: 100px; }
+  .evidence[open] { margin-bottom: 4px; }
+  .evidence:target { padding-inline-start: 14px; border-inline-start: 3px solid var(--ink); }
+  summary { cursor: pointer; color: var(--ink); padding: 9px 0; font-weight: 600; }
+  summary::marker { color: var(--ink-soft); }
+  summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .rule { margin-top: 10px; padding: 14px; background: var(--paper-alt); border-radius: var(--radius); }
+  .heading, .scope-links, .fields { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 14px; }
+  .heading { justify-content: space-between; }
+  .heading a { font-weight: 600; }
+  .count { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .count strong { font-size: 16px; color: var(--ink); }
+  .context { margin: 4px 0; }
+  .scope-links, .fields, .none, .context { color: var(--ink-soft); font-size: 13px; }
+  .scope-links { margin: 1px 0 8px; }
+  .permalink { margin-left: auto; }
+  .fields { margin-top: 6px; gap: 3px 12px; }
+  .fields a, .paths a { font-size: 13px; }
+  .sources { margin: 12px 0 -7px; border-top: 1px solid var(--rule); }
+  .sources summary { font-size: 13px; font-weight: 500; }
+  .paths { display: grid; gap: 3px; padding-bottom: 8px; }
+  .paths a { justify-self: start; padding: 3px 0; }
+  .evidence a { min-width: 0; overflow-wrap: anywhere; }
+  @media (max-width: 650px) {
+    .heading, .scope-links { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .permalink { margin-left: 0; justify-self: start; }
+    .fields { gap: 6px 12px; }
+    .fields span { width: 100%; }
+    .rule { padding: 12px; }
+    .paths a, summary { padding-block: 11px; }
+  }
+</style>
