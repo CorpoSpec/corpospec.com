@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/invoice-issued.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/invoice-issued.schema.json
 id: financials/subledger/invoices-issued/mill-design
 entity: entity/studio
 customer: commercial/customers/granite-loom

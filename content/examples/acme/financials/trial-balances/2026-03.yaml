@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/trial-balance.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/trial-balance.schema.json
 id: financials/trial-balances/2026-03
 entity: entity/acme-corp
 period: financials/accounting-periods/2026-03

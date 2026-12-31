@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/share-register.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/share-register.schema.json
 id: entity/equity/share-registers/2025-09-18
 entity: entity/acme-corp
 as_of: "2025-09-18"

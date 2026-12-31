@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/career-ladder.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/career-ladder.schema.json
 id: people/ladders/sales
 entity: entity/acme-corp
 name: Sales ladder

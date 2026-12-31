@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/cash-position.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/cash-position.schema.json
 id: financials/cash-positions/berlin-2026-07-01
 entity: entity/acme-eu-gmbh
 as_of: "2026-07-01"

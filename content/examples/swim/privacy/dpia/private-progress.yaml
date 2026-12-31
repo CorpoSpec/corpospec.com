@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/gdpr-dpia.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/gdpr-dpia.schema.json
 id: privacy/dpia/private-progress
 entity: entity/company
 processing_record: privacy/processing-records/progress-notes

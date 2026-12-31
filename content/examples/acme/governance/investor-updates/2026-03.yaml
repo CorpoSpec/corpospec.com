@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/investor-update.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/investor-update.schema.json
 id: governance/investor-updates/2026-03
 entity: entity/acme-corp
 cadence: monthly

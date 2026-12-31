@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/gtm-strategy.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/gtm-strategy.schema.json
 id: market/gtm-strategy
 name: "Audience-First Go-to-Market"
 description: "Editorial-led growth via the weekly long-form deep-dive on YouTube, with conversion through cohort intake and channel memberships."

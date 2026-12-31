@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/mcp-tool.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/mcp-tool.schema.json
 id: mcp/tools/cancel-run
 server: mcp/servers/acme-api
 name: cancel_run

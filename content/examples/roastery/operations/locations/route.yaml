@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/location.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/location.schema.json
 id: operations/locations/route
 entity: entity/company
 name: Café route rack

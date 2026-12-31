@@ -1,5 +1,5 @@
 ---
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/bdr.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/bdr.schema.json
 id: governance/decisions/0027-compliance-gdpr
 status: accepted
 date: "2026-02-01"

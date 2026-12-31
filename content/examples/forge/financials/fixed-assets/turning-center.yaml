@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/fixed-asset.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/fixed-asset.schema.json
 id: financials/fixed-assets/turning-center
 entity: entity/company
 description: TC-2 turning center and collet system

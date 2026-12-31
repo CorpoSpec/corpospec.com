@@ -1,5 +1,5 @@
 ---
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/bdr.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/bdr.schema.json
 id: governance/decisions/0004-pricing-model
 status: accepted
 date: "2025-07-15"

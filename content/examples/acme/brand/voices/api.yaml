@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/brand-voice.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/brand-voice.schema.json
 id: brand/voices/api
 dimensions:
   - name: Precise

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/payslip.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/payslip.schema.json
 id: people/payroll/payslips/2026-03-platform
 # One of the 47 pay statements in the March batch. Deductions are illustrative.
 run: people/payroll/batches/2026-03

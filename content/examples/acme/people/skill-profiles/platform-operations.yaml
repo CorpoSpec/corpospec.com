@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/skill-profile.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/skill-profile.schema.json
 id: people/skill-profiles/platform-operations
 person: people/team/devon-hayes
 last_reviewed: "2026-04-10"

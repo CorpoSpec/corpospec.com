@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/audience-snapshot.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/audience-snapshot.schema.json
 id: creator/audience-snapshots/2026-09-09
 channel: creator/channels/main-channel
 date: '2026-09-09'

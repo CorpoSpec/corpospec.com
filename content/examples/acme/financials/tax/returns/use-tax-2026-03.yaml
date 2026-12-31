@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/tax-return.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/tax-return.schema.json
 id: financials/tax/returns/use-tax-2026-03
 # Illustrative purchase register and dates for the parent company's March close.
 entity: entity/acme-corp

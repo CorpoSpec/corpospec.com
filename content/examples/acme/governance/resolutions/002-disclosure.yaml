@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/resolution.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/resolution.schema.json
 id: governance/resolutions/002-disclosure
 entity: entity/acme-corp
 date: "2026-03-06"

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/opportunity.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/opportunity.schema.json
 id: commercial/opportunities/mill-house
 name: Mill House showroom conversion
 account: commercial/customers/granite-loom

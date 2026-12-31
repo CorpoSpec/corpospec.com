@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/trade-order.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/trade-order.schema.json
 id: market/orders/september-cafe
 entity: entity/company
 side: sell

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/product-aso.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/product-aso.schema.json
 # Store copy for the mobile proposal. Decision 0022 keeps distribution web-first.
 id: product/aso
 product: product/overview

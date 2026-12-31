@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/publication.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/publication.schema.json
 id: creator/publications/refund-ledger
 entity: entity/creator-acme
 outlet: creator/outlets/main-video

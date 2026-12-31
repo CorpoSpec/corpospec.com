@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/intellectual-property.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/intellectual-property.schema.json
 id: legal/ip/joinery-details
 kind: copyright
 title: Lantern joinery and display wall drawing library

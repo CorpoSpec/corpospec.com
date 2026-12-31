@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/publication-outlet.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/publication-outlet.schema.json
 id: creator/outlets/main-video
 entity: entity/creator-acme
 name: Creator Acme main channel

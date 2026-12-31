@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/service-level-agreement.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/service-level-agreement.schema.json
 id: operations/slas/pro-2026
 entity: entity/acme-corp
 customer: null

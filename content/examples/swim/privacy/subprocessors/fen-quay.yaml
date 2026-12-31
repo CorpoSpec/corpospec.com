@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/subprocessor.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/subprocessor.schema.json
 id: privacy/subprocessors/fen-quay
 parent_dpa: privacy/dpas/class-register
 parent_processor: vendors/harbourfen-registers

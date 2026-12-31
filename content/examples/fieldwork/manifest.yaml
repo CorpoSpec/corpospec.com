@@ -1,6 +1,6 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/manifest.schema.json
-corpospec_version: "0.21.0"
-schema_version: "0.21.0"
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/manifest.schema.json
+corpospec_version: "0.21.1"
+schema_version: "0.21.1"
 company_id: fieldwork
 created: "2025-11-12"
 operating_model: governance/model

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/intercompany.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/intercompany.schema.json
 id: financials/intercompany/berlin-facility
 from: entity/acme-corp
 to: entity/acme-eu-gmbh

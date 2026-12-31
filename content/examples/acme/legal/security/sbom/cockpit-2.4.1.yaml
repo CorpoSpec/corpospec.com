@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/software-bill-of-materials.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/software-bill-of-materials.schema.json
 id: legal/security/sbom/cockpit-2-4-1
 format: cyclonedx15
 subject: product/overview

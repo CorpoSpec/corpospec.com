@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/contract.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/contract.schema.json
 id: legal/contracts/springwater-award
 title: Springwater restricted restoration award
 type: partnership

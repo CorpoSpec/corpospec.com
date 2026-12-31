@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/skill.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/skill.schema.json
 id: people/skills/typescript
 entity: entity/acme-corp
 family: engineering

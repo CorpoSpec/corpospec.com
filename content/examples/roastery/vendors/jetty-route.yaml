@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/vendor.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/vendor.schema.json
 id: vendors/jetty-route
 legal_name: Jetty Route Delivery LLC
 display_name: Jetty Route Delivery

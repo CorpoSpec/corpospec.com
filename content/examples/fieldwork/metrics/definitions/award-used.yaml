@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/metric.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/metric.schema.json
 id: metrics/definitions/award-used
 name: Restricted award spent
 description: By 31 March the trust spent USD 54,000 of USD 120,000, or 45%. Exclude unrestricted payroll.

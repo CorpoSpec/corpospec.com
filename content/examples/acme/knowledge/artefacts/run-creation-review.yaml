@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/knowledge-artefact.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/knowledge-artefact.schema.json
 id: knowledge/artefacts/run-creation-review
 entity: entity/acme-corp
 title: Why run creation slowed down for large workspaces

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/year-end-form.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/year-end-form.schema.json
 id: financials/year-end-forms/2025-lena-voss-de
 person: people/team/lena-voss
 entity: entity/acme-eu-gmbh

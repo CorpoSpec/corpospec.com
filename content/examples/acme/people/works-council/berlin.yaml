@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.0/works-council.schema.json
+# yaml-language-server: $schema=https://corpospec.com/schemas/v0.21.1/works-council.schema.json
 id: people/works-council/berlin
 # Election roster after the pilot expanded. The March entity snapshot predates this event.
 entity: entity/acme-eu-gmbh
