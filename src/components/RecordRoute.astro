@@ -1,0 +1,102 @@
+---
+import type { examples } from "../lib/example.ts";
+import { exampleGraph } from "../lib/example-graph.ts";
+import Icon from "./Icon.astro";
+
+interface Props { company: typeof examples[number] }
+const { company } = Astro.props;
+const data = exampleGraph(company);
+---
+<details id="trace" class="js-only" data-base={company.href}>
+  <summary>
+    <Icon name="branch" size={17} />
+    <strong>Trace a link between files</strong>
+    <span>{company.files.length} files in {company.label}</span>
+    <Icon name="chevron-down" size={17} />
+  </summary>
+  <div class="workspace">
+    <p>Choose two records. Follow the shortest chain of fields that point from one file to another.</p>
+    <div class="choices">
+      {["Start", "Destination"].map((label, index) => (
+        <>
+          {index === 1 && <button type="button" class="swap">Swap</button>}
+          <div class="choice">
+            <div class="filter-label">
+              <label for={"trace-" + index}>{label}</label>
+              <span class="matches"></span>
+            </div>
+            <input type="search" autocomplete="off" placeholder="Filter by path or record type"
+              aria-label={`Filter ${label.toLowerCase()} files`} aria-controls={"trace-" + index} />
+            <select id={"trace-" + index}></select>
+            <span class="selection"></span>
+          </div>
+        </>
+      ))}
+    </div>
+    <div class="tools">
+      <label><input type="checkbox" /> Also follow references backwards</label>
+      <button type="button" class="reset">Reset</button>
+      <button type="button" class="copy" data-copy=""><Icon name="copy" size={15} /> Copy link</button>
+    </div>
+    <p class="outcome" role="status"></p>
+    <ol aria-label="Record path"></ol>
+    <p>References show how records connect. Check the original amounts, dates and parties before drawing a conclusion. Local files and unverified evidence pointers cannot connect two records here.</p>
+  </div>
+  <script type="application/json" id="trace-data" set:html={JSON.stringify(data).replaceAll("<", "\\u003c")} />
+</details>
+<script>
+  import { activateRoute } from "../lib/route-controls.ts";
+  const box = document.querySelector<HTMLDetailsElement>("#trace");
+  if (box) activateRoute(box);
+</script>
+<style>
+  #trace { margin: 0 0 22px; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; scroll-margin-top: 104px; }
+  summary, .tools, .tools label, button { display: flex; align-items: center; gap: 9px; }
+  summary { list-style: none; flex-wrap: wrap; min-height: 54px; cursor: pointer; color: var(--ink); padding: 9px 16px; font-size: 15px; }
+  summary::-webkit-details-marker { display:none; }
+  summary span { color: var(--ink-soft); font-size: 14px; }
+  summary :global(svg:first-child) { color: var(--accent-ink); }
+  summary :global(svg:last-child) { margin-left:auto; }
+  details[open] summary :global(svg:last-child) { transform:rotate(180deg); }
+  .workspace { border-top: 1px solid var(--rule); padding: 16px 20px; font-size: 14px; }
+  p, .selection { margin: 0; color: var(--ink-soft); }
+  .choices { margin-top: 14px; display:grid; gap: 12px; align-items:start; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); }
+  .choice { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .filter-label { display:flex; gap:8px; align-items:baseline; justify-content:space-between; }
+  .matches { color:var(--ink-soft); font-size:13px; }
+  .choice label, .outcome { font-weight: 600; color: var(--ink); }
+  .selection { overflow-wrap: anywhere; min-height: 1.5em; font-size: 13px; }
+  .swap { margin-top: 46px; }
+  .tools { margin: 14px 0; flex-wrap: wrap; }
+  .tools label { min-height: 44px; margin-right: auto; cursor: pointer; }
+  button, select, [type=search] { min-width: 0; min-height: 42px; font: inherit; color: var(--ink); border:1px solid var(--rule); padding: 8px 11px; background:var(--paper); border-radius:7px; }
+  button { font-weight:600; }
+  button, select { cursor:pointer; }
+  button:is(:hover,:focus-visible) { color: var(--accent-ink); background: var(--accent-soft); }
+  input::placeholder { color: var(--ink-soft); opacity:1; }
+  [type=checkbox] { width:18px; height:18px; accent-color:var(--accent-ink); }
+  button:disabled { cursor:default; color: var(--ink-soft); }
+  #trace :focus-visible, #trace :global(a:focus-visible) { outline: 2px solid var(--accent-ink); outline-offset:3px; }
+  ol { padding:0; margin: 14px 0; list-style:none; overflow-wrap:anywhere; }
+  ol :global(li) { position:relative; padding-left:42px; }
+  ol :global(.node) { display:flex; flex-wrap:wrap; align-items:center; gap:6px 15px; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--rule); background: var(--paper-alt); }
+  ol :global(.node::before) { content:attr(data-step); font: 600 13px/28px var(--font-mono); width:28px; text-align:center; position:absolute; left:0; top:7px; z-index:1; background:var(--surface); box-shadow:inset 0 0 0 20px var(--accent-soft); color:var(--accent-ink); border-radius:50%; }
+  ol :global(.node a) { color:var(--accent-ink); font: 600 13px/1.6 var(--font-mono); }
+  ol :global(.node a:hover) { text-decoration: underline; }
+  ol :global(.node span) { font-size:13px; color:var(--ink-soft); margin-left:auto; }
+  ol :global(.edge) { padding: 9px 0; display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; }
+  ol :global(li:not(:last-child)::before) { content:""; position:absolute; left:13px; top:35px; bottom:-7px; border-left:2px solid var(--rule); }
+  ol :global(.edge span) { color:var(--ink-soft); }
+  ol :global(code) { font-size:13px; }
+  @media(max-width:720px){
+    .workspace { padding:12px; }
+    .choices { grid-template-columns:minmax(0,1fr); gap:8px; }
+    summary span { display:none; }
+    .swap { margin:0; justify-self:end; }
+    [type=search], select { font-size:16px; }
+    .tools label { width:100%; }
+    ol :global(li) { padding-left:34px; }
+    ol :global(.node) { padding:7px; }
+    ol :global(.node span) { margin-left:0; }
+  }
+</style>

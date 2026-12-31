@@ -7,6 +7,7 @@ import Icon from "../../components/Icon.astro";
 import ExampleTree from "../../components/ExampleTree.astro";
 import EvidenceTour from "../../components/EvidenceTour.astro";
 import RecordLinks from "../../components/RecordLinks.astro";
+import RecordRoute from "../../components/RecordRoute.astro";
 import { examples, connections, type Folder } from "../../lib/example.ts";
 import { rawExampleUrl, exampleIndexUrl } from "../../lib/agents.ts";
 import { recordSearch } from "../../lib/example-search.ts";
@@ -137,6 +138,7 @@ const description = isCollection ? introduction
       <a href={isManifest ? "#companies" : "/example/#companies"}><Icon name="grid" size={15} /> All companies</a>
     </div>
     <EvidenceTour company={company} position={position} overview={isManifest} />
+    {isManifest && <RecordRoute company={company} />}
 
     <div class="workspace">
       <a class="skip-link" href="#viewer">Skip to file contents</a>
@@ -203,6 +205,11 @@ const description = isCollection ? introduction
           )}
         </div>
         <RecordLinks links={links} />
+        {!isManifest && file.schema && (
+          <a class="trace-start js-only" href={company.href + "?start=" + encodeURIComponent(file.path) + "#trace"}>
+            <Icon name="branch" size={16}/> Trace a path from this record
+          </a>
+        )}
         <div class="source">
           {/* Astro strips one trailing newline. Preserve it for copying. */}
           <Code
@@ -367,6 +374,11 @@ const description = isCollection ? introduction
   .example-header .lead { max-width: 76ch; margin: 0; }
   .example-header .text-link { margin-top: 12px; }
   #files :global(svg) { flex-shrink: 0; }
+  .trace-start {
+    display: flex; width: fit-content; align-items: center; gap: 8px; min-height: 44px;
+    color: var(--accent-ink); padding: 8px 16px; font-size: 14px; font-weight: 600;
+  }
+  #files .trace-start:hover { text-decoration: underline; }
   #files a { text-decoration: none; }
   .company-bar, .toolbar, .context {
     display: flex;
